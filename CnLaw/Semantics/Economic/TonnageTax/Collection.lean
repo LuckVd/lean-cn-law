@@ -374,6 +374,25 @@ theorem licenseRenewal_left_port (d : Ymd) :
     licenseRenewal.expected .established .negated d = none := by
   simp [licenseRenewal, FactStatus.and]
 
+/-- 第8条第2款全称刻画：对任意执照期满状态、尚未离港状态与日期，仅当两项事实均成立时返回期满次日，
+任一项为否定或未定时均返回 `none`（删去期满门槛即违反本定理）。 -/
+theorem licenseRenewal_eq (expired stillInPort : FactStatus) (d : Ymd) :
+    licenseRenewal.expected expired stillInPort d =
+      if expired = .established ∧ stillInPort = .established then d.nextDay? else none := by
+  cases expired <;> cases stillInPort <;> simp [licenseRenewal, FactStatus.and]
+
+theorem licenseRenewal_not_both_established (expired stillInPort : FactStatus) (d : Ymd)
+    (h : expired ≠ .established ∨ stillInPort ≠ .established) :
+    licenseRenewal.expected expired stillInPort d = none := by
+  rcases h with h | h <;> simp [licenseRenewal_eq, h]
+
+theorem licenseRenewal_may31_cases :
+    licenseRenewal.expected .established .established ⟨2025, 5, 31⟩ = some ⟨2025, 6, 1⟩ ∧
+    licenseRenewal.expected .established .negated ⟨2025, 5, 31⟩ = none ∧
+    licenseRenewal.expected .negated .established ⟨2025, 5, 31⟩ = none ∧
+    licenseRenewal.expected .undetermined .established ⟨2025, 5, 31⟩ = none := by
+  decide
+
 /-- 第10条第1款第（二）项：军队、武装警察部队征用独立触发批注延长，不附加“不上下客货”限制。 -/
 @[legal_model] def requisitionExtension :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -414,6 +433,57 @@ theorem taxpayerRefundClaim_customs_iff (o w : FactStatus) (p : Ymd) (e : Nat)
     (taxpayerRefundClaim.expected o w p e r hp cal (some d)).2 = .established ↔ d ≤ 30 := by
   by_cases h : d ≤ 30 <;> simp [taxpayerRefundClaim, FactStatus.ofBool, h]
 
+/-- 第17条第3款前段全称刻画（三年末日确定）：对任意多缴状态、书面状态与日历参数，
+申请分量等于多缴与书面两项事实合取再与三年末日比较结果（含末日）的合取。 -/
+theorem taxpayerRefundClaim_claim_determined (o w : FactStatus) (p last : Ymd) (e : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule) (rd : Option Nat)
+    (h : computePeriodEnd p (.years 3) r hp cal = .determined last) :
+    (taxpayerRefundClaim.expected o w p e r hp cal rd).1 =
+      (o.and w).and (.ofBool (decide (p.toOrdinal + e ≤ last.toOrdinal))) := by
+  simp [taxpayerRefundClaim, h, byEnd]
+
+/-- 第17条第3款前段三年末日边界（含末日当日及次日）：发现多缴且书面申请成立时，
+末日当日成立、次日即否定。 -/
+theorem taxpayerRefundClaim_claim_edges (p last : Ymd) (n : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule) (rd : Option Nat)
+    (h : computePeriodEnd p (.years 3) r hp cal = .determined last)
+    (days : last.toOrdinal = p.toOrdinal + n) :
+    (taxpayerRefundClaim.expected .established .established p n r hp cal rd).1 = .established ∧
+    (taxpayerRefundClaim.expected .established .established p (n + 1) r hp cal rd).1 = .negated := by
+  have hle : p.toOrdinal + n ≤ last.toOrdinal := by omega
+  have hgt : ¬ p.toOrdinal + (n + 1) ≤ last.toOrdinal := by omega
+  simp [taxpayerRefundClaim, h, byEnd, hle, hgt, FactStatus.ofBool, FactStatus.and]
+
+/-- 第17条第3款前段（三年末日未知）：保留强 Kleene 合取的否定优先——任一事实为否定则整体否定，
+否则在末日未知时保持未定。 -/
+theorem taxpayerRefundClaim_claim_unknown (o w : FactStatus) (p : Ymd) (e : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule) (rd : Option Nat)
+    (reason : TimeUnknownReason)
+    (h : computePeriodEnd p (.years 3) r hp cal = .unknown reason) :
+    (taxpayerRefundClaim.expected o w p e r hp cal rd).1 = (o.and w).and .undetermined ∧
+    ((o = .negated ∨ w = .negated) →
+      (taxpayerRefundClaim.expected o w p e r hp cal rd).1 = .negated) ∧
+    ((o ≠ .negated ∧ w ≠ .negated) →
+      (taxpayerRefundClaim.expected o w p e r hp cal rd).1 = .undetermined) := by
+  refine ⟨by simp [taxpayerRefundClaim, h, byEnd], ?_, ?_⟩
+  · intro hneg
+    simp only [taxpayerRefundClaim, h, byEnd]
+    rcases hneg with rfl | rfl
+    · simp [FactStatus.negated_and]
+    · simp [FactStatus.and_negated, FactStatus.negated_and]
+  · intro ⟨ho, hw⟩
+    simp only [taxpayerRefundClaim, h, byEnd]
+    cases o <;> cases w <;> simp_all [FactStatus.and]
+
+/-- 第17条第3款后段全称刻画：给出受理至通知日数时按不超过30日判定，缺失日数（`none`）时保留未定。 -/
+theorem taxpayerRefundClaim_customs_eq (o w : FactStatus) (p : Ymd) (e : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule) (rd : Option Nat) :
+    (taxpayerRefundClaim.expected o w p e r hp cal rd).2 =
+      match rd with
+      | none => .undetermined
+      | some d => .ofBool (decide (d ≤ 30)) := by
+  cases rd <;> rfl
+
 /-- 第17条第4款：应税船舶应当自收到第二、三款通知之日起三个月（公历月）内办理退还手续。 -/
 @[legal_model] def refundProcedureDeadline :
     LegalModel (FactStatus → Ymd → Nat → StartRule → HolidayPolicy → DaySchedule → FactStatus) :=
@@ -431,6 +501,51 @@ theorem taxpayerRefundClaim_customs_iff (o w : FactStatus) (p : Ymd) (e : Nat)
 theorem refundProcedureDeadline_pending (d : Ymd) (e : Nat)
     (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule) :
     refundProcedureDeadline.expected .undetermined d e r hp cal = .undetermined := rfl
+
+/-- 第17条第4款全称刻画（已确认收到通知且三个月末日确定）：办理时限成立当且仅当办理日差不超过三个月末日（含末日）。 -/
+theorem refundProcedureDeadline_determined (d last : Ymd) (e : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule)
+    (h : computePeriodEnd d (.months 3) r hp cal = .determined last) :
+    refundProcedureDeadline.expected .established d e r hp cal =
+      .ofBool (decide (d.toOrdinal + e ≤ last.toOrdinal)) := by
+  simp [refundProcedureDeadline, h, byEnd]
+
+/-- 第17条第4款三个月末日边界（含末日当日及次日）：收到通知已确认且末日确定时，末日当日成立、次日否定。 -/
+theorem refundProcedureDeadline_edges (d last : Ymd) (n : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule)
+    (h : computePeriodEnd d (.months 3) r hp cal = .determined last)
+    (days : last.toOrdinal = d.toOrdinal + n) :
+    refundProcedureDeadline.expected .established d n r hp cal = .established ∧
+    refundProcedureDeadline.expected .established d (n + 1) r hp cal = .negated := by
+  have hle : d.toOrdinal + n ≤ last.toOrdinal := by omega
+  have hgt : ¬ d.toOrdinal + (n + 1) ≤ last.toOrdinal := by omega
+  simp [refundProcedureDeadline, h, byEnd, hle, hgt, FactStatus.ofBool]
+
+/-- 第17条第4款（未确认收到通知或三个月末日未知）：均保留未定。 -/
+theorem refundProcedureDeadline_unknown (received : FactStatus) (d : Ymd) (e : Nat)
+    (r : StartRule) (hp : HolidayPolicy) (cal : DaySchedule)
+    (h : received ≠ .established ∨
+      ∃ reason, computePeriodEnd d (.months 3) r hp cal = .unknown reason) :
+    refundProcedureDeadline.expected received d e r hp cal = .undetermined := by
+  rcases h with h | ⟨reason, h⟩
+  · simp [refundProcedureDeadline, h]
+  · by_cases hrec : received = .established <;> simp [refundProcedureDeadline, hrec, h, byEnd]
+
+-- 第17条第3—4款代表性算例（2021-01-01 缴税 10 日 / 1500 日、海关 30 / 31 / 缺日数、2025-01-01 收到通知 10 日 / 130 日 / 未定）。
+example :
+    (taxpayerRefundClaim.expected .established .established ⟨2021, 1, 1⟩ 10
+      .excludeStartDay .noRollover (fun _ => .unknown) (some 30)) = (.established, .established) ∧
+    (taxpayerRefundClaim.expected .established .established ⟨2021, 1, 1⟩ 1500
+      .excludeStartDay .noRollover (fun _ => .unknown) (some 31)) = (.negated, .negated) ∧
+    (taxpayerRefundClaim.expected .established .established ⟨2021, 1, 1⟩ 10
+      .excludeStartDay .noRollover (fun _ => .unknown) none) = (.established, .undetermined) ∧
+    refundProcedureDeadline.expected .established ⟨2025, 1, 1⟩ 10
+      .excludeStartDay .noRollover (fun _ => .unknown) = .established ∧
+    refundProcedureDeadline.expected .established ⟨2025, 1, 1⟩ 130
+      .excludeStartDay .noRollover (fun _ => .unknown) = .negated ∧
+    refundProcedureDeadline.expected .undetermined ⟨2025, 1, 1⟩ 10
+      .excludeStartDay .noRollover (fun _ => .unknown) = .undetermined := by
+  decide
 
 /-! ## NormVerify 逐条原文与抽取记录对照投影（第1、3、4、8、10、12、14、17条） -/
 
