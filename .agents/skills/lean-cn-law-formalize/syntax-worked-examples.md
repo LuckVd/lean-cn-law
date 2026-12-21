@@ -56,18 +56,18 @@
 
 ```lean
 -- 条件节点：缺证不会被判成否定。
-model_phrase root_field conditions : FactStatus → FactStatus → FactStatus :=
+model root_field conditions : FactStatus → FactStatus → FactStatus :=
   FactStatus.and => node
 
 -- 受理子句：机关、受理、申请已在各自词节点命名。
-model_phrase scope : (Instant : Type) → EditionClock Instant →
+model scope : (Instant : Type) → EditionClock Instant →
     TemporalRelation Instant ObjectId ObjectId ObjectId :=
   (fun _ clock => ⟨office, process, application,
     ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
       clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩) => node
 ```
 
-同句模型中，短名 `office`、`process`、`application` 取现有词节点；短名适用于例中的普通 `model_phrase`；同句另一个 `root_field` 如需读取已声明的根字段，先用 `句名.字段`，不要假定兄弟根字段已在短名作用域。父短语的根字段先登记，不能引用其下尚未声明为根字段的词叶。前序句用 `句名.字段`，其中句名是 `| S` 后的首个标识；有版本差异时按版核对。字段不能互相循环，不另生成别名。父层只需给已有对象赋一个局部关系时，用普通 `model_phrase`；只有整句要导出的字段才写 `root_field`。复合类型可直接写，已有括号写法仍可用。
+同句模型中，短名 `office`、`process`、`application` 取现有词节点；短名适用于例中短语上的普通 `model`；同句另一个 `root_field` 如需读取已声明的根字段，先用 `句名.字段`，不要假定兄弟根字段已在短名作用域。父短语的根字段先登记，不能引用其下尚未声明为根字段的词叶。前序句用 `句名.字段`，其中句名是 `| S` 后的首个标识；有版本差异时按版核对。字段不能互相循环，不另生成别名。父层只需给已有对象赋一个局部关系时，用普通 `model`；只有整句要导出的字段才写 `root_field`。复合类型可直接写，已有括号写法仍可用。
 
 [完整可运行夹具](../../../tests/fixtures/authoring/relations/AuthorRelationExample.lean)（`lake env lean tests/fixtures/authoring/relations/AuthorRelationExample.lean`）在相同输入上逐个改变条件和三个关系端点，并查生效前的未知结果。这只演示怎样发出有法源、版次的查询，不给真实机关授权，也不认定一次受理已发生。
 

@@ -17,7 +17,7 @@ formalized_article article20
   -- AI 层级原文：句子｜国家发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造。
   | S scienceAndTechnology source 20 "1"
     | NOUN "国家" =>
-        model_word root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。",
             value := .term state }
     -- AI 层级原文：动词短语｜发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造
@@ -25,7 +25,7 @@ formalized_article article20
       -- AI 层级原文：动词短语｜发展自然科学和社会科学事业
       | VERB
         | VERB "发展" =>
-            model_word developScience : ObjectId := ⟨"cn.constitution.art20.developScience"⟩ =>
+            model developScience : ObjectId := ⟨"cn.constitution.art20.developScience"⟩ =>
               { explanation := "发展自然科学与社会科学事业。", value := .term developScience }
         -- AI 层级原文：名词短语｜自然科学和社会科学事业
         | NOUN
@@ -34,51 +34,51 @@ formalized_article article20
             -- AI 层级原文：名词短语｜自然科学
             | NOUN export_term naturalScienceTerm
               | ADJ "自然" =>
-                  model_word nature : ObjectId := ⟨"cn.constitution.art20.nature"⟩ =>
+                  model nature : ObjectId := ⟨"cn.constitution.art20.nature"⟩ =>
                     { explanation := "限定自然科学领域，不包括另一支社会科学。", value := .term nature }
               | NOUN "科学" =>
-                  model_word naturalScience : ObjectId := ⟨"cn.constitution.art20.naturalScience"⟩ =>
+                  model naturalScience : ObjectId := ⟨"cn.constitution.art20.naturalScience"⟩ =>
                     { explanation := "发展对象之一，与社会科学共享中心词「事业」。",
                       value := .term naturalScience }
             | CCONJ "和" []
             -- AI 层级原文：名词短语｜社会科学
             | NOUN .conj export_term socialScienceTerm
               | ADJ "社会" =>
-                  model_word society : ObjectId := ⟨"cn.constitution.art20.society"⟩ =>
+                  model society : ObjectId := ⟨"cn.constitution.art20.society"⟩ =>
                     { explanation := "限定社会科学领域，事业的中心词与自然科学共享。", value := .term society }
               | NOUN "科学" =>
-                  model_word socialScience : ObjectId := ⟨"cn.constitution.art20.socialScience"⟩ =>
+                  model socialScience : ObjectId := ⟨"cn.constitution.art20.socialScience"⟩ =>
                     { explanation := "另一发展领域，不与自然科学等义。", value := .term socialScience }
           | NOUN "事业" =>
-              model_word undertaking : ObjectId := ⟨"cn.constitution.art20.undertaking"⟩ =>
+              model undertaking : ObjectId := ⟨"cn.constitution.art20.undertaking"⟩ =>
                 { explanation := "国家发展的是两种科学事业，不是任意成果或知识。", value := .term undertaking }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜普及科学和技术知识
       | VERB .conj
         | VERB "普及" =>
-            model_word popularizeKnowledge : ObjectId := ⟨"cn.constitution.art20.popularizeKnowledge"⟩ =>
+            model popularizeKnowledge : ObjectId := ⟨"cn.constitution.art20.popularizeKnowledge"⟩ =>
               { explanation := "普及科学与技术两类知识。", value := .term popularizeKnowledge }
         -- AI 层级原文：名词短语｜科学和技术知识
         | NOUN
           -- AI 层级原文：名词短语·修饰｜科学和技术
           | NOUN .adjunction collect_selected knowledgeKinds
             | NOUN "科学" =>
-                model_word scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
+                model scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
                   { explanation := "科学知识是普及对象，不限于前半句的某一个学科。",
                     value := .term scienceKnowledge }
             | CCONJ "和" []
             | NOUN "技术" .conj =>
-                model_word technicalKnowledge : ObjectId := ⟨"cn.constitution.art20.technicalKnowledge"⟩ =>
+                model technicalKnowledge : ObjectId := ⟨"cn.constitution.art20.technicalKnowledge"⟩ =>
                   { explanation := "技术与科学共享中心词「知识」，不把知识当作获奖成果。",
                     value := .term technicalKnowledge }
           | NOUN "知识" =>
-              model_word knowledge : ObjectId := ⟨"cn.constitution.art20.knowledge"⟩ =>
+              model knowledge : ObjectId := ⟨"cn.constitution.art20.knowledge"⟩ =>
                 { explanation := "科学和技术皆限定知识，不等同于成果奖励。", value := .term knowledge }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜奖励科学研究成果和技术发明创造
       | VERB .conj
         | VERB "奖励" =>
-            model_word awardPolicy :
+            model awardPolicy :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
               { applies := id, blocked := fun _ => .negated, effect := .duty } =>
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。",
@@ -90,39 +90,39 @@ formalized_article article20
             -- AI 层级原文：名词短语·修饰｜科学研究
             | NOUN .adjunction
               | NOUN "科学" =>
-                  model_word science : ObjectId := ⟨"cn.constitution.art20.science"⟩ =>
+                  model science : ObjectId := ⟨"cn.constitution.art20.science"⟩ =>
                     { explanation := "限定研究的科学性质。", value := .term science }
               | NOUN "研究" =>
-                  model_word research : ObjectId := ⟨"cn.constitution.art20.research"⟩ =>
+                  model research : ObjectId := ⟨"cn.constitution.art20.research"⟩ =>
                     { explanation := "与成果构成来源关系，不凭有活动就认定有成果。", value := .term research }
             | NOUN "成果" =>
-                model_word researchResult : ObjectId := ⟨"cn.constitution.art20.researchResult"⟩ =>
+                model researchResult : ObjectId := ⟨"cn.constitution.art20.researchResult"⟩ =>
                   { explanation := "奖励对象之一，具体成果须另证。", value := .term researchResult }
           | CCONJ "和" []
           -- AI 层级原文：名词短语｜技术发明创造
           | NOUN .conj export_term technicalInventionTerm
             | NOUN "技术" =>
-                model_word technicalCharacter : ObjectId := ⟨"cn.constitution.art20.technicalCharacter"⟩ =>
+                model technicalCharacter : ObjectId := ⟨"cn.constitution.art20.technicalCharacter"⟩ =>
                   { explanation := "限定发明创造的技术方面。", value := .term technicalCharacter }
             -- AI 层级原文：名词短语｜发明创造
             | NOUN
               | NOUN "发明" =>
-                  model_word inventiveCharacter : ObjectId := ⟨"cn.constitution.art20.inventiveCharacter"⟩ =>
+                  model inventiveCharacter : ObjectId := ⟨"cn.constitution.art20.inventiveCharacter"⟩ =>
                     { explanation := "是发明创造短语的一部分，不单设另一奖励项目。", value := .term inventiveCharacter }
               | NOUN "创造" =>
-                  model_word invention : ObjectId := ⟨"cn.constitution.art20.invention"⟩ =>
+                  model invention : ObjectId := ⟨"cn.constitution.art20.invention"⟩ =>
                     { explanation := "第二类奖励对象，不要求同时属于研究成果。", value := .term invention }
           , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
       , { description := "发展事业、普及知识和奖励成果分开；一个目标的证据不替代另一个。"
           formalization := fun node =>
-            model_phrase root_field policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
+            model root_field policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == scienceAndTechnology.state then
                 scienceAndTechnology.fields.map (fun (_, target) =>
                   (.duty, scienceAndTechnology.developScience, target)) ++
                 scienceAndTechnology.knowledgeKinds.map (fun target =>
                   (.duty, scienceAndTechnology.popularizeKnowledge, target))
                 else []) =>
-            model_phrase root_field awardScope :
+            model root_field awardScope :
               (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind) :=
               (fun scope who classify =>
                 let award := scienceAndTechnology.awardPolicy
@@ -132,7 +132,7 @@ formalized_article article20
                        (fun status (_, _, target) => status.or (classify target)) FactStatus.negated)
                    else .negated),
                  award.effect)) =>
-            model_phrase detailedPolicy :
+            model detailedPolicy :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun who observe =>
@@ -143,7 +143,7 @@ formalized_article article20
                     else [scienceAndTechnology.knowledge]
                   (kind, act, object, facets.foldl
                     (fun evidence facet => evidence.and (observe act object facet)) .established)) =>
-            model_phrase awardForObject :
+            model awardForObject :
               (FactStatus → ObjectId → ObjectId →
                 (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × NKind) :=

@@ -22,12 +22,12 @@ formalized_article article32
     | S
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word root_field state : ObjectId := stateNature.subject.id =>
+            model root_field state : ObjectId := stateNature.subject.id =>
               { explanation := "第一分句的保护主体；不是确定的案件办理机构。", value := .term state }
       -- AI 层级原文：动词短语｜保护在中国境内的外国人的合法权利和利益
       | VERB
         | VERB "保护" =>
-            model_word protect : ObjectId := ⟨"cn.constitution.art32.protect"⟩ =>
+            model protect : ObjectId := ⟨"cn.constitution.art32.protect"⟩ =>
               { explanation := "保护适用于符合本分句条件的具体合法权利或利益。", value := .term protect }
         -- AI 层级原文：名词短语｜在中国境内的外国人的合法权利和利益
         | NOUN
@@ -40,20 +40,20 @@ formalized_article article32
               -- AI 层级原文：名词短语｜中国境内
               | NOUN
                 | PROPN "中国" =>
-                    model_word territoryCountry : ObjectId := stateNature.subject.id =>
+                    model territoryCountry : ObjectId := stateNature.subject.id =>
                       { explanation := "属地证据要对应中华人民共和国。", value := .term territoryCountry }
                 | NOUN "境内" =>
-                    model_word territory : ObjectId := ⟨"cn.constitution.art32.withinChina"⟩ =>
+                    model territory : ObjectId := ⟨"cn.constitution.art32.withinChina"⟩ =>
                       { explanation := "属地是本款条件；不由外国人身份推出。", value := .term territory }
               | PART "的",
                 { explanation := "在中国境内限定受保护的外国人。", value := .term protectAndComply.territory }
             -- AI 层级原文：名词短语｜外国人
             | NOUN export_term foreignPersonTerm
               | ADJ "外国" =>
-                  model_word root_field foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
+                  model root_field foreignLink : ObjectId := ⟨"cn.constitution.art32.foreignIdentityCharacter"⟩ =>
                     { explanation := "外籍自然人身份单独查证。", value := .term foreignLink }
               | NOUN "人" =>
-                  model_word foreignPerson : ObjectId := ⟨"cn.constitution.art32.foreignPerson"⟩ =>
+                  model foreignPerson : ObjectId := ⟨"cn.constitution.art32.foreignPerson"⟩ =>
                     { explanation := "外国自然人；不把第十八条的外国企业、组织并入。", value := .term foreignPerson }
               , { description := "境内与外国人身份是两个证据项；无证据不能预设国籍、身份或在境内。" }
             | PART "的",
@@ -61,26 +61,26 @@ formalized_article article32
           -- AI 层级原文：名词短语｜合法权利和利益
           | NOUN
             | ADJ "合法" =>
-                model_word lawfulness : ObjectId := ⟨"cn.constitution.art32.lawfulItem"⟩ =>
+                model lawfulness : ObjectId := ⟨"cn.constitution.art32.lawfulItem"⟩ =>
                   { explanation := "合法同时修饰权利和利益，证据须对应所主张的那一项。", value := .term lawfulness }
             -- AI 层级原文：名词短语｜权利和利益
             | NOUN collect_selected protectedItems
               | NOUN "权利" =>
-                  model_word protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
+                  model protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
                     { explanation := "独立核证的受保护对象类别。", value := .term protectedRight }
               | CCONJ "和" []
               | NOUN "利益" .conj =>
-                  model_word protectedInterest : ObjectId := ⟨"cn.constitution.art32.protectedInterest"⟩ =>
+                  model protectedInterest : ObjectId := ⟨"cn.constitution.art32.protectedInterest"⟩ =>
                     { explanation := "独立核证的受保护对象类别。", value := .term protectedInterest }
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。",
             formalization := fun node =>
-              model_phrase root_field protection :
+              model root_field protection :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, foreignPerson, insideChina, lawfulInterest) =>
                     inScope.and ((foreignPerson.and insideChina).and lawfulInterest)
                   blocked := fun _ => .negated
                   effect := .right } =>
-              model_phrase root_field protectionFor :
+              model root_field protectionFor :
                 (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun who item evidence =>
                   if who == protectAndComply.state &&
@@ -89,7 +89,7 @@ formalized_article article32
                     (evidence protectAndComply.protect, evidence protectAndComply.foreignPerson,
                       evidence protectAndComply.territory, evidence protectAndComply.lawfulness)
                   else .negated) =>
-              model_phrase rightOfHolder :
+              model rightOfHolder :
                 (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -101,7 +101,7 @@ formalized_article article32
                       classify holder protectAndComply.foreignPerson protectAndComply.foreignLink,
                       locate holder protectAndComply.territoryCountry protectAndComply.territory,
                       lawful holder key protectAndComply.lawfulness)) =>
-              model_phrase protectedInFact :
+              model protectedInFact :
                 (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun holder key evidence =>
                   if protectAndComply.protectedItems.contains key then
@@ -119,29 +119,29 @@ formalized_article article32
           -- AI 层级原文：名词短语｜中国境内
           | NOUN
             | PROPN "中国" =>
-                model_word complianceCountry : ObjectId := stateNature.subject.id =>
+                model complianceCountry : ObjectId := stateNature.subject.id =>
                   { explanation := "守法条款核对同一国家的境内事实。", value := .term complianceCountry }
             | NOUN "境内" =>
-                model_word complianceTerritory : ObjectId := protectAndComply.territory =>
+                model complianceTerritory : ObjectId := protectAndComply.territory =>
                   { explanation := "守法分句也要求境内；不要求当事人另行主张利益。", value := .term complianceTerritory }
           | PART "的",
             { explanation := "在中国境内限定守法主体。", value := .term protectAndComply.compliancePerson }
         -- AI 层级原文：名词短语｜外国人
         | NOUN
           | ADJ "外国" =>
-              model_word complianceForeignLink : ObjectId := protectAndComply.foreignLink =>
+              model complianceForeignLink : ObjectId := protectAndComply.foreignLink =>
                 { explanation := "守法分句复用同一外国自然人范围。", value := .term complianceForeignLink }
           | NOUN "人" =>
-              model_word compliancePerson : ObjectId := protectAndComply.foreignPerson =>
+              model compliancePerson : ObjectId := protectAndComply.foreignPerson =>
                 { explanation := "与保护分句相同的身份类别。", value := .term compliancePerson }
           , { formalization := fun node => use_term protectAndComply.foreignPersonTerm => node }
       -- AI 层级原文：动词短语｜必须遵守中华人民共和国的法律
       | VERB
         | AUX "必须" =>
-            model_word mandatory : NKind := .duty =>
+            model mandatory : NKind := .duty =>
               { explanation := "必须遵守是义务。", value := .term mandatory }
         | VERB "遵守" =>
-            model_word obey : ObjectId := ⟨"cn.constitution.art32.obey"⟩ =>
+            model obey : ObjectId := ⟨"cn.constitution.art32.obey"⟩ =>
               { explanation := "核对遵守中国法律的义务，不从权利主张推出。", value := .term obey }
         -- AI 层级原文：名词短语｜中华人民共和国的法律
         | NOUN
@@ -149,23 +149,23 @@ formalized_article article32
           | NOUN .adjunction
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
-                  model_word jurisdiction : ObjectId := stateNature.subject.id =>
+                  model jurisdiction : ObjectId := stateNature.subject.id =>
                     { explanation := "法律所属国家，区别于守法主体。", value := .term jurisdiction }
             | PART "的",
               { explanation := "限定法律归属。", value := .term protectAndComply.jurisdiction }
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm =>
-                model_word complianceLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
+                model complianceLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
                   { explanation := "原文所指为中华人民共和国的法律。", value := .term complianceLaw }
         , { description := "第二分句主体是相同范围的境内外国人；守法义务不以另行主张合法权益为前提。",
             formalization := fun node =>
-              model_phrase root_field compliance :
+              model root_field compliance :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, foreignPerson, insideChina) =>
                     inScope.and (foreignPerson.and insideChina)
                   blocked := fun _ => .negated
                   effect := protectAndComply.mandatory } =>
-              model_phrase root_field complianceFor :
+              model root_field complianceFor :
                 (ObjectId → (ObjectId → FactStatus) → FactStatus) :=
                 (fun law evidence =>
                   if law == protectAndComply.complianceLaw then
@@ -173,7 +173,7 @@ formalized_article article32
                       (evidence protectAndComply.obey, evidence protectAndComply.compliancePerson,
                         evidence protectAndComply.complianceTerritory)
                   else .negated) =>
-              model_phrase legalDutyForHolder :
+              model legalDutyForHolder :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope holder law classify locate =>
@@ -181,7 +181,7 @@ formalized_article article32
                     compliance.activeStatus (scope,
                       classify holder protectAndComply.compliancePerson protectAndComply.complianceForeignLink,
                       locate holder protectAndComply.complianceCountry protectAndComply.complianceTerritory)) =>
-              model_phrase complianceInFact :
+              model complianceInFact :
                 (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun person evidence =>
                   evidence person protectAndComply.obey protectAndComply.jurisdiction
@@ -192,7 +192,7 @@ formalized_article article32
   | S asylum source 32 "2"
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
-          model_word root_field state : ObjectId := stateNature.subject.id =>
+          model root_field state : ObjectId := stateNature.subject.id =>
             { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。",
               value := .term state }
     -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
@@ -212,35 +212,35 @@ formalized_article article32
               -- AI 层级原文：名词短语｜政治原因
               | NOUN
                 | ADJ "政治" =>
-                    model_word political : ObjectId := ⟨"cn.constitution.art32.politicalCharacter"⟩ =>
+                    model political : ObjectId := ⟨"cn.constitution.art32.politicalCharacter"⟩ =>
                       { explanation := "限定请求的原因属于政治因素。", value := .term political }
                 | NOUN "原因" =>
-                    model_word politicalGround : ObjectId := ⟨"cn.constitution.art32.politicalGround"⟩ =>
+                    model politicalGround : ObjectId := ⟨"cn.constitution.art32.politicalGround"⟩ =>
                       { explanation := "关联的是本人的避难请求原因，不是国家作出授予的原因。", value := .term politicalGround }
             | VERB
               | VERB "要求" =>
-                  model_word asylumRequest : ObjectId := ⟨"cn.constitution.art32.asylumRequest"⟩ =>
+                  model asylumRequest : ObjectId := ⟨"cn.constitution.art32.asylumRequest"⟩ =>
                     { explanation := "所请求的是避难；请求不能代替给予庇护的事实。", value := .term asylumRequest }
               | VERB "避难" =>
-                  model_word refuge : ObjectId := ⟨"cn.constitution.art32.refugeSought"⟩ =>
+                  model refuge : ObjectId := ⟨"cn.constitution.art32.refugeSought"⟩ =>
                     { explanation := "被请求的是避难；与实际授予的权利分开。", value := .term refuge }
             | PART "的",
               { explanation := "请求行为限定申请人。", value := .term asylum.asylumRequest }
           -- AI 层级原文：名词短语｜外国人
           | NOUN
             | ADJ "外国" =>
-                model_word applicantForeignLink : ObjectId := protectAndComply.foreignLink =>
+                model applicantForeignLink : ObjectId := protectAndComply.foreignLink =>
                   { explanation := "复用外国人身份条件，不从第一款引入属地限制。", value := .term applicantForeignLink }
             | NOUN "人" =>
-                model_word applicant : ObjectId := protectAndComply.foreignPerson =>
+                model applicant : ObjectId := protectAndComply.foreignPerson =>
                   { explanation := "复用本条第一款的外国自然人类别，不继承境内条件。", value := .term applicant }
             , { formalization := fun node => use_term protectAndComply.foreignPersonTerm => node }
       | PUNCT "，"
       | AUX "可以" =>
-          model_word discretion : NKind := .permission =>
+          model discretion : NKind := .permission =>
             { explanation := "可以授予，不是必须授予。", value := .term discretion }
       | VERB "给予" =>
-          model_word decision : ObjectId := ⟨"cn.constitution.art32.asylumGrant"⟩ =>
+          model decision : ObjectId := ⟨"cn.constitution.art32.asylumGrant"⟩ =>
             { explanation := "实际有效的授予另待核证，不由申请成立推出。", value := .term decision }
       -- AI 层级原文：名词短语｜受庇护的权利
       | NOUN
@@ -249,22 +249,22 @@ formalized_article article32
           | AUX "受",
             { explanation := "申请人是庇护的接受者。", value := .term asylum.shelter }
           | VERB "庇护" =>
-              model_word shelter : ObjectId := ⟨"cn.constitution.art32.shelter"⟩ =>
+              model shelter : ObjectId := ⟨"cn.constitution.art32.shelter"⟩ =>
                 { explanation := "受庇护是权利内容，不由申请成立推出。", value := .term shelter }
           | PART "的",
             { explanation := "受庇护限定权利的内容。", value := .term asylum.shelter }
         | NOUN "权利" =>
-            model_word right : ObjectId := ⟨"cn.constitution.art32.rightToAsylum"⟩ =>
+            model right : ObjectId := ⟨"cn.constitution.art32.rightToAsylum"⟩ =>
               { explanation := "实际赋权须另有有效授予事实。", value := .term right }
       , { description := "国家可以授予；提出符合本条描述的请求并不自动取得权利，也不从第一款抄入未重述的属地条件。",
           formalization := fun node =>
-            model_phrase root_field grant :
+            model root_field grant :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, foreignPerson, requested, politicalGround) =>
                   inScope.and ((foreignPerson.and requested).and politicalGround)
                 blocked := fun _ => .negated
                 effect := asylum.discretion } =>
-            model_phrase root_field grantFor :
+            model root_field grantFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who inScope evidence =>
                 if who == asylum.state then
@@ -272,14 +272,14 @@ formalized_article article32
                     (inScope, evidence asylum.applicant, evidence asylum.asylumRequest,
                       evidence asylum.politicalGround)
                 else .negated) =>
-            model_phrase root_field conferred :
+            model root_field conferred :
               (FactStatus × FactStatus → FactStatus) :=
               (fun (applicableScope, effectiveGrant) => applicableScope.and effectiveGrant) =>
-            model_phrase root_field conferredFor :
+            model root_field conferredFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who inScope evidence =>
                 asylum.conferred (asylum.grantFor who inScope evidence, evidence asylum.decision)) =>
-            model_phrase considerRequest :
+            model considerRequest :
               (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →

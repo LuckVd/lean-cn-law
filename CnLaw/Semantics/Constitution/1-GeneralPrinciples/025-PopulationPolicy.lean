@@ -18,30 +18,30 @@ formalized_article article25
   -- AI 层级原文：句子｜国家推行计划生育，使人口的增长同经济和社会发展计划相适应。
   | S populationPolicy source 25 "1"
     | NOUN "国家" =>
-        model_word root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "政策的国家主体，不能据此指定具体执法机关。", value := .term state }
     -- AI 层级原文：动词短语｜推行计划生育，使人口的增长同经济和社会发展计划相适应
     | VERB
       -- AI 层级原文：动词短语｜推行计划生育
       | VERB
         | VERB "推行" =>
-            model_word promote : ObjectId := ⟨"cn.constitution.art25.implementPolicy"⟩ =>
+            model promote : ObjectId := ⟨"cn.constitution.art25.implementPolicy"⟩ =>
               { explanation := "国家推行政策的行动，与政策目标是否已经实现分别核对。"
                 value := .term promote }
         -- AI 层级原文：名词短语｜计划生育
         | NOUN export_term familyPlanningTerm
           | NOUN "计划" =>
-              model_word birthPlanning : ObjectId := ⟨"cn.constitution.art25.plannedBirthPolicyCharacter"⟩ =>
+              model birthPlanning : ObjectId := ⟨"cn.constitution.art25.plannedBirthPolicyCharacter"⟩ =>
                 { explanation := "限定生育政策，不是经济社会发展计划。", value := .term birthPlanning }
           | VERB "生育" =>
-              model_word policy : ObjectId := ⟨"cn.constitution.art25.familyPlanning"⟩ =>
+              model policy : ObjectId := ⟨"cn.constitution.art25.familyPlanning"⟩ =>
                 { explanation := "本句推行的政策；不从中推断某一时期的具体生育数量规定。",
                   value := .term policy }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜使人口的增长同经济和社会发展计划相适应
       | VERB .conj
         | VERB "使" =>
-            model_word goal : ObjectId := ⟨"cn.constitution.art25.populationAlignmentGoal"⟩ =>
+            model goal : ObjectId := ⟨"cn.constitution.art25.populationAlignmentGoal"⟩ =>
               { explanation := "引出实施政策的目的，不证明目的达成。", value := .term goal }
         -- AI 层级原文：从句｜人口的增长同经济和社会发展计划相适应
         | S
@@ -50,12 +50,12 @@ formalized_article article25
             -- AI 层级原文：名词短语·修饰｜人口的
             | NOUN .adjunction
               | NOUN "人口" =>
-                  model_word population : ObjectId := ⟨"cn.constitution.art25.population"⟩ =>
+                  model population : ObjectId := ⟨"cn.constitution.art25.population"⟩ =>
                     { explanation := "增长所指为人口，不是某个个人或户。", value := .term population }
               | PART "的",
                 { explanation := "限定增长的主体为人口。", value := .term populationPolicy.population }
             | NOUN "增长" =>
-                model_word populationGrowth : ObjectId := ⟨"cn.constitution.art25.populationGrowth"⟩ =>
+                model populationGrowth : ObjectId := ⟨"cn.constitution.art25.populationGrowth"⟩ =>
                   { explanation := "协调关系的一方，不是已经测得的增长率或个案事实。",
                     value := .term populationGrowth }
           -- AI 层级原文：动词短语｜同经济和社会发展计划相适应
@@ -69,39 +69,39 @@ formalized_article article25
                 -- AI 层级原文：名词短语·修饰｜经济和社会
                 | NOUN .adjunction collect_selected dimensions
                   | NOUN "经济" =>
-                      model_word economicScope : ObjectId := publicOwnershipFoundation.economicDomain =>
+                      model economicScope : ObjectId := publicOwnershipFoundation.economicDomain =>
                         { explanation := "发展计划的经济维度之一。", value := .term economicScope }
                   | CCONJ "和" []
                   | NOUN "社会" .conj =>
-                      model_word socialScope : ObjectId := ⟨"cn.constitution.art25.socialDevelopmentDomain"⟩ =>
+                      model socialScope : ObjectId := ⟨"cn.constitution.art25.socialDevelopmentDomain"⟩ =>
                         { explanation := "发展计划的社会维度，不能由经济维度代替。", value := .term socialScope }
                 | NOUN "发展" =>
-                    model_word development : ObjectId := ⟨"cn.constitution.art25.developmentInPlan"⟩ =>
+                    model development : ObjectId := ⟨"cn.constitution.art25.developmentInPlan"⟩ =>
                       { explanation := "同一个发展计划含经济与社会两方面。", value := .term development }
                 | NOUN "计划" =>
-                    model_word developmentPlan : ObjectId :=
+                    model developmentPlan : ObjectId :=
                       ⟨"cn.constitution.art25.economicAndSocialDevelopmentPlan"⟩ =>
                         { explanation := "经济和社会共享「发展计划」，未指定具体计划、年份或指标。",
                           value := .term developmentPlan }
             | ADV "相",
               { explanation := "修饰适应，要求两端相符。", value := .term populationPolicy.compatibility }
             | VERB "适应" =>
-                model_word compatibility : ObjectId := ⟨"cn.constitution.art25.growthPlanCompatibility"⟩ =>
+                model compatibility : ObjectId := ⟨"cn.constitution.art25.growthPlanCompatibility"⟩ =>
                   { explanation := "关系的一端是人口增长，另一端是经济社会发展计划；须核二者是否相符。"
                     value := .term compatibility }
             , { description := "适应关系需要已知的增长、发展计划以及二者相符的独立证据，不从推行政策推出已成事实。",
                 formalization := fun node =>
-                  model_phrase root_field alignment :
+                  model root_field alignment :
                     (FactStatus × FactStatus × FactStatus → FactStatus) :=
                     (fun (growth, plan, compatible) => growth.and (plan.and compatible)) => node }
       , { description := "「使」引出推行政策所要达到的目的，不陈述已经达到的事实。"
           formalization := fun node =>
-            model_phrase root_field modality : NKind := .purpose =>
-            model_phrase purposeScope :
+            model root_field modality : NKind := .purpose =>
+            model purposeScope :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               ⟨populationPolicy.goal, (populationPolicy.policy,
                 populationPolicy.populationGrowth, populationPolicy.developmentPlan)⟩ =>
-            model_phrase assessPopulationPolicy :
+            model assessPopulationPolicy :
               (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → ObjectId → (ObjectId → FactStatus) →
                (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
                Option (FactStatus × FactStatus)) :=
@@ -124,7 +124,7 @@ formalized_article article25
                   scope.and (populationPolicy.alignment
                     (present growthKey, present planKey,
                      relation populationPolicy.compatibility growthKey planKey)))) =>
-            model_phrase assessAlignmentWithEvidence :
+            model assessAlignmentWithEvidence :
               (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → ObjectId →
                (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
                (ObjectId → ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →

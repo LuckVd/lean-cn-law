@@ -21,7 +21,7 @@ formalized_article article31
   -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
   | S establishSpecialRegion source 31 "1"
     | NOUN "国家" =>
-        model_word root_field state : ObjectId := stateNature.subject.id =>
+        model root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
     -- AI 层级原文：动词短语｜在必要时得设立特别行政区
     | VERB
@@ -32,39 +32,39 @@ formalized_article article31
         -- AI 层级原文：名词短语｜必要时
         | NOUN
           | ADJ "必要" =>
-              model_word requirement : ObjectId := ⟨"cn.constitution.art31.necessityToEstablish"⟩ =>
+              model requirement : ObjectId := ⟨"cn.constitution.art31.necessityToEstablish"⟩ =>
                 { explanation := "是否必要须就拟设立事项提供证据。" }
           | NOUN "时" =>
-              model_word necessity : (FactStatus → FactStatus) := id =>
+              model necessity : (FactStatus → FactStatus) := id =>
                 { explanation := "必要性须就具体设立事项核实，法条规定条件不等于该条件已满足。" }
       | AUX "得" =>
-          model_word power : NKind := .power =>
+          model power : NKind := .power =>
             { explanation := "设立权力以必要为条件，不是必须设立或已经设立。" }
       | VERB "设立" =>
-          model_word establish : ObjectId := ⟨"cn.constitution.art31.establishRegion"⟩ =>
+          model establish : ObjectId := ⟨"cn.constitution.art31.establishRegion"⟩ =>
             { explanation := "设立不同于规定区内制度。" }
       -- AI 层级原文：名词短语｜特别行政区
       | NOUN export_term specialRegionTerm
         | ADJ "特别" =>
-            model_word root_field specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
+            model root_field specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
               { explanation := "特区的类别性质，不适用一般行政分类的当然推定。" }
         | NOUN "行政区" =>
-            model_word region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>
+            model region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>
               { explanation := "特别行政区类别，不是某个具体地区的设立决定。" }
       , { formalization := fun node =>
-            model_phrase root_field modality : NKind := establishSpecialRegion.power =>
-            model_phrase root_field establishment :
+            model root_field modality : NKind := establishSpecialRegion.power =>
+            model root_field establishment :
               (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region evidence =>
                 if who == establishSpecialRegion.state && region == establishSpecialRegion.region
                 then establishSpecialRegion.necessity (evidence establishSpecialRegion.requirement) else .negated) =>
-            model_phrase establishmentOn :
+            model establishmentOn :
               (ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who category proposed qualify necessary =>
                 (qualify proposed category establishSpecialRegion.specialCategory).and
                   (establishment who category (fun need => necessary proposed establishSpecialRegion.establish need))) =>
-        model_phrase establishedOn :
+        model establishedOn :
             (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
           (fun regionId evidence =>
             evidence establishSpecialRegion.state establishSpecialRegion.establish
@@ -85,64 +85,64 @@ formalized_article article31
           -- AI 层级原文：名词短语｜特别行政区
           | NOUN
             | ADJ "特别" =>
-                model_word specialCategory : ObjectId := establishSpecialRegion.specialCategory =>
+                model specialCategory : ObjectId := establishSpecialRegion.specialCategory =>
                   { explanation := "沿用首句的特区类别性质，不确认制度已经实施。" }
             | NOUN "行政区" =>
-                model_word root_field region : ObjectId := establishSpecialRegion.region =>
+                model root_field region : ObjectId := establishSpecialRegion.region =>
                   { explanation := "复用首句类别；这里限定区内实行的制度。" }
             , { formalization := fun node => use_term establishSpecialRegion.specialRegionTerm => node }
           | ADP "内",
             { explanation := "范围限于该特别行政区内。", value := .term prescribeSpecialRegionSystem.region }
         | VERB "实行" =>
-            model_word implementedRegime : ObjectId := ⟨"cn.constitution.art31.regionImplementation"⟩ =>
+            model implementedRegime : ObjectId := ⟨"cn.constitution.art31.regionImplementation"⟩ =>
               { explanation := "制度在本区实行是客体限定，不表示立法已经完成。" }
         | PART "的",
           { explanation := "区内实行限定制度。", value := .term prescribeSpecialRegionSystem.implementedRegime }
       | NOUN "制度" =>
-          model_word regime : ObjectId := ⟨"cn.constitution.art31.regionRegime"⟩ =>
+          model regime : ObjectId := ⟨"cn.constitution.art31.regionRegime"⟩ =>
             { explanation := "在特别行政区内实行的制度；本句不指定具体制度。" }
     -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
     | VERB
       -- AI 层级原文：介词短语·修饰｜按照具体情况
       | ADP .adjunction
         | ADP "按照" =>
-            model_word accordingTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) := (fun evidence condition => evidence condition) =>
+            model accordingTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) := (fun evidence condition => evidence condition) =>
               { explanation := "查询拟定该区制度的具体情况，不把设立必要性当作此项证据。" }
         -- AI 层级原文：名词短语｜具体情况
         | NOUN
           | ADJ "具体" =>
-              model_word particular : ObjectId := ⟨"cn.constitution.art31.particularCircumstances"⟩ =>
+              model particular : ObjectId := ⟨"cn.constitution.art31.particularCircumstances"⟩ =>
                 { explanation := "针对该特区及其制度方案的具体情况。" }
           | NOUN "情况" =>
-              model_word circumstances : ObjectId := ⟨"cn.constitution.art31.specificCircumstances"⟩ =>
+              model circumstances : ObjectId := ⟨"cn.constitution.art31.specificCircumstances"⟩ =>
                 { explanation := "只限定后句规定区内制度，不与前句必要性混同。" }
       -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
       | ADP .adjunction
         | ADP "由" =>
-            model_word legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
+            model legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word legislator : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+              model legislator : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
       -- AI 层级原文：介词短语·修饰｜以法律
       | ADP .adjunction
         | ADP "以" =>
-            model_word inLegislativeForm : (ObjectId → ObjectId → FactStatus) := (fun instrument expected => .ofBool (instrument == expected)) =>
+            model inLegislativeForm : (ObjectId → ObjectId → FactStatus) := (fun instrument expected => .ofBool (instrument == expected)) =>
               { explanation := "分别核对立法形式，不以立法机关正确替代法律形式。" }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm =>
-              model_word law : ObjectId := constitutionalSupremacy.nationalLaw =>
+              model law : ObjectId := constitutionalSupremacy.nationalLaw =>
                 { explanation := "形式限于法律，不能以某机关的其他文件替代。" }
       | VERB "规定" =>
-          model_word prescribe : ObjectId := ⟨"cn.constitution.art31.prescribeRegime"⟩ =>
+          model prescribe : ObjectId := ⟨"cn.constitution.art31.prescribeRegime"⟩ =>
             { explanation := "本句规定立法途径，既不设立具体特区，也不直接决定已制定的制度。" }
       , { description := "具体情况、立法主体及法律形式分别核证；不由本条直接确定某特别行政区应实行的具体制度。",
           formalization := fun node =>
-            model_phrase root_field path :
+            model root_field path :
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (npc, law, circumstances) => (npc.and law).and circumstances) =>
-            model_phrase root_field legislativePath :
+            model root_field legislativePath :
               (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region form evidence =>
                 if region == prescribeSpecialRegionSystem.region then
@@ -151,7 +151,7 @@ formalized_article article31
                      prescribeSpecialRegionSystem.inLegislativeForm form prescribeSpecialRegionSystem.law,
                      prescribeSpecialRegionSystem.accordingTo evidence prescribeSpecialRegionSystem.circumstances)
                 else .negated) =>
-            model_phrase legislationOn :
+            model legislationOn :
               (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId →
                (ObjectId → ObjectId → ObjectId → FactStatus) →
                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -161,13 +161,13 @@ formalized_article article31
                 let specific := fun circumstances => context regionId proposal circumstances
                   prescribeSpecialRegionSystem.particular
                 target.and (legislativePath who region form specific)) =>
-        model_phrase prescribedOn :
+        model prescribedOn :
             (ObjectId → ObjectId →
               (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
           (fun regionId proposal evidence =>
             evidence prescribeSpecialRegionSystem.legislator prescribeSpecialRegionSystem.prescribe
               prescribeSpecialRegionSystem.law regionId proposal) =>
-            model_phrase actualImplementationOn :
+            model actualImplementationOn :
               (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun regionId proposal evidence =>
                 evidence regionId proposal prescribeSpecialRegionSystem.regime
