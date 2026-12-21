@@ -555,7 +555,9 @@ example :
     [.art45p1Item1TransferLicence50Pct]
 
 @[legal_model] def art45p1Item1Mapping : LegalModel.EnumerationMapping art45p1Item1Model :=
-  art45p1Item1Model.mapSingle "将该项职务科技成果转让、许可给他人实施的，从该项科技成果转让净收入或者许可净收入中提取不低于百分之五十的比例"
+  art45p1Item1Model.mapSingleExplicit
+    "将该项职务科技成果转让、许可给他人实施的，从该项科技成果转让净收入或者许可净收入中提取不低于百分之五十的比例"
+    [.art45p1Item1TransferLicence50Pct]
 
 @[norm_projection] def art45p1Item1Projection : LegalModel.EnumerationProjection art45p1Item1Model :=
   art45p1Item1Mapping.statement .duty "科技成果完成单位"
@@ -573,7 +575,9 @@ example :
     [.art45p1Item2Investment50Pct]
 
 @[legal_model] def art45p1Item2Mapping : LegalModel.EnumerationMapping art45p1Item2Model :=
-  art45p1Item2Model.mapSingle "利用该项职务科技成果作价投资的，从该项科技成果形成的股份或者出资比例中提取不低于百分之五十的比例"
+  art45p1Item2Model.mapSingleExplicit
+    "利用该项职务科技成果作价投资的，从该项科技成果形成的股份或者出资比例中提取不低于百分之五十的比例"
+    [.art45p1Item2Investment50Pct]
 
 @[norm_projection] def art45p1Item2Projection : LegalModel.EnumerationProjection art45p1Item2Model :=
   art45p1Item2Mapping.statement .duty "科技成果完成单位"
@@ -590,7 +594,9 @@ example :
     [.art45p1Item3OperatingProfit5Pct]
 
 @[legal_model] def art45p1Item3Mapping : LegalModel.EnumerationMapping art45p1Item3Model :=
-  art45p1Item3Model.mapSingle "将该项职务科技成果自行实施或者与他人合作实施的，应当在实施转化成功投产后连续三至五年，每年从实施该项科技成果的营业利润中提取不低于百分之五的比例"
+  art45p1Item3Model.mapSingleExplicit
+    "将该项职务科技成果自行实施或者与他人合作实施的，应当在实施转化成功投产后连续三至五年，每年从实施该项科技成果的营业利润中提取不低于百分之五的比例"
+    [.art45p1Item3OperatingProfit5Pct]
 
 @[norm_projection] def art45p1Item3Projection : LegalModel.EnumerationProjection art45p1Item3Model :=
   art45p1Item3Mapping.statement .duty "科技成果完成单位"
@@ -600,6 +606,25 @@ example :
     (prerequisites := ["将该项职务科技成果自行实施或者与他人合作实施"])
     (proceduralTiming := some "连续三至五年")
     (quantityConstraint := some "不低于百分之五")
+
+/-- 独立锚定第 45 条第 1 款第 1、2 项（比例同为 50%，计提基数分别为净收入与股份/出资比例）的逐条解码结果，
+确保仅互换 `art45p1Item1TransferLicence50Pct` 与 `art45p1Item2Investment50Pct` 时在映射与解码处均被拒绝。 -/
+theorem art45p1_items1_2_decode_pinned :
+    art45p1Item1Projection.decode
+      "从该项科技成果转让净收入或者许可净收入中提取不低于百分之五十的比例作为奖励和报酬" =
+        some [.art45p1Item1TransferLicence50Pct] ∧
+    art45p1Item2Projection.decode
+      "从该项科技成果形成的股份或者出资比例中提取不低于百分之五十的比例作为奖励和报酬" =
+        some [.art45p1Item2Investment50Pct] ∧
+    art45p1Item1Projection.decode
+      "从该项科技成果形成的股份或者出资比例中提取不低于百分之五十的比例作为奖励和报酬" = none ∧
+    art45p1Item2Projection.decode
+      "从该项科技成果转让净收入或者许可净收入中提取不低于百分之五十的比例作为奖励和报酬" = none := by
+  simp [art45p1Item1Projection, art45p1Item2Projection,
+    art45p1Item1Mapping, art45p1Item2Mapping,
+    LegalModel.EnumerationMapping.statement, LegalModel.EnumerationProjection.statement,
+    LegalModel.EnumerationMapping.decodeExact, LegalModel.EnumerationMapping.decode,
+    LegalModel.mapSingleExplicit, LegalModel.EnumerationMapping.singleExplicit, guard]
 
 @[legal_model] def art45p2Model : LegalModel (List RewardsNormClause) :=
   floorApplies.reading.source.literalModel
