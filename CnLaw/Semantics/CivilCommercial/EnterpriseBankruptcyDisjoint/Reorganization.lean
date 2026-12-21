@@ -9,9 +9,9 @@ import CnLaw.Semantics.CivilCommercial.EnterpriseBankruptcyDisjoint.GeneralAndAc
 
 - 官方法源：《中华人民共和国企业破产法》（2006年8月27日通过，2007年6月1日起施行，`cn_03_020`）。
 - 覆盖范围：第八章 重整（第71、73、74、76、77、78、79、80、81、82、83、84、85、86、87、88、89、90、91、92、94条），
-  严格跳过主分支已覆盖的第70条以及在途开放PR涵盖的第72、75、93条，共 21 条。
+  严格跳过主分支已覆盖的第70、93条以及在途开放PR涵盖的第72、75条，共 21 条。
 - 精确计算与阈值：
-  - 第79条（6个月及延期3个月）、第84条（30日召开表决会议）、第86条（10日申请批准及30日裁定批准）、第87条（30日强制批准）
+  - 第79条（6个月及延期3个月）、第84条（30日召开表决会议）、第86条（自通过起10日内提出申请、自法院收到申请起30日内裁定批准，区分提出日与收件日）、第87条（自法院收到强制批准申请起30日内裁定批准，第2款第2项按职工债权组与税款债权组逐组独立判断“通过或全额清偿”）
     全部委托 `CnLaw.Kernel.TimePeriod.computePeriodEnd` 执行精确公历计算；
   - 第84条分组表决双重多数（出席人数严格过半 `presentCount < 2 * yesCount` 且代表债权额占该组总额三分之二以上 `2 * classTotalFen ≤ 3 * yesClaimFen`）
     与第87条第2款第3项普通债权清偿率不低于破产清算清偿率均采用精确整数交叉相乘。
@@ -829,17 +829,22 @@ theorem art85_equity_holder_class_iff (f : Art85Facts) :
   simp only [art85Model, LegalModel.literal, factOr_eq_established_iff, factOr_eq_negated_iff,
     factNot_eq_established_iff, factNot_eq_negated_iff, and_self]
 
-/-- 第86条各表决组均通过、十日内申请批准与三十日内裁定批准事实输入。 -/
+/-- 第86条各表决组均通过、自通过起十日内提出申请与自法院收到申请起三十日内裁定批准事实输入。 -/
 @[legal_model] structure Art86Facts where
   allVotingClassesPassed : FactStatus
+  /-- 重整计划各表决组均通过之日（十日申请期限起算日）。 -/
   planPassedDate : Ymd
-  approvalApplicationDate : Ymd
+  /-- 债务人或者管理人向人民法院提出批准重整计划申请之日（十日申请期限终点）。 -/
+  approvalApplicationSubmittedDate : Ymd
+  /-- 人民法院收到批准重整计划申请之日（三十日裁定批准期间起算日；可与提出日相同或晚于提出日）。 -/
+  courtReceivedApplicationDate : Ymd
+  /-- 人民法院作出批准重整计划裁定之日（三十日裁定批准期间终点）。 -/
   courtApprovalRulingDate : Ymd
   schedule : DaySchedule
   courtFindsLawCompliant : FactStatus
   courtTerminatedAndAnnounced : FactStatus
 
-/-- 第86条四轨输出：重整计划通过、10日内按期申请批准、30日内裁定批准、批准终止及公告全流程合规。 -/
+/-- 第86条四轨输出：重整计划通过、10日内按期提出申请、自收件起30日内裁定批准、批准终止及公告全流程合规。 -/
 @[legal_model] structure Art86Result where
   planAdopted : FactStatus
   applicationWithinTenDays : FactStatus
@@ -847,18 +852,18 @@ theorem art85_equity_holder_class_iff (f : Art85Facts) :
   approvalProcedureComplete : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第86条：各表决组均通过即通过；通过起十日内申请法院批准；法院审查合规的，自收到申请起三十日内裁定批准、终止重整程序并公告。 -/
+/-- 第86条：各表决组均通过即通过；通过起十日内提出申请；法院审查合规的，自收到申请起三十日内裁定批准、终止重整程序并公告。 -/
 @[legal_model] def art86Model : LegalModel (Art86Facts → Art86Result) :=
   LegalModel.literal
     (⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary 86, "2"⟩,
       "自重整计划通过之日起十日内，债务人或者管理人应当向人民法院提出批准重整计划的申请。人民法院经审查认为符合本法规定的，应当自收到申请之日起三十日内裁定批准，终止重整程序，并予以公告。"⟩)
-    "全部表决组均通过重整计划草案时计划通过；债务人或管理人须自通过起精确十日内申请批准；法院审查合法须自收到申请起精确三十日内裁定批准、终止重整并公告。"
-    "十日与三十日分别委托 `TimePeriod.computePeriodEnd` 精确计算。"
+    "全部表决组均通过重整计划草案时计划通过；债务人或管理人须自通过起精确十日内提出申请（`planPassedDate → approvalApplicationSubmittedDate`）；法院审查合法须自收到申请起精确三十日内裁定批准、终止重整并公告（`courtReceivedApplicationDate → courtApprovalRulingDate`）。"
+    "十日申请期以提出日检验、三十日裁定期以法院收件日起算，两项期间分别委托 `TimePeriod.computePeriodEnd` 独立计算，互不混用。"
     (fun f =>
       let appTimely :=
-        withinPeriodExcludeStart f.planPassedDate f.approvalApplicationDate (.days 10) f.schedule
+        withinPeriodExcludeStart f.planPassedDate f.approvalApplicationSubmittedDate (.days 10) f.schedule
       let ruleTimely :=
-        withinPeriodExcludeStart f.approvalApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule
+        withinPeriodExcludeStart f.courtReceivedApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule
       { planAdopted := f.allVotingClassesPassed
         applicationWithinTenDays := appTimely
         courtRulingWithinThirtyDays := ruleTimely
@@ -873,54 +878,81 @@ theorem art85_equity_holder_class_iff (f : Art85Facts) :
       .related (⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary 86, "1"⟩, "各表决组均通过重整计划草案时，重整计划即为通过。"⟩)
         "第86条第1款各表决组均通过即通过"
     ])
-    (externalFacts := ["各表决组是否均通过、通过日、申请批准日、裁定批准日、合法性审查及终止公告情况。"])
+    (externalFacts := ["各表决组是否均通过、通过日、提出申请日、法院收到申请日、裁定批准日、合法性审查及终止公告情况。"])
 
-/-- 第86条全称四轨成立与否定充要定理。 -/
+/-- 第86条全称四轨成立与否定充要定理（独立刻画十日提出期、自法院收件日起三十日裁定期及其对全流程合规的影响）。 -/
 theorem art86_plan_adoption_and_approval_iff (f : Art86Facts) :
     (art86Model.expected f).planAdopted = f.allVotingClassesPassed ∧
     (art86Model.expected f).applicationWithinTenDays =
-      withinPeriodExcludeStart f.planPassedDate f.approvalApplicationDate (.days 10) f.schedule ∧
+      withinPeriodExcludeStart f.planPassedDate f.approvalApplicationSubmittedDate (.days 10) f.schedule ∧
     (art86Model.expected f).courtRulingWithinThirtyDays =
-      withinPeriodExcludeStart f.approvalApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule ∧
+      withinPeriodExcludeStart f.courtReceivedApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule ∧
     ((art86Model.expected f).approvalProcedureComplete = .established ↔
       f.allVotingClassesPassed = .established ∧
-      (art86Model.expected f).applicationWithinTenDays = .established ∧
+      withinPeriodExcludeStart f.planPassedDate f.approvalApplicationSubmittedDate (.days 10) f.schedule = .established ∧
       f.courtFindsLawCompliant = .established ∧
-      (art86Model.expected f).courtRulingWithinThirtyDays = .established ∧
+      withinPeriodExcludeStart f.courtReceivedApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule = .established ∧
       f.courtTerminatedAndAnnounced = .established) ∧
     ((art86Model.expected f).approvalProcedureComplete = .negated ↔
       f.allVotingClassesPassed = .negated ∨
-      (art86Model.expected f).applicationWithinTenDays = .negated ∨
+      withinPeriodExcludeStart f.planPassedDate f.approvalApplicationSubmittedDate (.days 10) f.schedule = .negated ∨
       f.courtFindsLawCompliant = .negated ∨
-      (art86Model.expected f).courtRulingWithinThirtyDays = .negated ∨
+      withinPeriodExcludeStart f.courtReceivedApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule = .negated ∨
       f.courtTerminatedAndAnnounced = .negated) := by
   simp only [art86Model, LegalModel.literal, FactStatus.all, FactStatus.and_eq_established_iff,
     factAnd_eq_negated_iff, factEst_eq_neg, and_true, or_false, and_self]
 
-/-- 第86条十日申请与三十日批准精确边界见证。 -/
+/-- 第86条十日提出申请与自法院收件日起三十日批准精确边界见证（涵盖同日收件与次日收件对照）。 -/
 theorem art86_ten_and_thirty_day_boundaries :
-    let base : Art86Facts :=
+    let sameDayReceipt : Art86Facts :=
       { allVotingClassesPassed := .established
         planPassedDate := ⟨2024, 6, 1⟩
-        approvalApplicationDate := ⟨2024, 6, 11⟩
+        approvalApplicationSubmittedDate := ⟨2024, 6, 11⟩
+        courtReceivedApplicationDate := ⟨2024, 6, 11⟩
         courtApprovalRulingDate := ⟨2024, 7, 11⟩
         schedule := calendarOnlySchedule
         courtFindsLawCompliant := .established
         courtTerminatedAndAnnounced := .established }
-    (art86Model.expected base).approvalProcedureComplete = .established ∧
-    (art86Model.expected { base with approvalApplicationDate := ⟨2024, 6, 12⟩ }).applicationWithinTenDays = .negated ∧
-    (art86Model.expected { base with courtApprovalRulingDate := ⟨2024, 7, 12⟩ }).courtRulingWithinThirtyDays = .negated := by
+    let nextDayReceipt : Art86Facts :=
+      { sameDayReceipt with
+        courtReceivedApplicationDate := ⟨2024, 6, 12⟩
+        courtApprovalRulingDate := ⟨2024, 7, 12⟩ }
+    -- 同日收件：6月1日通过、6月11日提出且当日收件、7月11日裁定均合期；各自延后一日即逾期
+    (art86Model.expected sameDayReceipt).applicationWithinTenDays = .established ∧
+    (art86Model.expected sameDayReceipt).courtRulingWithinThirtyDays = .established ∧
+    (art86Model.expected sameDayReceipt).approvalProcedureComplete = .established ∧
+    (art86Model.expected { sameDayReceipt with approvalApplicationSubmittedDate := ⟨2024, 6, 12⟩ }).applicationWithinTenDays = .negated ∧
+    (art86Model.expected { sameDayReceipt with approvalApplicationSubmittedDate := ⟨2024, 6, 12⟩ }).approvalProcedureComplete = .negated ∧
+    (art86Model.expected { sameDayReceipt with courtApprovalRulingDate := ⟨2024, 7, 12⟩ }).courtRulingWithinThirtyDays = .negated ∧
+    (art86Model.expected { sameDayReceipt with courtApprovalRulingDate := ⟨2024, 7, 12⟩ }).approvalProcedureComplete = .negated ∧
+    -- 异日收件：6月11日提出、6月12日法院收件、7月12日裁定两项期间均合期且全流程成立；7月13日裁定始逾期
+    (art86Model.expected nextDayReceipt).applicationWithinTenDays = .established ∧
+    (art86Model.expected nextDayReceipt).courtRulingWithinThirtyDays = .established ∧
+    (art86Model.expected nextDayReceipt).approvalProcedureComplete = .established ∧
+    (art86Model.expected { nextDayReceipt with courtApprovalRulingDate := ⟨2024, 7, 13⟩ }).courtRulingWithinThirtyDays = .negated ∧
+    (art86Model.expected { nextDayReceipt with courtApprovalRulingDate := ⟨2024, 7, 13⟩ }).approvalProcedureComplete = .negated ∧
+    -- 6月12日始提出申请且当日收件、7月12日裁定：裁定期虽合期，但申请已逾十日、整体流程不合规
+    (art86Model.expected { nextDayReceipt with approvalApplicationSubmittedDate := ⟨2024, 6, 12⟩ }).applicationWithinTenDays = .negated ∧
+    (art86Model.expected { nextDayReceipt with approvalApplicationSubmittedDate := ⟨2024, 6, 12⟩ }).courtRulingWithinThirtyDays = .established ∧
+    (art86Model.expected { nextDayReceipt with approvalApplicationSubmittedDate := ⟨2024, 6, 12⟩ }).approvalProcedureComplete = .negated := by
   decide
 
-/-- 第87条协商再表决及六项强制批准（Cram-down）事实输入（含普通债权清偿率精确交叉相乘）。 -/
+/-- 第87条协商再表决及六项强制批准（Cram-down）事实输入（第2项按职工债权组与税款债权组逐组独立表决/全额清偿；
+第3款三十日期限自人民法院收到强制批准申请之日起算）。 -/
 @[legal_model] structure Art87Facts where
   someClassFailedInitialVote : FactStatus
   negotiationDoesNotHarmOtherClasses : FactStatus
   dissentingClassRefusedOrFailedRevote : FactStatus
   securedClassPassed : FactStatus
   securedFullPayFairDelayNoSubstantialImpairment : FactStatus
-  employeeAndTaxClassesPassed : FactStatus
-  employeeAndTaxFullPayment : FactStatus
+  /-- 第82条第1款第2项职工债权表决组是否已通过重整计划草案。 -/
+  employeeClassPassed : FactStatus
+  /-- 第82条第1款第2项职工债权依重整计划草案是否将获得全额清偿。 -/
+  employeeClaimsFullPayment : FactStatus
+  /-- 第82条第1款第3项税款债权表决组是否已通过重整计划草案。 -/
+  taxClassPassed : FactStatus
+  /-- 第82条第1款第3项税款债权依重整计划草案是否将获得全额清偿。 -/
+  taxClaimsFullPayment : FactStatus
   ordinaryClassPassed : FactStatus
   ordinaryPlanPayoutFen : Nat
   ordinaryLiquidationPayoutFen : Nat
@@ -928,27 +960,31 @@ theorem art86_ten_and_thirty_day_boundaries :
   equityAdjustmentFairAndJust : FactStatus
   fairWithinSameClassAndRespectsArt113 : FactStatus
   businessPlanFeasible : FactStatus
-  cramDownApplicationDate : Ymd
+  /-- 人民法院收到债务人或者管理人依据第87条第2款提出强制批准申请之日（第87条第3款三十日裁定期间起算日）。 -/
+  courtReceivedCramDownApplicationDate : Ymd
+  /-- 人民法院作出强制批准裁定之日（第87条第3款三十日裁定期间终点）。 -/
   courtApprovalRulingDate : Ymd
   schedule : DaySchedule
 
-/-- 第87条三轨输出：协商合法、满足六项强制批准法定条件、30日内强制批准程序合规。 -/
+/-- 第87条三轨输出：协商合法、满足六项强制批准法定条件、自法院收件起30日内强制批准程序合规。 -/
 @[legal_model] structure Art87Result where
   negotiationLawful : FactStatus
   cramDownEligible : FactStatus
   cramDownRulingTimely : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第87条：未通过组协商再表决不损他组利益；拒再表决或再表决仍未通过且满足六项条件的，可申请法院30日内裁定强制批准。 -/
+/-- 第87条：未通过组协商再表决不损他组利益；拒再表决或再表决仍未通过且满足六项条件的，可申请法院自收到申请起30日内裁定强制批准。 -/
 @[legal_model] def art87Model : LegalModel (Art87Facts → Art87Result) :=
   LegalModel.literal
     (⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary 87, "2"⟩,
       "未通过重整计划草案的表决组拒绝再次表决或者再次表决仍未通过重整计划草案，但重整计划草案符合下列条件的，债务人或者管理人可以申请人民法院批准重整计划草案：\n\n（一）按照重整计划草案，本法第八十二条第一款第一项所列债权就该特定财产将获得全额清偿，其因延期清偿所受的损失将得到公平补偿，并且其担保权未受到实质性损害，或者该表决组已经通过重整计划草案；\n\n（二）按照重整计划草案，本法第八十二条第一款第二项、第三项所列债权将获得全额清偿，或者相应表决组已经通过重整计划草案；\n\n（三）按照重整计划草案，普通债权所获得的清偿比例，不低于其在重整计划草案被提请批准时依照破产清算程序所能获得的清偿比例，或者该表决组已经通过重整计划草案；\n\n（四）重整计划草案对出资人权益的调整公平、公正，或者出资人组已经通过重整计划草案；\n\n（五）重整计划草案公平对待同一表决组的成员，并且所规定的债权清偿顺序不违反本法第一百一十三条的规定；\n\n（六）债务人的经营方案具有可行性。"⟩)
-    "部分表决组未通过草案时可协商再表决一次（不得损害其他表决组利益）；若拒绝再表决或再表决仍未通过，须同时满足全部六项强制批准实体要件（含普通债权计划清偿额不低于同基数清算清偿额的精确整数分比较），法院审查符合的应自收到申请起精确三十日内裁定批准。"
-    "六项条件严格合取，缺一不可；第1至4项均内置“该表决组已通过”替代分支。"
+    "部分表决组未通过草案时可协商再表决一次（不得损害其他表决组利益）；若拒绝再表决或再表决仍未通过，须同时满足全部六项强制批准实体要件（其中第2项依“相应表决组”对职工债权组与税款债权组分别判断“已通过或全额清偿”再合取，第3项为普通债权计划清偿额不低于同基数清算清偿额的精确整数分比较），法院审查符合的应自收到申请起精确三十日内裁定批准。"
+    "六项条件严格合取，缺一不可；第2项按第82条第1款第2项（职工债权）与第3项（税款债权）逐组独立判断，允许两组分别满足“已通过”或“全额清偿”而互不捆绑；第3款三十日裁定期以法院收到强制批准申请之日（`courtReceivedCramDownApplicationDate`）起算。"
     (fun f =>
       let cond1 := f.securedClassPassed.or f.securedFullPayFairDelayNoSubstantialImpairment
-      let cond2 := f.employeeAndTaxClassesPassed.or f.employeeAndTaxFullPayment
+      let cond2Employee := f.employeeClassPassed.or f.employeeClaimsFullPayment
+      let cond2Tax := f.taxClassPassed.or f.taxClaimsFullPayment
+      let cond2 := cond2Employee.and cond2Tax
       let ordBestInterest :=
         FactStatus.ofBool (decide (f.ordinaryLiquidationPayoutFen ≤ f.ordinaryPlanPayoutFen))
       let cond3 := f.ordinaryClassPassed.or ordBestInterest
@@ -960,7 +996,7 @@ theorem art86_ten_and_thirty_day_boundaries :
         f.fairWithinSameClassAndRespectsArt113,
         f.businessPlanFeasible
       ]
-      let timely := withinPeriodExcludeStart f.cramDownApplicationDate
+      let timely := withinPeriodExcludeStart f.courtReceivedCramDownApplicationDate
         f.courtApprovalRulingDate (.days 30) f.schedule
       { negotiationLawful := f.someClassFailedInitialVote.and f.negotiationDoesNotHarmOtherClasses
         cramDownEligible := eligible
@@ -971,11 +1007,11 @@ theorem art86_ten_and_thirty_day_boundaries :
         "第87条第1款协商再表决与不损他组底线",
       .related (⟨⟨.registered "cn_03_020", "2007-06-01", .ordinary 87, "3"⟩,
         "人民法院经审查认为重整计划草案符合前款规定的，应当自收到申请之日起三十日内裁定批准，终止重整程序，并予以公告。"⟩)
-        "第87条第3款三十日内裁定强制批准并公告"
+        "第87条第3款自法院收到申请起三十日内裁定强制批准并公告"
     ])
-    (externalFacts := ["未通过组与再表决结果、协商无损他组、六项强制批准要件、普通债权计划/清算受偿额（分）及申请与裁定日。"])
+    (externalFacts := ["未通过组与再表决结果、协商无损他组、六项强制批准要件（含职工债权组与税款债权组各自表决与全额清偿事实）、普通债权计划/清算受偿额（分）及法院收到强制批准申请日与裁定日。"])
 
-/-- 第87条全称三轨及六项强制批准精确充要定理。 -/
+/-- 第87条全称三轨及六项强制批准精确充要定理（第2项逐组独立刻画职工债权组与税款债权组）。 -/
 theorem art87_cram_down_approval_iff (f : Art87Facts) :
     ((art87Model.expected f).negotiationLawful = .established ↔
       f.someClassFailedInitialVote = .established ∧
@@ -988,8 +1024,8 @@ theorem art87_cram_down_approval_iff (f : Art87Facts) :
       f.dissentingClassRefusedOrFailedRevote = .established ∧
       (f.securedClassPassed = .established ∨
         f.securedFullPayFairDelayNoSubstantialImpairment = .established) ∧
-      (f.employeeAndTaxClassesPassed = .established ∨
-        f.employeeAndTaxFullPayment = .established) ∧
+      (f.employeeClassPassed = .established ∨ f.employeeClaimsFullPayment = .established) ∧
+      (f.taxClassPassed = .established ∨ f.taxClaimsFullPayment = .established) ∧
       (f.ordinaryClassPassed = .established ∨
         f.ordinaryLiquidationPayoutFen ≤ f.ordinaryPlanPayoutFen) ∧
       (f.equityClassPassed = .established ∨ f.equityAdjustmentFairAndJust = .established) ∧
@@ -1000,8 +1036,8 @@ theorem art87_cram_down_approval_iff (f : Art87Facts) :
       f.dissentingClassRefusedOrFailedRevote = .negated ∨
       (f.securedClassPassed = .negated ∧
         f.securedFullPayFairDelayNoSubstantialImpairment = .negated) ∨
-      (f.employeeAndTaxClassesPassed = .negated ∧
-        f.employeeAndTaxFullPayment = .negated) ∨
+      (f.employeeClassPassed = .negated ∧ f.employeeClaimsFullPayment = .negated) ∨
+      (f.taxClassPassed = .negated ∧ f.taxClaimsFullPayment = .negated) ∨
       (f.ordinaryClassPassed = .negated ∧
         f.ordinaryPlanPayoutFen < f.ordinaryLiquidationPayoutFen) ∨
       (f.equityClassPassed = .negated ∧ f.equityAdjustmentFairAndJust = .negated) ∨
@@ -1009,10 +1045,10 @@ theorem art87_cram_down_approval_iff (f : Art87Facts) :
       f.businessPlanFeasible = .negated) ∧
     ((art87Model.expected f).cramDownRulingTimely = .established ↔
       (art87Model.expected f).cramDownEligible = .established ∧
-      withinPeriodExcludeStart f.cramDownApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule = .established) ∧
+      withinPeriodExcludeStart f.courtReceivedCramDownApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule = .established) ∧
     ((art87Model.expected f).cramDownRulingTimely = .negated ↔
       (art87Model.expected f).cramDownEligible = .negated ∨
-      withinPeriodExcludeStart f.cramDownApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule = .negated) := by
+      withinPeriodExcludeStart f.courtReceivedCramDownApplicationDate f.courtApprovalRulingDate (.days 30) f.schedule = .negated) := by
   have h1 :
       FactStatus.ofBool (decide (f.ordinaryLiquidationPayoutFen ≤ f.ordinaryPlanPayoutFen)) = .established ↔
         f.ordinaryLiquidationPayoutFen ≤ f.ordinaryPlanPayoutFen := by
@@ -1024,9 +1060,9 @@ theorem art87_cram_down_approval_iff (f : Art87Facts) :
       simp [FactStatus.ofBool, h] <;> omega
   simp only [art87Model, LegalModel.literal, FactStatus.all, FactStatus.and_eq_established_iff,
     factAnd_eq_negated_iff, factOr_eq_established_iff, factOr_eq_negated_iff,
-    factEst_eq_neg, and_true, or_false, h1, h2, and_self]
+    factEst_eq_neg, and_true, or_false, h1, h2, and_assoc, or_assoc, and_self]
 
-/-- 第87条普通债权最佳利益一分钱边界与30日强制批准见证。 -/
+/-- 第87条普通债权最佳利益一分钱边界、职工/税款逐组独立判断与自法院收件起30日强制批准见证。 -/
 theorem art87_best_interest_one_fen_and_thirty_day_boundaries :
     let base : Art87Facts :=
       { someClassFailedInitialVote := .established
@@ -1034,8 +1070,10 @@ theorem art87_best_interest_one_fen_and_thirty_day_boundaries :
         dissentingClassRefusedOrFailedRevote := .established
         securedClassPassed := .established
         securedFullPayFairDelayNoSubstantialImpairment := .negated
-        employeeAndTaxClassesPassed := .established
-        employeeAndTaxFullPayment := .negated
+        employeeClassPassed := .negated
+        employeeClaimsFullPayment := .established
+        taxClassPassed := .established
+        taxClaimsFullPayment := .established
         ordinaryClassPassed := .negated
         ordinaryPlanPayoutFen := 3500000
         ordinaryLiquidationPayoutFen := 3500000
@@ -1043,10 +1081,25 @@ theorem art87_best_interest_one_fen_and_thirty_day_boundaries :
         equityAdjustmentFairAndJust := .negated
         fairWithinSameClassAndRespectsArt113 := .established
         businessPlanFeasible := .established
-        cramDownApplicationDate := ⟨2024, 7, 1⟩
+        courtReceivedCramDownApplicationDate := ⟨2024, 7, 1⟩
         courtApprovalRulingDate := ⟨2024, 7, 31⟩
         schedule := calendarOnlySchedule }
+    -- 基准：职工组未通过但全额清偿、税款组已通过且全额清偿、普通债权恰等于清算受偿额、收件起第30日裁定
+    (art87Model.expected base).cramDownEligible = .established ∧
     (art87Model.expected base).cramDownRulingTimely = .established ∧
+    -- 第2项异轨满足：职工组未通过但全额，税款组已通过但未全额 → 逐组均满足，允许申请强制批准
+    (art87Model.expected { base with taxClaimsFullPayment := .negated }).cramDownEligible = .established ∧
+    -- 第2项对称异轨：职工组已通过但未全额，税款组未通过但全额 → 逐组均满足，允许申请强制批准
+    (art87Model.expected { base with
+      employeeClassPassed := .established, employeeClaimsFullPayment := .negated,
+      taxClassPassed := .negated, taxClaimsFullPayment := .established }).cramDownEligible = .established ∧
+    -- 第2项某组两项均否：税款组既未通过又未全额 → 拒绝强制批准
+    (art87Model.expected { base with taxClassPassed := .negated, taxClaimsFullPayment := .negated }).cramDownEligible = .negated ∧
+    -- 第2项某组已通过而清偿未知：税款组已通过、是否全额为未知 → 强克林析取仍为成立（不误判为未决）
+    (art87Model.expected { base with taxClaimsFullPayment := .undetermined }).cramDownEligible = .established ∧
+    -- 第2项某组未通过且清偿未知：税款组未通过、是否全额为未知 → 失败关闭保持未决
+    (art87Model.expected { base with taxClassPassed := .negated, taxClaimsFullPayment := .undetermined }).cramDownEligible = .undetermined ∧
+    -- 第3项一分钱最佳利益边界与第3款30日收件起算边界
     (art87Model.expected { base with ordinaryPlanPayoutFen := 3499999 }).cramDownEligible = .negated ∧
     (art87Model.expected { base with courtApprovalRulingDate := ⟨2024, 8, 1⟩ }).cramDownRulingTimely = .negated := by
   decide
@@ -1081,7 +1134,7 @@ theorem art88_failed_plan_termination_iff (f : Art88Facts) :
     factAnd_eq_negated_iff, factOr_eq_established_iff, factOr_eq_negated_iff,
     factNot_eq_established_iff, factNot_eq_negated_iff, and_self]
 
-/-! ## 第三节 重整计划的执行（第89—92、94条；跳过开放PR第93条） -/
+/-! ## 第三节 重整计划的执行（第89—92、94条；跳过主分支已覆盖的第93条） -/
 
 /-- 第89条重整计划由债务人执行及管理人移交事实输入。 -/
 @[legal_model] structure Art89Facts where
