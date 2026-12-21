@@ -25,7 +25,7 @@ namespace CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PersonalInsurance
 open CnLaw CnLaw.Organization CnLaw.TimePeriod CnLaw.LegalModel CnLaw.Interpretation
 open CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint
 
-/-- 第32条：投保人申报被保险人年龄不真实（超年龄限制解除 + 少缴/多缴保费处理）。 -/
+/-- 第32条：投保人申报被保险人年龄不真实（超年龄限制解除 + 因年龄误告致使少缴/多缴保费处理）。 -/
 @[legal_model] structure Art32Facts where
   declaredAgeUntrue : FactStatus
   trueAgeOutsideContractLimit : FactStatus
@@ -35,6 +35,8 @@ open CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint
   rescissionDate : Ymd
   paidPremiumFen : Option Nat
   duePremiumFen : Option Nat
+  /-- 实付保费与应付保费之差额是否确系因投保人申报被保险人年龄不真实所“致使”（第32条第2、3款因果要件）。 -/
+  premiumDiffCausedByAgeMisstatement : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] structure Art32Outcome where
@@ -47,16 +49,20 @@ open CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint
   LegalModel.literal
     (.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 32) "1"
       "投保人申报的被保险人年龄不真实，并且其真实年龄不符合合同约定的年龄限制的，保险人可以解除合同，并按照合同约定退还保险单的现金价值。保险人行使合同解除权，适用本法第十六条第三款、第六款的规定。")
-    "年龄误告且真实年龄不符约定年龄限制的，保险人在未超过知道起30日、未超过成立起2年且订立时不知情时可解除并退现金价值；少缴保费可要求补交或按实付/应付比例给付；多缴保费须退还多收部分。"
-    "比例给付的具体金额算式在实付与应付保费均核定且应付为正时按精确有理数比例执行。"
+    "年龄误告且真实年龄不符约定年龄限制的，保险人在未超过知道起30日、未超过成立起2年且订立时不知情时可解除并退现金价值；仅在年龄误告“致使”少缴保费时可要求补交或按实付/应付比例给付；仅在年龄误告“致使”多缴保费时须依本条退还多收部分。"
+    "比例给付的具体金额算式在实付与应付保费均核定且应付为正时按精确有理数比例执行。若真实年龄与误报年龄适用同一费率、差额系因转账笔误等其他原因产生而非年龄误告所致，则不触发第32条第2、3款调整（另依其他民商事规则处理，不在此处判断）；差额已知但原因待查时，对应少缴或多缴分支保持 `.undetermined`。"
     (fun f =>
       let thirtyExpired := afterDaysStatus f.insurerKnowledgeDate f.rescissionDate 30
       let twoYearPassed := afterYearsStatus f.contractFormationDate f.rescissionDate 2
       let canRescind :=
         fsAnd5 f.declaredAgeUntrue f.trueAgeOutsideContractLimit
           f.insurerKnewAtFormation.not thirtyExpired.not twoYearPassed.not
-      let underpaid := f.declaredAgeUntrue.and (optNatGtStatus f.duePremiumFen f.paidPremiumFen)
-      let overpaid := f.declaredAgeUntrue.and (optNatGtStatus f.paidPremiumFen f.duePremiumFen)
+      let underpaid :=
+        fsAnd3 f.declaredAgeUntrue f.premiumDiffCausedByAgeMisstatement
+          (optNatGtStatus f.duePremiumFen f.paidPremiumFen)
+      let overpaid :=
+        fsAnd3 f.declaredAgeUntrue f.premiumDiffCausedByAgeMisstatement
+          (optNatGtStatus f.paidPremiumFen f.duePremiumFen)
       ⟨canRescind, underpaid, overpaid⟩)
     (supporting := [
       .related (.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 32) "2"
@@ -66,7 +72,7 @@ open CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint
         "投保人申报的被保险人年龄不真实，致使投保人支付的保险费多于应付保险费的，保险人应当将多收的保险费退还投保人。")
         "第32条第3款多缴保费退还"
     ])
-    (externalFacts := ["年龄是否误告、真实年龄是否超限、订立时是否知情、成立/知情/解除日及实付/应付保费（分）"])
+    (externalFacts := ["年龄是否误告、真实年龄是否超限、订立时是否知情、成立/知情/解除日、实付/应付保费（分）及保费差额是否系因年龄误告所致"])
 
 theorem art32_age_misstatement_full_spec (f : Art32Facts) :
     ((art32AgeMisstatement.expected f).insurerCanRescindAndRefundCashValue = .established ↔
@@ -89,20 +95,103 @@ theorem art32_age_misstatement_full_spec (f : Art32Facts) :
         endDate.toOrdinal < f.rescissionDate.toOrdinal)) ∧
     ((art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .established ↔
       f.declaredAgeUntrue = .established ∧
+      f.premiumDiffCausedByAgeMisstatement = .established ∧
       ∃ d p, f.duePremiumFen = some d ∧ f.paidPremiumFen = some p ∧ p < d) ∧
     ((art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .negated ↔
       f.declaredAgeUntrue = .negated ∨
+      f.premiumDiffCausedByAgeMisstatement = .negated ∨
       ∃ d p, f.duePremiumFen = some d ∧ f.paidPremiumFen = some p ∧ d ≤ p) ∧
     ((art32AgeMisstatement.expected f).overpaidRefundRequired = .established ↔
       f.declaredAgeUntrue = .established ∧
+      f.premiumDiffCausedByAgeMisstatement = .established ∧
       ∃ p d, f.paidPremiumFen = some p ∧ f.duePremiumFen = some d ∧ d < p) ∧
     ((art32AgeMisstatement.expected f).overpaidRefundRequired = .negated ↔
       f.declaredAgeUntrue = .negated ∨
+      f.premiumDiffCausedByAgeMisstatement = .negated ∨
       ∃ p d, f.paidPremiumFen = some p ∧ f.duePremiumFen = some d ∧ p ≤ d) := by
-  simp [art32AgeMisstatement, LegalModel.literal, fsAnd5_est, fsAnd5_neg,
-    fs_and_eq_established_iff, fs_and_eq_negated_iff, fs_not_eq_established_iff,
-    fs_not_eq_negated_iff, afterDaysStatus_est, afterDaysStatus_neg,
+  simp [art32AgeMisstatement, LegalModel.literal, fsAnd5_est, fsAnd5_neg, fsAnd3_est, fsAnd3_neg,
+    fs_not_eq_established_iff, fs_not_eq_negated_iff, afterDaysStatus_est, afterDaysStatus_neg,
     afterYearsStatus_est, afterYearsStatus_neg, optNatGtStatus_est, optNatGtStatus_neg]
+
+/-- 第32条第2、3款全称因果边界与 100/90/110 元回归对照定理：
+对任意实付与应付保费金额证明：（1）年龄误告且因果成立时，少缴触发补交/比例给付、多缴触发退费、相等均不触发；
+（2）明确无因果时（如两年龄同费率而因转账差错多付或少付），不论金额高低两项均不触发；
+（3）差额已知但因果待查时，对应差额分支保持 `.undetermined`、相反分支保持 `.negated`；
+并附应付 100 元对照实付 90/100/110 元的具体机验见证。 -/
+theorem art32_causation_universal_boundaries (f : Art32Facts) (p d : Nat) :
+    (f.declaredAgeUntrue = .established →
+      f.premiumDiffCausedByAgeMisstatement = .established →
+      f.paidPremiumFen = some p → f.duePremiumFen = some d →
+      (p < d →
+        (art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .established ∧
+        (art32AgeMisstatement.expected f).overpaidRefundRequired = .negated) ∧
+      (d < p →
+        (art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .negated ∧
+        (art32AgeMisstatement.expected f).overpaidRefundRequired = .established) ∧
+      (p = d →
+        (art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .negated ∧
+        (art32AgeMisstatement.expected f).overpaidRefundRequired = .negated)) ∧
+    (f.premiumDiffCausedByAgeMisstatement = .negated →
+      (art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .negated ∧
+      (art32AgeMisstatement.expected f).overpaidRefundRequired = .negated) ∧
+    (f.declaredAgeUntrue = .established →
+      f.premiumDiffCausedByAgeMisstatement = .undetermined →
+      f.paidPremiumFen = some p → f.duePremiumFen = some d →
+      (p < d →
+        (art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .undetermined ∧
+        (art32AgeMisstatement.expected f).overpaidRefundRequired = .negated) ∧
+      (d < p →
+        (art32AgeMisstatement.expected f).underpaidCorrectionOrProRataApplies = .negated ∧
+        (art32AgeMisstatement.expected f).overpaidRefundRequired = .undetermined)) ∧
+    (let base : Art32Facts :=
+      { declaredAgeUntrue := .established
+        trueAgeOutsideContractLimit := .negated
+        insurerKnewAtFormation := .negated
+        contractFormationDate := ⟨2024, 1, 1⟩
+        insurerKnowledgeDate := ⟨2024, 6, 1⟩
+        rescissionDate := ⟨2024, 6, 10⟩
+        paidPremiumFen := some 10000
+        duePremiumFen := some 10000
+        premiumDiffCausedByAgeMisstatement := .negated }
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 9000 }).underpaidCorrectionOrProRataApplies = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 9000 }).overpaidRefundRequired = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 11000 }).underpaidCorrectionOrProRataApplies = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 11000 }).overpaidRefundRequired = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 9000, premiumDiffCausedByAgeMisstatement := .established }).underpaidCorrectionOrProRataApplies = .established ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 11000, premiumDiffCausedByAgeMisstatement := .established }).overpaidRefundRequired = .established ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 10000, premiumDiffCausedByAgeMisstatement := .established }).underpaidCorrectionOrProRataApplies = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 10000, premiumDiffCausedByAgeMisstatement := .established }).overpaidRefundRequired = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 9000, premiumDiffCausedByAgeMisstatement := .undetermined }).underpaidCorrectionOrProRataApplies = .undetermined ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 9000, premiumDiffCausedByAgeMisstatement := .undetermined }).overpaidRefundRequired = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 11000, premiumDiffCausedByAgeMisstatement := .undetermined }).underpaidCorrectionOrProRataApplies = .negated ∧
+     (art32AgeMisstatement.expected { base with paidPremiumFen := some 11000, premiumDiffCausedByAgeMisstatement := .undetermined }).overpaidRefundRequired = .undetermined) := by
+  refine ⟨?_, ?_, ?_, by decide⟩
+  · intro hage hcause hp hd
+    refine ⟨?_, ?_, ?_⟩
+    · intro hlt
+      have hnot : ¬ d < p := by omega
+      simp [art32AgeMisstatement, LegalModel.literal, hage, hcause, hp, hd,
+        fsAnd3, optNatGtStatus, FactStatus.ofBool, hlt, hnot, FactStatus.and]
+    · intro hlt
+      have hnot : ¬ p < d := by omega
+      simp [art32AgeMisstatement, LegalModel.literal, hage, hcause, hp, hd,
+        fsAnd3, optNatGtStatus, FactStatus.ofBool, hlt, hnot, FactStatus.and]
+    · intro heq
+      subst heq
+      simp [art32AgeMisstatement, LegalModel.literal, hage, hcause, hp, hd,
+        fsAnd3, optNatGtStatus, FactStatus.ofBool, FactStatus.and]
+  · intro hneg
+    simp [art32AgeMisstatement, LegalModel.literal, hneg, fsAnd3_neg]
+  · intro hage hund hp hd
+    refine ⟨?_, ?_⟩
+    · intro hlt
+      have hnot : ¬ d < p := by omega
+      simp [art32AgeMisstatement, LegalModel.literal, hage, hund, hp, hd,
+        fsAnd3, optNatGtStatus, FactStatus.ofBool, hlt, hnot, FactStatus.and]
+    · intro hlt
+      have hnot : ¬ p < d := by omega
+      simp [art32AgeMisstatement, LegalModel.literal, hage, hund, hp, hd,
+        fsAnd3, optNatGtStatus, FactStatus.ofBool, hlt, hnot, FactStatus.and]
 
 /-- 第33条：无民事行为能力人死亡险禁令与父母为未成年子女投保限额但书。 -/
 @[legal_model] structure Art33Facts where

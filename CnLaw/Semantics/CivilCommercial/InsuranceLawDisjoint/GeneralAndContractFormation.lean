@@ -686,6 +686,8 @@ theorem art15_asymmetric_rescission_full_spec (f : Art15Facts) :
   thirtyDayBarExpired : FactStatus
   twoYearIncontestableReached : FactStatus
   insurerCanRescindLiteral : FactStatus
+  accidentPreRescission : FactStatus
+  faultExemptionConditionMet : FactStatus
   insurerExemptPreRescissionAccident : FactStatus
   mustRefundPremiumOnPreRescissionExemption : FactStatus
   deriving DecidableEq, Repr
@@ -694,8 +696,8 @@ theorem art15_asymmetric_rescission_full_spec (f : Art15Facts) :
   LegalModel.literal
     (.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 16) "3"
       "前款规定的合同解除权，自保险人知道有解除事由之日起，超过三十日不行使而消灭。自合同成立之日起超过二年的，保险人不得解除合同；发生保险事故的，保险人应当承担赔偿或者给付保险金的责任。")
-    "第16条确立询问告知原则、30日除斥期、精确公历2年不可抗辩期、订立时已知阻却解除，以及故意（免责且不退费）与重大过失（须对事故发生有严重影响始免责且须退费）的不对称后果。"
-    "对“合同成立后二年内出险、但保险人在二年届满后主张解除”的解释分歧，另由双候选未核验模型并列呈现。"
+    "第16条确立询问告知原则、30日除斥期、精确公历2年不可抗辩期、订立时已知阻却解除，并严格区分过错要件与最终免责/退费：须先满足法定解除权（且无30日/2年除斥与订立已知阻却）并属于合同成立后、解除前发生的保险事故，始依故意（免责且不退费）或重大过失且对事故发生有严重影响（免责并退费）触发第4、5款后果。"
+    "对“合同成立后二年内出险、但保险人在二年届满后主张解除”的解释分歧，另由双候选未核验模型并列呈现；若保险事故发生于成立满二年之后，两项候选均不允许解除，主模型亦不触发免责与随附退费。日粒度下以 `contractFormationDate ≤ accidentDate ≤ rescissionExerciseDate` 刻画“合同解除前发生的保险事故”。"
     (fun f =>
       let qualifiedFault : FactStatus :=
         match f.fault with
@@ -707,19 +709,24 @@ theorem art15_asymmetric_rescission_full_spec (f : Art15Facts) :
       let canRescind :=
         fsAnd6 f.insurerInquired qualifiedFault f.materialToUnderwritingOrRate
           f.insurerKnewAtFormation.not thirtyExpired.not twoYearPassed.not
-      let exemptPreRescission : FactStatus :=
+      let accidentPreRescission :=
+        (ymdLeStatus f.contractFormationDate f.accidentDate).and
+          (ymdLeStatus f.accidentDate f.rescissionExerciseDate)
+      let faultExemptionCond : FactStatus :=
         match f.fault with
-        | .intentional => f.insurerInquired.and f.insurerKnewAtFormation.not
-        | .grossNegligence =>
-          fsAnd3 f.insurerInquired f.insurerKnewAtFormation.not f.seriousImpactOnAccident
+        | .intentional => .established
+        | .grossNegligence => f.seriousImpactOnAccident
         | .noneOrOrdinary => .negated
+      let exemptPreRescission : FactStatus :=
+        fsAnd3 canRescind accidentPreRescission faultExemptionCond
       let refundPremium : FactStatus :=
         match f.fault with
         | .intentional => .negated
         | .grossNegligence =>
-          fsAnd3 f.insurerInquired f.insurerKnewAtFormation.not f.seriousImpactOnAccident
+          fsAnd3 canRescind accidentPreRescission f.seriousImpactOnAccident
         | .noneOrOrdinary => .negated
-      ⟨thirtyExpired, twoYearPassed, canRescind, exemptPreRescission, refundPremium⟩)
+      ⟨thirtyExpired, twoYearPassed, canRescind, accidentPreRescission,
+       faultExemptionCond, exemptPreRescission, refundPremium⟩)
     (supporting := [
       .related (.inEdition ⟨"cn_03_010", "2015-04-24"⟩ (.ordinary 16) "1"
         "订立保险合同，保险人就保险标的或者被保险人的有关情况提出询问的，投保人应当如实告知。")
@@ -731,7 +738,7 @@ theorem art15_asymmetric_rescission_full_spec (f : Art15Facts) :
         "保险事故是指保险合同约定的保险责任范围内的事故。")
         "第16条第7款界定保险事故"
     ])
-    (externalFacts := ["保险人是否提出询问、投保人过错形态、是否足以影响承保费率、保险人知情日、成立日与解除主张日"])
+    (externalFacts := ["保险人是否提出询问、投保人过错形态、是否足以影响承保费率、订立时是否已知、成立日、知情日、解除主张日、保险事故发生日及重大过失对事故是否有严重影响"])
 
 theorem art16_disclosure_full_spec (f : Art16Facts) :
     ((art16DisclosureAndIncontestability.expected f).thirtyDayBarExpired = .established ↔
@@ -768,29 +775,47 @@ theorem art16_disclosure_full_spec (f : Art16Facts) :
       (∃ endDate, f.contractFormationDate.addYearsClamped? 2 = some endDate ∧
         f.rescissionExerciseDate.valid = true ∧
         endDate.toOrdinal < f.rescissionExerciseDate.toOrdinal)) ∧
-    ((art16DisclosureAndIncontestability.expected f).insurerExemptPreRescissionAccident = .established ↔
-      (f.fault = .intentional ∧ f.insurerInquired = .established ∧ f.insurerKnewAtFormation = .negated) ∨
-      (f.fault = .grossNegligence ∧ f.insurerInquired = .established ∧
-        f.insurerKnewAtFormation = .negated ∧ f.seriousImpactOnAccident = .established)) ∧
-    ((art16DisclosureAndIncontestability.expected f).insurerExemptPreRescissionAccident = .negated ↔
+    ((art16DisclosureAndIncontestability.expected f).accidentPreRescission = .established ↔
+      f.contractFormationDate.valid = true ∧ f.accidentDate.valid = true ∧
+      f.contractFormationDate.toOrdinal ≤ f.accidentDate.toOrdinal ∧
+      f.rescissionExerciseDate.valid = true ∧
+      f.accidentDate.toOrdinal ≤ f.rescissionExerciseDate.toOrdinal) ∧
+    ((art16DisclosureAndIncontestability.expected f).accidentPreRescission = .negated ↔
+      (f.contractFormationDate.valid = true ∧ f.accidentDate.valid = true ∧
+        f.accidentDate.toOrdinal < f.contractFormationDate.toOrdinal) ∨
+      (f.accidentDate.valid = true ∧ f.rescissionExerciseDate.valid = true ∧
+        f.rescissionExerciseDate.toOrdinal < f.accidentDate.toOrdinal)) ∧
+    ((art16DisclosureAndIncontestability.expected f).faultExemptionConditionMet = .established ↔
+      f.fault = .intentional ∨
+      (f.fault = .grossNegligence ∧ f.seriousImpactOnAccident = .established)) ∧
+    ((art16DisclosureAndIncontestability.expected f).faultExemptionConditionMet = .negated ↔
       f.fault = .noneOrOrdinary ∨
-      (f.fault = .intentional ∧ (f.insurerInquired = .negated ∨ f.insurerKnewAtFormation = .established)) ∨
-      (f.fault = .grossNegligence ∧
-        (f.insurerInquired = .negated ∨ f.insurerKnewAtFormation = .established ∨
-         f.seriousImpactOnAccident = .negated))) ∧
+      (f.fault = .grossNegligence ∧ f.seriousImpactOnAccident = .negated)) ∧
+    ((art16DisclosureAndIncontestability.expected f).insurerExemptPreRescissionAccident = .established ↔
+      (art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .established ∧
+      (art16DisclosureAndIncontestability.expected f).accidentPreRescission = .established ∧
+      (art16DisclosureAndIncontestability.expected f).faultExemptionConditionMet = .established) ∧
+    ((art16DisclosureAndIncontestability.expected f).insurerExemptPreRescissionAccident = .negated ↔
+      (art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .negated ∨
+      (art16DisclosureAndIncontestability.expected f).accidentPreRescission = .negated ∨
+      (art16DisclosureAndIncontestability.expected f).faultExemptionConditionMet = .negated) ∧
     ((art16DisclosureAndIncontestability.expected f).mustRefundPremiumOnPreRescissionExemption = .established ↔
-      f.fault = .grossNegligence ∧ f.insurerInquired = .established ∧
-      f.insurerKnewAtFormation = .negated ∧ f.seriousImpactOnAccident = .established) ∧
+      f.fault = .grossNegligence ∧
+      (art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .established ∧
+      (art16DisclosureAndIncontestability.expected f).accidentPreRescission = .established ∧
+      f.seriousImpactOnAccident = .established) ∧
     ((art16DisclosureAndIncontestability.expected f).mustRefundPremiumOnPreRescissionExemption = .negated ↔
       f.fault = .intentional ∨ f.fault = .noneOrOrdinary ∨
       (f.fault = .grossNegligence ∧
-        (f.insurerInquired = .negated ∨ f.insurerKnewAtFormation = .established ∨
+        ((art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .negated ∨
+         (art16DisclosureAndIncontestability.expected f).accidentPreRescission = .negated ∨
          f.seriousImpactOnAccident = .negated))) := by
   cases hf : f.fault <;>
-    simp [art16DisclosureAndIncontestability, LegalModel.literal, hf, fsAnd6_est, fsAnd6_neg,
+    (simp [art16DisclosureAndIncontestability, LegalModel.literal, hf, fsAnd6_est, fsAnd6_neg,
       fsAnd3_est, fsAnd3_neg, fs_and_eq_established_iff, fs_and_eq_negated_iff,
       fs_not_eq_established_iff, fs_not_eq_negated_iff, afterDaysStatus_est, afterDaysStatus_neg,
-      afterYearsStatus_est, afterYearsStatus_neg]
+      afterYearsStatus_est, afterYearsStatus_neg, ymdLeStatus_est, ymdLeStatus_neg, and_assoc];
+     try (intros; assumption))
 
 /-- 第16条第3款“二年内出险、二年后解除”双候选未核验评估结果。 -/
 @[legal_model] structure Art16TwoYearDualOutcome where
@@ -942,8 +967,67 @@ theorem art16_two_year_bar_dual_disagreement_full_spec (f : Art16Facts) (endDate
     rintro ⟨_, _, _, _, _, hle⟩
     omega
 
-/-- 第16条第3款闰年精确边界与非重言三态见证（2024-02-29成立，两年届满日为2026-02-28）：
-期内出险期满后主张解除产生严格分歧；期内解除双可解；期满后出险双不可解。 -/
+/-- 第16条第3至5款全称不可抗辩免责排除定理：凡保险事故发生于合同成立满二年之后，
+不论投保人属故意抑或重大过失且对事故有严重影响，均不触发解除前免责及随附退费；
+且当解除主张日不早于该期外事故日时，严格文义与期内出险两项候选均不允许解除合同。 -/
+theorem art16_post_two_year_accident_never_exempt_or_refund (f : Art16Facts) (endDate : Ymd)
+    (hend : f.contractFormationDate.addYearsClamped? 2 = some endDate)
+    (ha : f.accidentDate.valid = true)
+    (hr : f.rescissionExerciseDate.valid = true)
+    (hpost : endDate.toOrdinal < f.accidentDate.toOrdinal) :
+    (art16DisclosureAndIncontestability.expected f).insurerExemptPreRescissionAccident = .negated ∧
+    (art16DisclosureAndIncontestability.expected f).mustRefundPremiumOnPreRescissionExemption = .negated ∧
+    (f.accidentDate.toOrdinal ≤ f.rescissionExerciseDate.toOrdinal →
+      (art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .negated ∧
+      (art16TwoYearDualEval.expected f).strictLiteralBar = .negated ∧
+      (art16TwoYearDualEval.expected f).accidentWithinTwoYearsException = .negated) := by
+  have hspec := art16_disclosure_full_spec f
+  have hnot_pre_or_bar :
+      (art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .negated ∨
+      (art16DisclosureAndIncontestability.expected f).accidentPreRescission = .negated := by
+    by_cases hord : f.accidentDate.toOrdinal ≤ f.rescissionExerciseDate.toOrdinal
+    · left
+      rw [hspec.2.2.2.2.2.1]
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨endDate, hend, hr, by omega⟩))))
+    · right
+      rw [hspec.2.2.2.2.2.2.2.1]
+      exact Or.inr ⟨ha, hr, by omega⟩
+  have hexempt : (art16DisclosureAndIncontestability.expected f).insurerExemptPreRescissionAccident = .negated := by
+    rw [hspec.2.2.2.2.2.2.2.2.2.2.2.1]
+    rcases hnot_pre_or_bar with h | h
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+  have hrefund : (art16DisclosureAndIncontestability.expected f).mustRefundPremiumOnPreRescissionExemption = .negated := by
+    rw [hspec.2.2.2.2.2.2.2.2.2.2.2.2.2]
+    cases hf : f.fault with
+    | intentional => exact Or.inl rfl
+    | noneOrOrdinary => exact Or.inr (Or.inl rfl)
+    | grossNegligence =>
+      refine Or.inr (Or.inr ⟨rfl, ?_⟩)
+      rcases hnot_pre_or_bar with h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+  refine ⟨hexempt, hrefund, ?_⟩
+  intro hord
+  have hcan : (art16DisclosureAndIncontestability.expected f).insurerCanRescindLiteral = .negated := by
+    rw [hspec.2.2.2.2.2.1]
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨endDate, hend, hr, by omega⟩))))
+  have h2yr : afterYearsStatus f.contractFormationDate f.rescissionExerciseDate 2 = .established := by
+    rw [afterYearsStatus_est]
+    exact ⟨endDate, hend, hr, by omega⟩
+  have haccOut : withinYearsStatus f.contractFormationDate f.accidentDate 2 = .negated := by
+    rw [withinYearsStatus_neg]
+    exact ⟨endDate, hend, ha, by omega⟩
+  refine ⟨hcan, ?_, ?_⟩
+  · simp [art16TwoYearDualEval, LegalModel.literal, h2yr, fs_and_eq_negated_iff, fs_not_eq_negated_iff]
+  · simp [art16TwoYearDualEval, LegalModel.literal, h2yr, haccOut, fs_and_eq_negated_iff,
+      fs_or_eq_negated_iff, fs_not_eq_negated_iff]
+
+/-- 第16条第3至5款闰年精确边界、非重言双候选及免责/退费对照见证（2024-02-29成立，两年届满日为2026-02-28）：
+1. 期内出险期满后主张解除产生严格分歧；期内解除双可解；期满后出险双不可解；
+2. 两年后出险（2026-03-05）无论故意或重大过失且严重影响，均不得解除、不免责、不触发随附退费；
+3. 将出险/知情/解除移回两年内（2025年3月）：故意有效解除免责不退费，重大过失有严重影响免责并退费、无严重影响不免责，
+   解除后始出险（2025-03-25）亦不触发第4、5款解除前免责。 -/
 theorem art16_two_year_nontautological_witnesses :
     let divergenceCase : Art16Facts :=
       ⟨.established, .intentional, .established, .negated,
@@ -954,9 +1038,41 @@ theorem art16_two_year_nontautological_witnesses :
     let postTwoYearAccidentCase : Art16Facts :=
       ⟨.established, .intentional, .established, .negated,
        ⟨2024, 2, 29⟩, ⟨2026, 3, 10⟩, ⟨2026, 3, 20⟩, ⟨2026, 3, 5⟩, .established⟩
+    let postTwoYearGrossNegCase : Art16Facts :=
+      { postTwoYearAccidentCase with fault := .grossNegligence }
+    let within2025Intentional : Art16Facts :=
+      ⟨.established, .intentional, .established, .negated,
+       ⟨2024, 2, 29⟩, ⟨2025, 3, 10⟩, ⟨2025, 3, 20⟩, ⟨2025, 3, 5⟩, .established⟩
+    let within2025GrossNegSerious : Art16Facts :=
+      { within2025Intentional with fault := .grossNegligence }
+    let within2025GrossNegNoImpact : Art16Facts :=
+      { within2025GrossNegSerious with seriousImpactOnAccident := .negated }
+    let within2025PostRescissionAccident : Art16Facts :=
+      { within2025Intentional with accidentDate := ⟨2025, 3, 25⟩ }
     art16TwoYearDualEval.expected divergenceCase = ⟨.negated, .established⟩ ∧
     art16TwoYearDualEval.expected withinTwoYearCase = ⟨.established, .established⟩ ∧
-    art16TwoYearDualEval.expected postTwoYearAccidentCase = ⟨.negated, .negated⟩ := by
+    art16TwoYearDualEval.expected postTwoYearAccidentCase = ⟨.negated, .negated⟩ ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearAccidentCase).insurerCanRescindLiteral = .negated ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearAccidentCase).faultExemptionConditionMet = .established ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearAccidentCase).insurerExemptPreRescissionAccident = .negated ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearAccidentCase).mustRefundPremiumOnPreRescissionExemption = .negated ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearGrossNegCase).insurerCanRescindLiteral = .negated ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearGrossNegCase).faultExemptionConditionMet = .established ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearGrossNegCase).insurerExemptPreRescissionAccident = .negated ∧
+    (art16DisclosureAndIncontestability.expected postTwoYearGrossNegCase).mustRefundPremiumOnPreRescissionExemption = .negated ∧
+    (art16DisclosureAndIncontestability.expected within2025Intentional).insurerCanRescindLiteral = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025Intentional).insurerExemptPreRescissionAccident = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025Intentional).mustRefundPremiumOnPreRescissionExemption = .negated ∧
+    (art16DisclosureAndIncontestability.expected within2025GrossNegSerious).insurerCanRescindLiteral = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025GrossNegSerious).insurerExemptPreRescissionAccident = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025GrossNegSerious).mustRefundPremiumOnPreRescissionExemption = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025GrossNegNoImpact).insurerCanRescindLiteral = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025GrossNegNoImpact).insurerExemptPreRescissionAccident = .negated ∧
+    (art16DisclosureAndIncontestability.expected within2025GrossNegNoImpact).mustRefundPremiumOnPreRescissionExemption = .negated ∧
+    (art16DisclosureAndIncontestability.expected within2025PostRescissionAccident).insurerCanRescindLiteral = .established ∧
+    (art16DisclosureAndIncontestability.expected within2025PostRescissionAccident).accidentPreRescission = .negated ∧
+    (art16DisclosureAndIncontestability.expected within2025PostRescissionAccident).insurerExemptPreRescissionAccident = .negated ∧
+    (art16DisclosureAndIncontestability.expected within2025PostRescissionAccident).mustRefundPremiumOnPreRescissionExemption = .negated := by
   decide
 
 /-- 第17条：格式条款附送说明义务与免责条款提示加明确说明双生效要件。 -/

@@ -99,6 +99,12 @@
     "law_id": "cn_03_010",
     "article": "16",
     "module": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.GeneralAndContractFormation",
+    "theorem": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.GeneralAndContractFormation.art16_post_two_year_accident_never_exempt_or_refund"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.GeneralAndContractFormation",
     "theorem": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.GeneralAndContractFormation.art16_two_year_bar_dual_disagreement_full_spec"
   },
   {
@@ -142,6 +148,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PersonalInsuranceContracts",
     "theorem": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PersonalInsuranceContracts.art32_age_misstatement_full_spec"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PersonalInsuranceContracts",
+    "theorem": "CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PersonalInsuranceContracts.art32_causation_universal_boundaries"
   },
   {
     "law_id": "cn_03_010",
