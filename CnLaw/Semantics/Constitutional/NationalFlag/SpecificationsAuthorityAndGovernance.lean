@@ -10,8 +10,8 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 
 2020 年 10 月 17 日第十三届全国人民代表大会常务委员会第二十二次会议第二次修正，修正决定自
 2021 年 1 月 1 日起施行（全国目录 `cn_02_018`，官方文本锚点
-`lexifina/china-law@8cfb75cfc5/法律/国旗法`；注：镜像及全国人大公报 PDF OCR 在第 22 条第 2 款
-误印为“制附：作”，本模型采用官方正本措辞“制作”并透明注记）。
+`lexifina/china-law@8cfb75cfc5/法律/国旗法`；注：固定镜像在第 22 条第 2 款文本作“制附：作”，与政府公开文本
+“制作”存在文本差异，本模型按政府公开文本采用“制作”，不对镜像文本差异的具体成因作额外推定）。
 
 ## 已建模条款与阅读导航
 1. **第1条（立法目的与宪法依据）**：`purposeModel` 核对宪法依据与五项立法目的。
