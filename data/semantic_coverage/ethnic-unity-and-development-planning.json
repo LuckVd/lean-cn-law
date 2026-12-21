@@ -481,6 +481,12 @@
   },
   {
     "law_id": "cn_02_056",
+    "article": "14",
+    "module": "CnLaw.Semantics.Constitutional.DevelopmentPlanning.GeneralAndFormulation",
+    "theorem": "CnLaw.Semantics.Constitutional.DevelopmentPlanning.GeneralAndFormulation.art14_innovation_and_support_boundary_witness"
+  },
+  {
+    "law_id": "cn_02_056",
     "article": "15",
     "module": "CnLaw.Semantics.Constitutional.DevelopmentPlanning.GeneralAndFormulation",
     "theorem": "CnLaw.Semantics.Constitutional.DevelopmentPlanning.GeneralAndFormulation.art15_draft_submission_iff"

@@ -1100,9 +1100,9 @@ theorem art13_expert_secrecy_iff (f : Art13Facts) :
     ⟨⟨.registered "cn_02_056", "2026-03-12", 14, "1"⟩,
      "编制国家发展规划应当创新编制手段，综合运用现代信息技术，充分发挥高等学校、科研机构、智库、行业协会等的辅助支持作用。"⟩
     "第14条要求创新编制手段、综合运用现代信息技术，并发挥高等学校、科研机构、智库、行业协会等辅助支持作用。"
-    "仅刻画编制技术手段创新与辅助支持机构协同要件。"
+    "本模型将创新编制手段（`innovatesFormulationMeans`）、综合运用现代信息技术（`usesModernIT`）以及至少一类辅助支持机构发挥作用三项作为合取输入；对机构参与采用存在量词口径（不要求全部五类机构同时具备，亦不自称存在一类机构参与即穷尽法定“充分发挥”之全部实务评价标准）。"
     [.university, .researchInstitute, .thinkTank, .industryAssociation, .otherSupportInstitution]
-    (externalFacts := ["是否综合运用现代信息技术并发挥所列机构的辅助支持作用。"])
+    (externalFacts := ["是否创新编制手段、是否综合运用现代信息技术，以及高等学校、科研机构、智库、行业协会等各类辅助支持机构是否提供辅助支持。"])
 
 @[legal_model] def art14InstitutionsMapping : LegalModel.EnumerationMapping art14Institutions :=
   art14Institutions.mapAtoms
@@ -1112,25 +1112,30 @@ theorem art13_expert_secrecy_iff (f : Art13Facts) :
      ("行业协会", .industryAssociation),
      ("等的辅助支持作用", .otherSupportInstitution)]
 
-/-- 第14条评估输入。 -/
+/-- 第14条评估输入：分别核定编制手段创新、现代信息技术综合运用及各类辅助支持机构参与状态。 -/
 @[legal_model] structure Art14Facts where
+  innovatesFormulationMeans : FactStatus
   usesModernIT : FactStatus
   institutionEngaged : Art14SupportInstitution → FactStatus
 
-/-- 判定编制工作是否综合运用现代信息技术并发挥至少一类辅助支持机构作用。 -/
+/-- 判定编制工作是否创新编制手段、综合运用现代信息技术，并发挥至少一类辅助支持机构作用。 -/
 @[legal_model] def evalArt14 (f : Art14Facts) : FactStatus :=
-  f.usesModernIT.and (factAny (art14Institutions.expected.map f.institutionEngaged))
+  f.innovatesFormulationMeans.and
+    (f.usesModernIT.and (factAny (art14Institutions.expected.map f.institutionEngaged)))
 
 @[legal_model] def art14Model : LegalModel (Art14Facts → FactStatus) :=
   art14Institutions.withExpected evalArt14
-    (conclusion := "须综合运用现代信息技术并发挥高等学校、科研机构、智库、行业协会等辅助支持作用。")
+    (conclusion := "须同时满足创新编制手段、综合运用现代信息技术，并由高等学校、科研机构、智库、行业协会等至少一类机构提供辅助支持（存在量词为本模型采用的判断口径，不要求全部类别同时具备）。")
 
-/-- 全称性质：第14条手段创新与外部辅助支持三值完整刻画。 -/
+/-- 全称性质：第14条编制手段创新、现代信息技术运用与至少一类辅助支持机构参与三值完整刻画
+（存在量词为本模型采用的机构支持判断口径，不要求各类机构全部必备，亦不自称穷尽“充分发挥”之全部实务标准）。 -/
 theorem art14_modern_means_iff (f : Art14Facts) :
     (art14Model.expected f = .established ↔
+      f.innovatesFormulationMeans = .established ∧
       f.usesModernIT = .established ∧
       (∃ i : Art14SupportInstitution, f.institutionEngaged i = .established)) ∧
     (art14Model.expected f = .negated ↔
+      f.innovatesFormulationMeans = .negated ∨
       f.usesModernIT = .negated ∨
       (∀ i : Art14SupportInstitution, f.institutionEngaged i = .negated)) := by
   constructor
@@ -1138,25 +1143,45 @@ theorem art14_modern_means_iff (f : Art14Facts) :
     simp only [evalArt14, FactStatus.and_eq_established_iff, factAny_eq_established_iff,
       art14Institutions, LegalModel.literal]
     constructor
-    · rintro ⟨hu, ⟨x, hx, hxe⟩⟩
+    · rintro ⟨hi, hu, ⟨x, hx, hxe⟩⟩
       rcases List.mem_map.mp hx with ⟨i, _, rfl⟩
-      exact ⟨hu, i, hxe⟩
-    · rintro ⟨hu, i, hi⟩
-      refine ⟨hu, f.institutionEngaged i, List.mem_map.mpr ⟨i, ?_, rfl⟩, hi⟩
+      exact ⟨hi, hu, i, hxe⟩
+    · rintro ⟨hi, hu, i, hinst⟩
+      refine ⟨hi, hu, f.institutionEngaged i, List.mem_map.mpr ⟨i, ?_, rfl⟩, hinst⟩
       cases i <;> decide
   · change evalArt14 f = .negated ↔ _
     simp only [evalArt14, factAnd_eq_negated_iff, factAny_eq_negated_iff,
       art14Institutions, LegalModel.literal]
     constructor
-    · rintro (hu | hall)
-      · exact Or.inl hu
-      · refine Or.inr (fun i => hall (f.institutionEngaged i) (List.mem_map.mpr ⟨i, ?_, rfl⟩))
+    · rintro (hi | hu | hall)
+      · exact Or.inl hi
+      · exact Or.inr (Or.inl hu)
+      · refine Or.inr (Or.inr (fun i => hall (f.institutionEngaged i) (List.mem_map.mpr ⟨i, ?_, rfl⟩)))
         cases i <;> decide
-    · rintro (hu | hall)
-      · exact Or.inl hu
-      · refine Or.inr (fun x hx => ?_)
+    · rintro (hi | hu | hall)
+      · exact Or.inl hi
+      · exact Or.inr (Or.inl hu)
+      · refine Or.inr (Or.inr (fun x hx => ?_))
         rcases List.mem_map.mp hx with ⟨i, _, rfl⟩
         exact hall i
+
+/-- 第14条创新事实与辅助支持机构边界区分见证：
+1. 在综合运用现代信息技术且高校提供支持（其余机构均否）的相同前提下，
+   创新编制手段成立、否定（沿用旧手段）、未核定分别返回 `.established`、`.negated`、`.undetermined`；
+2. 在创新与现代信息技术运用均成立时，全部机构均否返回 `.negated`，唯高校待定其余均否返回 `.undetermined`。 -/
+theorem art14_innovation_and_support_boundary_witness :
+    let onlyUniv : Art14SupportInstitution → FactStatus
+      | .university => .established
+      | _ => .negated
+    let onlyUnivUnknown : Art14SupportInstitution → FactStatus
+      | .university => .undetermined
+      | _ => .negated
+    art14Model.expected ⟨.established, .established, onlyUniv⟩ = .established ∧
+    art14Model.expected ⟨.negated, .established, onlyUniv⟩ = .negated ∧
+    art14Model.expected ⟨.undetermined, .established, onlyUniv⟩ = .undetermined ∧
+    art14Model.expected ⟨.established, .established, fun _ => .negated⟩ = .negated ∧
+    art14Model.expected ⟨.established, .established, onlyUnivUnknown⟩ = .undetermined := by
+  decide
 
 /-! ## 第15条：草案起草、报请党中央与国务院审议及附送论证报告 -/
 
@@ -1251,7 +1276,7 @@ example : art13Model.expected ⟨.established, .established, .established, fun _
 example : art13Model.expected ⟨.established, .negated, .established, fun _ => .negated, .established⟩ = ⟨.established, .negated⟩ := by decide
 example : art13Model.expected ⟨.established, .established, .established, fun | .stateSecret => .established | _ => .negated, .negated⟩ = ⟨.established, .negated⟩ := by decide
 example : art13Model.expected ⟨.established, .established, .established, fun | .stateSecret => .established | _ => .negated, .undetermined⟩ = ⟨.established, .undetermined⟩ := by decide
-example : art14Model.expected ⟨.established, fun | .thinkTank => .established | _ => .negated⟩ = .established := by decide
+example : art14Model.expected ⟨.established, .established, fun | .thinkTank => .established | _ => .negated⟩ = .established := by decide
 example : art15Model.expected ⟨.established, fun _ => .established, .established⟩ = .established := by decide
 
 end CnLaw.Semantics.Constitutional.DevelopmentPlanning.GeneralAndFormulation
