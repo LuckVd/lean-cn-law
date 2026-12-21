@@ -57,6 +57,9 @@ def _make_run_meta(
         ]
     return {
         "id": run_id,
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
         "workflow_id": workflow_id,
         "event": event,
         "path": path,
@@ -89,6 +92,7 @@ def _make_check_run(
         "completedAt": created_at,
         "databaseId": run_id * 10 + run_attempt,
         "annotations": {
+            "totalCount": len(annotations or ()),
             "pageInfo": {"hasNextPage": annotations_truncated},
             "nodes": list(annotations or ()),
         },
@@ -220,7 +224,7 @@ def _make_pr(
             "nodes": [{"isResolved": False} for _ in range(unresolved_threads)],
         },
         "reviews": {"pageInfo": {"hasPreviousPage": reviews_truncated}, "nodes": reviews},
-        "commits": {"pageInfo": {"hasNextPage": commits_truncated}, "nodes": commits},
+        "commits": {"totalCount": len(commits), "pageInfo": {"hasNextPage": commits_truncated}, "nodes": commits},
         "headCommit": {
             "nodes": [
                 {
@@ -247,6 +251,137 @@ def _eval(pr: dict, **kwargs) -> amc.MergeDecision:
 
 
 class AutoMergeGateTests(unittest.TestCase):
+    def test_objection_requires_later_matching_audit_by_the_same_reviewer(self) -> None:
+        vote = _make_pr()["reviews"]["nodes"][0]
+        other = dict(vote, author={"login": "peer", "__typename": "User"},
+                     body=_v2_converged_body(high_impact=True), submittedAt="2026-12-19T08:15:00Z")
+        objection = dict(vote, commit={"oid": OLD_SHA}, state="CHANGES_REQUESTED", body="Revise")
+        for minute, allowed in (("00", True), ("05", False), ("10", False)):
+            for oid in (OLD_SHA, HEAD_SHA):
+                request = dict(objection, submittedAt=f"2026-12-19T08:{minute}:00Z", commit={"oid": oid})
+                for reviews in ([request, vote, other], [other, vote, request]):
+                    with self.subTest(minute=minute, oid=oid, order=reviews[0]["state"]):
+                        self.assertEqual(_eval(_make_pr(reviews=reviews)).eligible, allowed)
+        request = dict(objection, submittedAt="2026-12-19T08:00:00Z")
+        for high in (False, True):
+            audit = dict(vote, body=_v2_converged_body(high_impact=high))
+            pr = _make_pr(files=["CnLaw/Kernel/Organization.lean"], reviews=[request, audit, other])
+            self.assertEqual(_eval(pr).eligible, high)
+
+    def test_commit_pages_must_cover_known_participants_and_the_head(self) -> None:
+        for ids, count in (([HEAD_SHA], 2), ([HEAD_SHA, HEAD_SHA], 2), ([OLD_SHA], 1)):
+            inconsistent = _make_pr(commits=[_make_commit(sha) for sha in ids])
+            inconsistent["commits"]["totalCount"] = count
+            with self.subTest(ids=ids, count=count):
+                self.assertEqual(_eval(inconsistent).action, "HOLD_PARTICIPANT_UNKNOWN")
+        known = _make_commit(OLD_SHA, author_login="zaenzhang")
+        pr = _make_pr(commits=[known], commits_truncated=True)
+        pr["commits"]["totalCount"] = 2
+        head = _make_commit(HEAD_SHA)
+        unseen = _make_commit(BASE_SHA)
+        for pages in ([head], [head, head], [unseen, head], [known, unseen]):
+            with self.subTest(pages=pages):
+                self.assertEqual(_eval(pr, all_commits=pages).action, "HOLD_PARTICIPANT_UNKNOWN")
+        self.assertEqual(_eval(pr, all_commits=[known, head]).action, "SKIP")
+        # A second source must never erase a first-page participant.
+        self.assertFalse(_eval(pr, all_commits=[_make_commit(OLD_SHA), head]).eligible)
+        pr["commits"]["nodes"] = [unseen]
+        self.assertTrue(_eval(pr, all_commits=[unseen, head]).eligible)
+
+        def rest(sha: str) -> dict:
+            return {"sha": sha, "author": {"login": "contrib1"}, "committer": {"login": "contrib1"},
+                    "commit": {"message": "sample"}}
+
+        self.assertTrue(_eval(pr, all_commits=[rest(BASE_SHA), rest(HEAD_SHA)]).eligible)
+        pr["commits"]["nodes"] = [known]
+        self.assertFalse(_eval(pr, all_commits=[rest(OLD_SHA), rest(HEAD_SHA)]).eligible)
+
+    def test_malformed_rest_pages_are_not_silently_dropped(self) -> None:
+        for pages in ([[{}], {}], [[{}], []], [[{}, None]]):
+            with self.subTest(pages=pages), patch.object(amc.subprocess, "check_output", return_value=json.dumps(pages)):
+                self.assertIsNone(amc.fetch_check_run_annotations("owner/repo", 42))
+                self.assertIsNone(amc.fetch_all_pr_commits("owner/repo", 100))
+
+    def test_new_workflow_attempt_cannot_reuse_old_green_checks(self) -> None:
+        for status, conclusion in (("in_progress", None), ("completed", "failure"), ("completed", "success")):
+            with self.subTest(status=status, conclusion=conclusion):
+                meta = dict(_make_run_meta(), run_attempt=2, status=status, conclusion=conclusion)
+                self.assertEqual(_eval(_make_pr(), workflow_run_meta=meta).action, "HOLD_CI")
+        for field in ("run_attempt", "status", "conclusion"):
+            meta = _make_run_meta()
+            meta.pop(field)
+            self.assertFalse(_eval(_make_pr(), workflow_run_meta=meta).eligible)
+
+    def test_annotation_pages_cannot_erase_warnings_or_replace_missing_evidence(self) -> None:
+        warning = {"message": "Norm–Semantics verification failed; independent review required."}
+        advisory = {"message": "Existing gates remain required."}
+        for first, page, eligible in (
+            (warning, [], False), (warning, [advisory, advisory], False),
+            (warning, [warning, advisory], False), (advisory, [advisory, warning], False),
+            (advisory, [advisory], False), (advisory, [advisory, {}], False),
+            (advisory, [advisory, advisory], True),
+        ):
+            with self.subTest(first=first, page=page):
+                check = _make_check_run("verify", annotations=[first], annotations_truncated=True)
+                check["annotations"]["totalCount"] = 2
+                check["databaseId"] = 42
+                pr = _make_pr(check_contexts=[check, _make_check_run("verify-national")])
+                self.assertEqual(_eval(pr, extra_annotations={42: page}).eligible, eligible)
+
+    def test_abbreviated_flags_never_authorize_writes(self) -> None:
+        with (
+            patch.object(amc, "fetch_open_prs", return_value=[]),
+            patch.object(amc, "execute_squash_merge") as merge,
+            patch.object(amc, "_flush_outputs"),
+            patch.object(sys, "stderr"),
+        ):
+            for flag in ("--a", "--app", "--appl"):
+                with self.subTest(flag=flag):
+                    with self.assertRaises(SystemExit) as error:
+                        amc.main([flag])
+                    self.assertEqual(error.exception.code, 2)
+            merge.assert_not_called()
+
+    def test_live_rechecks_pin_the_initial_head_even_on_retry(self) -> None:
+        pr = _make_pr()
+        original = _eval(pr)
+        changed = _eval(_make_pr(head_sha=OLD_SHA))
+        self.assertTrue(original.eligible and changed.eligible)
+        for refreshed, expected in (([changed, changed], 0), ([original, changed], 1), ([original, original], 2)):
+            with (
+                self.subTest(expected=expected),
+                patch.object(amc, "fetch_open_prs", return_value=[pr]),
+                patch.object(amc, "fetch_single_pr", return_value=pr),
+                patch.object(amc, "_hydrate_and_evaluate", return_value=original),
+                patch.object(amc, "_refresh_fresh_decision", side_effect=refreshed),
+                patch.object(amc, "_flush_outputs") as reports,
+                patch.object(amc.time, "sleep"),
+                patch.object(amc, "execute_squash_merge", side_effect=[
+                    (False, "base branch was modified"), (True, "ok")
+                ]) as merge,
+            ):
+                amc.main(["--pr", "100", "--apply"])
+                self.assertEqual(merge.call_count, expected)
+                self.assertTrue(all(call.args[2] == HEAD_SHA for call in merge.call_args_list))
+                if expected < 2:
+                    self.assertFalse(reports.call_args.kwargs["ranked"])
+                    self.assertFalse(reports.call_args.kwargs["merged"])
+
+    def test_changed_head_stops_even_while_waiting_for_mergeability(self) -> None:
+        pr = _make_pr()
+        changed = _make_pr(head_sha=OLD_SHA, mergeable="UNKNOWN", merge_state="BLOCKED")
+        with (
+            patch.object(amc, "fetch_open_prs", return_value=[pr]),
+            patch.object(amc, "fetch_single_pr", side_effect=[pr, changed, pr]) as fetch,
+            patch.object(amc, "_hydrate_and_evaluate", side_effect=[_eval(pr), _eval(changed), _eval(pr)]),
+            patch.object(amc, "execute_squash_merge", return_value=(True, "ok")) as merge,
+            patch.object(amc, "_flush_outputs"),
+            patch.object(amc.time, "sleep"),
+        ):
+            amc.main(["--pr", "100", "--apply"])
+            self.assertEqual(fetch.call_count, 2)
+            merge.assert_not_called()
+
     def test_ordinary_pr_requires_parsed_independent_audit_not_bare_lgtm_approval(self) -> None:
         dec_approved = _eval(_make_pr())
         self.assertTrue(dec_approved.eligible, dec_approved)
@@ -511,7 +646,7 @@ class AutoMergeGateTests(unittest.TestCase):
         a1_fail = _make_check_run("verify", conclusion="FAILURE", run_id=600, run_attempt=1)
         a2_pass = _make_check_run("verify", conclusion="SUCCESS", run_id=600, run_attempt=2)
         nat_pass = _make_check_run("verify-national", conclusion="SUCCESS", run_id=600, run_attempt=1)
-        meta_600 = _make_run_meta(run_id=600)
+        meta_600 = dict(_make_run_meta(run_id=600), run_attempt=2)
         for order in ([a1_fail, a2_pass, nat_pass], [a2_pass, a1_fail, nat_pass]):
             dec = _eval(_make_pr(check_contexts=order), workflow_run_meta=meta_600)
             self.assertTrue(dec.eligible, dec)

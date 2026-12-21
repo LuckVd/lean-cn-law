@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from collections import Counter
 import dataclasses
 import json
 import os
@@ -170,6 +171,7 @@ __typename
 ... on CheckRun {
   name status conclusion startedAt completedAt databaseId
   annotations(first: 20) {
+    totalCount
     pageInfo { hasNextPage }
     nodes { annotationLevel message }
   }
@@ -212,6 +214,7 @@ reviews(last: 100) {{
   }}
 }}
 commits(first: 100) {{
+  totalCount
   pageInfo {{ hasNextPage }}
   nodes {{
     commit {{
@@ -342,7 +345,7 @@ class MergeDecision:
     high_impact: bool
     # MERGE | HOLD_CI | HOLD_MANUAL_REVIEW | HOLD_MAIN_DRIFT | HOLD_FILES_INCOMPLETE
     # | HOLD_NEEDS_AUDIT | HOLD_PARTICIPANT_UNKNOWN | HOLD_STALE_CROSS_CR
-    # | HOLD_STACKED | HOLD_HIGH_IMPACT | SKIP
+    # | HOLD_STACKED | HOLD_HIGH_IMPACT | HOLD_HEAD_CHANGED | SKIP
     action: str
     reasons: tuple[str, ...]
     converged_by: tuple[str, ...]
@@ -606,17 +609,32 @@ def _extract_pr_participants(
         return frozenset(), True, "missing PR author login"
     participants: set[str] = {author.casefold()}
 
+    def commit_id(node: Any) -> str:
+        if not isinstance(node, dict):
+            return ""
+        commit = node.get("commit")
+        return str(node.get("sha") or (commit.get("oid") if isinstance(commit, dict) else "") or "")
+
+    conn = pr.get("commits") or {}
+    first = list(conn.get("nodes") or [])
+    more = (conn.get("pageInfo") or {}).get("hasNextPage")
+    count = conn.get("totalCount")
+    known = [commit_id(node) for node in first]
+    commit_nodes = list(all_commits) if all_commits is not None else first
+    fetched = [commit_id(node) for node in commit_nodes]
+    if (
+        type(count) is not int or type(more) is not bool or not known or not fetched
+        or more != (len(known) < count) or count != len(fetched)
+        or len(set(fetched)) != count or len(set(known)) != len(known)
+        or not set(known).issubset(fetched)
+        or not all(rsi._AUDIT_HEAD_SHA.fullmatch(sha) for sha in fetched)
+        or fetched[-1] != pr.get("headRefOid")
+    ):
+        return frozenset(participants), True, "incomplete or conflicting PR commit pages"
+
+    # Preserve known identities even if the REST user links have changed.
     if all_commits is not None:
-        commit_nodes = list(all_commits)
-        commits_complete = True
-    else:
-        commits_conn = pr.get("commits") or {}
-        commits_complete = (commits_conn.get("pageInfo") or {}).get("hasNextPage") is False
-        commit_nodes = list(commits_conn.get("nodes") or [])
-
-    if not commits_complete or not commit_nodes:
-        return frozenset(participants), True, "incomplete or empty PR commits history"
-
+        commit_nodes.extend(first)
     for node in commit_nodes:
         if not isinstance(node, dict):
             return frozenset(participants), True, "malformed commit node"
@@ -696,39 +714,36 @@ def _inspect_check_run_annotations(
     extra_annotations: dict[int, list[dict[str, Any]]] | None = None,
 ) -> tuple[bool, str]:
     """Return ``(ok, reason)``; False when Norm-Semantics independent review warning is present or truncated."""
+    ann = ctx.get("annotations")
+    if isinstance(ann, list):
+        ann = {"nodes": ann, "pageInfo": {"hasNextPage": False}, "totalCount": len(ann)}
+    if not isinstance(ann, dict) or not isinstance(ann.get("nodes"), list):
+        return False, "malformed check-run annotations payload"
+
+    first = ann["nodes"]
+    more = (ann.get("pageInfo") or {}).get("hasNextPage")
+    count = ann.get("totalCount")
     check_id = ctx.get("databaseId")
-    if (
-        extra_annotations is not None
-        and isinstance(check_id, int)
-        and not isinstance(check_id, bool)
-        and check_id in extra_annotations
-    ):
-        notes = list(extra_annotations[check_id])
-        complete = True
-    else:
-        ann = ctx.get("annotations")
-        if ann is None:
-            notes = []
-            complete = True
-        elif isinstance(ann, list):
-            notes = list(ann)
-            complete = True
-        elif isinstance(ann, dict):
-            complete = (ann.get("pageInfo") or {}).get("hasNextPage") is False
-            notes = list(ann.get("nodes") or [])
-        else:
-            return False, "malformed check-run annotations payload"
-
-    if not complete:
-        return False, f"truncated annotations on check `{ctx.get('name')}` require manual verification"
-
-    for note in notes:
-        if not isinstance(note, dict):
-            continue
-        msg = str(note.get("message") or "")
+    fetched = (extra_annotations or {}).get(check_id) if more is True and type(check_id) is int else None
+    # Inspect the first page even if the supplemental request lost a warning.
+    messages: list[str] = []
+    for note in first + (fetched if isinstance(fetched, list) else []):
+        msg = note.get("message") if isinstance(note, dict) else None
+        if not isinstance(msg, str) or not msg.strip():
+            return False, "malformed check-run annotation"
         if _is_manual_review_warning(msg):
             return False, f"check `{ctx.get('name')}` emitted Norm-Semantics independent-review warning"
+        messages.append(msg)
 
+    if type(count) is not int or type(more) is not bool:
+        return False, "missing check-run annotation count or pagination"
+    if more:
+        # REST returns the full list, possibly in a different order.
+        known, full = messages[:len(first)], messages[len(first):]
+        if not known or len(full) != count or count <= len(known) or Counter(known) - Counter(full):
+            return False, "incomplete or conflicting check-run annotation pages"
+    elif count != len(first):
+        return False, "incomplete check-run annotations"
     return True, ""
 
 
@@ -966,6 +981,16 @@ def _evaluate_required_checks(
         )
         if not bind_ok:
             return False, "HOLD_CI", bind_reason, latest_created_str, latest_run_id, None
+        # A failed-jobs-only rerun can keep a successful job from an earlier
+        # attempt. At least one required job must reflect the latest attempt.
+        attempt = (workflow_run_meta or {}).get("run_attempt")
+        if (
+            type(attempt) is not int
+            or attempt != max(entry[0] for name in required_checks for entry in latest_map[name])
+            or workflow_run_meta.get("status") != "completed"
+            or workflow_run_meta.get("conclusion") != "success"
+        ):
+            return False, "HOLD_CI", "workflow attempt is stale or incomplete", latest_created_str, latest_run_id, None
 
     for ctx_obj in selected_ctxs:
         ann_ok, ann_reason = _inspect_check_run_annotations(ctx_obj, extra_annotations=extra_annotations)
@@ -1206,69 +1231,48 @@ def evaluate_pr(
         return decide(eligible=False, high_impact=high_impact, action="SKIP")
     raw_reviews = reviews_conn.get("nodes") or []
 
-    # Positive independence strictly excludes ALL participants (author + committers + co-authors).
-    independent_reviews = _filter_trusted_reviews(raw_reviews, participants)
-    # Objection tracking excludes ONLY the PR author so a former reviewer who later pushed a commit
-    # NEVER has their unresolved CHANGES_REQUESTED silently discarded.
-    objection_reviews = _filter_trusted_reviews(raw_reviews, frozenset({author.casefold()}))
+    # Use submission time, not API order. Only a strictly later qualified
+    # audit of this HEAD by the objector can clear their request.
+    timeline: list[tuple[datetime, dict[str, Any]]] = []
+    for rev in _filter_trusted_reviews(raw_reviews, frozenset({author.casefold()})):
+        submitted = _parse_iso(rev.get("submittedAt"))
+        if submitted is None:
+            reasons.append("missing or invalid review submission time")
+            return decide(eligible=False, high_impact=high_impact, action="SKIP")
+        timeline.append((submitted, rev))
 
+    independent_reviews = []
     head_converged_by: set[str] = set()
     head_bare_approved_by: set[str] = set()
-    head_blocked_by: set[str] = set()
-    older_latest_state: dict[str, str] = {}
-
-    for rev in independent_reviews:
-        login = str((rev.get("author") or {}).get("login") or "")
+    head_requests: dict[str, datetime] = {}
+    historical_requests: dict[str, datetime] = {}
+    for submitted, rev in sorted(timeline, key=lambda item: item[0]):
+        login = rev["author"]["login"]
         key = login.casefold()
-        state = str(rev.get("state") or "")
+        state = rev.get("state")
         oid = str((rev.get("commit") or {}).get("oid") or "")
-        body = str(rev.get("body") or "")
-        if oid == head_sha:
-            if state == "CHANGES_REQUESTED":
-                head_blocked_by.add(key)
-                head_converged_by.discard(login)
-                head_bare_approved_by.discard(login)
-            elif state in {"COMMENTED", "APPROVED"}:
-                verdict, _, hi_ok = rsi._audit_details(body, head_sha)
-                if verdict == "CONVERGED":
-                    head_converged_by.add(login)
-                    head_bare_approved_by.discard(login)
-                    if (not high_impact) or hi_ok:
-                        head_blocked_by.discard(key)
-                elif verdict == "CHANGES_REQUIRED" or verdict is None:
-                    head_blocked_by.add(key)
-                    head_converged_by.discard(login)
-                    head_bare_approved_by.discard(login)
-                elif state == "APPROVED":
-                    head_bare_approved_by.add(login)
-                    head_converged_by.discard(login)
-                else:
-                    head_converged_by.discard(login)
-
-    for rev in objection_reviews:
-        login = str((rev.get("author") or {}).get("login") or "")
-        key = login.casefold()
-        state = str(rev.get("state") or "")
-        oid = str((rev.get("commit") or {}).get("oid") or "")
-        body = str(rev.get("body") or "")
-        if oid == head_sha:
-            if state == "CHANGES_REQUESTED":
-                head_blocked_by.add(key)
-            elif state in {"COMMENTED", "APPROVED"}:
-                verdict, _, hi_ok = rsi._audit_details(body, head_sha)
-                if verdict == "CHANGES_REQUIRED" or verdict is None:
-                    head_blocked_by.add(key)
-                elif verdict == "CONVERGED" and key not in participants and ((not high_impact) or hi_ok):
-                    head_blocked_by.discard(key)
-        else:
-            if state == "CHANGES_REQUESTED":
-                older_latest_state[key] = "CHANGES_REQUESTED"
-            elif state in {"COMMENTED", "APPROVED"}:
-                verdict, _, _ = rsi._audit_details(body, oid)
-                if verdict == "CHANGES_REQUIRED" or verdict is None:
-                    older_latest_state[key] = "CHANGES_REQUESTED"
-                elif verdict == "CONVERGED" and key not in participants:
-                    older_latest_state[key] = "CONVERGED"
+        verdict, _, hi_ok = rsi._audit_details(str(rev.get("body") or ""), oid)
+        blocked = state == "CHANGES_REQUESTED" or verdict in {"CHANGES_REQUIRED", None}
+        if blocked:
+            requests = head_requests if oid == head_sha else historical_requests
+            requests[key] = submitted
+        # Keep objections from reviewers who later contributed, but never
+        # count their endorsements or allow them to clear their own requests.
+        if key in participants or oid != head_sha:
+            continue
+        independent_reviews.append(rev)
+        head_converged_by.discard(login)
+        head_bare_approved_by.discard(login)
+        if blocked:
+            continue
+        if verdict == "CONVERGED":
+            head_converged_by.add(login)
+            if not high_impact or hi_ok:
+                for requests in (head_requests, historical_requests):
+                    if key in requests and requests[key] < submitted:
+                        del requests[key]
+        elif state == "APPROVED":
+            head_bare_approved_by.add(login)
 
     # Cross-check against canonical repo_rsi_digest._evaluate_head_reviews on the
     # participant-filtered trusted review subset (automatically inherits #3214 & #3040).
@@ -1282,7 +1286,7 @@ def evaluate_pr(
         high_impact_needed=high_impact,
     )
 
-    if head_blocked_by or has_objection:
+    if head_requests or has_objection:
         reasons.append("active trusted reviewer objection or CHANGES_REQUESTED on HEAD")
         return decide(eligible=False, high_impact=high_impact, action="SKIP")
 
@@ -1322,10 +1326,7 @@ def evaluate_pr(
         return decide(eligible=False, high_impact=True, action="HOLD_HIGH_IMPACT", converged_by=all_positive)
 
     # Gate 6: Unresolved historical CHANGES_REQUESTED safety (including reviewers who later participated).
-    positive_keys = {u.casefold() for u in all_positive}
-    stale_cross = sorted(
-        k for k, st in older_latest_state.items() if st == "CHANGES_REQUESTED" and k not in positive_keys
-    )
+    stale_cross = sorted(historical_requests)
     if stale_cross:
         reasons.append(f"uncleared historical CHANGES_REQUESTED by reviewer(s): {', '.join(stale_cross)}")
         return decide(
@@ -1573,9 +1574,12 @@ def fetch_all_pr_commits(repo: str, number: int) -> list[dict[str, Any]] | None:
     )
     pages = json.loads(raw)
     commits: list[dict[str, Any]] = []
+    if not isinstance(pages, list):
+        return None
     for page in pages:
-        if isinstance(page, list):
-            commits.extend(page)
+        if not isinstance(page, list) or not page or not all(isinstance(item, dict) for item in page):
+            return None
+        commits.extend(page)
     if len(commits) >= 250:
         return None
     return commits
@@ -1629,9 +1633,12 @@ def fetch_check_run_annotations(repo: str, check_run_id: int) -> list[dict[str, 
         )
         pages = json.loads(raw)
         notes: list[dict[str, Any]] = []
+        if not isinstance(pages, list):
+            return None
         for page in pages:
-            if isinstance(page, list):
-                notes.extend(item for item in page if isinstance(item, dict))
+            if not isinstance(page, list) or not page or not all(isinstance(item, dict) for item in page):
+                return None
+            notes.extend(page)
         return notes
     except Exception:
         return None
@@ -1979,6 +1986,7 @@ def _refresh_fresh_decision(
     repo: str,
     number: int,
     *,
+    expected_head: str,
     open_non_main_bases: set[str] | frozenset[str],
     repo_owner: str,
     allow_high_impact: bool,
@@ -2000,7 +2008,7 @@ def _refresh_fresh_decision(
             drift_cache=None,
             run_meta_cache=None,
         )
-        if not decision.needs_mergeability_refresh:
+        if decision.head_sha != expected_head or decision.number != number or not decision.needs_mergeability_refresh:
             return decision
         if attempt + 1 < attempts:
             sleeper(1.5 + attempt)
@@ -2157,8 +2165,17 @@ def _flush_outputs(
         json_out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def _pin_candidate(candidate: MergeDecision, refreshed: MergeDecision) -> MergeDecision:
+    if (candidate.number, candidate.head_sha) == (refreshed.number, refreshed.head_sha):
+        return refreshed
+    return dataclasses.replace(
+        refreshed, eligible=False, needs_mergeability_refresh=False, action="HOLD_HEAD_CHANGED",
+        reasons=("PR or HEAD changed since initial selection; rescan required",),
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--repo", default=DEFAULT_REPO, help=f"Target owner/repo (default: {DEFAULT_REPO})")
     parser.add_argument("--pr", type=int, default=None, help="Inspect or merge one specific PR number")
     parser.add_argument("--apply", action="store_true", help="Actually execute squash merges (default is read-only)")
@@ -2215,29 +2232,33 @@ def main(argv: Sequence[str] | None = None) -> int:
                 fresh_dec = _refresh_fresh_decision(
                     args.repo,
                     cand.number,
+                    expected_head=cand.head_sha,
                     open_non_main_bases=open_non_main_bases,
                     repo_owner=repo_owner,
                     allow_high_impact=not args.no_high_impact,
                 )
+                fresh_dec = _pin_candidate(cand, fresh_dec)
                 latest[cand.number] = fresh_dec
                 if not fresh_dec.eligible or fresh_dec.needs_mergeability_refresh:
                     failed.append(
                         (cand.number, f"skipped on live re-check ({fresh_dec.action}): {', '.join(fresh_dec.reasons)}")
                     )
                     continue
-                ok, msg = execute_squash_merge(args.repo, fresh_dec.number, fresh_dec.head_sha)
+                ok, msg = execute_squash_merge(args.repo, cand.number, cand.head_sha)
                 if not ok and _is_transient_merge_error(msg):
                     time.sleep(2.0)
                     fresh_dec = _refresh_fresh_decision(
                         args.repo,
                         cand.number,
+                        expected_head=cand.head_sha,
                         open_non_main_bases=open_non_main_bases,
                         repo_owner=repo_owner,
                         allow_high_impact=not args.no_high_impact,
                     )
+                    fresh_dec = _pin_candidate(cand, fresh_dec)
                     latest[cand.number] = fresh_dec
                     if fresh_dec.eligible and not fresh_dec.needs_mergeability_refresh:
-                        ok, msg = execute_squash_merge(args.repo, fresh_dec.number, fresh_dec.head_sha)
+                        ok, msg = execute_squash_merge(args.repo, cand.number, cand.head_sha)
                     else:
                         ok = False
                         msg = f"aborted on retry re-check ({fresh_dec.action}): {', '.join(fresh_dec.reasons)}"
