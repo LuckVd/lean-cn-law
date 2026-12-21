@@ -10,9 +10,9 @@ import CnLaw.Semantics.Social.HazardousChemicalsDisjoint.Common
 ## 核心法律发现与两项未核验候选解释分歧（留交法学复核）
 1. **第 98 条精确十万元货值衔接边界与第 3 款无害化处理转致分歧（`art98_restricted_use_disposal_candidates_disagreement_iff`）**：
    - 第 98 条第 1 款以精确整数分 `10_000_000`（10 万元）分档：不足 10 万元罚 `[30_000_000, 50_000_000]` 分，10 万元以上罚 `[5 × valueFen, 10 × valueFen]` 分；在临界点 `10_000_000` 分处，高档下限恰为 `50_000_000` 分（与低档上限无缝衔接，单调递增无倒挂）。
-   - 第 98 条第 2 款对“有前款规定行为的”要求责令无害化处理，而第 3 款对违反国家限制性使用规定仅转致“依照本条第一款的规定处理、处罚”，未明示是否并及第 2 款无害化处理。模型以两项 `.unverified` 候选解释并列呈现并证出精确分歧域。
+   - 第 98 条第 2 款对“有前款规定行为的”要求责令无害化处理，而第 3 款对违反国家限制性使用规定仅转致“依照本条第一款的规定处理、处罚”，未明示是否并及第 2 款无害化处理。模型以两项 `.unverified` 候选解释并列呈现，并严格区分“一方成立、另一方明确否定（严格相反，9 组组合中仅 1 组）”与“一方成立、另一方因事实未明保持待核（9 组组合中仅 1 组）”。
 2. **第 63 条与第 107 条第 4 款“互联网购买剧毒/易制爆危化品”罚则衔接留白（`art107_online_purchase_candidates_disagreement_iff`）**：
-   - 第 63 条同时禁止在互联网上“销售、购买”剧毒化学品、易制爆危险化学品；但第 107 条第 4 款仅明文处罚“在互联网上销售”，第 107 条第 2 款则仅处罚无第 58 条凭证的单位或禁止范围个人购买。对持有第 58 条第 1、2 款合法凭证的单位违规通过互联网购买剧毒或易制爆危化品的行政罚则衔接存在规范留白线索（`interpretiveGap`），模型以双 `.unverified` 候选解释精确刻画分歧域。
+   - 第 63 条同时禁止在互联网上“销售、购买”剧毒化学品、易制爆危险化学品；但第 107 条第 4 款仅明文处罚“在互联网上销售”，第 107 条第 2 款则仅处罚无第 58 条凭证的单位或禁止范围个人购买。模型以双 `.unverified` 候选解释精确区分：在网购成立下的 9 组输入中，仅“非禁购个人且明确持有第 58 条凭证”1 组呈严格相反（一是、一否），另有 3 组因主体或凭证事实未查明而呈“扩张成立、文义待核”，不将待核结果混同为确定持证。
 -/
 
 namespace CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1
@@ -177,24 +177,38 @@ def art98RestrictedDisposalPurposiveCandidate : Candidate (FactStatus × FactSta
     (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨p.1, p.2, .negated, none, none⟩).1 =
       .established
 
-/-- 第九十八条第 3 款双候选解释精确分歧域：恰好在“未实施第 1 款禁止类活动、但违反第 3 款限制性使用规定”时产生分歧。 -/
+/-- 第九十八条第 3 款双候选解释三态对照充要条件（9 组三态组合严格分列）：
+1. **严格相反（一是、一否，9 组中仅 1 组）**：当且仅当 `prohibited = .negated ∧ restricted = .established`；
+2. **事实待核分离（一是、一待核，9 组中仅 1 组）**：当且仅当 `prohibited = .undetermined ∧ restricted = .established`；
+3. **是否已证成存在差异（成立 vs 未成立，以上两组之并）**：当且仅当 `prohibited ≠ .established ∧ restricted = .established`。 -/
 theorem art98_restricted_use_disposal_candidates_disagreement_iff
     (prohibited restricted : FactStatus) :
-    ((art98ProhibitedAndRestrictedLiabilityModel.expected ⟨prohibited, restricted, .negated, none, none⟩).1 = .established ∧
-     (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨prohibited, restricted, .negated, none, none⟩).2.2.1 ≠ .established) ↔
-    (prohibited ≠ .established ∧ restricted = .established) := by
+    let out := art98ProhibitedAndRestrictedLiabilityModel.expected ⟨prohibited, restricted, .negated, none, none⟩
+    ((out.1 = .established ∧ out.2.2.1 = .negated) ↔
+      (prohibited = .negated ∧ restricted = .established)) ∧
+    ((out.1 = .established ∧ out.2.2.1 = .undetermined) ↔
+      (prohibited = .undetermined ∧ restricted = .established)) ∧
+    ((out.1 = .established ∧ out.2.2.1 ≠ .established) ↔
+      (prohibited ≠ .established ∧ restricted = .established)) := by
   cases prohibited <;> cases restricted <;> decide
 
-/-- 第九十八条第 3 款双候选解释非重言分歧见证。 -/
+/-- 第九十八条第 3 款双候选解释非重言见证（含已知事实双否、双真、严格相反，及未知事实待核分离见证）。 -/
 theorem art98_restricted_use_disposal_disagree_witness :
     art98RestrictedDisposalLiteralCandidate.status = .unverified ∧
     art98RestrictedDisposalPurposiveCandidate.status = .unverified ∧
+    (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.negated, .negated, .negated, none, none⟩).1 = .negated ∧
+    (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.negated, .negated, .negated, none, none⟩).2.2.1 = .negated ∧
+    (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.established, .negated, .negated, none, none⟩).1 = .established ∧
+    (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.established, .negated, .negated, none, none⟩).2.2.1 = .established ∧
     (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.negated, .established, .negated, none, none⟩).1 = .established ∧
     (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.negated, .established, .negated, none, none⟩).2.2.1 = .negated ∧
+    (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.undetermined, .established, .negated, none, none⟩).1 = .established ∧
+    (art98ProhibitedAndRestrictedLiabilityModel.expected ⟨.undetermined, .established, .negated, none, none⟩).2.2.1 = .undetermined ∧
     DisagreeOn (fun _ => True)
       art98RestrictedDisposalLiteralCandidate.holds
       art98RestrictedDisposalPurposiveCandidate.holds := by
-  refine ⟨rfl, rfl, by decide, by decide,
+  refine ⟨rfl, rfl, by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide,
     ⟨(.negated, .established), trivial,
       Or.inr ⟨by simp [art98RestrictedDisposalPurposiveCandidate]; decide,
               by simp [art98RestrictedDisposalLiteralCandidate]; decide⟩⟩⟩
@@ -611,36 +625,67 @@ theorem art106_unlicensed_procurement_liability_iff
   simp [art106UnlicensedProcurementLiabilityModel, LegalModel.literal, and_est_iff, and_neg_iff,
     inRangeLimit_est_iff, inRangeLimit_neg_iff, and_assoc, or_assoc]
 
-/-- 第一百零七条：剧毒与易制爆危化品四类违法交易罚则（第 1 款违法销售、第 2 款无证/个人违法购买、
-第 3 款违法出借转让、第 4 款互联网销售）。 -/
+/-- 第一百零七条：剧毒与易制爆危化品四类违法交易罚则输入（第 1/4 款违法销售及网售、第 2 款无证/个人违法购买、
+第 3 款违法出借转让分别记录逾期不改正状态与拟处罚款，严格隔离各款后果与金额区间）。 -/
 @[legal_model] structure Art107Facts where
+  /-- 第 1/4 款：违法销售或在互联网上销售剧毒/易制爆危化品。 -/
   illegalSaleOrOnlineSale : FactStatus
+  /-- 第 1/4 款：违法销售或网售经责令限期改正后逾期不改正。 -/
+  saleOverdueNotCorrected : FactStatus
+  /-- 第 1/4 款：逾期不改正后相关安全生产/经营许可证件是否已被原发证机关吊销。 -/
+  saleLicenseRevoked : FactStatus
+  /-- 第 2 款：无第 58 条凭证单位或禁购个人违法购买剧毒/易制爆危化品。 -/
   unlicensedUnitOrProhibitedIndividualPurchase : FactStatus
+  /-- 第 3 款：使用单位违法出借或向无证单位/禁购个人转让其购买的剧毒/易制爆危化品。 -/
   illegalLendingOrTransfer : FactStatus
-  overdueNotCorrected : FactStatus
+  /-- 第 3 款：违法出借或转让经责令限期改正后逾期不改正。 -/
+  transferOverdueNotCorrected : FactStatus
+  /-- 第 1/4 款拟处单位罚款（分）：法定区间 `[20万, 50万]`。 -/
   saleFineFen : Option Nat
+  /-- 第 1/4 款逾期拟处直接责任人员罚款（分）：法定区间 `[5万, 10万]`（仅属第 1/4 款，与第 3 款无关）。 -/
+  saleOverduePersonFineFen : Option Nat
+  /-- 第 2 款公安机关拟处购买罚款（分）：法定区间 `[2万, 5万]`。 -/
   purchaseFineFen : Option Nat
+  /-- 第 3 款公安机关拟处出借/转让单位罚款（分）：法定区间 `[10万, 50万]`。 -/
   transferFineFen : Option Nat
-  personFineFen : Option Nat
 
-/-- 第一百零七条：输出六元组分别刻画第 1/4 款违法销售（含网售）触发及 `[20万, 50万]`/个人 `[5万, 10万]`、
-第 2 款公安没收及 `[2万, 5万]`、第 3 款公安 `[10万, 50万]` 及逾期停产停业整顿。 -/
+/-- 第一百零七条输出：分别独立刻画第 1/4 款、第 2 款与第 3 款的基础触发、逾期后果、吊证联动及各款法定罚款区间，
+杜绝第 3 款罚款或逾期整顿与第 1 款直接责任人员罚款混同。 -/
+@[legal_model] structure Art107Outcome where
+  saleLiabilityTriggered : FactStatus
+  saleOverdueEscalationTriggered : FactStatus
+  saleRevocationSamrLinkTriggered : FactStatus
+  saleUnitFineInBand : FactStatus
+  saleOverduePersonFineInBand : FactStatus
+  purchaseLiabilityTriggered : FactStatus
+  purchaseFineInBand : FactStatus
+  transferLiabilityTriggered : FactStatus
+  transferOverdueRectificationTriggered : FactStatus
+  transferUnitFineInBand : FactStatus
+
+/-- 第一百零七条：分项独立输出第 1/4 款违法销售与网售（单位 `[20万, 50万]`、逾期停产停业整顿直至吊证、
+吊证联动市场监管及直接责任人 `[5万, 10万]`）、第 2 款公安没收与 `[2万, 5万]`、第 3 款公安没收与 `[10万, 50万]`
+及逾期单独触发责令停产停业整顿（无个人罚款项）。 -/
 @[legal_model] def art107ControlledTradeLiabilityModel :
-    LegalModel (Art107Facts →
-      FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :=
+    LegalModel (Art107Facts → Art107Outcome) :=
   LegalModel.literal
     (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 107, "1"⟩
       "危险化学品生产企业、经营企业有下列情形之一的，由应急管理部门责令限期改正，没收违法所得，并处二十万元以上五十万元以下的罚款；逾期不改正的，责令停产停业整顿直至由原发证机关吊销其危险化学品安全生产许可证、危险化学品经营许可证，对其直接负责的主管人员和其他直接责任人员处五万元以上十万元以下的罚款；相关许可证件被吊销的，由市场监督管理部门责令其办理经营范围变更登记或者吊销其营业执照：")
-    "精确分列剧毒/易制爆违法销售与网售（20–50 万元、逾期吊证及个人 5–10 万元）、无证单位或禁购个人购买（公安没收并可罚 2–5 万元）及使用单位违法出借转让（公安 10–50 万元、逾期停产整顿）。"
-    "第 4 款仅明文覆盖‘互联网上销售’，持证单位违反第 63 条‘互联网上购买’的衔接空白另以候选解释对显式证明。"
+    "严格分列第 1/4 款违法销售及网售（单位 20–50 万元、逾期停产整顿直至吊证、吊证联动市场监管及个人 5–10 万元）、第 2 款违法购买（公安没收并可罚 2–5 万元）及第 3 款违法出借转让（公安 10–50 万元、逾期单独责令停产停业整顿且不含个人罚款）。"
+    "各款罚款区间与逾期后果完全独立输出；第 4 款仅明文覆盖‘互联网上销售’，违反第 63 条‘互联网上购买’的衔接空白另以候选解释对显式证明。"
     (fun f =>
-      (f.illegalSaleOrOnlineSale,
-       f.unlicensedUnitOrProhibitedIndividualPurchase,
-       f.illegalLendingOrTransfer,
-       inRangeLimit 20000000 50000000 f.saleFineFen,
-       inRangeLimit 2000000 5000000 f.purchaseFineFen,
-       (inRangeLimit 10000000 50000000 f.transferFineFen).and
-         (f.overdueNotCorrected.not.or (inRangeLimit 5000000 10000000 f.personFineFen))))
+      let saleOv := f.illegalSaleOrOnlineSale.and f.saleOverdueNotCorrected
+      { saleLiabilityTriggered := f.illegalSaleOrOnlineSale
+        saleOverdueEscalationTriggered := saleOv
+        saleRevocationSamrLinkTriggered := saleOv.and f.saleLicenseRevoked
+        saleUnitFineInBand := inRangeLimit 20000000 50000000 f.saleFineFen
+        saleOverduePersonFineInBand := inRangeLimit 5000000 10000000 f.saleOverduePersonFineFen
+        purchaseLiabilityTriggered := f.unlicensedUnitOrProhibitedIndividualPurchase
+        purchaseFineInBand := inRangeLimit 2000000 5000000 f.purchaseFineFen
+        transferLiabilityTriggered := f.illegalLendingOrTransfer
+        transferOverdueRectificationTriggered :=
+          f.illegalLendingOrTransfer.and f.transferOverdueNotCorrected
+        transferUnitFineInBand := inRangeLimit 10000000 50000000 f.transferFineFen })
     (supporting :=
       [.related (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 107, "1.1"⟩ "（一）向不具有本法第五十八条第一款、第二款规定的相关许可证件或者证明文件的单位销售剧毒化学品、易制爆危险化学品；")
         "第一款第一项。",
@@ -654,29 +699,89 @@ theorem art106_unlicensed_procurement_liability_iff
         "第三款：违法出借转让由公安机关没收违法所得并罚 10–50 万元、逾期停产整顿。",
        .related (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 107, "4"⟩ "违反本法规定，在互联网上销售剧毒化学品、易制爆危险化学品的，由负有危险化学品安全监督管理职责的部门按照职责分工依照本条第一款的规定予以处理、处罚。")
         "第四款：互联网上销售剧毒/易制爆依第一款处罚。"])
-    (externalFacts := ["是否违法销售或互联网销售、是否无证单位或个人违法购买、是否违法出借转让、是否逾期、各项拟处罚款（分）。"])
+    (externalFacts := ["是否违法销售或网售、销售是否逾期不改正、相关许可证件是否被吊销、是否无证单位或禁购个人违法购买、是否违法出借或转让、出借转让是否逾期不改正，以及第 1/4 款单位与个人、第 2 款、第 3 款各自拟处罚款（分）。"])
 
-/-- 第一百零七条：六输出全称充要条件。 -/
+/-- 第一百零七条：全部十项独立输出的全称充要条件（第 1/4 款与第 3 款的金额区间和逾期后果完全分立）。 -/
 theorem art107_controlled_trade_liability_iff (f : Art107Facts) :
     let r := art107ControlledTradeLiabilityModel.expected f
-    (r.1 = .established ↔ f.illegalSaleOrOnlineSale = .established) ∧
-    (r.1 = .negated ↔ f.illegalSaleOrOnlineSale = .negated) ∧
-    (r.2.1 = .established ↔ f.unlicensedUnitOrProhibitedIndividualPurchase = .established) ∧
-    (r.2.1 = .negated ↔ f.unlicensedUnitOrProhibitedIndividualPurchase = .negated) ∧
-    (r.2.2.1 = .established ↔ f.illegalLendingOrTransfer = .established) ∧
-    (r.2.2.1 = .negated ↔ f.illegalLendingOrTransfer = .negated) ∧
-    (r.2.2.2.1 = .established ↔ ∃ s, f.saleFineFen = some s ∧ 20000000 ≤ s ∧ s ≤ 50000000) ∧
-    (r.2.2.2.1 = .negated ↔ ∃ s, f.saleFineFen = some s ∧ (s < 20000000 ∨ 50000000 < s)) ∧
-    (r.2.2.2.2.1 = .established ↔ ∃ p, f.purchaseFineFen = some p ∧ 2000000 ≤ p ∧ p ≤ 5000000) ∧
-    (r.2.2.2.2.1 = .negated ↔ ∃ p, f.purchaseFineFen = some p ∧ (p < 2000000 ∨ 5000000 < p)) ∧
-    (r.2.2.2.2.2 = .established ↔
-      (∃ t, f.transferFineFen = some t ∧ 10000000 ≤ t ∧ t ≤ 50000000) ∧
-      (f.overdueNotCorrected = .negated ∨ ∃ pf, f.personFineFen = some pf ∧ 5000000 ≤ pf ∧ pf ≤ 10000000)) ∧
-    (r.2.2.2.2.2 = .negated ↔
-      (∃ t, f.transferFineFen = some t ∧ (t < 10000000 ∨ 50000000 < t)) ∨
-      (f.overdueNotCorrected = .established ∧ ∃ pf, f.personFineFen = some pf ∧ (pf < 5000000 ∨ 10000000 < pf))) := by
+    (r.saleLiabilityTriggered = .established ↔ f.illegalSaleOrOnlineSale = .established) ∧
+    (r.saleLiabilityTriggered = .negated ↔ f.illegalSaleOrOnlineSale = .negated) ∧
+    (r.saleOverdueEscalationTriggered = .established ↔
+      f.illegalSaleOrOnlineSale = .established ∧ f.saleOverdueNotCorrected = .established) ∧
+    (r.saleOverdueEscalationTriggered = .negated ↔
+      f.illegalSaleOrOnlineSale = .negated ∨ f.saleOverdueNotCorrected = .negated) ∧
+    (r.saleRevocationSamrLinkTriggered = .established ↔
+      f.illegalSaleOrOnlineSale = .established ∧ f.saleOverdueNotCorrected = .established ∧
+      f.saleLicenseRevoked = .established) ∧
+    (r.saleRevocationSamrLinkTriggered = .negated ↔
+      f.illegalSaleOrOnlineSale = .negated ∨ f.saleOverdueNotCorrected = .negated ∨
+      f.saleLicenseRevoked = .negated) ∧
+    (r.saleUnitFineInBand = .established ↔ ∃ s, f.saleFineFen = some s ∧ 20000000 ≤ s ∧ s ≤ 50000000) ∧
+    (r.saleUnitFineInBand = .negated ↔ ∃ s, f.saleFineFen = some s ∧ (s < 20000000 ∨ 50000000 < s)) ∧
+    (r.saleOverduePersonFineInBand = .established ↔
+      ∃ pf, f.saleOverduePersonFineFen = some pf ∧ 5000000 ≤ pf ∧ pf ≤ 10000000) ∧
+    (r.saleOverduePersonFineInBand = .negated ↔
+      ∃ pf, f.saleOverduePersonFineFen = some pf ∧ (pf < 5000000 ∨ 10000000 < pf)) ∧
+    (r.purchaseLiabilityTriggered = .established ↔ f.unlicensedUnitOrProhibitedIndividualPurchase = .established) ∧
+    (r.purchaseLiabilityTriggered = .negated ↔ f.unlicensedUnitOrProhibitedIndividualPurchase = .negated) ∧
+    (r.purchaseFineInBand = .established ↔ ∃ p, f.purchaseFineFen = some p ∧ 2000000 ≤ p ∧ p ≤ 5000000) ∧
+    (r.purchaseFineInBand = .negated ↔ ∃ p, f.purchaseFineFen = some p ∧ (p < 2000000 ∨ 5000000 < p)) ∧
+    (r.transferLiabilityTriggered = .established ↔ f.illegalLendingOrTransfer = .established) ∧
+    (r.transferLiabilityTriggered = .negated ↔ f.illegalLendingOrTransfer = .negated) ∧
+    (r.transferOverdueRectificationTriggered = .established ↔
+      f.illegalLendingOrTransfer = .established ∧ f.transferOverdueNotCorrected = .established) ∧
+    (r.transferOverdueRectificationTriggered = .negated ↔
+      f.illegalLendingOrTransfer = .negated ∨ f.transferOverdueNotCorrected = .negated) ∧
+    (r.transferUnitFineInBand = .established ↔ ∃ t, f.transferFineFen = some t ∧ 10000000 ≤ t ∧ t ≤ 50000000) ∧
+    (r.transferUnitFineInBand = .negated ↔ ∃ t, f.transferFineFen = some t ∧ (t < 10000000 ∨ 50000000 < t)) := by
   simp [art107ControlledTradeLiabilityModel, LegalModel.literal, and_est_iff, and_neg_iff,
-    or_est_iff, or_neg_iff, not_est_iff, not_neg_iff, inRangeLimit_est_iff, inRangeLimit_neg_iff]
+    inRangeLimit_est_iff, inRangeLimit_neg_iff, and_assoc, or_assoc]
+
+/-- 第一百零七条第 1/4 款与第 3 款罚款及逾期后果严格隔离回归定理：
+全称证明第 3 款单位罚款区间与逾期停产整顿不受第 1 款个人罚款或销售逾期状态影响，
+第 1/4 款单位与个人罚款不受第 3 款转让罚款影响，并逐一复验审校反例算例。 -/
+theorem art107_fine_and_overdue_isolation :
+    (∀ (f : Art107Facts) (pf₁ pf₂ : Option Nat) (sov₁ sov₂ : FactStatus),
+      (art107ControlledTradeLiabilityModel.expected
+        { f with saleOverduePersonFineFen := pf₁, saleOverdueNotCorrected := sov₁ }).transferUnitFineInBand =
+      (art107ControlledTradeLiabilityModel.expected
+        { f with saleOverduePersonFineFen := pf₂, saleOverdueNotCorrected := sov₂ }).transferUnitFineInBand ∧
+      (art107ControlledTradeLiabilityModel.expected
+        { f with saleOverduePersonFineFen := pf₁, saleOverdueNotCorrected := sov₁ }).transferOverdueRectificationTriggered =
+      (art107ControlledTradeLiabilityModel.expected
+        { f with saleOverduePersonFineFen := pf₂, saleOverdueNotCorrected := sov₂ }).transferOverdueRectificationTriggered) ∧
+    (∀ (f : Art107Facts) (tf₁ tf₂ : Option Nat),
+      (art107ControlledTradeLiabilityModel.expected { f with transferFineFen := tf₁ }).saleUnitFineInBand =
+      (art107ControlledTradeLiabilityModel.expected { f with transferFineFen := tf₂ }).saleUnitFineInBand ∧
+      (art107ControlledTradeLiabilityModel.expected { f with transferFineFen := tf₁ }).saleOverduePersonFineInBand =
+      (art107ControlledTradeLiabilityModel.expected { f with transferFineFen := tf₂ }).saleOverduePersonFineInBand) ∧
+    -- 回归见证 1：仅违法出借，单位拟罚 10 万元（10_000_000 分），不填个人罚款；未逾期与逾期下转让罚款均成立且逾期整顿独立识别
+    (let lendNotOverdue : Art107Facts :=
+       ⟨.negated, .negated, .negated, .negated, .established, .negated, none, none, none, some 10000000⟩
+     let lendOverdue : Art107Facts :=
+       { lendNotOverdue with transferOverdueNotCorrected := .established }
+     let lendOverdueLowPerson : Art107Facts :=
+       { lendOverdue with saleOverduePersonFineFen := some 4999999 }
+     let lendOverdueValidPerson : Art107Facts :=
+       { lendOverdue with saleOverduePersonFineFen := some 5000000 }
+     (art107ControlledTradeLiabilityModel.expected lendNotOverdue).transferUnitFineInBand = .established ∧
+     (art107ControlledTradeLiabilityModel.expected lendNotOverdue).transferOverdueRectificationTriggered = .negated ∧
+     (art107ControlledTradeLiabilityModel.expected lendOverdue).transferUnitFineInBand = .established ∧
+     (art107ControlledTradeLiabilityModel.expected lendOverdue).transferOverdueRectificationTriggered = .established ∧
+     (art107ControlledTradeLiabilityModel.expected lendOverdue).saleOverdueEscalationTriggered = .negated ∧
+     (art107ControlledTradeLiabilityModel.expected lendOverdueLowPerson).transferUnitFineInBand = .established ∧
+     (art107ControlledTradeLiabilityModel.expected lendOverdueValidPerson).transferUnitFineInBand = .established) ∧
+    -- 回归见证 2：仅违法销售且逾期，单位 20 万元、个人 5 万元，不填转让罚款；销售单位与个人罚款均成立，转让罚款独立待核
+    (let saleOnlyOverdue : Art107Facts :=
+       ⟨.established, .established, .negated, .negated, .negated, .negated,
+        some 20000000, some 5000000, none, none⟩
+     (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).saleLiabilityTriggered = .established ∧
+     (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).saleOverdueEscalationTriggered = .established ∧
+     (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).saleUnitFineInBand = .established ∧
+     (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).saleOverduePersonFineInBand = .established ∧
+     (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).transferOverdueRectificationTriggered = .negated ∧
+     (art107ControlledTradeLiabilityModel.expected saleOnlyOverdue).transferUnitFineInBand = .undetermined) := by
+  refine ⟨fun f pf₁ pf₂ sov₁ sov₂ => ⟨rfl, rfl⟩, fun f tf₁ tf₂ => ⟨rfl, rfl⟩, by decide, by decide⟩
 
 /-- 第 63 条与第 107 条第 2、4 款“互联网购买剧毒/易制爆危化品”处罚衔接输入结构。 -/
 @[legal_model] structure OnlinePurchaseGapFacts where
@@ -693,7 +798,7 @@ theorem art107_controlled_trade_liability_iff (f : Art107Facts) :
     (SourceText.mk ⟨.registered "cn_06_030", "2026-05-01", .ordinary 107, "4"⟩
       "违反本法规定，在互联网上销售剧毒化学品、易制爆危险化学品的，由负有危险化学品安全监督管理职责的部门按照职责分工依照本条第一款的规定予以处理、处罚。")
     "并列比较第 107 条第 2、4 款对违反第 63 条在互联网上购买剧毒/易制爆危化品情形的文义读法与扩张读法。"
-    "两种读法仅在买方系持有第 58 条凭证的非个人单位时分歧，留交法学复核。"
+    "在网购成立前提下，严格区分‘非禁购个人且明确持第 58 条凭证’（两种读法结论明确相反，一是、一否）与‘主体或凭证事实待核’（扩张成立、文义待核），留交法学复核。"
     (fun broad f =>
       if broad then f.isToxicOrPrecursorOnlinePurchase
       else f.isToxicOrPrecursorOnlinePurchase.and
@@ -749,19 +854,31 @@ def art107OnlinePurchaseBroadCandidate : Candidate OnlinePurchaseGapFacts where
   applies := fun _ => True
   holds := fun f => art107OnlinePurchaseEvalModel.expected true f = .established
 
-/-- 第 63 条与第 107 条双候选解释精确分歧域：恰好在“持第 58 条第 1、2 款合法凭证的非个人单位，违反第 63 条通过互联网购买剧毒/易制爆危化品”时，
-两种读法对第 107 条行政罚则是否直接适用给出相反结论。 -/
+/-- 第 63 条与第 107 条双候选解释三态对照充要条件（网购成立下的 9 组三态输入严格分列）：
+1. **严格相反（一是、一否，9 组中仅 1 组）**：当且仅当非禁购个人且明确持第 58 条凭证
+   （`buyerIsIndividualNotCarveOut = .negated ∧ buyerUnitHoldsArt58Credential = .established`）；
+2. **事实待核分离（一是、一待核，9 组中恰 3 组）**：主体或持证状态至少一项待核且未触发第 107 条第 2 款成立条件；
+3. **是否已证成存在差异（成立 vs 未成立，以上 4 组之并）**：不能仅据此项反推买方确定持证。 -/
 theorem art107_online_purchase_candidates_disagreement_iff (f : OnlinePurchaseGapFacts)
     (honline : f.isToxicOrPrecursorOnlinePurchase = .established) :
-    (art107OnlinePurchaseEvalModel.expected true f = .established ∧
-     art107OnlinePurchaseEvalModel.expected false f ≠ .established) ↔
-    (f.buyerIsIndividualNotCarveOut ≠ .established ∧ f.buyerUnitHoldsArt58Credential ≠ .negated) := by
+    ((art107OnlinePurchaseEvalModel.expected true f = .established ∧
+      art107OnlinePurchaseEvalModel.expected false f = .negated) ↔
+     (f.buyerIsIndividualNotCarveOut = .negated ∧ f.buyerUnitHoldsArt58Credential = .established)) ∧
+    ((art107OnlinePurchaseEvalModel.expected true f = .established ∧
+      art107OnlinePurchaseEvalModel.expected false f = .undetermined) ↔
+     ((f.buyerIsIndividualNotCarveOut = .negated ∧ f.buyerUnitHoldsArt58Credential = .undetermined) ∨
+      (f.buyerIsIndividualNotCarveOut = .undetermined ∧ f.buyerUnitHoldsArt58Credential = .established) ∨
+      (f.buyerIsIndividualNotCarveOut = .undetermined ∧ f.buyerUnitHoldsArt58Credential = .undetermined))) ∧
+    ((art107OnlinePurchaseEvalModel.expected true f = .established ∧
+      art107OnlinePurchaseEvalModel.expected false f ≠ .established) ↔
+     (f.buyerIsIndividualNotCarveOut ≠ .established ∧ f.buyerUnitHoldsArt58Credential ≠ .negated)) := by
   rcases f with ⟨onl, ind, cred⟩
   dsimp only at honline ⊢
   subst honline
   cases ind <;> cases cred <;> decide
 
-/-- 第 63 条与第 107 条互联网购买衔接留白非重言三点见证（双否、双真、精确分歧点及 `DisagreeOn (fun _ => True)`）。 -/
+/-- 第 63 条与第 107 条互联网购买衔接留白非重言四点见证（已知事实双否、双真、严格相反，
+加上持证待核时“一是、一待核”的显性分离见证及 `DisagreeOn (fun _ => True)`）。 -/
 theorem art107_online_purchase_disagree_witness :
     art107OnlinePurchaseLiteralCandidate.status = .unverified ∧
     art107OnlinePurchaseBroadCandidate.status = .unverified ∧
@@ -771,10 +888,13 @@ theorem art107_online_purchase_disagree_witness :
     art107OnlinePurchaseEvalModel.expected true ⟨.established, .established, .negated⟩ = .established ∧
     art107OnlinePurchaseEvalModel.expected true ⟨.established, .negated, .established⟩ = .established ∧
     art107OnlinePurchaseEvalModel.expected false ⟨.established, .negated, .established⟩ = .negated ∧
+    art107OnlinePurchaseEvalModel.expected true ⟨.established, .negated, .undetermined⟩ = .established ∧
+    art107OnlinePurchaseEvalModel.expected false ⟨.established, .negated, .undetermined⟩ = .undetermined ∧
     DisagreeOn (fun _ => True)
       art107OnlinePurchaseLiteralCandidate.holds
       art107OnlinePurchaseBroadCandidate.holds := by
   refine ⟨rfl, rfl, by decide, by decide, by decide, by decide, by decide, by decide,
+    by decide, by decide,
     ⟨⟨.established, .negated, .established⟩, trivial,
       Or.inr ⟨by simp [art107OnlinePurchaseBroadCandidate]; decide,
               by simp [art107OnlinePurchaseLiteralCandidate]; decide⟩⟩⟩

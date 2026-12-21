@@ -669,6 +669,12 @@
     "law_id": "cn_06_030",
     "article": "107",
     "module": "CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1",
+    "theorem": "CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1.art107_fine_and_overdue_isolation"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "107",
+    "module": "CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1",
     "theorem": "CnLaw.Semantics.Social.HazardousChemicalsDisjoint.LegalLiabilityPart1.art107_online_purchase_candidates_disagreement_iff"
   },
   {
