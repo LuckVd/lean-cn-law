@@ -5,7 +5,7 @@ This topic completes all **97 previously uncovered articles** across two core Ch
 - [Exit and Entry Administration Law of the People's Republic of China](https://www.nia.gov.cn/n741440/n741547/c1013311/content.html) (`cn_04_058`), adopted 2012-06-30 and effective 2013-07-01: adds all 80 remaining articles (Arts. 1–14, 15–28, 31, 35–38, 40–49, 50–57, 65–88, and 89–93), reaching 93/93 live articles.
 - [Passport Law of the People's Republic of China](https://www.nia.gov.cn/n741440/n741547/c1014017/content.html) (`cn_04_048`), adopted 2006-04-29 and effective 2007-01-01: adds all 17 remaining articles (Arts. 1, 2, 5, 8, 9, 12, 15, and 17–26), reaching 26/26 live articles.
 
-All 157 statutory quotations are verified verbatim against authoritative public-domain texts and the pinned mirror `lexifina/china-law@8cfb75cf`. Companion-norm verification covers the Implementing Regulations on Entry and Exit of Foreigners (Arts. 21 and 29) and the Ministry of Public Security Measures for Issuing Ordinary Passports and Exit-Entry Permits (Arts. 17 and 27). All new Lean modules live under `CnLaw.Semantics.Administrative.ExitEntryAndPassport.*`.
+All **157** `.registered` statutory quotations (Exit-Entry Law: 131, Passport Law: 26) are programmatically audited against the in-repo generated statutory text (`CnLawNational/N/Administrative/S048.lean:15-59`, `S058/Part001.lean:8-135`, `S058/Part002.lean:8-38`) and the pinned official mirror `lexifina/china-law@8cfb75cfc5` (`corpus/catalog/mirror_8cfb75c.json`: `法律/出境入境管理法` `sha256: 49aeedb670e38e31...`, `法律/护照法` `sha256: 6f38f498cdd39d48...`): **131** exact verbatim matches to in-repo `quote` fields (including multi-norm concatenations and Art. 16(2) reordered norms), **3** multi-norm punctuation-only normalizations (0 char diff; Arts. 13, 37, 46), **18** verbatim skeleton leads with enumerated items in `cond`/mirror, and **5** full-paragraph quotes containing the verbatim skeleton sentence (Exit-Entry Arts. 14, 19, 20, 87 and Passport Art. 26), with 0 mismatches; see Section 4 below for the complete 97-article / 157-quote concordance. Companion-norm verification covers the Implementing Regulations on Entry and Exit of Foreigners (Arts. 21 and 29) and the Ministry of Public Security Measures for Issuing Ordinary Passports and Exit-Entry Permits (Arts. 17 and 27). All new Lean modules live under `CnLaw.Semantics.Administrative.ExitEntryAndPassport.*`.
 
 ### 1. Module and Provision Map
 
@@ -33,3 +33,109 @@ Following the no-hiding rule, all proofs record the literal statutory structure 
 - All monetary amounts use exact integer cents (`1 yuan = 100 fen`). All statutory calendar-month and calendar-year periods (Art. 75 six months to three years; Art. 81(3) ten years) use `CnLaw.Kernel.TimePeriod.Ymd` (`addMonthsInclusive?` and `addYearsInclusive?`) with zero hardcoded day-count approximations.
 - Historical organ names in the unamended 2006 Passport Law (Art. 15 administrative supervision organs and Art. 25 Ministry of Communications) are modeled verbatim with scope notes recording the 2018 Supervision Law and 2008 State Council restructuring.
 - External factual determinations, approvals, and discretionary severity findings remain three-valued (`FactStatus`) or `Option` so unresolved facts never collapse to premature approvals or violations.
+
+### 4. Complete 97-Article / 157-Quote In-Repo `S048`/`S058` Concordance
+
+- **Reproducible 157-quote count**: Counts every inline `.registered` quotation literal across the 6 modules: `ForeignerVisaAndEntry.lean` 24 + `GeneralAndCitizens.lean` 29 + `LegalLiabilityAndDefects.lean` 32 + `PassportAdministration.lean` 27 + `StayWorkAndPermanentResidence.lean` 24 + `TransportAndInvestigation.lean` 21 = **157**.
+- **In-repo `S048`/`S058` tier summary**: 131 exact verbatim + 3 multi-norm punctuation-normalized (0 char diff) + 18 verbatim lead + sub-items in `cond`/mirror + 5 full paragraph containing verbatim N-quote (mirror) = **157/157 (0 mismatches)**.
+
+| Article | Model Quote Lines | In-Repo `S048`/`S058` Lines & Verification Tier |
+| --- | --- | --- |
+| Exit-Entry Law Art. 1 | `GeneralAndCitizens.lean`: `L69` | `S058/Part001.lean:8` (1: exact verbatim) |
+| Exit-Entry Law Art. 2 | `GeneralAndCitizens.lean`: `L95` | `S058/Part001.lean:9` (1: exact verbatim) |
+| Exit-Entry Law Art. 3 | `GeneralAndCitizens.lean`: `L149`/`L153` | `S058/Part001.lean:11`, `S058/Part001.lean:10` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Exit-Entry Law Art. 4 | `GeneralAndCitizens.lean`: `L198`/`L202`/`L205`/`L208` | `S058/Part001.lean:13`, `S058/Part001.lean:12`, `S058/Part001.lean:14`, `S058/Part001.lean:15` (1×exact verbatim (multi-norm); 3×exact verbatim) |
+| Exit-Entry Law Art. 5 | `GeneralAndCitizens.lean`: `L232` | `S058/Part001.lean:16` (1: exact verbatim) |
+| Exit-Entry Law Art. 6 | `GeneralAndCitizens.lean`: `L261`/`L265`/`L268` | `S058/Part001.lean:18`, `S058/Part001.lean:17`, `S058/Part001.lean:19` (3: exact verbatim) |
+| Exit-Entry Law Art. 7 | `GeneralAndCitizens.lean`: `L305`/`L309` | `S058/Part001.lean:20`, `S058/Part001.lean:21` (2: exact verbatim) |
+| Exit-Entry Law Art. 8 | `GeneralAndCitizens.lean`: `L331` | `S058/Part001.lean:22` (1: exact verbatim) |
+| Exit-Entry Law Art. 9 | `GeneralAndCitizens.lean`: `L364`/`L368`/`L371` | `S058/Part001.lean:24`, `S058/Part001.lean:23`, `S058/Part001.lean:25` (3: exact verbatim) |
+| Exit-Entry Law Art. 10 | `GeneralAndCitizens.lean`: `L401` | `S058/Part001.lean:26` (1: exact verbatim) |
+| Exit-Entry Law Art. 11 | `GeneralAndCitizens.lean`: `L430`/`L434`; `PassportAdministration.lean`: `L380` | `S058/Part001.lean:27`, `S058/Part001.lean:28` (3: exact verbatim) |
+| Exit-Entry Law Art. 12 | `GeneralAndCitizens.lean`: `L471` | `S058/Part001.lean:29` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 13 | `GeneralAndCitizens.lean`: `L507` | `S058/Part001.lean:30` (1: multi-norm punctuation normalized) |
+| Exit-Entry Law Art. 14 | `GeneralAndCitizens.lean`: `L540` | `S058/Part001.lean:31` (1: contains verbatim N-quote + subject/context (fields & mirror)) |
+| Exit-Entry Law Art. 15 | `ForeignerVisaAndEntry.lean`: `L67` | `S058/Part001.lean:32` (1: exact verbatim) |
+| Exit-Entry Law Art. 16 | `ForeignerVisaAndEntry.lean`: `L90`/`L113`/`L117`/`L348` | `S058/Part001.lean:33`, `S058/Part001.lean:34`, `S058/Part001.lean:35` (1×exact verbatim; 1×exact verbatim (multi-norm concat); 2×exact verbatim (multi-norm)) |
+| Exit-Entry Law Art. 17 | `ForeignerVisaAndEntry.lean`: `L147` | `S058/Part001.lean:36` (1: exact verbatim) |
+| Exit-Entry Law Art. 18 | `ForeignerVisaAndEntry.lean`: `L174` | `S058/Part001.lean:37` (1: exact verbatim) |
+| Exit-Entry Law Art. 19 | `ForeignerVisaAndEntry.lean`: `L204` | `S058/Part001.lean:38` (1: contains verbatim N-quote + subject/context (fields & mirror)) |
+| Exit-Entry Law Art. 20 | `ForeignerVisaAndEntry.lean`: `L246`/`L250`/`L253`/`L256` | `S058/Part001.lean:42`, `S058/Part001.lean:39`, `S058/Part001.lean:40`, `S058/Part001.lean:41` (3×exact verbatim; 1×contains verbatim N-quote + subject/context (fields & mirror)) |
+| Exit-Entry Law Art. 21 | `ForeignerVisaAndEntry.lean`: `L311`/`L315` | `S058/Part001.lean:43`, `S058/Part001.lean:44` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 22 | `ForeignerVisaAndEntry.lean`: `L384` | `S058/Part001.lean:45` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 23 | `ForeignerVisaAndEntry.lean`: `L429`/`L433`/`L436` | `S058/Part001.lean:46`, `S058/Part001.lean:47`, `S058/Part001.lean:48` (1×verbatim lead + sub-items in cond/mirror; 2×exact verbatim) |
+| Exit-Entry Law Art. 24 | `ForeignerVisaAndEntry.lean`: `L464` | `S058/Part001.lean:49` (1: exact verbatim) |
+| Exit-Entry Law Art. 25 | `ForeignerVisaAndEntry.lean`: `L491`/`L495` | `S058/Part001.lean:50`, `S058/Part001.lean:51` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 26 | `ForeignerVisaAndEntry.lean`: `L534` | `S058/Part001.lean:52` (1: exact verbatim (multi-norm)) |
+| Exit-Entry Law Art. 27 | `ForeignerVisaAndEntry.lean`: `L558` | `S058/Part001.lean:53` (1: exact verbatim) |
+| Exit-Entry Law Art. 28 | `ForeignerVisaAndEntry.lean`: `L582` | `S058/Part001.lean:54` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 31 | `StayWorkAndPermanentResidence.lean`: `L89`/`L93` | `S058/Part001.lean:61`, `S058/Part001.lean:62` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 35 | `StayWorkAndPermanentResidence.lean`: `L152` | `S058/Part001.lean:68` (1: exact verbatim) |
+| Exit-Entry Law Art. 36 | `StayWorkAndPermanentResidence.lean`: `L179` | `S058/Part001.lean:69` (1: exact verbatim) |
+| Exit-Entry Law Art. 37 | `StayWorkAndPermanentResidence.lean`: `L220` | `S058/Part001.lean:70` (1: multi-norm punctuation normalized) |
+| Exit-Entry Law Art. 38 | `StayWorkAndPermanentResidence.lean`: `L267`/`L271` | `S058/Part001.lean:71`, `S058/Part001.lean:72` (2: exact verbatim) |
+| Exit-Entry Law Art. 40 | `StayWorkAndPermanentResidence.lean`: `L315`/`L319` | `S058/Part001.lean:75`, `S058/Part001.lean:76` (2: exact verbatim) |
+| Exit-Entry Law Art. 41 | `StayWorkAndPermanentResidence.lean`: `L360`/`L364` | `S058/Part001.lean:77`, `S058/Part001.lean:78` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Exit-Entry Law Art. 42 | `StayWorkAndPermanentResidence.lean`: `L414`/`L418` | `S058/Part001.lean:79`, `S058/Part001.lean:80` (2: exact verbatim) |
+| Exit-Entry Law Art. 43 | `StayWorkAndPermanentResidence.lean`: `L444` | `S058/Part001.lean:81` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 44 | `StayWorkAndPermanentResidence.lean`: `L479`/`L483` | `S058/Part001.lean:82`, `S058/Part001.lean:83` (2: exact verbatim) |
+| Exit-Entry Law Art. 45 | `StayWorkAndPermanentResidence.lean`: `L517`/`L521` | `S058/Part001.lean:84`, `S058/Part001.lean:85` (2: exact verbatim) |
+| Exit-Entry Law Art. 46 | `StayWorkAndPermanentResidence.lean`: `L556` | `S058/Part001.lean:86` (1: multi-norm punctuation normalized) |
+| Exit-Entry Law Art. 47 | `StayWorkAndPermanentResidence.lean`: `L586`/`L590` | `S058/Part001.lean:87`, `S058/Part001.lean:88` (2: exact verbatim) |
+| Exit-Entry Law Art. 48 | `StayWorkAndPermanentResidence.lean`: `L367`/`L620` | `S058/Part001.lean:89` (2: exact verbatim) |
+| Exit-Entry Law Art. 49 | `StayWorkAndPermanentResidence.lean`: `L650` | `S058/Part001.lean:90` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 50 | `TransportAndInvestigation.lean`: `L91`/`L95` | `S058/Part001.lean:91`, `S058/Part001.lean:92` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Exit-Entry Law Art. 51 | `TransportAndInvestigation.lean`: `L136` | `S058/Part001.lean:93` (1: exact verbatim) |
+| Exit-Entry Law Art. 52 | `TransportAndInvestigation.lean`: `L168`/`L172` | `S058/Part001.lean:94`, `S058/Part001.lean:95` (2: exact verbatim) |
+| Exit-Entry Law Art. 53 | `TransportAndInvestigation.lean`: `L199` | `S058/Part001.lean:96` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 54 | `TransportAndInvestigation.lean`: `L228`/`L232` | `S058/Part001.lean:97`, `S058/Part001.lean:98` (2: exact verbatim) |
+| Exit-Entry Law Art. 55 | `TransportAndInvestigation.lean`: `L267`/`L271` | `S058/Part001.lean:100`, `S058/Part001.lean:99` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Exit-Entry Law Art. 56 | `TransportAndInvestigation.lean`: `L310`/`L314` | `S058/Part001.lean:101`, `S058/Part001.lean:102` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 57 | `TransportAndInvestigation.lean`: `L352` | `S058/Part001.lean:103` (1: exact verbatim (multi-norm)) |
+| Exit-Entry Law Art. 65 | `TransportAndInvestigation.lean`: `L389` | `S058/Part001.lean:119` (1: exact verbatim) |
+| Exit-Entry Law Art. 66 | `TransportAndInvestigation.lean`: `L417` | `S058/Part001.lean:120` (1: exact verbatim (multi-norm)) |
+| Exit-Entry Law Art. 67 | `TransportAndInvestigation.lean`: `L456`/`L460`/`L463` | `S058/Part001.lean:121`, `S058/Part001.lean:122`, `S058/Part001.lean:123` (3: exact verbatim) |
+| Exit-Entry Law Art. 68 | `TransportAndInvestigation.lean`: `L499`/`L503` | `S058/Part001.lean:124`, `S058/Part001.lean:125` (2: exact verbatim) |
+| Exit-Entry Law Art. 69 | `TransportAndInvestigation.lean`: `L531` | `S058/Part001.lean:126` (1: exact verbatim) |
+| Exit-Entry Law Art. 70 | `LegalLiabilityAndDefects.lean`: `L100` | `S058/Part001.lean:127` (1: exact verbatim) |
+| Exit-Entry Law Art. 71 | `LegalLiabilityAndDefects.lean`: `L137` | `S058/Part001.lean:128` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 72 | `LegalLiabilityAndDefects.lean`: `L200`/`L204` | `S058/Part001.lean:129`, `S058/Part001.lean:130` (2: exact verbatim) |
+| Exit-Entry Law Art. 73 | `LegalLiabilityAndDefects.lean`: `L242`/`L246` | `S058/Part001.lean:131`, `S058/Part001.lean:132` (2: exact verbatim) |
+| Exit-Entry Law Art. 74 | `LegalLiabilityAndDefects.lean`: `L291`/`L295` | `S058/Part001.lean:133`, `S058/Part001.lean:134` (2: exact verbatim) |
+| Exit-Entry Law Art. 75 | `LegalLiabilityAndDefects.lean`: `L360` | `S058/Part001.lean:135` (1: exact verbatim) |
+| Exit-Entry Law Art. 76 | `LegalLiabilityAndDefects.lean`: `L407`/`L411` | `S058/Part002.lean:8`, `S058/Part002.lean:9` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 77 | `LegalLiabilityAndDefects.lean`: `L462`/`L466` | `S058/Part002.lean:10`, `S058/Part002.lean:11` (2: exact verbatim) |
+| Exit-Entry Law Art. 78 | `LegalLiabilityAndDefects.lean`: `L511`/`L515` | `S058/Part002.lean:12`, `S058/Part002.lean:13` (2: exact verbatim) |
+| Exit-Entry Law Art. 79 | `LegalLiabilityAndDefects.lean`: `L563`/`L567` | `S058/Part002.lean:14`, `S058/Part002.lean:15` (2: exact verbatim) |
+| Exit-Entry Law Art. 80 | `LegalLiabilityAndDefects.lean`: `L611`/`L615`/`L618` | `S058/Part002.lean:16`, `S058/Part002.lean:17`, `S058/Part002.lean:18` (3: exact verbatim) |
+| Exit-Entry Law Art. 81 | `LegalLiabilityAndDefects.lean`: `L725`/`L729`/`L732` | `S058/Part002.lean:21`, `S058/Part002.lean:19`, `S058/Part002.lean:20` (3: exact verbatim) |
+| Exit-Entry Law Art. 82 | `LegalLiabilityAndDefects.lean`: `L771`/`L775` | `S058/Part002.lean:22`, `S058/Part002.lean:23` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 83 | `LegalLiabilityAndDefects.lean`: `L819`/`L823` | `S058/Part002.lean:24`, `S058/Part002.lean:25` (1×verbatim lead + sub-items in cond/mirror; 1×exact verbatim) |
+| Exit-Entry Law Art. 84 | `LegalLiabilityAndDefects.lean`: `L877` | `S058/Part002.lean:26` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 85 | `LegalLiabilityAndDefects.lean`: `L911` | `S058/Part002.lean:27` (1: verbatim lead + sub-items in cond/mirror) |
+| Exit-Entry Law Art. 86 | `LegalLiabilityAndDefects.lean`: `L941` | `S058/Part002.lean:28` (1: exact verbatim) |
+| Exit-Entry Law Art. 87 | `LegalLiabilityAndDefects.lean`: `L1010` | `S058/Part002.lean:29` (1: contains verbatim N-quote + subject/context (fields & mirror)) |
+| Exit-Entry Law Art. 88 | `LegalLiabilityAndDefects.lean`: `L1043` | `S058/Part002.lean:30` (1: exact verbatim) |
+| Exit-Entry Law Art. 89 | `GeneralAndCitizens.lean`: `L593` | `S058/Part002.lean:31`, `S058/Part002.lean:32`, `S058/Part002.lean:33`, `S058/Part002.lean:34` (1: exact verbatim (multi-para)) |
+| Exit-Entry Law Art. 90 | `GeneralAndCitizens.lean`: `L618` | `S058/Part002.lean:35` (1: exact verbatim) |
+| Exit-Entry Law Art. 91 | `GeneralAndCitizens.lean`: `L644` | `S058/Part002.lean:36` (1: exact verbatim) |
+| Exit-Entry Law Art. 92 | `GeneralAndCitizens.lean`: `L665` | `S058/Part002.lean:37` (1: exact verbatim) |
+| Exit-Entry Law Art. 93 | `GeneralAndCitizens.lean`: `L684` | `S058/Part002.lean:38` (1: exact verbatim) |
+| Passport Law Art. 1 | `PassportAdministration.lean`: `L73` | `S048.lean:15` (1: exact verbatim) |
+| Passport Law Art. 2 | `PassportAdministration.lean`: `L97`/`L101` | `S048.lean:17`, `S048.lean:16` (2: exact verbatim) |
+| Passport Law Art. 5 | `PassportAdministration.lean`: `L144` | `S048.lean:23` (1: exact verbatim) |
+| Passport Law Art. 7 (supporting cross-ref) | `PassportAdministration.lean`: `L221` | `S048.lean:28` (1: exact verbatim) |
+| Passport Law Art. 8 | `PassportAdministration.lean`: `L175`/`L179`/`L182` | `S048.lean:31`, `S048.lean:32`, `S048.lean:33` (3: exact verbatim) |
+| Passport Law Art. 9 | `PassportAdministration.lean`: `L214`/`L218` | `S048.lean:34`, `S048.lean:35` (2: exact verbatim) |
+| Passport Law Art. 12 | `PassportAdministration.lean`: `L259`/`L263`/`L266` | `S048.lean:42`, `S048.lean:40`, `S048.lean:41` (3: exact verbatim) |
+| Passport Law Art. 15 | `PassportAdministration.lean`: `L305`/`L309` | `S048.lean:45`, `S048.lean:46` (2: exact verbatim) |
+| Passport Law Art. 17 | `PassportAdministration.lean`: `L347` | `S048.lean:49` (1: exact verbatim) |
+| Passport Law Art. 18 | `PassportAdministration.lean`: `L454` | `S048.lean:50` (1: exact verbatim) |
+| Passport Law Art. 19 | `PassportAdministration.lean`: `L489` | `S048.lean:51` (1: exact verbatim) |
+| Passport Law Art. 20 | `PassportAdministration.lean`: `L566` | `S048.lean:52` (1: verbatim lead + sub-items in cond/mirror) |
+| Passport Law Art. 21 | `PassportAdministration.lean`: `L603` | `S048.lean:53` (1: exact verbatim) |
+| Passport Law Art. 22 | `PassportAdministration.lean`: `L626`/`L630` | `S048.lean:54`, `S048.lean:55` (2: exact verbatim) |
+| Passport Law Art. 23 | `PassportAdministration.lean`: `L654` | `S048.lean:56` (1: exact verbatim) |
+| Passport Law Art. 24 | `PassportAdministration.lean`: `L677` | `S048.lean:57` (1: exact verbatim) |
+| Passport Law Art. 25 | `PassportAdministration.lean`: `L698` | `S048.lean:58` (1: exact verbatim) |
+| Passport Law Art. 26 | `PassportAdministration.lean`: `L720` | `S048.lean:59` (1: contains verbatim N-quote + subject/context (fields & mirror)) |

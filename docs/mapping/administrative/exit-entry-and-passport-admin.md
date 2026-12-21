@@ -5,7 +5,7 @@
 - [《中华人民共和国出境入境管理法》](https://www.nia.gov.cn/n741440/n741547/c1013311/content.html)（`cn_04_058`），2012-06-30 通过，2013-07-01 施行，本次新增第 1–14、15–28、31、35–38、40–49、50–57、65–88、89–93 条共 80 条（连同既有 13 条合计 93/93 条）。
 - [《中华人民共和国护照法》](https://www.nia.gov.cn/n741440/n741547/c1014017/content.html)（`cn_04_048`），2006-04-29 通过，2007-01-01 施行，本次新增第 1、2、5、8、9、12、15、17–26 条共 17 条（连同既有 9 条合计 26/26 条）。
 
-全部 157 处法定原文引句均逐字核对自官方公开文本及固定镜像 `lexifina/china-law@8cfb75cf`；配套跨规范核对涵盖《中华人民共和国外国人入境出境管理条例》（第 21、29 条）与公安部《中华人民共和国普通护照和出入境通行证签发管理办法》（第 17、27 条）。全部模块置于 `CnLaw.Semantics.Administrative.ExitEntryAndPassport.*`。
+全部 **157 处** `.registered` 法定原文引句（《出境入境管理法》131 处、《护照法》26 处）均已程序化对照仓内生成层法定文本（`CnLawNational/N/Administrative/S048.lean:15-59`、`S058/Part001.lean:8-135`、`S058/Part002.lean:8-38`）及固定官方镜像 `lexifina/china-law@8cfb75cfc5`（`corpus/catalog/mirror_8cfb75c.json`：`法律/出境入境管理法` `sha256: 49aeedb670e38e31...`、`法律/护照法` `sha256: 6f38f498cdd39d48...`）：**131 处**与仓内 `quote` 字段逐字完全一致（含多规范拼接与第 16 条第 2 款逆序拼接）、**3 处**多规范拼接仅标点归一（零字差，第 13、37、46 条）、**18 处**骨架导语逐字一致且分项载于 `cond` 列表/固定镜像、**5 处**包含骨架逐字核定句且完整段落核自固定镜像（第 14、19、20、87 条及《护照法》第 26 条），零字面错漏，详见下文第四节 97 条 / 157 处引句逐条对照表；配套跨规范核对涵盖《中华人民共和国外国人入境出境管理条例》（第 21、29 条）与公安部《中华人民共和国普通护照和出入境通行证签发管理办法》（第 17、27 条）。全部模块置于 `CnLaw.Semantics.Administrative.ExitEntryAndPassport.*`。
 
 ### 一、模块与条文映射总览
 
@@ -33,3 +33,109 @@
 - 全部金额以整数“分”（`1 元 = 100 分`）精确表达，全部自然月与自然年期间（第 75 条 6 个月至 3 年、第 81 条第 3 款 10 年）均调用内核 `CnLaw.Kernel.TimePeriod.Ymd`（`addMonthsInclusive?`、`addYearsInclusive?`）计算，不使用天数近似。
 - 《护照法》第 15 条“行政监察机关”与第 25 条“交通部”均忠实按 2006 年通过文本保留，并在模块说明中注明 2018 年《监察法》及 2008 年国务院机构改革沿革。
 - 所有需要外部查明的主体身份、证据材料、行政批准与“情节严重”裁量均以三值逻辑 `FactStatus` 或 `Option` 保留未决，不越界推定审批通过或事实成立。
+
+### 四、全部 97 条 / 157 处引句与仓内 `S048`/`S058` 逐条核验对照表
+
+- **157 处引文可复现计数口径**：统计 6 个模块中全部 `.registered` 原文字面量：`ForeignerVisaAndEntry.lean` 24 + `GeneralAndCitizens.lean` 29 + `LegalLiabilityAndDefects.lean` 32 + `PassportAdministration.lean` 27 + `StayWorkAndPermanentResidence.lean` 24 + `TransportAndInvestigation.lean` 21 = **157 处**。
+- **仓内 `S048`/`S058` 分层汇总**：逐字完全一致 131 处 + 多规范拼接标点归一（零字差）3 处 + 骨架导语逐字+分项载于 `cond`/固定镜像 18 处 + 含骨架核定句完整段落（核自固定镜像）5 处 = **157/157（0 错漏）**。
+
+| 条号 | 模型引文行号 | 仓内 `S048`/`S058` 行号与核验分层 |
+| --- | --- | --- |
+| 《出境入境管理法》第 1 条 | `GeneralAndCitizens.lean`: `L69` | `S058/Part001.lean:8`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 2 条 | `GeneralAndCitizens.lean`: `L95` | `S058/Part001.lean:9`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 3 条 | `GeneralAndCitizens.lean`: `L149`/`L153` | `S058/Part001.lean:11`、`S058/Part001.lean:10`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 4 条 | `GeneralAndCitizens.lean`: `L198`/`L202`/`L205`/`L208` | `S058/Part001.lean:13`、`S058/Part001.lean:12`、`S058/Part001.lean:14`、`S058/Part001.lean:15`（1×骨架同款多规范逐字一致；3×骨架逐字完全一致） |
+| 《出境入境管理法》第 5 条 | `GeneralAndCitizens.lean`: `L232` | `S058/Part001.lean:16`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 6 条 | `GeneralAndCitizens.lean`: `L261`/`L265`/`L268` | `S058/Part001.lean:18`、`S058/Part001.lean:17`、`S058/Part001.lean:19`（3 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 7 条 | `GeneralAndCitizens.lean`: `L305`/`L309` | `S058/Part001.lean:20`、`S058/Part001.lean:21`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 8 条 | `GeneralAndCitizens.lean`: `L331` | `S058/Part001.lean:22`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 9 条 | `GeneralAndCitizens.lean`: `L364`/`L368`/`L371` | `S058/Part001.lean:24`、`S058/Part001.lean:23`、`S058/Part001.lean:25`（3 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 10 条 | `GeneralAndCitizens.lean`: `L401` | `S058/Part001.lean:26`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 11 条 | `GeneralAndCitizens.lean`: `L430`/`L434`；`PassportAdministration.lean`: `L380` | `S058/Part001.lean:27`、`S058/Part001.lean:28`（3 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 12 条 | `GeneralAndCitizens.lean`: `L471` | `S058/Part001.lean:29`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 13 条 | `GeneralAndCitizens.lean`: `L507` | `S058/Part001.lean:30`（1 处：多规范衔接标点归一（零字差）） |
+| 《出境入境管理法》第 14 条 | `GeneralAndCitizens.lean`: `L540` | `S058/Part001.lean:31`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 《出境入境管理法》第 15 条 | `ForeignerVisaAndEntry.lean`: `L67` | `S058/Part001.lean:32`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 16 条 | `ForeignerVisaAndEntry.lean`: `L90`/`L113`/`L117`/`L348` | `S058/Part001.lean:33`、`S058/Part001.lean:34`、`S058/Part001.lean:35`（1×骨架逐字完全一致；1×骨架同款多规范拼接逐字一致；2×骨架同款多规范逐字一致） |
+| 《出境入境管理法》第 17 条 | `ForeignerVisaAndEntry.lean`: `L147` | `S058/Part001.lean:36`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 18 条 | `ForeignerVisaAndEntry.lean`: `L174` | `S058/Part001.lean:37`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 19 条 | `ForeignerVisaAndEntry.lean`: `L204` | `S058/Part001.lean:38`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 《出境入境管理法》第 20 条 | `ForeignerVisaAndEntry.lean`: `L246`/`L250`/`L253`/`L256` | `S058/Part001.lean:42`、`S058/Part001.lean:39`、`S058/Part001.lean:40`、`S058/Part001.lean:41`（3×骨架逐字完全一致；1×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 《出境入境管理法》第 21 条 | `ForeignerVisaAndEntry.lean`: `L311`/`L315` | `S058/Part001.lean:43`、`S058/Part001.lean:44`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 22 条 | `ForeignerVisaAndEntry.lean`: `L384` | `S058/Part001.lean:45`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 23 条 | `ForeignerVisaAndEntry.lean`: `L429`/`L433`/`L436` | `S058/Part001.lean:46`、`S058/Part001.lean:47`、`S058/Part001.lean:48`（1×骨架导语逐字+分项载于 cond/固定镜像；2×骨架逐字完全一致） |
+| 《出境入境管理法》第 24 条 | `ForeignerVisaAndEntry.lean`: `L464` | `S058/Part001.lean:49`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 25 条 | `ForeignerVisaAndEntry.lean`: `L491`/`L495` | `S058/Part001.lean:50`、`S058/Part001.lean:51`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 26 条 | `ForeignerVisaAndEntry.lean`: `L534` | `S058/Part001.lean:52`（1 处：骨架同款多规范逐字一致） |
+| 《出境入境管理法》第 27 条 | `ForeignerVisaAndEntry.lean`: `L558` | `S058/Part001.lean:53`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 28 条 | `ForeignerVisaAndEntry.lean`: `L582` | `S058/Part001.lean:54`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 31 条 | `StayWorkAndPermanentResidence.lean`: `L89`/`L93` | `S058/Part001.lean:61`、`S058/Part001.lean:62`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 35 条 | `StayWorkAndPermanentResidence.lean`: `L152` | `S058/Part001.lean:68`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 36 条 | `StayWorkAndPermanentResidence.lean`: `L179` | `S058/Part001.lean:69`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 37 条 | `StayWorkAndPermanentResidence.lean`: `L220` | `S058/Part001.lean:70`（1 处：多规范衔接标点归一（零字差）） |
+| 《出境入境管理法》第 38 条 | `StayWorkAndPermanentResidence.lean`: `L267`/`L271` | `S058/Part001.lean:71`、`S058/Part001.lean:72`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 40 条 | `StayWorkAndPermanentResidence.lean`: `L315`/`L319` | `S058/Part001.lean:75`、`S058/Part001.lean:76`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 41 条 | `StayWorkAndPermanentResidence.lean`: `L360`/`L364` | `S058/Part001.lean:77`、`S058/Part001.lean:78`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 42 条 | `StayWorkAndPermanentResidence.lean`: `L414`/`L418` | `S058/Part001.lean:79`、`S058/Part001.lean:80`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 43 条 | `StayWorkAndPermanentResidence.lean`: `L444` | `S058/Part001.lean:81`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 44 条 | `StayWorkAndPermanentResidence.lean`: `L479`/`L483` | `S058/Part001.lean:82`、`S058/Part001.lean:83`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 45 条 | `StayWorkAndPermanentResidence.lean`: `L517`/`L521` | `S058/Part001.lean:84`、`S058/Part001.lean:85`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 46 条 | `StayWorkAndPermanentResidence.lean`: `L556` | `S058/Part001.lean:86`（1 处：多规范衔接标点归一（零字差）） |
+| 《出境入境管理法》第 47 条 | `StayWorkAndPermanentResidence.lean`: `L586`/`L590` | `S058/Part001.lean:87`、`S058/Part001.lean:88`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 48 条 | `StayWorkAndPermanentResidence.lean`: `L367`/`L620` | `S058/Part001.lean:89`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 49 条 | `StayWorkAndPermanentResidence.lean`: `L650` | `S058/Part001.lean:90`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 50 条 | `TransportAndInvestigation.lean`: `L91`/`L95` | `S058/Part001.lean:91`、`S058/Part001.lean:92`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 51 条 | `TransportAndInvestigation.lean`: `L136` | `S058/Part001.lean:93`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 52 条 | `TransportAndInvestigation.lean`: `L168`/`L172` | `S058/Part001.lean:94`、`S058/Part001.lean:95`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 53 条 | `TransportAndInvestigation.lean`: `L199` | `S058/Part001.lean:96`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 54 条 | `TransportAndInvestigation.lean`: `L228`/`L232` | `S058/Part001.lean:97`、`S058/Part001.lean:98`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 55 条 | `TransportAndInvestigation.lean`: `L267`/`L271` | `S058/Part001.lean:100`、`S058/Part001.lean:99`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 56 条 | `TransportAndInvestigation.lean`: `L310`/`L314` | `S058/Part001.lean:101`、`S058/Part001.lean:102`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 57 条 | `TransportAndInvestigation.lean`: `L352` | `S058/Part001.lean:103`（1 处：骨架同款多规范逐字一致） |
+| 《出境入境管理法》第 65 条 | `TransportAndInvestigation.lean`: `L389` | `S058/Part001.lean:119`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 66 条 | `TransportAndInvestigation.lean`: `L417` | `S058/Part001.lean:120`（1 处：骨架同款多规范逐字一致） |
+| 《出境入境管理法》第 67 条 | `TransportAndInvestigation.lean`: `L456`/`L460`/`L463` | `S058/Part001.lean:121`、`S058/Part001.lean:122`、`S058/Part001.lean:123`（3 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 68 条 | `TransportAndInvestigation.lean`: `L499`/`L503` | `S058/Part001.lean:124`、`S058/Part001.lean:125`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 69 条 | `TransportAndInvestigation.lean`: `L531` | `S058/Part001.lean:126`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 70 条 | `LegalLiabilityAndDefects.lean`: `L100` | `S058/Part001.lean:127`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 71 条 | `LegalLiabilityAndDefects.lean`: `L137` | `S058/Part001.lean:128`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 72 条 | `LegalLiabilityAndDefects.lean`: `L200`/`L204` | `S058/Part001.lean:129`、`S058/Part001.lean:130`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 73 条 | `LegalLiabilityAndDefects.lean`: `L242`/`L246` | `S058/Part001.lean:131`、`S058/Part001.lean:132`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 74 条 | `LegalLiabilityAndDefects.lean`: `L291`/`L295` | `S058/Part001.lean:133`、`S058/Part001.lean:134`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 75 条 | `LegalLiabilityAndDefects.lean`: `L360` | `S058/Part001.lean:135`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 76 条 | `LegalLiabilityAndDefects.lean`: `L407`/`L411` | `S058/Part002.lean:8`、`S058/Part002.lean:9`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 77 条 | `LegalLiabilityAndDefects.lean`: `L462`/`L466` | `S058/Part002.lean:10`、`S058/Part002.lean:11`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 78 条 | `LegalLiabilityAndDefects.lean`: `L511`/`L515` | `S058/Part002.lean:12`、`S058/Part002.lean:13`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 79 条 | `LegalLiabilityAndDefects.lean`: `L563`/`L567` | `S058/Part002.lean:14`、`S058/Part002.lean:15`（2 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 80 条 | `LegalLiabilityAndDefects.lean`: `L611`/`L615`/`L618` | `S058/Part002.lean:16`、`S058/Part002.lean:17`、`S058/Part002.lean:18`（3 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 81 条 | `LegalLiabilityAndDefects.lean`: `L725`/`L729`/`L732` | `S058/Part002.lean:21`、`S058/Part002.lean:19`、`S058/Part002.lean:20`（3 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 82 条 | `LegalLiabilityAndDefects.lean`: `L771`/`L775` | `S058/Part002.lean:22`、`S058/Part002.lean:23`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 83 条 | `LegalLiabilityAndDefects.lean`: `L819`/`L823` | `S058/Part002.lean:24`、`S058/Part002.lean:25`（1×骨架导语逐字+分项载于 cond/固定镜像；1×骨架逐字完全一致） |
+| 《出境入境管理法》第 84 条 | `LegalLiabilityAndDefects.lean`: `L877` | `S058/Part002.lean:26`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 85 条 | `LegalLiabilityAndDefects.lean`: `L911` | `S058/Part002.lean:27`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《出境入境管理法》第 86 条 | `LegalLiabilityAndDefects.lean`: `L941` | `S058/Part002.lean:28`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 87 条 | `LegalLiabilityAndDefects.lean`: `L1010` | `S058/Part002.lean:29`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 《出境入境管理法》第 88 条 | `LegalLiabilityAndDefects.lean`: `L1043` | `S058/Part002.lean:30`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 89 条 | `GeneralAndCitizens.lean`: `L593` | `S058/Part002.lean:31`、`S058/Part002.lean:32`、`S058/Part002.lean:33`、`S058/Part002.lean:34`（1 处：骨架跨款拼接逐字一致） |
+| 《出境入境管理法》第 90 条 | `GeneralAndCitizens.lean`: `L618` | `S058/Part002.lean:35`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 91 条 | `GeneralAndCitizens.lean`: `L644` | `S058/Part002.lean:36`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 92 条 | `GeneralAndCitizens.lean`: `L665` | `S058/Part002.lean:37`（1 处：骨架逐字完全一致） |
+| 《出境入境管理法》第 93 条 | `GeneralAndCitizens.lean`: `L684` | `S058/Part002.lean:38`（1 处：骨架逐字完全一致） |
+| 《护照法》第 1 条 | `PassportAdministration.lean`: `L73` | `S048.lean:15`（1 处：骨架逐字完全一致） |
+| 《护照法》第 2 条 | `PassportAdministration.lean`: `L97`/`L101` | `S048.lean:17`、`S048.lean:16`（2 处：骨架逐字完全一致） |
+| 《护照法》第 5 条 | `PassportAdministration.lean`: `L144` | `S048.lean:23`（1 处：骨架逐字完全一致） |
+| 《护照法》第 7 条（佐证对照引用） | `PassportAdministration.lean`: `L221` | `S048.lean:28`（1 处：骨架逐字完全一致） |
+| 《护照法》第 8 条 | `PassportAdministration.lean`: `L175`/`L179`/`L182` | `S048.lean:31`、`S048.lean:32`、`S048.lean:33`（3 处：骨架逐字完全一致） |
+| 《护照法》第 9 条 | `PassportAdministration.lean`: `L214`/`L218` | `S048.lean:34`、`S048.lean:35`（2 处：骨架逐字完全一致） |
+| 《护照法》第 12 条 | `PassportAdministration.lean`: `L259`/`L263`/`L266` | `S048.lean:42`、`S048.lean:40`、`S048.lean:41`（3 处：骨架逐字完全一致） |
+| 《护照法》第 15 条 | `PassportAdministration.lean`: `L305`/`L309` | `S048.lean:45`、`S048.lean:46`（2 处：骨架逐字完全一致） |
+| 《护照法》第 17 条 | `PassportAdministration.lean`: `L347` | `S048.lean:49`（1 处：骨架逐字完全一致） |
+| 《护照法》第 18 条 | `PassportAdministration.lean`: `L454` | `S048.lean:50`（1 处：骨架逐字完全一致） |
+| 《护照法》第 19 条 | `PassportAdministration.lean`: `L489` | `S048.lean:51`（1 处：骨架逐字完全一致） |
+| 《护照法》第 20 条 | `PassportAdministration.lean`: `L566` | `S048.lean:52`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 《护照法》第 21 条 | `PassportAdministration.lean`: `L603` | `S048.lean:53`（1 处：骨架逐字完全一致） |
+| 《护照法》第 22 条 | `PassportAdministration.lean`: `L626`/`L630` | `S048.lean:54`、`S048.lean:55`（2 处：骨架逐字完全一致） |
+| 《护照法》第 23 条 | `PassportAdministration.lean`: `L654` | `S048.lean:56`（1 处：骨架逐字完全一致） |
+| 《护照法》第 24 条 | `PassportAdministration.lean`: `L677` | `S048.lean:57`（1 处：骨架逐字完全一致） |
+| 《护照法》第 25 条 | `PassportAdministration.lean`: `L698` | `S048.lean:58`（1 处：骨架逐字完全一致） |
+| 《护照法》第 26 条 | `PassportAdministration.lean`: `L720` | `S048.lean:59`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
