@@ -122,6 +122,21 @@ private def styleFinding (f : FileMap) (kind : String) (s : Syntax) : Json :=
   Json.mkObj [("line", toJson position.line), ("kind", toJson kind),
     ("text", toJson (s.reprint.getD "").trimAscii.toString)]
 
+/-- Match authored attribute syntax, before any article macro generates declarations. -/
+private partial def handwrittenModelAttributes (f : FileMap) (s : Syntax) : List Json :=
+  let name :=
+    if s.isOfKind `Lean.Parser.Term.attrInstance then
+      let attr := s[1]
+      if attr.isOfKind `CnLaw.LegalModel.legal_auxiliary then `legal_auxiliary
+      else if attr.isOfKind `Lean.Parser.Attr.simple then attr[0].getId
+      else .anonymous
+    else if s.isOfKind `Lean.Parser.Command.eraseAttr then s[1].getId
+    else .anonymous
+  if [`legal_model, `legal_auxiliary].contains name then
+    [styleFinding f s!"handwritten {name} attribute in formalized article file" s]
+  else
+    s.getArgs.toList.flatMap (handwrittenModelAttributes f)
+
 private partial def suppressedDeprecations (f : FileMap) (s : Syntax) : List Json :=
   if [`Lean.Parser.Command.set_option, `Lean.Parser.Term.set_option,
       `Lean.Parser.Tactic.set_option].contains s.getKind &&
@@ -162,7 +177,9 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
     if Parser.isTerminalCommand command then break
     state := next
     messages := log
-    if includeStyle then style := (suppressedDeprecations context.fileMap command).reverse ++ style
+    if includeStyle then
+      style := (suppressedDeprecations context.fileMap command).reverse ++ style
+      style := (handwrittenModelAttributes context.fileMap command).reverse ++ style
     let command := scopedCommandBody command
     if command.isOfKind `CnLaw.Syntax.formalizedArticleCmd then
       let lines := layers context.fileMap command

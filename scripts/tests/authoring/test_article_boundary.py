@@ -1,5 +1,8 @@
 """Author and CI boundary for production article commands."""
 import sys
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
 import os
 import json
 import subprocess
@@ -8,7 +11,9 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "verification"))
 from verification.article_boundary import ROOT, fingerprint, violations, outside_commands
+from verification import check_article_style
 
 CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
 
@@ -46,6 +51,52 @@ class ArticleBoundary(unittest.TestCase):
                                 stdout=subprocess.PIPE, encoding="utf-8", check=True)
         self.assertEqual([json.loads(line)["path"] for line in result.stdout.splitlines()],
                          ["model", "annotation", "modelAlias", "markedType", "wrapper", "unlimitedBudget", "hiddenDefinition"])
+
+    def test_commit_and_ci_reject_handwritten_model_attributes_only_in_articles(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "--quiet", folder], check=True)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", *args],
+                    cwd=root, encoding="utf-8",
+                ).strip()
+
+            def audit(*args):
+                stderr = StringIO()
+                with patch.object(check_article_style, "ROOT", root), \
+                        patch.object(sys, "argv", ["check_article_style.py", *args]), redirect_stderr(stderr):
+                    result = check_article_style.main()
+                return result, stderr.getvalue()
+
+            chapter = root / CHAPTER
+            chapter.mkdir(parents=True)
+            legacy = chapter / "Legacy.lean"
+            article = chapter / "New.lean"
+            legacy.write_text('import CnLaw.Syntax.Article\n@[legal_model] def old := true\n', encoding="utf-8")
+            git("add", "--", str(legacy))
+            self.assertEqual(audit()[0], 0)
+            git("commit", "--quiet", "-m", "Fixture legacy source")
+            base = git("rev-parse", "HEAD")
+            article.write_text(
+                'import CnLaw.Syntax.Article\n'
+                'formalized_article fixture retained_from .first where\n'
+                '  | S sample source 1 "1"\n    | NOUN "甲"\n'
+                '@[simp, legal_model] inductive OldCategory where | example\n'
+                'open Lean in\nattribute [local legal_auxiliary "legacy"] OldCategory\n'
+                'attribute [-legal_model] OldCategory\n'
+                '/- attribute [legal_auxiliary "comment"] OldCategory -/\n',
+                encoding="utf-8",
+            )
+            git("add", "--", str(article))
+            stage_status, stage_error = audit()
+            git("commit", "--quiet", "-m", "Fixture invalid article")
+            ci_status, ci_error = audit("--base", base)
+            self.assertEqual((stage_status, ci_status), (1, 1))
+            self.assertEqual(stage_error, ci_error)
+            self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
+            self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)
 
     def test_author_source_accepts_coordinates_only(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)
