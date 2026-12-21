@@ -33,7 +33,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
-import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
@@ -595,7 +595,10 @@ private def article29Records := (source.items.filter fun row =>
 #guard article29Records.map (·.2.kind) == [.purpose, .duty]
 #guard article29Records.all (·.2.cond.isEmpty)
 
-open CnLaw.Semantics.Constitution.LocalOrgans in
+section Article30
+open CnLaw.Objects
+
+@[legal_auxiliary "第30条 Norm 与正式树的引句对照"]
 private def article30Texts :=
   let rows := article30.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")
   ["1", "2", "3"].map fun p =>
@@ -603,40 +606,122 @@ private def article30Texts :=
       r.source.provision.paragraph == p || r.source.provision.paragraph.startsWith (p ++ "."))).map
         (·.source.quotation)))
 
+@[legal_auxiliary "查找第30条已读且定位有效的独立 Norm 记录"]
 private def article30Records := (source.items.filter fun row =>
     row.loc.sec.articleId == .ordinary 30 && row.read && row.loc.valid).flatMap fun row =>
   row.rules.map (fun rule => (row.loc.path, rule))
 
 #guard article30Records.map (fun (p, rule) => (p, rule.quote)) == article30Texts
 #guard article30Records.map (·.2.kind) == [.definition, .definition, .definition]
-#guard article30Records.all (·.2.cond.isEmpty)
 
--- The edge projection allows permutation within a child list. Keep the printed
--- item number and its parent together, even when the edge set does not change.
-open CnLaw.Semantics.Constitution.LocalOrgans in
-private def divisionHeadsMatch (statement : String) : Bool := Id.run do
-  let some body := statement.dropPrefix? "行政区域划分如下：" | return false
-  let heads := fun (groups : List String) => groups.mapM fun group => do
-    let [head, _] := group.splitOn "分为" | none
-    return head
-  let some expected := heads printedDivisionParts.tail | return false
-  return heads (body.toString.splitOn "；") == some expected
+-- This vocabulary belongs to the independent decoder. It must not read the
+-- identifiers from the formal tree it checks.
+@[legal_auxiliary "将第30条独立 Norm 词项解码为带体系的分类引用"]
+private def divisionCategory (key : String) : ObjectRef :=
+  .category ⟨"cn.classification.administrative-division"⟩
+    (ObjectId.ofString ("cn.category.administrative-division." ++ key))
 
-#guard (article30Records.filter (·.1 == "1")).map (fun r => divisionHeadsMatch r.2.what) == [true]
-#guard article30Records.any fun (path, rule) =>
-  path == "1" &&
-    !divisionHeadsMatch (((rule.what.replace "（一）" "（临）").replace "（二）" "（一）").replace "（临）" "（二）") &&
-    !divisionHeadsMatch (rule.what.replace "省、自治区分为" "县、自治县分为") &&
-    divisionHeadsMatch (rule.what.replace "自治州、县、自治县、市" "县、自治州、自治县、市")
+@[legal_auxiliary "解码第30条首款与次款列明的区划名称"]
+private def decodeDivisionName (word : String) : Option ObjectRef :=
+  let names := [("省", "province"), ("自治区", "autonomous-region"), ("直辖市", "municipality"),
+    ("自治州", "autonomous-prefecture"), ("县", "county"), ("自治县", "autonomous-county"),
+    ("市", "city"), ("乡", "township"), ("民族乡", "ethnic-township"), ("镇", "town"),
+    ("区", "municipal-district")]
+  (names.lookup word).map divisionCategory
 
-open CnLaw.Semantics.Constitution.LocalOrgans in
-#guard passes firstParagraphEdgesBinding firstParagraphProjection
-open CnLaw.Semantics.Constitution.LocalOrgans in
-#guard passes secondParagraphEdges secondParagraphEdgesProjection
-open CnLaw.Semantics.Constitution.LocalOrgans in
-#guard passes ethnicAutonomousAreasBinding ethnicAutonomousAreasProjection
+@[legal_auxiliary "保留第30条首款的印刷项号、父类与子类"]
+private def decodeNumberedDivisions (text : String) :
+    Option (List (Nat × Option ObjectRef × ObjectRef)) := do
+  let body ← text.dropPrefix? "行政区域划分如下："
+  let numbered ← (body.toString.splitOn "；").mapM fun group => do
+    let markers : List (String × Nat) := [("（一）", 1), ("（二）", 2), ("（三）", 3)]
+    let (mark, number) ← markers.find? (fun mark => group.startsWith mark.1)
+    let [parentsText, childrenText] := (group.drop mark.length).toString.splitOn "分为" | none
+    let parents ← if parentsText == "全国" then some [none]
+      else (parentsText.splitOn "、").mapM (fun word => (decodeDivisionName word).map some)
+    let children ← (childrenText.splitOn "、").mapM decodeDivisionName
+    return (number, parents.flatMap (fun parent => children.map (fun child => (number, parent, child))))
+  guard (numbered.map Prod.fst == [1, 2, 3])
+  return numbered.flatMap Prod.snd
 
-open CnLaw.Semantics.Constitution.LocalOrgans in
+@[legal_auxiliary "从第30条首款三个正式节点提取项号及上下级类别"]
+private def numberedDivisions (system : ObjectId) : List (Nat × Option ObjectRef × ObjectRef) :=
+  let category := ObjectRef.category system
+  let (nationalNumber, _, _, national) := divisionOutline.nationalPartition
+  let (provinceNumber, _, provinces, provinceChildren) := divisionOutline.provincialPartition
+  let (countyNumber, _, counties, countyChildren) := divisionOutline.countyPartition
+  let edges := fun number parents children =>
+    parents.flatMap fun parent => children.map fun child =>
+      (number, some (category parent), category child)
+  national.map (fun child => (nationalNumber, none, category child)) ++
+    edges provinceNumber provinces provinceChildren ++ edges countyNumber counties countyChildren
+
+#guard Id.run do
+  let [("1", first), _, _] := article30Records | return false
+  let compare := fun (record : CnLaw.Norm) system =>
+    compareEnumeratedRecord record .definition "中华人民共和国" [] []
+      decodeNumberedDivisions (numberedDivisions system)
+  let system := divisionOutline.system
+  let edit := fun change => { first with what := change first.what }
+  return compare first system == some true &&
+    compare first ⟨"fixture.other-system"⟩ == some false &&
+    compare (edit (fun text => ((text.replace "（一）" "（临）").replace "（二）" "（一）").replace "（临）" "（二）")) system == none &&
+    compare (edit (fun text => text.replace "省、自治区分为" "县、自治区分为")) system == some false &&
+    compare (edit (fun text => text.replace "自治州、县、自治县、市" "县、自治州、自治县、市")) system == some true &&
+    compare (edit (fun text => text.replace "民族乡" "未知地区")) system == none &&
+    compare { first with who := "国务院" } system == some false &&
+    compare { first with scope := "未知范围" } system == none
+
+@[legal_auxiliary "解码第30条次款的父类、较大市限定及子类"]
+private def decodeMunicipalDivisions (text : String) :
+    Option (List (ObjectRef × Option ObjectId × ObjectRef)) :=
+  decodeCoveredClauses "。" (fun clause => do
+    let [parentsText, childrenText] := clause.splitOn "分为" | none
+    let parents ← match parentsText with
+      | "直辖市和较大的市" => some [(divisionCategory "municipality", none),
+          (divisionCategory "city", some ⟨"cn.constitution.art30.legallyLargerCity"⟩)]
+      | "自治州" => some [(divisionCategory "autonomous-prefecture", none)]
+      | _ => none
+    let children ← (childrenText.splitOn "、").mapM decodeDivisionName
+    return parents.flatMap fun (parent, qualification) =>
+      children.map fun child => (parent, qualification, child)) text
+
+#guard Id.run do
+  let [_, ("2", second), _] := article30Records | return false
+  let category := ObjectRef.category divisionOutline.system
+  let cityEdges := cityDivision.parents.flatMap fun parent =>
+    cityDivision.municipalRule.2.map fun child =>
+      (category parent, if parent == cityDivision.cityKind then some cityDivision.qualifiedCity else none,
+        category child)
+  let prefectureEdges := prefectureDivision.prefectureRule.2.2.map fun child =>
+    (category prefectureDivision.prefectureRule.2.1, none, category child)
+  let compare := fun (r : CnLaw.Norm) =>
+    compareEnumeratedRecord r .definition "直辖市和较大的市、自治州" [] []
+      decodeMunicipalDivisions (cityEdges ++ prefectureEdges)
+  return compare second == some true &&
+    compare { second with what := second.what.replace "较大的市" "市" } == none &&
+    compare { second with what := second.what.replace "分为区、县" "分为区、自治县" } == some false
+
+#guard Id.run do
+  let [_, _, ("3", third)] := article30Records | return false
+  let category := ObjectRef.category divisionOutline.system
+  let actual := autonomousAreas.units.filterMap fun child =>
+    (autonomousAreas.classificationFor child).map fun relation =>
+      (category child, category relation.subject)
+  let independentParent := ObjectRef.category ⟨"cn.classification.administrative-division"⟩
+    ⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩
+  let decode := fun text => do
+    guard (text == "都是民族自治地方")
+    return ["autonomous-region", "autonomous-prefecture", "autonomous-county"].map
+      fun key => (divisionCategory key, independentParent)
+  return compareEnumeratedRecord third .definition "自治区、自治州、自治县" [] [] decode actual == some true &&
+    compareEnumeratedRecord { third with who := "自治区、自治州、民族乡" }
+      .definition "自治区、自治州、自治县" [] [] decode actual == some false &&
+    (autonomousAreas.classificationFor divisionOutline.kindEthnicTownship).isNone
+
+end Article30
+
+open CnLaw.Semantics.Constitution.GeneralPrinciple in
 private def article31Text :=
   String.join ((article31.reviewProjection.sentences.filter
     (·.source.provision.edition == "2018-03-11")).map (·.source.quotation))
