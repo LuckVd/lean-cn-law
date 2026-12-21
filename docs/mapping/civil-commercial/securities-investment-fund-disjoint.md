@@ -15,7 +15,7 @@
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/FundManagers.lean` | 第 12–31 条（20 条） | 一般/公募管理人主体资格二分、第 13 条公募公司八项条件（实缴货币注册资本 ≥ 1 亿元人民币及主要股东最近 3 自然年无违法 `art13_establishment_iff`）、第 14 条设立 6 自然月与 ≥ 5% 股权/实控人/重大事项 60 自然日审批（`art14_approval_timelines_iff`、`art14_change_review_iff`）、第 15 条六类任职禁止（破产吊销未逾 5 自然年）、第 16 条 3 自然年经历及高管额外从业资格非对称（`art16_officer_qualifications_iff`）、第 17–22 条投资申报/竞业禁止/十二项职责/八项禁令/持有人利益优先/风险准备金优先赔付守恒（`art22_risk_reserve_iff_and_conservation`）、第 23–27 条股东限权/违规两步监管与验收后 3 日解除/边控冻结、第 28–31 条职责终止/6 自然月承接/离任审计/私募规范授权 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/FundCustodians.lean` | 第 32–43 条（12 条） | 第 32 条商业银行（证监会会同国务院银行业监管机构联合核准）vs 其他金融机构（证监会单独核准）双轨核准（`art32_custodian_approval_iff`）、八项托管条件、第 34 条专门托管部门人员准用第 15/17/18 条与高管准用第 16 条二分（`art34_cross_reference_iff`）、第 35 条管理人托管人彻底隔离、十一项托管职责、第 37 条违法指令未生效拒执 vs 已生效通知报告双轨（`art37_instruction_handling_iff`）、准用第 20/22 条、第 39–43 条两步监管及 3 日解除/连续 3 自然年未开展业务取消资格/职责终止/6 自然月承接与离任审计 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/OperationAndPublicOffering.lean` | 第 44–57 条（14 条） | 封闭式与开放式定义及互斥证明（`art45_closed_and_open_mutually_exclusive`）、持有人七项权利及信息查阅权公私募二分（`art46_holder_rights_iff`）、持有人大会与日常机构职权及禁干涉投资红线、第 50 条公开募集法定界定（向特定对象累计超过 200 人 `art50_public_offering_iff`）、注册六文件/合同十七项/招募书九项/6 自然月审查、第 56 条发售 3 日前公布双候选精确分歧（`art56_advance_3days_candidates_disagree_iff`、`art56_advance_3days_disagreement_witness`）、第 57 条 6 自然月内募集及超期备案/重新注册双分流 |
-| `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/TradingAndDisclosure.lean` | 第 61–71、74–77 条（15 条） | 第 62 条上市交易五项条件（合同期 ≥ 5 自然年、募资 ≥ 2 亿元、持有人 ≥ 1000 人 `art62_listing_conditions_iff`）、上市规则批准与终止上市四类事由、第 66 条申购/赎回“成立 vs 生效”双阶段区分（`art66_formation_effectiveness_iff`）、第 67 条按时付赎回款与三类法定例外及当日报备、第 68 条现金/国债流动性备付精确交叉相乘、第 69 条申赎价格整数分加减与失败关闭、第 70 条净值计价错误 0.5% 公告备案门槛及双候选精确分歧（`art70_half_percent_candidates_disagree_iff`、`art70_half_percent_disagreement_witness`）、第 71 条资产组合投资与第 74–77 条信息披露质量/时效/十一类范围/五项禁令 |
+| `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/TradingAndDisclosure.lean` | 第 61–71、74–77 条（15 条） | 第 62 条上市交易五项条件（合同期 ≥ 5 自然年、募资 ≥ 2 亿元、持有人 ≥ 1000 人 `art62_listing_conditions_iff`）、上市规则批准与终止上市四类事由、第 66 条默认每工作日办理 vs 合同另约须按约履行（履行待查保留待核）及申购/赎回“成立 vs 生效”双阶段区分（`art66_formation_effectiveness_iff`、`art66_contract_schedule_regression`）、第 67 条按时付赎回款与三类法定例外及独立当日报备义务（纳入整体合规判断且保留无例外按时支付正例 `art67_redemption_payment_iff`、`art67_same_day_filing_regression`）、第 68 条依证监会配套口径核定合格流动性资产与计算基数并支持特殊品种豁免的通用比例检验（直接机器证明与既有《运作管理办法》第 28 条 `SecuritiesFunds/InvestmentLimits.lean` 基金资产净值 5%、现金及一年内到期政府债券口径完全对齐 `art68_liquidity_reserve_iff`、`art68_measures_art28_alignment_and_boundaries`）、第 69 条申赎价格整数分加减与失败关闭、第 70 条净值计价错误 0.5% 公告备案门槛及双候选精确分歧（`art70_half_percent_candidates_disagree_iff`、`art70_half_percent_disagreement_witness`）、第 71 条资产组合投资与第 74–77 条信息披露质量/时效/十一类范围/五项禁令 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/ContractChangeAndPrivateFunds.lean` | 第 78–82、88–96 条（14 条） | 转换运作方式或合并、第 79 条封闭式扩募延期四条件（最近 2 自然年无行政/刑事处罚）、第 80 条合同终止四事由（6 自然月无承接）、清算组程序与第 82 条剩余财产按份额比例分配精确界定理（`art82_distribution_bounds`）、第 88–96 条私募默认托管与合同另约例外/协会登记/未经登记禁称“基金”/禁向非合格投资者募集及公众推介/私募合同十一项及转让合规/第 93 条无限连带责任私募差额守恒（`art93_unlimited_joint_iff_and_conservation`）/募集完毕备案与投资标的/按约提供信息/私募核准转公募 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/ServiceProvidersAndAssociation.lean` | 第 97–118 条（22 条） | 公募七类服务机构注册备案准入、销售风险揭示与适当性匹配、支付安全及时划付、第 100 条结算资金与份额破产强执隔离及禁挪用、第 101 条管理人/托管人委托代办范围及法定责任不因委托免除（`art101_delegation_non_exemption_iff`）、第 102 条份额质权登记设立与销户起不少于 20 自然年数据保存（`art102_registration_retention_iff`）、投顾/评价/IT/律所会所连带赔偿（`art106_intermediary_liability_iff`）/灾备保密、第 108–111 条协会强制与自愿入会二分/治理/章程/八项职责、第 112–118 条证监会职责/七项执法措施（主要负责人批准与 15+15 交易日上限 `art113_enforcement_measures_iff`）/不少于 2 人双人执法/廉洁/配合/刑案移送/旋转门禁止 |
 | `CnLaw/Semantics/CivilCommercial/SecuritiesInvestmentFundDisjoint/LegalLiabilityCore.lean` | 第 120–128、131–137 条（16 条） | 第 120 条违反第 17 条双款处罚、第 121/123/124/125/133/135 条 100 万元分界 1–5 倍 vs 10 万–100 万元双档及责任人员追责（含第 123 条第 2 款侵占挪用所得归入基金财产及法定例外 `art123_penalty_and_disgorgement_iff`）、第 122 条分账处罚、第 126/132 条裁量“可以处罚”上限边界、第 127 条擅自公募返本付息与所募金额 1%–5% 精确交叉相乘罚款（`art127_penalty_iff`）、第 128 条 50 万元分界双档、第 131/134/137 条信披/私募未备案/误导销售罚则与第 136 条 30 万元分界双档 |
@@ -34,7 +34,7 @@
 - **200 处引文可复现计数口径**：统计 9 个专题模块中全部 `LawSource.SourceText.inEdition` 原文字面量（`Common.lean` 0 处）：`ContractChangeAndPrivateFunds.lean` 19 + `FundCustodians.lean` 17 + `FundManagers.lean` 30 + `GeneralProvisions.lean` 18 + `LegalLiabilityAndSupplementary.lean` 22 + `LegalLiabilityCore.lean` 18 + `OperationAndPublicOffering.lean` 26 + `ServiceProvidersAndAssociation.lean` 27 + `TradingAndDisclosure.lean` 23 = **200 处**。
 - **仓内 `S018` 分层核验与显性差异清单**：全部 200 处引文源自现行官方全文及固定镜像 `lexifina/china-law@8cfb75cfc5/法律/证券投资基金法`（`corpus/catalog/mirror_8cfb75c.json`，`sha256: e72bf4ccf175c48c...`），经程序逐条与仓内 `CnLawNational/N/CivilCommercial/S018/Part001.lean`（`L8–L135`）及 `Part002.lean`（`L8–L98`）比对，分层结果如下：
   1. **逐字完全一致 125 处**：与仓内 `S018` 的 `quote` 字段（单条或同款多规范拼接）零字符差异。
-  2. **标点与排版归一（零字差）25 处**：包括 `S018` 省略句末句号 8 处（第 65、66(1)、67(2)–(3)、69、70(2)、71(1)–(2) 条）、多规范拆分省略句间标点 15 处（含复审提及的 `TradingAndDisclosure.lean:426`、`:523`、`:542` 第 70 条第 1 款 ↔ `S018/Part001.lean:114`，以及第 61、63、66(2)–(3)、68、100(2)、101、102(3)、103、104、107、108(2) 条）及换行排版差异 2 处（第 13 条 `FundManagers.lean:84`、第 77 条 `TradingAndDisclosure.lean:694`）。
+  2. **标点与排版归一（零字差）25 处**：包括 `S018` 省略句末句号 8 处（第 65、66(1)、67(2)–(3)、69、70(2)、71(1)–(2) 条）、多规范拆分省略句间标点 15 处（含复审提及的 `TradingAndDisclosure.lean:607`、`:704`、`:723` 第 70 条第 1 款 ↔ `S018/Part001.lean:114`，以及第 61、63、66(2)–(3)、68、100(2)、101、102(3)、103、104、107、108(2) 条）及换行排版差异 2 处（第 13 条 `FundManagers.lean:84`、第 77 条 `TradingAndDisclosure.lean:875`）。
   3. **首句逐字一致 + 责任人员第二句载于骨架结构化字段 13 处**：`S018/Part002.lean` 在第十四章罚则中系统性地将机构处罚首句写入 `quote` 字段，而将第二句“对直接负责的主管人员和其他直接责任人员给予警告，并处……”拆分存储于 `what` 与 `amt` 结构化字段；模型完整保留官方原文双句，覆盖第 133 条（`LegalLiabilityCore.lean:544` ↔ `Part002.lean:74`）、**第 134 条**（`LegalLiabilityCore.lean:586` ↔ `Part002.lean:75`）、第 135 条（`:624` ↔ `:76`）、**第 136 条**（`LegalLiabilityCore.lean:668` ↔ `Part002.lean:77`）、第 137 条（`:712` ↔ `:78`）、第 138–142 条（`LegalLiabilityAndSupplementary.lean:36, :78, :133, :154, :202, :243` ↔ `Part002.lean:79–84`）、**第 143 条**（`LegalLiabilityAndSupplementary.lean:285` ↔ `Part002.lean:85`）及第 144 条（`:335` ↔ `:86`）共 13 处。
   4. **骨架导语逐字 + 分项载于 `cond`/固定镜像 24 处**及**含骨架核定句完整条款 13 处**（第 121–124、126、97、106 条系 `S018` 将法定主体拆入 `who` 字段而 `quote` 从谓词起算；第 39、46–48、64 条系 `S018` 省分项/导语，完整文本核自固定镜像）。
 
@@ -97,21 +97,21 @@
 | 第 55 条 | `OperationAndPublicOffering.lean`: `L485`/`L492` | `S018/Part001.lean:90`、`S018/Part001.lean:91`（2 处：骨架逐字完全一致） |
 | 第 56 条 | `OperationAndPublicOffering.lean`: `L518`/`L528`/`L531`/`L555`/`L574` | `S018/Part001.lean:92`、`S018/Part001.lean:93`、`S018/Part001.lean:94`（5 处：骨架逐字完全一致） |
 | 第 57 条 | `OperationAndPublicOffering.lean`: `L631`/`L644` | `S018/Part001.lean:95`、`S018/Part001.lean:96`（2 处：骨架同款多规范逐字一致） |
-| 第 61 条 | `TradingAndDisclosure.lean`: `L34` | `S018/Part001.lean:101`（1 处：多规范衔接标点归一（零字差）） |
-| 第 62 条 | `TradingAndDisclosure.lean`: `L63` | `S018/Part001.lean:102`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 63 条 | `TradingAndDisclosure.lean`: `L102` | `S018/Part001.lean:103`（1 处：多规范衔接标点归一（零字差）） |
-| 第 64 条 | `TradingAndDisclosure.lean`: `L132` | `S018/Part001.lean:104`（1 处：含骨架核定句+分项/前后句（核自固定镜像）） |
-| 第 65 条 | `TradingAndDisclosure.lean`: `L173` | `S018/Part001.lean:105`（1 处：句末标点归一（骨架省句号）） |
-| 第 66 条 | `TradingAndDisclosure.lean`: `L206`/`L217`/`L220` | `S018/Part001.lean:106`、`S018/Part001.lean:107`、`S018/Part001.lean:108`（1×句末标点归一（骨架省句号）；2×多规范衔接标点归一（零字差）） |
-| 第 67 条 | `TradingAndDisclosure.lean`: `L267`/`L281`/`L284` | `S018/Part001.lean:109`、`S018/Part001.lean:110`、`S018/Part001.lean:111`（1×骨架导语逐字+分项载于 cond/固定镜像；2×句末标点归一（骨架省句号）） |
-| 第 68 条 | `TradingAndDisclosure.lean`: `L321` | `S018/Part001.lean:112`（1 处：多规范衔接标点归一（零字差）） |
-| 第 69 条 | `TradingAndDisclosure.lean`: `L375` | `S018/Part001.lean:113`（1 处：句末标点归一（骨架省句号）） |
-| 第 70 条 | `TradingAndDisclosure.lean`: `L426`/`L444`/`L523`/`L542` | `S018/Part001.lean:114`、`S018/Part001.lean:115`（3×多规范衔接标点归一（零字差）；1×句末标点归一（骨架省句号）） |
-| 第 71 条 | `TradingAndDisclosure.lean`: `L585`/`L592` | `S018/Part001.lean:116`、`S018/Part001.lean:117`（2 处：句末标点归一（骨架省句号）） |
-| 第 74 条 | `TradingAndDisclosure.lean`: `L616` | `S018/Part001.lean:121`（1 处：骨架逐字完全一致） |
-| 第 75 条 | `TradingAndDisclosure.lean`: `L639` | `S018/Part001.lean:122`（1 处：骨架逐字完全一致） |
-| 第 76 条 | `TradingAndDisclosure.lean`: `L664` | `S018/Part001.lean:123`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
-| 第 77 条 | `TradingAndDisclosure.lean`: `L694` | `S018/Part001.lean:124`（1 处：换行排版归一（零字差）） |
+| 第 61 条 | `TradingAndDisclosure.lean`: `L35` | `S018/Part001.lean:101`（1 处：多规范衔接标点归一（零字差）） |
+| 第 62 条 | `TradingAndDisclosure.lean`: `L64` | `S018/Part001.lean:102`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 63 条 | `TradingAndDisclosure.lean`: `L103` | `S018/Part001.lean:103`（1 处：多规范衔接标点归一（零字差）） |
+| 第 64 条 | `TradingAndDisclosure.lean`: `L133` | `S018/Part001.lean:104`（1 处：含骨架核定句+分项/前后句（核自固定镜像）） |
+| 第 65 条 | `TradingAndDisclosure.lean`: `L174` | `S018/Part001.lean:105`（1 处：句末标点归一（骨架省句号）） |
+| 第 66 条 | `TradingAndDisclosure.lean`: `L211`/`L227`/`L230` | `S018/Part001.lean:106`、`S018/Part001.lean:107`、`S018/Part001.lean:108`（1×句末标点归一（骨架省句号）；2×多规范衔接标点归一（零字差）） |
+| 第 67 条 | `TradingAndDisclosure.lean`: `L305`/`L320`/`L323` | `S018/Part001.lean:109`、`S018/Part001.lean:110`、`S018/Part001.lean:111`（1×骨架导语逐字+分项载于 cond/固定镜像；2×句末标点归一（骨架省句号）） |
+| 第 68 条 | `TradingAndDisclosure.lean`: `L408` | `S018/Part001.lean:112`（1 处：多规范衔接标点归一（零字差）） |
+| 第 69 条 | `TradingAndDisclosure.lean`: `L556` | `S018/Part001.lean:113`（1 处：句末标点归一（骨架省句号）） |
+| 第 70 条 | `TradingAndDisclosure.lean`: `L607`/`L625`/`L704`/`L723` | `S018/Part001.lean:114`、`S018/Part001.lean:115`（3×多规范衔接标点归一（零字差）；1×句末标点归一（骨架省句号）） |
+| 第 71 条 | `TradingAndDisclosure.lean`: `L766`/`L773` | `S018/Part001.lean:116`、`S018/Part001.lean:117`（2 处：句末标点归一（骨架省句号）） |
+| 第 74 条 | `TradingAndDisclosure.lean`: `L797` | `S018/Part001.lean:121`（1 处：骨架逐字完全一致） |
+| 第 75 条 | `TradingAndDisclosure.lean`: `L820` | `S018/Part001.lean:122`（1 处：骨架逐字完全一致） |
+| 第 76 条 | `TradingAndDisclosure.lean`: `L845` | `S018/Part001.lean:123`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
+| 第 77 条 | `TradingAndDisclosure.lean`: `L875` | `S018/Part001.lean:124`（1 处：换行排版归一（零字差）） |
 | 第 78 条 | `ContractChangeAndPrivateFunds.lean`: `L32` | `S018/Part001.lean:125`（1 处：骨架逐字完全一致） |
 | 第 79 条 | `ContractChangeAndPrivateFunds.lean`: `L57` | `S018/Part001.lean:126`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |
 | 第 80 条 | `ContractChangeAndPrivateFunds.lean`: `L110` | `S018/Part001.lean:127`（1 处：骨架导语逐字+分项载于 cond/固定镜像） |

@@ -405,6 +405,12 @@
     "law_id": "cn_03_018",
     "article": "66",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure",
+    "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure.art66_contract_schedule_regression"
+  },
+  {
+    "law_id": "cn_03_018",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure",
     "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure.art66_formation_effectiveness_iff"
   },
   {
@@ -415,9 +421,21 @@
   },
   {
     "law_id": "cn_03_018",
+    "article": "67",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure",
+    "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure.art67_same_day_filing_regression"
+  },
+  {
+    "law_id": "cn_03_018",
     "article": "68",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure",
     "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure.art68_liquidity_reserve_iff"
+  },
+  {
+    "law_id": "cn_03_018",
+    "article": "68",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure",
+    "theorem": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.TradingAndDisclosure.art68_measures_art28_alignment_and_boundaries"
   },
   {
     "law_id": "cn_03_018",

@@ -1,4 +1,5 @@
 import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.InvestmentLimits
 
 /-!
 # 《中华人民共和国证券投资基金法》第六章与第七章 基金交易、申购赎回与信息披露（第 61–71、74–77 条）
@@ -11,7 +12,7 @@ import CnLaw.Semantics.CivilCommercial.SecuritiesInvestmentFundDisjoint.Common
 本模块完整建模第六章全部 **10 条**（第 61–70 条）与第七章未认领条款 **5 条**（第 71、74–77 条），
 共 **15 条**（第 72、73 条由社区在途 PR 覆盖，本模块严格排除、零重叠）：
 - 第 61–64 条：基金份额上市交易申请与协议、五项上市条件（合同期 ≥ 5 自然年、募集金额 ≥ 2 亿元 = `20_000_000_000` 分、持有人 ≥ 1000 人）、上市规则证监会批准、终止上市四类事由及报备；
-- 第 65–69 条：开放式申赎登记主体、每工作日办理与申购/赎回“成立 vs 生效”双阶段区分、按时付赎回款与三类法定例外及当日报备、现金/国债流动性备付、申赎价格净值加减费用精确整数分公式；
+- 第 65–69 条：开放式申赎登记主体、每工作日默认办理与合同另约按约履行及申购/赎回“成立 vs 生效”双阶段区分、按时付赎回款与三类法定例外及独立当日报备义务、依证监会配套口径核定合格资产与计算基数的流动性备付（衔接既有办法第 28 条模型）、申赎价格净值加减费用精确整数分公式；
 - 第 70 条：基金份额净值计价错误立即纠正减损义务、误差达到净值 **0.5%**（精确交叉相乘 `200 * errorFen ≥ navFen` 且 `0 < navFen`）须公告并报备（附 `.unverified` 双候选解释精确刻画“达到”含端点与严格超过在 `200 * errorFen = navFen` 处分歧）及赔偿请求权；
 - 第 71、74–77 条：资产组合投资义务（证监会另规除外）、信息披露真实准确完整、规定时间披露与查阅复制保障、十一类公开披露信息范围与五项信息披露禁止行为。
 -/
@@ -183,16 +184,20 @@ theorem art65_handler_iff (f : Art65Facts) :
       f.handledByManager = .negated ∧ f.handledByEntrustedServiceProvider = .negated) := by
   simp [art65OpenEndSubscriptionRedemptionHandler, LegalModel.literal, fs_or_est, fs_or_neg]
 
-/-- 第 66 条工作日办理与申购/赎回“成立 vs 生效”双阶段核验事实。 -/
+/-- 第 66 条工作日办理（默认每工作日 vs 合同另约按约履行）与申购/赎回“成立 vs 生效”双阶段核验事实。 -/
 @[legal_model] structure Art66Facts where
+  /-- 未另有合同时，是否在每个工作日办理基金份额申购、赎回业务。 -/
   handlesEveryBusinessDay : FactStatus
+  /-- 基金合同是否对办理申购、赎回的日期或时间另有约定。 -/
   contractAgreesOtherwise : FactStatus
+  /-- 基金合同另有约定时，管理人是否严格按照基金合同约定的日期与时间办理（衔接《运作管理办法》第 18 条）。 -/
+  compliesWithContractSchedule : FactStatus
   subscriptionPaymentDelivered : FactStatus
   registrarConfirmedSubscription : FactStatus
   redemptionApplicationSubmitted : FactStatus
   registrarConfirmedRedemption : FactStatus
 
-/-- 第 66 条输出：办理日合规、申购成立、申购生效、赎回成立、赎回生效。 -/
+/-- 第 66 条输出：办理日合规（区分默认每工作日与按合同约定履行）、申购成立、申购生效、赎回成立、赎回生效。 -/
 @[legal_model] structure Art66Outcome where
   businessDayHandlingCompliant : FactStatus
   subscriptionFormed : FactStatus
@@ -204,10 +209,15 @@ theorem art65_handler_iff (f : Art65Facts) :
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 66) "1"
       "基金管理人应当在每个工作日办理基金份额的申购、赎回业务；基金合同另有约定的，从其约定。")
-    "管理人默认须在每个工作日办理申赎（基金合同另有约定除外）；投资人交付申购款项时申购成立、登记机构确认份额时生效；持有人递交赎回申请时赎回成立、登记机构确认赎回时生效。"
-    "生效以成立和登记机构确认为双前提，防止将未交付款项/未递交申请的误确认视为生效。"
+    "管理人默认须在每个工作日办理申赎；基金合同另有约定的，须按合同约定的日期和时间办理（不得仅因存在另约而免除按约履行义务）；投资人交付申购款项时申购成立、登记机构确认份额时生效；持有人递交赎回申请时赎回成立、登记机构确认赎回时生效。"
+    "办理日合规严格按是否有另约分流：无另约检验 `handlesEveryBusinessDay`，有另约检验 `compliesWithContractSchedule`，另约存在但履行待查或另约本身待查时均保持 `.undetermined`；生效以成立和登记机构确认为双前提。"
     (fun f =>
-      { businessDayHandlingCompliant := f.handlesEveryBusinessDay.or f.contractAgreesOtherwise
+      let scheduleCompliant :=
+        match f.contractAgreesOtherwise with
+        | .established => f.compliesWithContractSchedule
+        | .negated => f.handlesEveryBusinessDay
+        | .undetermined => .undetermined
+      { businessDayHandlingCompliant := scheduleCompliant
         subscriptionFormed := f.subscriptionPaymentDelivered
         subscriptionEffective := f.subscriptionPaymentDelivered.and f.registrarConfirmedSubscription
         redemptionFormed := f.redemptionApplicationSubmitted
@@ -219,13 +229,19 @@ theorem art65_handler_iff (f : Art65Facts) :
        ⟨LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 66) "3"
           "基金份额持有人递交赎回申请，赎回成立；基金份额登记机构确认赎回时，赎回生效。",
         .relatedProvision, "第 66 条第 3 款区分赎回成立与赎回生效两节点。"⟩])
-    (externalFacts := ["工作日开放申赎及合同例外、缴款与递交赎回申请事实、登记机构确认记录。"])
+    (externalFacts := ["是否每个工作日开放申赎、基金合同是否另约办理日程、有另约时是否按合同约定办理、缴款与递交赎回申请事实、登记机构确认记录。"])
 
 theorem art66_formation_effectiveness_iff (f : Art66Facts) :
     ((art66FormationAndEffectiveness.expected f).businessDayHandlingCompliant = .established ↔
-      f.handlesEveryBusinessDay = .established ∨ f.contractAgreesOtherwise = .established) ∧
+      (f.contractAgreesOtherwise = .negated ∧ f.handlesEveryBusinessDay = .established) ∨
+      (f.contractAgreesOtherwise = .established ∧ f.compliesWithContractSchedule = .established)) ∧
     ((art66FormationAndEffectiveness.expected f).businessDayHandlingCompliant = .negated ↔
-      f.handlesEveryBusinessDay = .negated ∧ f.contractAgreesOtherwise = .negated) ∧
+      (f.contractAgreesOtherwise = .negated ∧ f.handlesEveryBusinessDay = .negated) ∨
+      (f.contractAgreesOtherwise = .established ∧ f.compliesWithContractSchedule = .negated)) ∧
+    ((art66FormationAndEffectiveness.expected f).businessDayHandlingCompliant = .undetermined ↔
+      f.contractAgreesOtherwise = .undetermined ∨
+      (f.contractAgreesOtherwise = .negated ∧ f.handlesEveryBusinessDay = .undetermined) ∨
+      (f.contractAgreesOtherwise = .established ∧ f.compliesWithContractSchedule = .undetermined)) ∧
     ((art66FormationAndEffectiveness.expected f).subscriptionFormed = .established ↔
       f.subscriptionPaymentDelivered = .established) ∧
     ((art66FormationAndEffectiveness.expected f).subscriptionFormed = .negated ↔
@@ -242,9 +258,29 @@ theorem art66_formation_effectiveness_iff (f : Art66Facts) :
       f.redemptionApplicationSubmitted = .established ∧ f.registrarConfirmedRedemption = .established) ∧
     ((art66FormationAndEffectiveness.expected f).redemptionEffective = .negated ↔
       f.redemptionApplicationSubmitted = .negated ∨ f.registrarConfirmedRedemption = .negated) := by
-  simp only [art66FormationAndEffectiveness, LegalModel.literal,
-    fs_or_est, fs_or_neg, fs_and_est, fs_and_neg]
-  grind
+  cases hc : f.contractAgreesOtherwise <;>
+    simp only [art66FormationAndEffectiveness, LegalModel.literal, hc,
+      fs_and_est, fs_and_neg] <;> grind
+
+/-- 第 66 条第 1 款合同另约履行与默认日程回归见证：
+约定仅周一办理时，实际周一办理合规、实际周二办理不合规、履行待查保留待核；无另约时区分每工作日与非每工作日办理。 -/
+theorem art66_contract_schedule_regression :
+    let mondayAgreedCompliant : Art66Facts :=
+      ⟨.negated, .established, .established, .established, .established, .established, .established⟩
+    let mondayAgreedTuesdayActual : Art66Facts :=
+      { mondayAgreedCompliant with compliesWithContractSchedule := .negated }
+    let mondayAgreedComplianceUnknown : Art66Facts :=
+      { mondayAgreedCompliant with compliesWithContractSchedule := .undetermined }
+    let defaultEveryDay : Art66Facts :=
+      ⟨.established, .negated, .negated, .established, .established, .established, .established⟩
+    let defaultMissedDay : Art66Facts :=
+      { defaultEveryDay with handlesEveryBusinessDay := .negated }
+    (art66FormationAndEffectiveness.expected mondayAgreedCompliant).businessDayHandlingCompliant = .established ∧
+    (art66FormationAndEffectiveness.expected mondayAgreedTuesdayActual).businessDayHandlingCompliant = .negated ∧
+    (art66FormationAndEffectiveness.expected mondayAgreedComplianceUnknown).businessDayHandlingCompliant = .undetermined ∧
+    (art66FormationAndEffectiveness.expected defaultEveryDay).businessDayHandlingCompliant = .established ∧
+    (art66FormationAndEffectiveness.expected defaultMissedDay).businessDayHandlingCompliant = .negated := by
+  decide
 
 /-- 第 67 条按时支付赎回款义务、三类法定例外、当日报备及情形消失后及时支付事实。 -/
 @[legal_model] structure Art67Facts where
@@ -256,26 +292,29 @@ theorem art66_formation_effectiveness_iff (f : Art66Facts) :
   exceptionEnded : FactStatus
   paidPromptlyAfterExceptionEnded : FactStatus
 
-/-- 第 67 条输出：是否具备合法延期例外、整体赎回款支付合规。 -/
+/-- 第 67 条输出：是否发生第 1 款法定例外、第 2 款当日报备义务合规、第 1/3 款支付时效义务合规、整体合规。 -/
 @[legal_model] structure Art67Outcome where
   statutoryExceptionActive : FactStatus
+  sameDayFilingCompliant : FactStatus
+  paymentDutyCompliant : FactStatus
   redemptionPaymentCompliant : FactStatus
 
 @[legal_model] def art67RedemptionPaymentAndExceptions : LegalModel (Art67Facts → Art67Outcome) :=
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 67) "1"
       "基金管理人应当按时支付赎回款项，但是下列情形除外：\n\n（一）因不可抗力导致基金管理人不能支付赎回款项；\n\n（二）证券交易场所依法决定临时停市，导致基金管理人无法计算当日基金资产净值；\n\n（三）基金合同约定的其他特殊情形。")
-    "管理人应当按时支付赎回款项；仅当存在不可抗力、证券交易场所临时停市无法计净值或合同约定特殊情形时可暂缓支付，但须当日报证监会备案并在例外情形消失后及时支付。"
-    "精确核验例外触发时的当日报备与事后及时补付双附随义务。"
+    "管理人应当按时支付赎回款项；发生不可抗力、临时停市无法计净值或合同约定特殊情形之一的，无论最终是否在原期限内付款，均须于当日报国务院证券监督管理机构备案，并在情形消失后及时支付赎回款项。"
+    "将第 2 款发生例外后的当日备案义务（`sameDayFilingCompliant := fsImplies exc filedWithCsrcSameDay`）与第 1/3 款支付时效义务分列并合取入总判断，避免按时付款掩盖漏备案或备案待查。"
     (fun f =>
       let exc := fsAny
         [f.forceMajeurePreventsPayment, f.exchangeTempHaltPreventsNav, f.otherContractualSpecialCase]
-      let excCompliance :=
-        FactStatus.all
-          [exc, f.filedWithCsrcSameDay,
-           fsImplies f.exceptionEnded f.paidPromptlyAfterExceptionEnded]
+      let sameDayFiling := fsImplies exc f.filedWithCsrcSameDay
+      let paymentDuty :=
+        f.paidOnTime.or (exc.and (fsImplies f.exceptionEnded f.paidPromptlyAfterExceptionEnded))
       { statutoryExceptionActive := exc
-        redemptionPaymentCompliant := f.paidOnTime.or excCompliance })
+        sameDayFilingCompliant := sameDayFiling
+        paymentDutyCompliant := paymentDuty
+        redemptionPaymentCompliant := paymentDuty.and sameDayFiling })
     (supporting :=
       [⟨LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 67) "2"
           "发生上述情形之一的，基金管理人应当在当日报国务院证券监督管理机构备案。",
@@ -286,77 +325,219 @@ theorem art66_formation_effectiveness_iff (f : Art66Facts) :
     (externalFacts := ["是否按时付款、三类例外情形事实、当日备案回执、例外消失状态及恢复支付时效。"])
 
 theorem art67_redemption_payment_iff (f : Art67Facts) :
-    ((art67RedemptionPaymentAndExceptions.expected f).statutoryExceptionActive = .established ↔
+    let r := art67RedemptionPaymentAndExceptions.expected f
+    let excEst :=
       f.forceMajeurePreventsPayment = .established ∨ f.exchangeTempHaltPreventsNav = .established ∨
-      f.otherContractualSpecialCase = .established) ∧
-    ((art67RedemptionPaymentAndExceptions.expected f).statutoryExceptionActive = .negated ↔
+      f.otherContractualSpecialCase = .established
+    let excNeg :=
       f.forceMajeurePreventsPayment = .negated ∧ f.exchangeTempHaltPreventsNav = .negated ∧
-      f.otherContractualSpecialCase = .negated) ∧
-    ((art67RedemptionPaymentAndExceptions.expected f).redemptionPaymentCompliant = .established ↔
+      f.otherContractualSpecialCase = .negated
+    (r.statutoryExceptionActive = .established ↔ excEst) ∧
+    (r.statutoryExceptionActive = .negated ↔ excNeg) ∧
+    (r.sameDayFilingCompliant = .established ↔ excNeg ∨ f.filedWithCsrcSameDay = .established) ∧
+    (r.sameDayFilingCompliant = .negated ↔ excEst ∧ f.filedWithCsrcSameDay = .negated) ∧
+    (r.paymentDutyCompliant = .established ↔
       f.paidOnTime = .established ∨
-      ((f.forceMajeurePreventsPayment = .established ∨ f.exchangeTempHaltPreventsNav = .established ∨
-        f.otherContractualSpecialCase = .established) ∧
-       f.filedWithCsrcSameDay = .established ∧
-       (f.exceptionEnded = .negated ∨ f.paidPromptlyAfterExceptionEnded = .established))) ∧
-    ((art67RedemptionPaymentAndExceptions.expected f).redemptionPaymentCompliant = .negated ↔
+      (excEst ∧ (f.exceptionEnded = .negated ∨ f.paidPromptlyAfterExceptionEnded = .established))) ∧
+    (r.paymentDutyCompliant = .negated ↔
       f.paidOnTime = .negated ∧
-      ((f.forceMajeurePreventsPayment = .negated ∧ f.exchangeTempHaltPreventsNav = .negated ∧
-        f.otherContractualSpecialCase = .negated) ∨
-       f.filedWithCsrcSameDay = .negated ∨
-       (f.exceptionEnded = .established ∧ f.paidPromptlyAfterExceptionEnded = .negated))) := by
-  simp only [art67RedemptionPaymentAndExceptions, LegalModel.literal, FactStatus.all, fsAny,
+      (excNeg ∨ (f.exceptionEnded = .established ∧ f.paidPromptlyAfterExceptionEnded = .negated))) ∧
+    (r.redemptionPaymentCompliant = .established ↔
+      (f.paidOnTime = .established ∨
+        (excEst ∧ (f.exceptionEnded = .negated ∨ f.paidPromptlyAfterExceptionEnded = .established))) ∧
+      (excNeg ∨ f.filedWithCsrcSameDay = .established)) ∧
+    (r.redemptionPaymentCompliant = .negated ↔
+      (f.paidOnTime = .negated ∧
+        (excNeg ∨ (f.exceptionEnded = .established ∧ f.paidPromptlyAfterExceptionEnded = .negated))) ∨
+      (excEst ∧ f.filedWithCsrcSameDay = .negated)) := by
+  simp only [art67RedemptionPaymentAndExceptions, LegalModel.literal, fsAny,
     fs_or_est, fs_or_neg, fs_and_est, fs_and_neg, fs_implies_est, fs_implies_neg]
   grind
 
-/-- 第 68 条开放式基金流动性备付比例精确比较事实（金额单位：人民币分，比例以分子/分母表示）。 -/
+/-- 第 67 条当日备案独立义务回归见证：
+合同特殊情形已发生、随后消失并及时在原期限内支付时，已备案判合规、漏备案判不合规、备案待查保持待核；
+同时保留无例外且按时支付的正例（无需备案仍判整体合规）。 -/
+theorem art67_same_day_filing_regression :
+    let specialCaseFiled : Art67Facts :=
+      ⟨.established, .negated, .negated, .established, .established, .established, .established⟩
+    let specialCaseUnfiled : Art67Facts :=
+      { specialCaseFiled with filedWithCsrcSameDay := .negated }
+    let specialCaseFilingUnknown : Art67Facts :=
+      { specialCaseFiled with filedWithCsrcSameDay := .undetermined }
+    let noExceptionPaidOnTime : Art67Facts :=
+      ⟨.established, .negated, .negated, .negated, .negated, .negated, .negated⟩
+    (art67RedemptionPaymentAndExceptions.expected specialCaseFiled).sameDayFilingCompliant = .established ∧
+    (art67RedemptionPaymentAndExceptions.expected specialCaseFiled).redemptionPaymentCompliant = .established ∧
+    (art67RedemptionPaymentAndExceptions.expected specialCaseUnfiled).sameDayFilingCompliant = .negated ∧
+    (art67RedemptionPaymentAndExceptions.expected specialCaseUnfiled).redemptionPaymentCompliant = .negated ∧
+    (art67RedemptionPaymentAndExceptions.expected specialCaseFilingUnknown).sameDayFilingCompliant = .undetermined ∧
+    (art67RedemptionPaymentAndExceptions.expected specialCaseFilingUnknown).redemptionPaymentCompliant = .undetermined ∧
+    (art67RedemptionPaymentAndExceptions.expected noExceptionPaidOnTime).statutoryExceptionActive = .negated ∧
+    (art67RedemptionPaymentAndExceptions.expected noExceptionPaidOnTime).sameDayFilingCompliant = .established ∧
+    (art67RedemptionPaymentAndExceptions.expected noExceptionPaidOnTime).redemptionPaymentCompliant = .established := by
+  decide
+
+/-- 第 68 条开放式基金流动性备付比例核验输入（金额单位：人民币分，比例以分子/分母表示）。
+本法授权国务院证券监督管理机构规定具体比例、合格流动性资产口径、计算基数及特殊品种豁免：
+接入《公开募集证券投资基金运作管理办法》第 28 条时，计算基数应取**基金资产净值**（而非基金总资产），
+合格流动性资产应取**现金及到期日在一年以内的政府债券**（不含到期日超过一年的政府债券），比例下限为 `5 / 100`，
+并排除中国证监会规定的特殊基金品种（参见 `CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus`）。 -/
 @[legal_model] structure Art68Facts where
-  cashAndGovBondsFen : Nat
-  totalFundAssetsFen : Nat
+  /-- 是否属于开放式基金（第 68 条仅适用于开放式基金）。 -/
+  isOpenEndFund : FactStatus
+  /-- 是否属于国务院证券监督管理机构规定豁免该流动性比例要求的特殊基金品种。 -/
+  csrcSpecialVarietyExempt : FactStatus
+  /-- 依证监会配套规定核定的合格现金及合格政府债券合计金额（分；如办法第 28 条仅含现金与一年内到期政府债券）。 -/
+  csrcQualifyingLiquidAssetsFen : Nat
+  /-- 依证监会配套规定核定的计算基数金额（分；如办法第 28 条口径为基金资产净值，而非总资产）。 -/
+  csrcRatioBaseFen : Nat
+  /-- 证监会规定的最低流动性比例分子。 -/
   csrcMinRatioNum : Nat
+  /-- 证监会规定的最低流动性比例分母。 -/
   csrcMinRatioDen : Nat
 
-@[legal_model] def art68LiquidityReserve : LegalModel (Art68Facts → FactStatus) :=
+/-- 第 68 条输出：是否适用强制比例检验、外部核定口径下比例是否达标、第 68 条整体流动性备付合规状态。 -/
+@[legal_model] structure Art68Outcome where
+  ratioRequirementApplies : FactStatus
+  ratioThresholdMet : FactStatus
+  liquidityCompliant : FactStatus
+
+@[legal_model] def art68LiquidityReserve : LegalModel (Art68Facts → Art68Outcome) :=
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_018", "2015-04-24"⟩ (.ordinary 68) "1"
       "开放式基金应当保持足够的现金或者政府债券，以备支付基金份额持有人的赎回款项。基金财产中应当保持的现金或者政府债券的具体比例，由国务院证券监督管理机构规定。")
-    "开放式基金现金与政府债券合计占基金资产比例须达到证监会规定下限（精确交叉相乘 `total * minNum ≤ liquid * minDen`）；分母为零或流动资产超总资产时保持 `.undetermined`。"
-    "具体最低比例数值依证监会配套规章（如运作管理办法 5% 规则）作为输入参数传入，不把规章数字冒充为本法原文。"
+    "开放式基金（除证监会规定豁免的特殊品种外）依证监会配套口径核定的合格现金及政府债券占核定计算基数的比例，须不低于证监会规定的最低比例（精确交叉相乘 `base * minNum ≤ qualifyingLiquid * minDen`）；计算基数或比例分母为零或 `minNum > minDen` 时比例项保持 `.undetermined`。"
+    "本函数作为第 68 条授权框架下的通用比例检验，严格使用外部核定的合格流动性资产与计算基数，不将基金总资产冒充净值基数，亦不将超期政府债券计入合格资产；与《运作管理办法》第 28 条既有模型 `InvestmentLimits.liquidityStatus` 的精确等价性由 `art68_measures_art28_alignment_and_boundaries` 机器证成。"
     (fun f =>
-      if f.totalFundAssetsFen = 0 ∨ f.csrcMinRatioDen = 0 ∨
-          f.totalFundAssetsFen < f.cashAndGovBondsFen ∨ f.csrcMinRatioDen < f.csrcMinRatioNum then
-        .undetermined
-      else
-        FactStatus.ofBool (decide (f.totalFundAssetsFen * f.csrcMinRatioNum ≤
-          f.cashAndGovBondsFen * f.csrcMinRatioDen)))
-    (externalFacts := ["基金现金与政府债券合计价值、基金总资产价值及证监会规定的最低比例。"])
+      let applies := f.isOpenEndFund.and f.csrcSpecialVarietyExempt.not
+      let ratioOk :=
+        if f.csrcRatioBaseFen = 0 ∨ f.csrcMinRatioDen = 0 ∨ f.csrcMinRatioDen < f.csrcMinRatioNum then
+          .undetermined
+        else
+          FactStatus.ofBool (decide (f.csrcRatioBaseFen * f.csrcMinRatioNum ≤
+            f.csrcQualifyingLiquidAssetsFen * f.csrcMinRatioDen))
+      { ratioRequirementApplies := applies
+        ratioThresholdMet := ratioOk
+        liquidityCompliant := fsImplies applies ratioOk })
+    (externalFacts := ["是否开放式基金、是否属证监会规定豁免的特殊基金品种、依证监会配套规定核定的合格现金及合格政府债券金额（分）、核定计算基数金额（分）及最低比例分子/分母。"])
 
 theorem art68_liquidity_reserve_iff (f : Art68Facts) :
-    (art68LiquidityReserve.expected f = .established ↔
-      0 < f.totalFundAssetsFen ∧ 0 < f.csrcMinRatioDen ∧
-      f.cashAndGovBondsFen ≤ f.totalFundAssetsFen ∧ f.csrcMinRatioNum ≤ f.csrcMinRatioDen ∧
-      f.totalFundAssetsFen * f.csrcMinRatioNum ≤ f.cashAndGovBondsFen * f.csrcMinRatioDen) ∧
-    (art68LiquidityReserve.expected f = .negated ↔
-      0 < f.totalFundAssetsFen ∧ 0 < f.csrcMinRatioDen ∧
-      f.cashAndGovBondsFen ≤ f.totalFundAssetsFen ∧ f.csrcMinRatioNum ≤ f.csrcMinRatioDen ∧
-      f.cashAndGovBondsFen * f.csrcMinRatioDen < f.totalFundAssetsFen * f.csrcMinRatioNum) := by
+    let r := art68LiquidityReserve.expected f
+    let validParams :=
+      0 < f.csrcRatioBaseFen ∧ 0 < f.csrcMinRatioDen ∧ f.csrcMinRatioNum ≤ f.csrcMinRatioDen
+    (r.ratioRequirementApplies = .established ↔
+      f.isOpenEndFund = .established ∧ f.csrcSpecialVarietyExempt = .negated) ∧
+    (r.ratioRequirementApplies = .negated ↔
+      f.isOpenEndFund = .negated ∨ f.csrcSpecialVarietyExempt = .established) ∧
+    (r.ratioThresholdMet = .established ↔
+      validParams ∧
+      f.csrcRatioBaseFen * f.csrcMinRatioNum ≤ f.csrcQualifyingLiquidAssetsFen * f.csrcMinRatioDen) ∧
+    (r.ratioThresholdMet = .negated ↔
+      validParams ∧
+      f.csrcQualifyingLiquidAssetsFen * f.csrcMinRatioDen < f.csrcRatioBaseFen * f.csrcMinRatioNum) ∧
+    (r.liquidityCompliant = .established ↔
+      (f.isOpenEndFund = .negated ∨ f.csrcSpecialVarietyExempt = .established) ∨
+      (validParams ∧
+        f.csrcRatioBaseFen * f.csrcMinRatioNum ≤ f.csrcQualifyingLiquidAssetsFen * f.csrcMinRatioDen)) ∧
+    (r.liquidityCompliant = .negated ↔
+      f.isOpenEndFund = .established ∧ f.csrcSpecialVarietyExempt = .negated ∧
+      validParams ∧
+      f.csrcQualifyingLiquidAssetsFen * f.csrcMinRatioDen < f.csrcRatioBaseFen * f.csrcMinRatioNum) := by
   unfold art68LiquidityReserve LegalModel.literal
   dsimp only
-  by_cases h : f.totalFundAssetsFen = 0 ∨ f.csrcMinRatioDen = 0 ∨
-      f.totalFundAssetsFen < f.cashAndGovBondsFen ∨ f.csrcMinRatioDen < f.csrcMinRatioNum
-  · simp only [h, ↓reduceIte]
-    constructor
-    · constructor
-      · intro hc; cases hc
-      · intro hp; omega
-    · constructor
-      · intro hc; cases hc
-      · intro hp; omega
-  · simp only [h, ↓reduceIte, fs_ofBool_est, fs_ofBool_neg,
-      decide_eq_true_eq, decide_eq_false_iff_not, Nat.not_le]
-    have hvalid : 0 < f.totalFundAssetsFen ∧ 0 < f.csrcMinRatioDen ∧
-        f.cashAndGovBondsFen ≤ f.totalFundAssetsFen ∧ f.csrcMinRatioNum ≤ f.csrcMinRatioDen := by
+  by_cases h : f.csrcRatioBaseFen = 0 ∨ f.csrcMinRatioDen = 0 ∨ f.csrcMinRatioDen < f.csrcMinRatioNum
+  · have hbad : ¬ (0 < f.csrcRatioBaseFen ∧ 0 < f.csrcMinRatioDen ∧ f.csrcMinRatioNum ≤ f.csrcMinRatioDen) := by
       omega
+    simp only [h, ↓reduceIte, fs_and_est, fs_and_neg, fs_not_est, fs_not_neg,
+      fs_implies_est, fs_implies_neg, reduceCtorEq]
     grind
+  · have hvalid : 0 < f.csrcRatioBaseFen ∧ 0 < f.csrcMinRatioDen ∧ f.csrcMinRatioNum ≤ f.csrcMinRatioDen := by
+      omega
+    simp only [h, ↓reduceIte, fs_and_est, fs_and_neg, fs_not_est, fs_not_neg,
+      fs_implies_est, fs_implies_neg, fs_ofBool_est, fs_ofBool_neg,
+      decide_eq_true_eq, decide_eq_false_iff_not, Nat.not_le]
+    grind
+
+/-- 第 68 条与《公开募集证券投资基金运作管理办法》第 28 条既有模型 `InvestmentLimits.liquidityStatus`
+的全称衔接等价定理、两组口径差异复验及 5% 精确临界值定理：
+1. 对全体开放式/非开放式、特殊品种/普通品种、净值与合格现金及一年内到期政府债券金额（`0 < nav`），
+   将第 68 条通用函数以办法第 28 条口径（基数 = 净值 `nav`、合格资产 = 现金与一年内到期政府债券、比例 = `5/100`）
+   实例化后，与 `InvestmentLimits.liquidityStatus` 严格逐项对齐；
+2. 复验审校两组对照算例：
+   - 一般开放式基金净值 1 亿元、总资产 1.1 亿元、现金 500 万元：按净值基数与既有模型均达标，而若误用总资产 1.1 亿元作基数则反转判不足；净值等于总资产 1 亿元时双方均达标；
+   - 将其中 400 万元现金换为两年后到期政府债券（不计入办法第 28 条“一年内到期政府债券”合格分子，合格资产余 100 万元）：本模型与既有模型均判不足；
+3. 复验全称 5% 临界边界（`n * 5` 达标、`n * 5 - 1` 不足）及 `nav = 0` 失败关闭。 -/
+theorem art68_measures_art28_alignment_and_boundaries :
+    (∀ (isOpenEnd special : Bool) (cashAndShortGov nav : Nat), 0 < nav →
+      let out := art68LiquidityReserve.expected
+        ⟨FactStatus.ofBool isOpenEnd, FactStatus.ofBool special, cashAndShortGov, nav, 5, 100⟩
+      (CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus
+          isOpenEnd special cashAndShortGov nav = some .compliant ↔
+        out.ratioRequirementApplies = .established ∧ out.ratioThresholdMet = .established) ∧
+      (CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus
+          isOpenEnd special cashAndShortGov nav = some .shortfall ↔
+        out.ratioRequirementApplies = .established ∧ out.ratioThresholdMet = .negated) ∧
+      (CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus
+          isOpenEnd special cashAndShortGov nav = some .notOpenEnd →
+        out.ratioRequirementApplies = .negated ∧ out.liquidityCompliant = .established) ∧
+      (CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus
+          isOpenEnd special cashAndShortGov nav = some .specialExempt →
+        out.ratioRequirementApplies = .negated ∧ out.liquidityCompliant = .established)) ∧
+    -- 算例 1：净值 1 亿元（10_000_000_000 分）、总资产 1.1 亿元、现金 500 万元（500_000_000 分）
+    ((art68LiquidityReserve.expected
+        ⟨.established, .negated, 500000000, 10000000000, 5, 100⟩).liquidityCompliant = .established ∧
+      CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus
+        true false 500000000 10000000000 = some .compliant ∧
+      -- 若误以总资产 1.1 亿元（11_000_000_000 分）作基数则反转判不足
+      (art68LiquidityReserve.expected
+        ⟨.established, .negated, 500000000, 11000000000, 5, 100⟩).ratioThresholdMet = .negated) ∧
+    -- 算例 2：将 400 万元换成两年后到期政府债券，合格流动性资产（现金 + 一年内到期国债）仅余 100 万元（100_000_000 分）
+    ((art68LiquidityReserve.expected
+        ⟨.established, .negated, 100000000, 10000000000, 5, 100⟩).liquidityCompliant = .negated ∧
+      CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus
+        true false 100000000 10000000000 = some .shortfall) ∧
+    -- 临界边界与零基数失败关闭
+    (∀ n : Nat, 0 < n →
+      (art68LiquidityReserve.expected ⟨.established, .negated, n * 5, n * 100, 5, 100⟩).liquidityCompliant = .established ∧
+      (art68LiquidityReserve.expected ⟨.established, .negated, n * 5 - 1, n * 100, 5, 100⟩).liquidityCompliant = .negated ∧
+      CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus true false (n * 5) (n * 100) = some .compliant ∧
+      CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus true false (n * 5 - 1) (n * 100) = some .shortfall) ∧
+    ((art68LiquidityReserve.expected ⟨.established, .negated, 500, 0, 5, 100⟩).ratioThresholdMet = .undetermined ∧
+      CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus true false 500 0 = none) := by
+  refine ⟨?_, by decide, by decide, ?_, by decide⟩
+  · intro isOpenEnd special cashAndShortGov nav hnav
+    have hnz : nav ≠ 0 := by omega
+    cases isOpenEnd <;> cases special
+    · simp [CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus, hnz,
+        art68LiquidityReserve, LegalModel.literal, FactStatus.ofBool, FactStatus.not,
+        FactStatus.and, fsImplies, FactStatus.or]
+    · simp [CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus, hnz,
+        art68LiquidityReserve, LegalModel.literal, FactStatus.ofBool, FactStatus.not,
+        FactStatus.and, fsImplies, FactStatus.or]
+    · by_cases hlt : cashAndShortGov * 100 < nav * 5
+      · have hnotle : ¬ (nav * 5 ≤ cashAndShortGov * 100) := by omega
+        simp [CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus, hnz,
+          art68LiquidityReserve, LegalModel.literal, FactStatus.ofBool, FactStatus.not,
+          FactStatus.and, fsImplies, FactStatus.or, hlt, hnotle]
+      · have hle : nav * 5 ≤ cashAndShortGov * 100 := by omega
+        simp [CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus, hnz,
+          art68LiquidityReserve, LegalModel.literal, FactStatus.ofBool, FactStatus.not,
+          FactStatus.and, fsImplies, FactStatus.or, hlt, hle]
+    · simp [CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidityStatus, hnz,
+        art68LiquidityReserve, LegalModel.literal, FactStatus.ofBool, FactStatus.not,
+        FactStatus.and, fsImplies, FactStatus.or]
+  · intro n hn
+    have h1 : (art68LiquidityReserve.expected ⟨.established, .negated, n * 5, n * 100, 5, 100⟩).liquidityCompliant = .established := by
+      rw [(art68_liquidity_reserve_iff _).2.2.2.2.1]
+      dsimp only
+      right
+      refine ⟨⟨by omega, by omega, by omega⟩, by omega⟩
+    have h2 : (art68LiquidityReserve.expected ⟨.established, .negated, n * 5 - 1, n * 100, 5, 100⟩).liquidityCompliant = .negated := by
+      rw [(art68_liquidity_reserve_iff _).2.2.2.2.2]
+      dsimp only
+      refine ⟨rfl, rfl, ⟨by omega, by omega, by omega⟩, by omega⟩
+    have h3 := CnLaw.Semantics.SecuritiesFunds.InvestmentLimits.liquidity_boundary n hn
+    exact ⟨h1, h2, h3.1, h3.2⟩
 
 /-- 第 69 条申购、赎回价格精确整数分计算输入（单位：人民币分）。 -/
 @[legal_model] structure Art69Facts where
