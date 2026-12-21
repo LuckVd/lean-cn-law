@@ -150,7 +150,8 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
         (category == `articlePhraseExport &&
           (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term")) ||
         (category == `command && keyword == "formalized_article") ||
-        (category == `term && (namesSyntax `articleIndentedTerm cmd || ["model_word", "model_phrase", "node_version", "owned_organization_word%", "index_shared_organization%",
+        (category == `term && (namesSyntax `articleIndentedTerm cmd ||
+          namesSyntax `articleNodeModel cmd || ["node_version", "owned_organization_word%", "index_shared_organization%",
           "export_term", "register_term_models", "use_term"].contains keyword)))) ||
       (articleGrammar && category == `articleEditionScope && ["at", "retained_from"].contains keyword) ||
       (clauseGrammar && category == `command && keyword == "reviewed_clause") ||

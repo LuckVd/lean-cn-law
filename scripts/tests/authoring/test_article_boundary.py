@@ -156,6 +156,21 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual([row["command"] for row in rows], lines)
             self.assertEqual(len(list(violations(rows, {}))), 3)
 
+    def test_only_unified_node_model_parses(self):
+        driver = r'''import CnLaw.Syntax.Article
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let binding := " sample : Nat := 1 => { explanation := \"fixture\" }"
+  unless (Parser.runParserCategory env `term ("model" ++ binding)).isOk do
+    throwError "unified model failed to parse"
+  for name in ["model_word", "model_phrase"] do
+    if (Parser.runParserCategory env `term (name ++ binding)).isOk then
+      throwError "removed model keyword still parses: {name}"
+'''
+        subprocess.run(["lake", "env", "lean", "--stdin"], input=driver,
+                       cwd=ROOT, encoding="utf-8", check=True)
+
     def test_reject_manual_word_and_relation_anchors(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -166,7 +181,7 @@ class ArticleBoundary(unittest.TestCase):
                 '  | S sample source 2 "1"\n    | NOUN\n'
                 '      | ADP "以" [] at_slot intro\n'
                 '      | VERB "为" [relation] at_slot link , { explanation := "test" }\n'
-                '      | NOUN "基础" => model_word basis : Nat := 1 at_slot ⟨`basis, .nominal⟩ => exampleNode\n'
+                '      | NOUN "基础" => model basis : Nat := 1 at_slot ⟨`basis, .nominal⟩ => exampleNode\n'
                 '      | NOUN "at_slot" -- at_slot inside comments is inert\n', encoding="utf-8", newline="\r\n")
             rows = outside_commands([path], root)
             self.assertEqual([row["line"] for row in rows], [6, 7, 8])
@@ -188,11 +203,11 @@ class ArticleBoundary(unittest.TestCase):
         fixture = source.split("namespace IndexShadow\n", 1)[1].split("end IndexShadow", 1)[0]
         reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN collect_selected qualities
       | NOUN "团结" =>
-          model_word unity : CnLaw.Objects.ObjectId := ⟨"unity"⟩ =>
+          model unity : CnLaw.Objects.ObjectId := ⟨"unity"⟩ =>
             { explanation := "共同首项。", value := .term unity }
       | PUNCT "、" through .amended2004
       | NOUN "互助" .conj through .amended2004 =>
-          model_word aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
+          model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "仅旧版参与本组。", value := .term aid }
     | NOUN "互助" retained_from .amended2018
     | ADJ "和谐" retained_from .amended2018

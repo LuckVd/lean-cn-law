@@ -19,7 +19,7 @@ private def varied.articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :
 formalized_article archived retained_from .amended2004 where
   | S anchorClause source 4 "1"
     | NOUN "列明事项" =>
-        model_word root_field marker : String := "anchor" =>
+        model root_field marker : String := "anchor" =>
           { explanation := "只核对地址。", value := .term marker }
     | PUNCT "。"
   | S varied source 4 "1" ({ conclusion := "档案定位", scopeNote := "测试", value := some qualities })
@@ -29,7 +29,7 @@ formalized_article archived retained_from .amended2004 where
     | PUNCT "、" through .amended2004
     | NOUN collect_selected qualities
       | NOUN "互助" =>
-          model_word aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
+          model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "旧版已有。", value := .term aid }
       | ADJ "和谐" .conj retained_from .amended2018 =>
           model harmony : CnLaw.Objects.ObjectId := ⟨"harmony"⟩ =>

@@ -275,10 +275,10 @@ formalized_article projections retained_from .enacted1982 where
   -- AI 层级原文：句子｜机关标识。
   | S identifier source 1 "1"
     | NOUN "机关" =>
-        model_word view : TemporalOrganization := ⟨⟨"fixture.organization"⟩⟩ =>
+        model view : TemporalOrganization := ⟨⟨"fixture.organization"⟩⟩ =>
           { explanation := "测试组织", value := .term view }
     | NOUN "标识" =>
-        model_word root_field direct : CnLaw.Objects.ObjectId := identifier.view.id =>
+        model root_field direct : CnLaw.Objects.ObjectId := identifier.view.id =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 #guard identifier.model.expected.direct == identifier.view.id
@@ -289,10 +289,10 @@ formalized_article badProjection retained_from .enacted1982 where
   -- AI 层级原文：句子｜机关标识。
   | S invalidIdentifier source 1 "1"
     | NOUN "机关" =>
-        model_word view : TemporalOrganization := ⟨invalidIdentifier.direct⟩ =>
+        model view : TemporalOrganization := ⟨invalidIdentifier.direct⟩ =>
           { explanation := "循环引用", value := .term view }
     | NOUN "标识" =>
-        model_word root_field direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.id =>
+        model root_field direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.id =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 end ProjectedWordChecks
@@ -351,7 +351,7 @@ private def varied.articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :
 formalized_article archived retained_from .amended2004 where
   | S anchorClause source 4 "1"
     | NOUN "中华人民共和国各民族一律平等" =>
-        model_word root_field marker : String := "anchor" =>
+        model root_field marker : String := "anchor" =>
           { explanation := "只核对地址。", value := .term marker }
     | PUNCT "。"
   | S varied source 4 "1" ({ conclusion := "档案定位", scopeNote := "测试", value := some qualities })
@@ -361,10 +361,10 @@ formalized_article archived retained_from .amended2004 where
     | PUNCT "、" through .amended2004
     | NOUN collect_selected qualities
       | NOUN "互助" =>
-          model_word aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
+          model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "旧版已有。", value := .term aid }
       | ADJ "和谐" .conj retained_from .amended2018 =>
-          model_word harmony : CnLaw.Objects.ObjectId := ⟨"harmony"⟩ =>
+          model harmony : CnLaw.Objects.ObjectId := ⟨"harmony"⟩ =>
             { explanation := "新版新增。", value := .term harmony }
     | NOUN "关系"
     | PUNCT "。"

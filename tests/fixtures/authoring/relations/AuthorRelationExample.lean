@@ -24,24 +24,24 @@ formalized_article exampleArticle retained_from .enacted2020 where
       | PUNCT "，"
       | S
         | NOUN "机关" =>
-            model_word root_field office : ObjectId := ⟨"example.office"⟩ =>
+            model root_field office : ObjectId := ⟨"example.office"⟩ =>
               { explanation := "", value := .term office }
         | VERB "受理" =>
-            model_word root_field process : ObjectId := ⟨"example.process"⟩ =>
+            model root_field process : ObjectId := ⟨"example.process"⟩ =>
               { explanation := "", value := .term process }
         | NOUN "申请" =>
-            model_word root_field application : ObjectId := ⟨"example.application"⟩ =>
+            model root_field application : ObjectId := ⟨"example.application"⟩ =>
               { explanation := "", value := .term application }
         , { description := "绑定受理的主体、行为和对象，不认定实际已发生。"
             formalization := fun node =>
-              model_phrase scope : (Instant : Type) → EditionClock Instant →
+              model scope : (Instant : Type) → EditionClock Instant →
                 TemporalRelation Instant ObjectId ObjectId ObjectId :=
                 (fun _ clock => ⟨office, process, application,
                   ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
                     clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩) => node }
       , { description := "把齐备和在有效期内都作为受理条件。"
           formalization := fun node =>
-            model_phrase root_field conditions : FactStatus → FactStatus → FactStatus :=
+            model root_field conditions : FactStatus → FactStatus → FactStatus :=
               FactStatus.and => node }
     | PUNCT "。"
 

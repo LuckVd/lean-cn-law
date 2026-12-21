@@ -64,9 +64,9 @@ def violations(rows, legacy):
                  if row["command"].startswith(("|", "(|", "node_version")) else
                  "command outside formalized_article")
         if "at_slot" in row["command"]:
-            hint = ("use a model_word under its selected phrase in an inline source, "
+            hint = ("use a word model under its selected phrase in an inline source, "
                     "or extend kernel inference first if the reader is unsupported"
-                    if row["command"].startswith("model_word") else
+                    if row["command"].startswith("model") else
                     "inherit the owning phrase relation with [] on its markers")
             issue = f"derive the binding from the owning phrase instead of writing at_slot ({hint})"
         yield f'{row["path"]}:{row["line"]}: {issue}: {row["command"][:90]}'

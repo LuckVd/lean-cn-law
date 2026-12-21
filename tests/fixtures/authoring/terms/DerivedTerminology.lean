@@ -71,7 +71,7 @@ formalized_article fixtureArticle retained_from .enacted2020 where
       | CCONJ "和"
       | NOUN "文化"
       | NOUN "事业" =>
-          model_word root_field head : String := "事业" =>
+          model root_field head : String := "事业" =>
             { explanation := "仅测试术语导出，不认定事实。", value := .fromSyntax }
     | PUNCT "。"
 

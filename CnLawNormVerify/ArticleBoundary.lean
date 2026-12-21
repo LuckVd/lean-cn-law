@@ -31,7 +31,7 @@ private partial def handSlot (stx : Syntax) : Bool :=
   stx.getAtomVal == "at_slot" || stx.getArgs.any handSlot
 
 private partial def opaqueNodes (stx : Syntax) : Array Syntax :=
-  if ([`CnLaw.Syntax.articleModelWord, `CnLaw.Syntax.articleParentRelationLeaf,
+  if ([`CnLaw.Syntax.articleNodeModel, `CnLaw.Syntax.articleParentRelationLeaf,
        `CnLaw.Syntax.articleWrittenLinkedLeaf].contains stx.getKind && handSlot stx) ||
      stx.isOfKind `CnLaw.Syntax.articleOpaqueLine ||
      stx.isOfKind `CnLaw.Syntax.articleIndentedTerm || stx[0].getAtomVal == "node_version" then

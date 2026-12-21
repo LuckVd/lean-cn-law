@@ -26,7 +26,7 @@ private def model := prohibitDetentionAndSearch.model.expected
 #guard !hasUniqueInputLeaf (ClauseTree.writtenToken .VERB "拘禁")
   `detentionAction
 
-/-- error: condition_input requires a model_word on this token -/
+/-- error: condition_input requires a word model on this token -/
 #guard_msgs in
 #check
   (| VERB

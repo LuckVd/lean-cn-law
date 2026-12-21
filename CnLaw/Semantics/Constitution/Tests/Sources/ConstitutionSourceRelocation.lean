@@ -103,7 +103,7 @@ formalized_article relocationIndexFixture retained_from .enacted1982 source 5 wh
     | NOUN export_term fixtureLegalSystem
       | NOUN "社会主义"
       | NOUN "法制" =>
-          model_word root_field value : String := "unchanged-type-value" =>
+          model root_field value : String := "unchanged-type-value" =>
             { explanation := "定位回归，不产生新的法律解释。", value := .term value }
     | PART "的"
     | NOUN "统一"
@@ -148,7 +148,7 @@ formalized_article renumberedFixture retained_from .enacted1982
     | NOUN export_term renumberedTerm
       | NOUN "社会主义"
       | NOUN "法制" =>
-          model_word root_field value : String := "unchanged-type-value" =>
+          model root_field value : String := "unchanged-type-value" =>
             { explanation := "定位回归，不产生新的法律解释。", value := .term value }
     | PART "的"
     | NOUN "统一"
@@ -246,7 +246,7 @@ private def deletedArticle : LineagePlan :=
 formalized_article secondOrigin retained_from .enacted1982 through .amended1993 where
   | S secondSentence source 7 "1"
     | NOUN "甲" =>
-        model_word root_field label : String := "甲" =>
+        model root_field label : String := "甲" =>
           { explanation := "合并测试的另一个来源。", value := .term label }
     | PUNCT "。"
 
@@ -293,7 +293,7 @@ private def mixed : LineagePlan :=
 formalized_article successorFixture retained_from .amended1999 through .amended2004 where
   | S successorSentence source 8 "1"
     | NOUN "甲" =>
-        model_word root_field label : String := secondSentence.label =>
+        model root_field label : String := secondSentence.label =>
           { explanation := "测试中沿用旧树的值。", value := .term label }
     | PUNCT "。"
 
@@ -334,7 +334,7 @@ namespace MixedInTree
 formalized_article leftA retained_from .amended1993 through .amended1993 where
   | S firstPart source 7 "1"
     | NOUN "甲" =>
-        model_word root_field label : String := "甲" =>
+        model root_field label : String := "甲" =>
           { explanation := "第一项。", value := .term label }
     | NOUN "乙"
     | PUNCT "。"
@@ -342,14 +342,14 @@ formalized_article leftA retained_from .amended1993 through .amended1993 where
 formalized_article leftB retained_from .amended1993 through .amended1993 where
   | S secondPart source 8 "1"
     | NOUN "丙" =>
-        model_word root_field label : String := "丙" =>
+        model root_field label : String := "丙" =>
           { explanation := "另一个来源。", value := .term label }
     | PUNCT "。"
 
 formalized_article rightA retained_from .amended1999 through .amended1999 where
   | S firstResult source 9 "1"
     | NOUN "甲丙" =>
-        model_word root_field label : String := "甲丙" =>
+        model root_field label : String := "甲丙" =>
           { explanation := "合并结果。", value := .term label }
     | NOUN "乙"
     | PUNCT "。"
@@ -357,7 +357,7 @@ formalized_article rightA retained_from .amended1999 through .amended1999 where
 formalized_article rightB retained_from .amended1999 through .amended1999 where
   | S secondResult source 10 "1"
     | NOUN "乙" =>
-        model_word root_field label : String := "乙" =>
+        model root_field label : String := "乙" =>
           { explanation := "拆分结果。", value := .term label }
     | PUNCT "。"
 
