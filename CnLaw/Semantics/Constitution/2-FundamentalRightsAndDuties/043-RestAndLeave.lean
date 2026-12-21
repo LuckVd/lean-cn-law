@@ -91,8 +91,8 @@ formalized_article article43
                   use_term rightToRest.restTerm =>
                     model resting : ObjectId := rightToRest.rest =>
                       { explanation := "设施供休息使用，复用第一款概念。", value := .term resting }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
+              | CCONJ "和",
+                { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
               | VERB "休养" .conj =>
                   model recuperation : ObjectId := ⟨"cn.constitution.art43.recuperation"⟩ =>
                     { explanation := "与休息并列的设施用途，不据此确定医疗待遇。",
@@ -146,8 +146,8 @@ formalized_article article43
                   model workingTime : ObjectId := ⟨"cn.constitution.art43.workingTime"⟩ =>
                     { explanation := "应规定工作时间，不由本条填入数值。",
                       value := .term workingTime }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "并列工作时间、休假制度。", value := .term supportRest.subjects }
+            | CCONJ "和",
+              { explanation := "并列工作时间、休假制度。", value := .term supportRest.subjects }
             -- AI 层级原文：名词短语｜休假制度
             | NOUN .conj export_term leaveSystemTerm
               | VERB "休假" =>

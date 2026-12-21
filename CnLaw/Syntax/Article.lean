@@ -3442,6 +3442,7 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
     match line with
     | `(articleIndentedLine| | $tag:ident $_text:str)
     | `(articleIndentedLine| | $tag:ident $_text:str => $_binding:term)
+    | `(articleIndentedLine| | $tag:ident $_text:str , $_annotation:term)
     | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) =>
       if [`PUNCT, `CCONJ].contains tag.getId then continue
     | _ => pure ()
