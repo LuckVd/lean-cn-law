@@ -99,7 +99,9 @@ def NormSemanticsPilot.snapshot_cn_04_076 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_04_076","2021-08-20",27,0,"1","对需要紧急救治的患者，医师应当采取紧急措施进行诊治，不得拒绝急救处置。"],"owners":["CnLaw.Semantics.Administrative.Physicians.ClinicalConsent"],"spans":[[0,34]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_04_076","2021-08-20",27,0,"2","因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的，经医疗机构负责人或者授权的负责人批准，可以立即实施相应的医疗措施。"],"owners":["CnLaw.Semantics.Administrative.Physicians.ClinicalConsent"],"spans":[[0,64]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_04_076","2021-08-20",27,0,"2","因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的，经医疗机构负责人或者授权的负责人批准，可以立即实施相应的医疗措施。"],"owners":["CnLaw.Semantics.Administrative.Physicians.ClinicalConsent"],"spans":[[0,31],[32,50],[51,64]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_076","2021-08-20",27,0,"2","经医疗机构负责人或者授权的负责人批准"],"owners":["CnLaw.Semantics.Administrative.Physicians.ClinicalConsent"],"spans":[[0,18]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_076","2021-08-20",27,0,"3","医师因自愿实施急救造成受助人损害的，不承担民事责任。"],"owners":["CnLaw.Semantics.Administrative.Physicians.ClinicalConsent"],"spans":[[0,25]],"unmappedClauses":[]}
 

@@ -289,24 +289,68 @@ example : unlistedUse.expected .established .negated .established .established =
     (decode := art27p1NoRefusalMapping.decodeWrapped "不得")
     (prerequisites := ["对需要紧急救治的患者"])
 
-/-- 第27条第2款紧急情况经医疗机构负责人或授权负责人批准立即实施相应医疗措施许可。 -/
+/-- 第27条第2款各规范要件：将上游已结构化抽取的紧急前提与立即实施措施短动作，
+与上游抽取记录缺失的实质批准条件（经医疗机构负责人或者授权的负责人批准）显式分离。 -/
 @[legal_model, legal_non_action] inductive Art27p2ImmediatePerm where
+  | urgentUnavailablePrerequisite
   | immediateEmergencyMeasures
+  | headOrDelegateApproval
   deriving DecidableEq, Repr
 
 @[legal_model] def art27p2Scope : LegalModel (List Art27p2ImmediatePerm) :=
-  ⟨rescue.reading, [.immediateEmergencyMeasures]⟩
+  rescue.reading.source.literalModel
+    "紧急且不能取得患者或者其近亲属意见时，医师可以立即实施相应的医疗措施（本投影仅核对上游抽取记录已承载的紧急前提与立即实施措施短动作，不含实质批准条件）。"
+    "仅对应第27条第2款上游抽取记录（`S076.i_50`）已覆盖的紧急前提与短动作；经医疗机构负责人或者授权的负责人批准之实质许可条件单列于 `art27p2ApprovalScope` 待核。"
+    [.urgentUnavailablePrerequisite, .immediateEmergencyMeasures]
 
 @[legal_model] def art27p2Mapping : LegalModel.EnumerationMapping art27p2Scope :=
-  art27p2Scope.mapSingle
-    "因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的，经医疗机构负责人或者授权的负责人批准，可以立即实施相应的医疗措施"
+  art27p2Scope.mapAtoms
+    [("因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的", .urgentUnavailablePrerequisite),
+     ("可以立即实施相应的医疗措施", .immediateEmergencyMeasures)]
 
 @[norm_projection] def art27p2Projection : LegalModel.EnumerationProjection art27p2Scope :=
   art27p2Mapping.statement .permission "医师"
-    (decode := art27p2Mapping.decodeWrapped
-      "因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的，经医疗机构负责人或者授权的负责人批准，可以")
+    (decode := fun text => do
+      guard (text == "立即实施相应的医疗措施")
+      let cond ← art27p2Mapping.decode "因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见的"
+      let act ← art27p2Mapping.decode "可以立即实施相应的医疗措施"
+      return cond ++ act)
     (prerequisites := ["因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见"])
     (proceduralTiming := some "立即")
+    (variants := [(fun _ => "实施相应的医疗措施", none)])
+
+/-- 第27条第2款实质批准条件（经医疗机构负责人或者授权的负责人批准）：
+上游全国抽取记录（`S076.i_50`）仅在 `cond` 中保留紧急与不能取得意见前提，未结构化抽取批准条件；
+此处保留原文词项映射并单列为未投影段落，不声明 `@[norm_projection]`，在整条核验中明确标示该实质许可条件待核。 -/
+@[legal_model] def art27p2ApprovalScope : LegalModel (List Art27p2ImmediatePerm) :=
+  (LawSource.SourceText.inEdition ⟨"cn_04_076", "2021-08-20"⟩ (.ordinary 27) "2"
+    "经医疗机构负责人或者授权的负责人批准").literalModel
+    "医疗机构负责人批准与授权的负责人批准为二选一的实质许可条件。"
+    "仅保留第27条第2款批准条件的原文词项映射；因上游抽取记录缺少批准条件结构化字段，本项不声明对照投影，在整条结论中单列为待核缺口。"
+    [.headOrDelegateApproval]
+
+@[legal_model] def art27p2ApprovalMapping : LegalModel.EnumerationMapping art27p2ApprovalScope :=
+  art27p2ApprovalScope.mapSingle "经医疗机构负责人或者授权的负责人批准"
+
+/-- 第27条第2款批准条件三情形对照（保留原业务函数 `rescue` 及第一款独立判断）：
+区分（1）批准二选一、（2）删去批准（如当前上游抽取记录缺失批准字段）、（3）将二选一误写为两者同时批准，
+并确认短动作投影 `art27p2Projection` 不得把缺批准条件的短动作当作已核实批准条件。 -/
+theorem art27p2_approval_prerequisite_distinguished (n r : FactStatus) :
+    (art27p2ApprovalMapping.decode "经医疗机构负责人或者授权的负责人批准" =
+        some [.headOrDelegateApproval] ∧
+     (rescue.expected n r .established .established .established .negated).immediateRoute = .established ∧
+     (rescue.expected n r .established .established .negated .established).immediateRoute = .established) ∧
+    (art27p2ApprovalMapping.decode "因抢救生命垂危的患者等紧急情况，不能取得患者或者其近亲属意见" = none ∧
+     art27p2ApprovalMapping.decode "" = none ∧
+     art27p2Projection.decode "立即实施相应的医疗措施" =
+        some [.urgentUnavailablePrerequisite, .immediateEmergencyMeasures] ∧
+     (rescue.expected n r .established .established .negated .negated).immediateRoute = .negated ∧
+     (rescue.expected n r .established .established .negated .undetermined).immediateRoute = .undetermined) ∧
+    (art27p2ApprovalMapping.decode "经医疗机构负责人和授权的负责人批准" = none ∧
+     art27p2ApprovalMapping.decode "经医疗机构负责人和授权的负责人共同批准" = none ∧
+     (rescue.expected n r .established .established .negated .established).immediateRoute ≠
+       (FactStatus.established.and (FactStatus.established.and (FactStatus.negated.and .established)))) := by
+  cases n <;> cases r <;> decide
 
 /-- 第27条第3款前句鼓励公共场所急救词项映射（补足上游抽取省略句首部分）。 -/
 @[legal_model, legal_non_action] inductive Art27p3Encourage where
