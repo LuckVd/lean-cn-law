@@ -147,6 +147,24 @@
     "law_id": "cn_08_002",
     "article": "24",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards.art24_unverified_assignment_undetermined"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "24",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards.art24_out_of_scope_assignment_undetermined"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "24",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards.art24_verified_assignment_negated_iff"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "24",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards.art24_baggage_check_conjunctive"
   },
   {
@@ -291,6 +309,12 @@
     "law_id": "cn_08_002",
     "article": "54",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art54_fine_ranges_eq"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "54",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art54_threshold_fivefold_ceiling_cliff"
   },
   {
@@ -313,9 +337,21 @@
   },
   {
     "law_id": "cn_08_002",
+    "article": "55",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art55_leniency_and_exemption_eq"
+  },
+  {
+    "law_id": "cn_08_002",
     "article": "56",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art56_prevention_escalation_iff"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "56",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art56_to_art58_full_components_eq"
   },
   {
     "law_id": "cn_08_002",
@@ -382,6 +418,12 @@
     "article": "66",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art66_ten_year_ban_exact_calendar"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "66",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies.art66_deportation_expulsion_eq"
   },
   {
     "law_id": "cn_08_002",
@@ -691,6 +733,12 @@
   },
   {
     "law_id": "cn_08_003",
+    "article": "47",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeProcedureAndAssets",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeProcedureAndAssets.art47_fugitive_confiscation_eq"
+  },
+  {
+    "law_id": "cn_08_003",
     "article": "48",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeProcedureAndAssets",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeProcedureAndAssets.art48_laundering_probe_iff"
@@ -826,6 +874,12 @@
     "article": "70",
     "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeOfficialLiabilityAndCooperation",
     "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeOfficialLiabilityAndCooperation.art70_five_year_calendar_and_refusal_bounds"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeOfficialLiabilityAndCooperation",
+    "theorem": "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.OrganizedCrimeOfficialLiabilityAndCooperation.art70_reporting_violation_penalty_eq"
   },
   {
     "law_id": "cn_08_003",
