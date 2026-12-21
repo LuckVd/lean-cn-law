@@ -137,6 +137,24 @@ private partial def handwrittenModelAttributes (f : FileMap) (s : Syntax) : List
   else
     s.getArgs.toList.flatMap (handwrittenModelAttributes f)
 
+/-- A direct literal already supplies the token. Keep lower-level constructors
+available to versioned leaves and typed term/model renderers. -/
+private partial def literalWordWrappers (f : FileMap) (s : Syntax) : List Json :=
+  match (⟨s⟩ : TSyntax `articleIndentedLine) with
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $_rel:ident]? => $body:term) =>
+    if directReview body then
+      [styleFinding f "redundant ClauseTree.word wrapper; write a comma annotation on the word node" s]
+    else []
+  | _ => s.getArgs.toList.flatMap (literalWordWrappers f)
+where
+  directReview (body : TSyntax `term) : Bool :=
+    match body with
+    | `(($value:term)) => directReview value
+    | `($constructor:ident { $_fields:structInstField,* }) =>
+      [`ClauseTree.word, `CnLaw.Syntax.ClauseTree.word, `_root_.CnLaw.Syntax.ClauseTree.word]
+        |>.contains constructor.getId
+    | _ => false
+
 private partial def suppressedDeprecations (f : FileMap) (s : Syntax) : List Json :=
   if [`Lean.Parser.Command.set_option, `Lean.Parser.Term.set_option,
       `Lean.Parser.Tactic.set_option].contains s.getKind &&
@@ -183,7 +201,9 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
     let command := scopedCommandBody command
     if command.isOfKind `CnLaw.Syntax.formalizedArticleCmd then
       let lines := layers context.fileMap command
-      if includeStyle then style := (manualSentenceValues context.fileMap command).reverse ++ style
+      if includeStyle then
+        style := (manualSentenceValues context.fileMap command).reverse ++ style
+        style := (literalWordWrappers context.fileMap command).reverse ++ style
       let start := (context.fileMap.toPosition (command.getPos?.getD ⟨0⟩)).line
       let stop := (context.fileMap.toPosition (command.getTailPos?.getD ⟨0⟩)).line
       result := Json.mkObj [("article", toJson command[1].getId.toString),

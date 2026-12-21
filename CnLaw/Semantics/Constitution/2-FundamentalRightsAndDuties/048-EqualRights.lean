@@ -78,8 +78,8 @@ formalized_article article48
                     { explanation := "社会生活为明列领域，不排除有依据的其他方面。", value := .term social }
               | PART "的",
                 { explanation := "社会修饰生活。", value := .term equalLifeRights.social }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "第五项与前四项并列。", value := .term equalLifeRights.domains }
+            | CCONJ "和",
+              { explanation := "第五项与前四项并列。", value := .term equalLifeRights.domains }
             -- AI 层级原文：名词短语·修饰｜家庭的
             | NOUN .adjunction .conj
               | NOUN "家庭" =>
@@ -172,8 +172,8 @@ formalized_article article48
             | NOUN "权利" =>
                 model womenRights : ObjectId := ⟨"cn.constitution.art48.womenRights"⟩ =>
                   { explanation := "权利与利益并列。", value := .term womenRights }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "两类保护对象。", value := .term stateEqualityMeasures.objects }
+            | CCONJ "和",
+              { explanation := "两类保护对象。", value := .term stateEqualityMeasures.objects }
             | NOUN "利益" .conj =>
                 model womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。", value := .term womenInterests }
@@ -260,8 +260,8 @@ formalized_article article48
           | VERB "培养" =>
               model training : ObjectId := ⟨"cn.constitution.art48.training"⟩ =>
                 { explanation := "培养与选拔分别是国家措施。", value := .term training }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "培养、选拔并列。", value := .term stateEqualityMeasures.actions }
+          | CCONJ "和",
+            { explanation := "培养、选拔并列。", value := .term stateEqualityMeasures.actions }
           | VERB "选拔" .conj =>
               model selection : ObjectId := ⟨"cn.constitution.art48.selection"⟩ =>
                 { explanation := "选拔不等于任何特定人自动任职。", value := .term selection }

@@ -57,8 +57,8 @@ formalized_article article52
                 , { formalization := fun node =>
                     model root_field nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨maintainUnity.state, maintainUnity.unity⟩ => node }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
+              | CCONJ "和",
+                { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
               -- AI 层级原文：名词短语｜全国各民族团结
               | NOUN .conj
                 -- AI 层级原文：名词短语｜全国各民族

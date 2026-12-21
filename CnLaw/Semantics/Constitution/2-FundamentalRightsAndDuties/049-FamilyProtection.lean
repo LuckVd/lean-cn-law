@@ -36,8 +36,8 @@ formalized_article article49
       | NOUN "母亲" .conj export_term motherTerm =>
           model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
             { explanation := "母亲是单独列举的保护对象。", value := .term mother }
-      | CCONJ "和" =>
-          ClauseTree.word { explanation := "连接最后两项。", value := .term protectFamily.protectedGroups }
+      | CCONJ "和",
+        { explanation := "连接最后两项。", value := .term protectFamily.protectedGroups }
       | NOUN "儿童" .conj export_term childrenTerm =>
           model children : ObjectId := cultivateFullDevelopment.children =>
             { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。", value := .term children }
@@ -269,8 +269,8 @@ formalized_article article49
               use_term equalLifeRights.womenTerm =>
                 model women : ObjectId := equalLifeRights.women =>
                   { explanation := "沿用第四十八条妇女。", value := .term women }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
+          | CCONJ "和",
+            { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
           | NOUN "儿童" .conj =>
               use_term protectFamily.childrenTerm =>
                 model children : ObjectId := protectFamily.children =>

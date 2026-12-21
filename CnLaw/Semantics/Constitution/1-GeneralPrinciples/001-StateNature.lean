@@ -138,11 +138,10 @@ formalized_article article1
                     | NOUN
                       -- AI 层级原文：名词短语｜工农
                       | NOUN
-                        | NOUN "工" =>
-                            ClauseTree.word
-                              { explanation := "指工人，复用「工人阶级」中的同一个时变身份。"
-                                value := .term stateNature.workerStatus
-                                scopeFacets := [⟨"身份范围", "用于识别同一时点的工人候选，不直接认定联盟成员。"⟩] }
+                        | NOUN "工",
+                          { explanation := "指工人，复用「工人阶级」中的同一个时变身份。"
+                            value := .term stateNature.workerStatus
+                            scopeFacets := [⟨"身份范围", "用于识别同一时点的工人候选，不直接认定联盟成员。"⟩] }
                         | NOUN "农" .conj =>
                             model peasantStatus : ObjectId := ⟨"cn.constitution.art1.peasant"⟩ =>
                                 { explanation := "指农民，复用时变个人身份；本款不规定具体认定标准。"

@@ -51,8 +51,8 @@ formalized_article article51
               | NOUN "自由" export_term freedomTerm =>
                   model freedom : ObjectId := ⟨"cn.constitution.art51.freedom"⟩ =>
                     { explanation := "可单独行使自由，不要求同时行使两类。", value := .term freedom }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "并列两类行使对象。", value := .term exerciseLimits.kinds }
+              | CCONJ "和",
+                { explanation := "并列两类行使对象。", value := .term exerciseLimits.kinds }
               | NOUN "权利" .conj export_term rightTerm =>
                   model entitlement : ObjectId := protectOverseas.right =>
                     { explanation := "权利本身与行使权利的行为有别。", value := .term entitlement }
@@ -103,8 +103,8 @@ formalized_article article51
             | NOUN "利益" =>
                 model interest : ObjectId := protectOverseas.interest =>
                   { explanation := "三项归属均限定利益。", value := .term interest }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "连接利益与其他公民的合法自由和权利。", value := .term exerciseLimits.harm }
+          | CCONJ "和",
+            { explanation := "连接利益与其他公民的合法自由和权利。", value := .term exerciseLimits.harm }
           -- AI 层级原文：名词短语｜其他公民的合法的自由和权利
           | NOUN .conj
             -- AI 层级原文：名词短语·修饰｜其他公民的
@@ -135,8 +135,8 @@ formalized_article article51
                     use_term exerciseLimits.freedomTerm =>
                       model otherFreedom : ObjectId := exerciseLimits.freedom =>
                         { explanation := "他人的自由，独立于本次行使的对象。", value := .term otherFreedom }
-                | CCONJ "和" =>
-                    ClauseTree.word { explanation := "两类对象各自核对合法性。", value := .term exerciseLimits.personalTargets }
+                | CCONJ "和",
+                  { explanation := "两类对象各自核对合法性。", value := .term exerciseLimits.personalTargets }
                 | NOUN "权利" .conj =>
                     use_term exerciseLimits.rightTerm =>
                       model otherRight : ObjectId := exerciseLimits.entitlement =>

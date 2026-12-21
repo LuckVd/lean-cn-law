@@ -119,8 +119,8 @@ formalized_article article55
           | NOUN "兵役" export_term serviceTerm =>
               model service : ObjectId := ⟨"cn.constitution.art55.service"⟩ =>
                 { explanation := "不在此区分役种或确定服役条件。", value := .term service }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "连接两个并列动宾短语。", value := .term legalService.actions }
+        | CCONJ "和",
+          { explanation := "连接两个并列动宾短语。", value := .term legalService.actions }
         -- AI 层级原文：动词短语｜参加民兵组织
         | VERB .conj
           | VERB "参加" =>

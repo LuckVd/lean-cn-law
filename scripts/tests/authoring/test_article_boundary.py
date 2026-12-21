@@ -83,6 +83,10 @@ class ArticleBoundary(unittest.TestCase):
                 'import CnLaw.Syntax.Article\n'
                 'formalized_article fixture retained_from .first where\n'
                 '  | S sample source 1 "1"\n    | NOUN "甲"\n'
+                '    | CCONJ "和" => (ClauseTree.word { explanation := "旧包装", value := .fromSyntax })\n'
+                '    | CCONJ "或", { explanation := "节点注记", value := .fromSyntax }\n'
+                '    | PART "的" through .first => ClauseTree.word { explanation := "分版", value := .fromSyntax }\n'
+                '    | NOUN "乙" => use_term earlier.term => ClauseTree.word { explanation := "术语", value := .fromSyntax }\n'
                 '@[simp, legal_model] inductive OldCategory where | example\n'
                 'open Lean in\nattribute [local legal_auxiliary "legacy"] OldCategory\n'
                 'attribute [-legal_model] OldCategory\n'
@@ -97,6 +101,7 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(stage_error, ci_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)
+            self.assertEqual(stage_error.count("redundant ClauseTree.word wrapper"), 1, stage_error)
 
     def test_author_source_accepts_coordinates_only(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)

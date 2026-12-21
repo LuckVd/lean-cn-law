@@ -194,8 +194,8 @@ formalized_article article45
           | NOUN "社会救济" .conj export_term socialReliefTerm =>
               model relief : ObjectId := ⟨"cn.constitution.art45.relief"⟩ =>
                 { explanation := "社会救济是另一项事业，不被社会保险吸收。", value := .term relief }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "并列第三项事业。", value := .term developAssistanceSystems.development }
+          | CCONJ "和",
+            { explanation := "并列第三项事业。", value := .term developAssistanceSystems.development }
           -- AI 层级原文：名词短语｜医疗卫生事业
           | NOUN .conj
             -- AI 层级原文：名词短语｜医疗卫生
@@ -360,8 +360,8 @@ formalized_article article45
           | NOUN "生活" .conj =>
               model life : ObjectId := ⟨"cn.constitution.art45.life"⟩ =>
                 { explanation := "帮助安排生活是另一项。", value := .term life }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "教育与劳动、生活并列。", value := .term disabilitySupport.arrange }
+          | CCONJ "和",
+            { explanation := "教育与劳动、生活并列。", value := .term disabilitySupport.arrange }
           | NOUN "教育" .conj =>
               model education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。", value := .term education }

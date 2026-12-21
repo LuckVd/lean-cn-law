@@ -67,8 +67,8 @@ formalized_article article54
                   | NOUN "荣誉" .conj =>
                       model honor : ObjectId := ⟨"cn.constitution.art54.honor"⟩ =>
                         { explanation := "荣誉与安全、利益分别取证。", value := .term honor }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.maintainedAspects }
+                  | CCONJ "和",
+                    { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.maintainedAspects }
                   | NOUN "利益" .conj =>
                       model interest : ObjectId := protectOverseas.interest =>
                         { explanation := "利益归属祖国，不是公民的个人利益。", value := .term interest }
@@ -121,8 +121,8 @@ formalized_article article54
                   | NOUN "荣誉" .conj =>
                       model riskHonor : ObjectId := safeguardHomeland.honor =>
                         { explanation := "荣誉与安全、利益分别取证。", value := .term riskHonor }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.endangeredAspects }
+                  | CCONJ "和",
+                    { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.endangeredAspects }
                   | NOUN "利益" .conj =>
                       model riskInterest : ObjectId := safeguardHomeland.interest =>
                         { explanation := "利益归属祖国，不是公民的个人利益。", value := .term riskInterest }

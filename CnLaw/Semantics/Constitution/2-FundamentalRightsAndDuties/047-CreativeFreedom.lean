@@ -76,8 +76,8 @@ formalized_article article47
               | NOUN "创作" =>
                   model creation : ObjectId := ⟨"cn.constitution.art47.creation"⟩ =>
                     { explanation := "文学艺术创作是单列的自由。", value := .term creation }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "三类活动并列。", value := .term culturalFreedoms.activities }
+            | CCONJ "和",
+              { explanation := "三类活动并列。", value := .term culturalFreedoms.activities }
             -- AI 层级原文：名词短语｜其他文化活动
             | NOUN .conj
               | DET "其他",
@@ -148,8 +148,8 @@ formalized_article article47
                 | NOUN "艺术" .conj =>
                     model art : ObjectId := developCulture.art =>
                       { explanation := "艺术作为从事领域。", value := .term art }
-                | CCONJ "和" =>
-                    ClauseTree.word { explanation := "从事领域并列。", value := .term encourageCreativeWork.fields }
+                | CCONJ "和",
+                  { explanation := "从事领域并列。", value := .term encourageCreativeWork.fields }
                 -- AI 层级原文：名词短语｜其他文化事业
                 | NOUN .conj
                   | DET "其他",
@@ -207,8 +207,8 @@ formalized_article article47
         | NOUN "鼓励" =>
             model encouragement : ObjectId := ⟨"cn.constitution.art47.encouragement"⟩ =>
               { explanation := "给予鼓励，不自动认定某一奖项。", value := .term encouragement }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "鼓励和帮助分项核对。", value := .term encourageCreativeWork.measures }
+        | CCONJ "和",
+          { explanation := "鼓励和帮助分项核对。", value := .term encourageCreativeWork.measures }
         | NOUN "帮助" .conj =>
             model assistance : ObjectId := ⟨"cn.constitution.art47.assistance"⟩ =>
               { explanation := "给予帮助，不推定某一金额或拨付。", value := .term assistance }

@@ -58,8 +58,8 @@ formalized_article article53
                 use_term constitutionalSupremacy.constitutionTerm =>
                   model constitution : ObjectId := constitutionalSupremacy.constitution =>
                     { explanation := "遵守的第一个法源对象。", value := .term constitution }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "分别遵守两个法源，不能互相替代。", value := .term civicDuties.comply }
+            | CCONJ "和",
+              { explanation := "分别遵守两个法源，不能互相替代。", value := .term civicDuties.comply }
             | NOUN "法律" .conj =>
                 model laws : ObjectId := complianceDuty.laws =>
                   { explanation := "沿用第五条遵守义务中的法律，不按规范位阶并列中的法律类别缩限。", value := .term laws }

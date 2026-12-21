@@ -51,8 +51,8 @@ formalized_article article50
               | NOUN "权利" =>
                   model right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
                     { explanation := "权利存否不由利益推定。", value := .term right }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "并列两类保护对象。", value := .term protectOverseas.abroadObjects }
+              | CCONJ "和",
+                { explanation := "并列两类保护对象。", value := .term protectOverseas.abroadObjects }
               | NOUN "利益" .conj =>
                   model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。", value := .term interest }
@@ -80,8 +80,8 @@ formalized_article article50
               | NOUN "归侨" export_term returneeTerm =>
                   model returnee : ObjectId := ⟨"cn.constitution.art50.returnee"⟩ =>
                     { explanation := "归侨身份须单独取证。", value := .term returnee }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "归侨与侨眷并列，不要求一人兼具两种身份。", value := .term protectOverseas.groups }
+              | CCONJ "和",
+                { explanation := "归侨与侨眷并列，不要求一人兼具两种身份。", value := .term protectOverseas.groups }
               | NOUN "侨眷" .conj export_term relativeTerm =>
                   model relative : ObjectId := ⟨"cn.constitution.art50.relative"⟩ =>
                     { explanation := "侨眷身份不能由归侨身份直接推出。", value := .term relative }
@@ -101,8 +101,8 @@ formalized_article article50
               | NOUN "权利" =>
                   model localRight : ObjectId := protectOverseas.right =>
                     { explanation := "权利存否不由利益推定。", value := .term localRight }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "并列两类保护对象。", value := .term protectOverseas.domesticObjects }
+              | CCONJ "和",
+                { explanation := "并列两类保护对象。", value := .term protectOverseas.domesticObjects }
               | NOUN "利益" .conj =>
                   model localInterest : ObjectId := protectOverseas.interest =>
                     { explanation := "利益与权利分别取证。", value := .term localInterest }
