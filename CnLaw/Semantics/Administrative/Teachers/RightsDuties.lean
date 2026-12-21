@@ -658,7 +658,9 @@ example :
     [.art13p1PrimarySecondary]
 
 @[legal_model] def art13p1PrimaryMapping : LegalModel.EnumerationMapping art13p1PrimaryModel :=
-  art13p1PrimaryModel.mapSingle "中小学教师资格由县级以上地方人民政府教育行政部门认定"
+  art13p1PrimaryModel.mapSingleExplicit
+    "中小学教师资格由县级以上地方人民政府教育行政部门认定"
+    [.art13p1PrimarySecondary]
 
 @[norm_projection] def art13p1PrimaryProjection : LegalModel.EnumerationProjection art13p1PrimaryModel :=
   art13p1PrimaryMapping.statement .authority "县级以上地方人民政府教育行政部门"
@@ -674,8 +676,9 @@ example :
     [.art13p1Vocational]
 
 @[legal_model] def art13p1VocationalMapping : LegalModel.EnumerationMapping art13p1VocationalModel :=
-  art13p1VocationalModel.mapSingle
+  art13p1VocationalModel.mapSingleExplicit
     "中等专业学校、技工学校的教师资格由县级以上地方人民政府教育行政部门组织有关主管部门认定"
+    [.art13p1Vocational]
 
 @[norm_projection] def art13p1VocationalProjection :
     LegalModel.EnumerationProjection art13p1VocationalModel :=
@@ -701,6 +704,25 @@ example :
     (decode := art13p1HigherEdMapping.decodeExact "认定普通高等学校的教师资格"
       "普通高等学校的教师资格由国务院或者省、自治区、直辖市教育行政部门或者由其委托的学校认定")
     (territorialScope := some "普通高等学校的教师资格")
+
+/-- 独立锚定第 13 条第 1 款同一县级以上地方教育行政部门下中小学直接认定与中专、技工学校组织有关主管部门认定的逐条解码结果，
+确保仅互换 `art13p1PrimarySecondary` 与 `art13p1Vocational` 时在映射与解码处均被拒绝；高校认定分支保持原样。 -/
+theorem art13p1_accreditation_decode_pinned :
+    art13p1PrimaryProjection.decode "认定中小学教师资格" =
+      some [.art13p1PrimarySecondary] ∧
+    art13p1VocationalProjection.decode "组织有关主管部门认定中等专业学校、技工学校的教师资格" =
+      some [.art13p1Vocational] ∧
+    art13p1HigherEdProjection.decode "认定普通高等学校的教师资格" =
+      some [.art13p1HigherEd] ∧
+    art13p1PrimaryProjection.decode "组织有关主管部门认定中等专业学校、技工学校的教师资格" = none ∧
+    art13p1VocationalProjection.decode "认定中小学教师资格" = none := by
+  simp [art13p1PrimaryProjection, art13p1VocationalProjection, art13p1HigherEdProjection,
+    art13p1PrimaryMapping, art13p1VocationalMapping, art13p1HigherEdMapping,
+    art13p1HigherEdModel, LegalModel.literal, LawSource.SourceText.literalModel,
+    LegalModel.EnumerationMapping.statement, LegalModel.EnumerationProjection.statement,
+    LegalModel.EnumerationMapping.decodeExact, LegalModel.EnumerationMapping.decode,
+    LegalModel.mapSingle, LegalModel.EnumerationMapping.single,
+    LegalModel.mapSingleExplicit, LegalModel.EnumerationMapping.singleExplicit, guard]
 
 @[legal_model] def art13p2Model : LegalModel (List RightsDutiesNormClause) :=
   recognition.reading.source.literalModel
