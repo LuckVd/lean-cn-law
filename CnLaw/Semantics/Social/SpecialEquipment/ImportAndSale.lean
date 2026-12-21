@@ -337,8 +337,9 @@ theorem grounds_separate :
     "仅核对第 82 条第 2 款。"
     [.art82Para2RecordOrNoticePenalty]
 @[legal_model] def art82Para2Map : LegalModel.EnumerationMapping art82Para2Model :=
-  art82Para2Model.mapSingle
+  art82Para2Model.mapSingleExplicit
     "违反本法规定，特种设备销售单位未建立检查验收和销售记录制度，或者进口特种设备未履行提前告知义务的，责令改正，处一万元以上十万元以下罚款"
+    [.art82Para2RecordOrNoticePenalty]
 @[norm_projection] def art82Para2Projection : LegalModel.EnumerationProjection art82Para2Model :=
   art82Para2Map.statement .penalty "特种设备销售单位"
     (decode := art82Para2Map.decodeExact
@@ -351,17 +352,36 @@ theorem grounds_separate :
   (LawSource.SourceText.inEdition ⟨"cn_06_022", "2013-06-29"⟩ 82 "3"
     "特种设备生产单位销售、交付未经检验或者检验不合格的特种设备的，依照本条第一款规定处罚；情节严重的，吊销生产许可证。").literalModel
     "生产单位销售、交付未经检验或检验不合格特种设备的依第 1 款处罚，情节严重吊销许可证。"
-    "仅核对第 82 条第 3 款。"
+    "仅核对第 82 条第 3 款；“情节严重的”仅关乎吊销生产许可证，并非依第 1 款处罚的基础前提，亦非时间条件。"
     [.art82Para3ProducerPenalty]
 @[legal_model] def art82Para3Map : LegalModel.EnumerationMapping art82Para3Model :=
-  art82Para3Model.mapSingle
+  art82Para3Model.mapSingleExplicit
     "特种设备生产单位销售、交付未经检验或者检验不合格的特种设备的，依照本条第一款规定处罚；情节严重的，吊销生产许可证"
+    [.art82Para3ProducerPenalty]
+/-- 对齐上游全国抽取快照（`CnLawNational.N.Social.S022.i_129`）的 `when` 字段：
+该记录将“情节严重的”记入 `when`，故投影在 `proceduralTiming` 槽位原样承接该字符串；
+在法定语义上，“情节严重的”仅关乎分号后的吊销生产许可证，并非时间条件，亦非依第 1 款基础处罚的前提。 -/
 @[norm_projection] def art82Para3Projection : LegalModel.EnumerationProjection art82Para3Model :=
   art82Para3Map.statement .penalty "特种设备生产单位"
     (decode := art82Para3Map.decodeExact
       "依照本条第一款规定处罚；情节严重的，吊销生产许可证"
       "特种设备生产单位销售、交付未经检验或者检验不合格的特种设备的，依照本条第一款规定处罚；情节严重的，吊销生产许可证")
     (prerequisites := ["销售、交付未经检验或者检验不合格的特种设备"])
+    -- 仅对齐上游快照 i_129 的 when 字段；该严重性要件仅关乎吊销生产许可证，并非时间条件
     (proceduralTiming := some "情节严重的")
+
+/-- 独立锚定第 82 条第 2、3 款两条投影的逐条解码结果，确保仅互换 `art82Para2RecordOrNoticePenalty`
+与 `art82Para3ProducerPenalty` 时在映射与解码处均被拒绝。 -/
+theorem art82_para2_para3_decode_pinned :
+    art82Para2Projection.decode "责令改正，处一万元以上十万元以下罚款" =
+      some [.art82Para2RecordOrNoticePenalty] ∧
+    art82Para3Projection.decode "依照本条第一款规定处罚；情节严重的，吊销生产许可证" =
+      some [.art82Para3ProducerPenalty] ∧
+    art82Para2Projection.decode "依照本条第一款规定处罚；情节严重的，吊销生产许可证" = none ∧
+    art82Para3Projection.decode "责令改正，处一万元以上十万元以下罚款" = none := by
+  simp [art82Para2Projection, art82Para3Projection, art82Para2Map, art82Para3Map,
+    LegalModel.EnumerationMapping.statement, LegalModel.EnumerationProjection.statement,
+    LegalModel.EnumerationMapping.decodeExact, LegalModel.EnumerationMapping.decode,
+    LegalModel.mapSingleExplicit, LegalModel.EnumerationMapping.singleExplicit, guard]
 
 end CnLaw.Semantics.Social.SpecialEquipment.ImportAndSale
