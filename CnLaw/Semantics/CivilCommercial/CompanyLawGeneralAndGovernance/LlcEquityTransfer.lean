@@ -8,8 +8,9 @@ import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
 
 ## 模块范围与阅读导航
 本模块完整建模第四章全部 **7 条**（第 84–90 条）：
-- 第 84 条：股东内部自由转让、对外转让书面通知（取消 2018 版“过半数同意”门槛）、同等条件优先购买权、30 日未答复视为放弃及多股东协商/按出资比例行使（章程可另行约定）；
-- 第 85 条：法院强制执行转让股权的通知义务与满 20 日不行使优先购买权视为放弃（对比第 84 条 30 日与强制性差异）；
+- 第 84 条：股东内部自由转让、对外转让书面通知（取消 2018 版“过半数同意”门槛）、同等条件优先购买权、30 日未答复视为放弃及多股东协商/按出资比例行使（章程可另行约定）；起算当日排除（`d ≥ 31`，对应《民法典》第 201、203 条）与含起算日/已届满日数（`d ≥ 30`）并列登记为 `.unverified` 双候选解释并证出 `d = 30` 精确分歧域；
+- 第 85 条：法院强制执行转让股权的通知义务与满 20 日不行使优先购买权视为放弃；主模型与第 84 条统一采用 `withinCalendarDays ... false` 起算当日排除口径（`d ≥ 21`），并并列登记含起算日/已届满日数候选（`d ≥ 20`）证出 `d = 20` 精确分歧域，同时给出 6 档临界点对照与第 25 日跨条不对称证明；
+- **与既有未入台账模块 `CnLaw/Semantics/CivilCommercial/Company/EquityPreemption.lean` 的单位换算说明**：既有 `EquityPreemption.lean` 将输入参数 `days : Nat` 定义为“相应起点后已届满的法定日数”（即第 `days` 个法定日 24 时届满后计为 `days`），故其 `days ≥ 30` / `days ≥ 20` 在按《民法典》第 201、203 条排除起算当日时对应本模块公历序数差 `d = calendarDaysBetween? > 30`（`d ≥ 31`）与 `d > 20`（`d ≥ 21`），在含起算当日读法下则直接对应 `d ≥ 30` 与 `d ≥ 20`；本模块保留既有 `EquityPreemption.lean` 不改，并以双候选显式对读消除暗含口径冲突；
 - 第 86 条：书面通知公司变更股东名册与变更登记、公司拒答可诉及**受让人自记载于股东名册时起**主张行使股东权利；
 - 第 87 条：股权转让后注销/换发出资证明书、修改章程及名册（**该项修章不需股东会表决**）；
 - 第 88 条：未届出资期限股权转让（受让人主责 + 转让人补充责任）与已逾期或非货币显著低估股权转让（转让人与受让人连带责任 + 善意受让人不知且不应知免责例外）；
@@ -18,7 +19,7 @@ import CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.Common
 -/
 
 namespace CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer
-open CnLaw CnLaw.Organization CnLaw.TimePeriod CnLaw.LegalModel
+open CnLaw CnLaw.Organization CnLaw.TimePeriod CnLaw.LegalModel CnLaw.Interpretation
 open CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance
 
 /-- 第 84 条：股东内部自由转让、对外转让书面通知与 30 日未答复视为放弃优先购买权（章程可另有规定）。 -/
@@ -77,6 +78,64 @@ theorem art84_transfer_and_preemption_iff (f : Art84Facts) :
   simp [art84LlcEquityTransferAndPreemption, LegalModel.literal,
     fs_and_est, fs_and_neg, fs_or_est, fs_or_neg, fs_not_est, fs_not_neg]
 
+/-- 第 84 条第 2 款“三十日内未答复”失权端点候选解释 A（按《民法典》第 201、203 条排除起算当日，第 30 日仍在期内，日距 `d ≥ 31` 始视为放弃，待复核）。 -/
+@[legal_model] def art84WaiverAfter30StartExcludedCandidate : LegalModel (Candidate (Ymd × Ymd)) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 84) "2"
+      "股东向股东以外的人转让股权的，应当将股权转让的数量、价格、支付方式和期限等事项书面通知其他股东，其他股东在同等条件下有优先购买权。股东自接到书面通知之日起三十日内未答复的，视为放弃优先购买权。两个以上股东行使优先购买权的，协商确定各自的购买比例；协商不成的，按照转让时各自的出资比例行使优先购买权。")
+    "候选解释 A：按《民法典》第 201、203 条起算当日不计入、次日起算满三十日对应日 24 时届满，故公历日距 `d ≤ 30` 仍在答复期内，`d ≥ 31` 始触发未答复视为放弃。"
+    "标为 `.unverified` 候选解释，与含起算当日/已届满日数口径（`d ≥ 30`）并列；与既有 `Company/EquityPreemption.lean`（按已届满法定日数 `days ≥ 30`）在单位换算后语义等价。"
+    { id := "company_art84_30days_waiver_start_excluded"
+      provisionId := "cn_03_007#art84.2"
+      methods := [.literal, .systematic]
+      basis := { kind := .statutoryText
+                 sourceTitle := "中华人民共和国公司法第84条第2款与民法典第201、203条"
+                 effectiveDate := some 20240701
+                 scopeNote := "起算当日不计入，公历日距 d ≥ 31 始失权" }
+      status := .unverified
+      applies := fun p => p.1.valid = true ∧ p.2.valid = true ∧ p.1.toOrdinal ≤ p.2.toOrdinal
+      holds := fun p => withinCalendarDays p.1 p.2 30 false = some false }
+
+/-- 第 84 条第 2 款“三十日内未答复”失权端点候选解释 B（含起算当日或直接以公历日距视同已届满日数，`d ≥ 30` 即视为放弃，待复核）。 -/
+@[legal_model] def art84WaiverAt30ElapsedCandidate : LegalModel (Candidate (Ymd × Ymd)) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 84) "2"
+      "股东向股东以外的人转让股权的，应当将股权转让的数量、价格、支付方式和期限等事项书面通知其他股东，其他股东在同等条件下有优先购买权。股东自接到书面通知之日起三十日内未答复的，视为放弃优先购买权。两个以上股东行使优先购买权的，协商确定各自的购买比例；协商不成的，按照转让时各自的出资比例行使优先购买权。")
+    "候选解释 B：含收到通知当日计入首日（或将日距直接等同于已届满法定日数），公历日距 `d ≥ 30` 即视为超过三十日未答复放弃优先购买权。"
+    "标为 `.unverified` 候选解释，与排除起算当日口径（`d ≥ 31`）并列，对应 `Company/EquityPreemption.lean` `days ≥ 30` 数值阈值。"
+    { id := "company_art84_30days_waiver_elapsed"
+      provisionId := "cn_03_007#art84.2"
+      methods := [.literal]
+      basis := { kind := .statutoryText
+                 sourceTitle := "中华人民共和国公司法第84条第2款（含起算日/已届满日数口径）"
+                 effectiveDate := some 20240701
+                 scopeNote := "含起算当日，公历日距 d ≥ 30 失权" }
+      status := .unverified
+      applies := fun p => p.1.valid = true ∧ p.2.valid = true ∧ p.1.toOrdinal ≤ p.2.toOrdinal
+      holds := fun p => withinCalendarDays p.1 p.2 30 true = some false }
+
+theorem art84_30day_candidates_exact_disagreement_iff (noticeReceiptDate replyCheckDate : Ymd)
+    (hv1 : noticeReceiptDate.valid = true) (hv2 : replyCheckDate.valid = true)
+    (hord : noticeReceiptDate.toOrdinal ≤ replyCheckDate.toOrdinal) :
+    (art84WaiverAt30ElapsedCandidate.expected.holds (noticeReceiptDate, replyCheckDate) ∧
+      ¬ art84WaiverAfter30StartExcludedCandidate.expected.holds (noticeReceiptDate, replyCheckDate)) ↔
+    replyCheckDate.toOrdinal - noticeReceiptDate.toOrdinal = 30 := by
+  simp only [art84WaiverAt30ElapsedCandidate, art84WaiverAfter30StartExcludedCandidate,
+    LegalModel.literal, withinCalendarDays, calendarDaysBetween?, hv1, hv2, hord, decide_true,
+    Bool.and_self, Bool.false_eq_true, ↓reduceIte, Option.map_some, Option.some.injEq,
+    decide_eq_false_iff_not]
+  omega
+
+theorem art84_30day_candidates_disagree_witness :
+    DisagreeOn
+      (fun p : Ymd × Ymd => p.1.valid = true ∧ p.2.valid = true ∧ p.1.toOrdinal ≤ p.2.toOrdinal)
+      art84WaiverAt30ElapsedCandidate.expected.holds
+      art84WaiverAfter30StartExcludedCandidate.expected.holds := by
+  refine ⟨(⟨2025, 5, 1⟩, ⟨2025, 5, 31⟩), by decide, Or.inl ?_⟩
+  simp only [art84WaiverAt30ElapsedCandidate, art84WaiverAfter30StartExcludedCandidate,
+    LegalModel.literal]
+  exact ⟨by decide, by decide⟩
+
 /-- 第 85 条：法院强制执行转让股权时须通知公司及全体股东，其他股东自通知之日起满 20 日不行使优先购买权视为放弃。 -/
 @[legal_model] structure Art85Facts where
   courtNotifiedCompanyAndAllShareholders : FactStatus
@@ -92,14 +151,14 @@ theorem art84_transfer_and_preemption_iff (f : Art84Facts) :
   LegalModel.literal
     (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 85) "1"
       "人民法院依照法律规定的强制执行程序转让股东的股权时，应当通知公司及全体股东，其他股东在同等条件下有优先购买权。其他股东自人民法院通知之日起满二十日不行使优先购买权的，视为放弃优先购买权。")
-    "法院强制执行股权转让须通知公司及全体股东；其他股东自法院通知之日起满 20 日（精确公历日距 `d ≥ 20`）不行使优先购买权的，视为放弃。"
-    "注意与第 84 条第 2 款意定对外转让“三十日内未答复”的 10 日期限差异，且本条无章程另行约定但书。"
+    "法院强制执行股权转让须通知公司及全体股东；主模型与第 84 条统一采用《民法典》第 201、203 条起算当日不计入口径（`withinCalendarDays ... 20 false`，日距 `d ≥ 21` 始视为满 20 日放弃），并另以双候选显式对照含起算日口径（`d ≥ 20`）。"
+    "与第 84 条第 2 款意定对外转让“三十日内未答复”保持同一公历端点原语与 10 日期限差异，且本条无章程另行约定但书；与既有 `Company/EquityPreemption.lean`（按已届满法定日数 `days ≥ 20`）的单位换算关系见模块头说明。"
     (fun f =>
-      let gap := calendarDaysBetween? f.courtNoticeDate f.checkDate
+      let in20 := withinCalendarDays f.courtNoticeDate f.checkDate 20 false
       { enforcementNoticeCompliant := f.courtNotifiedCompanyAndAllShareholders
-        preemptionDeemedWaivedAt20Days := gap.map fun d =>
+        preemptionDeemedWaivedAt20Days := in20.map fun within =>
           FactStatus.all [f.courtNotifiedCompanyAndAllShareholders,
-            FactStatus.ofBool (decide (20 ≤ d)), f.otherShareholderExercisedPreemption.not] })
+            FactStatus.ofBool (!within), f.otherShareholderExercisedPreemption.not] })
     (externalFacts := ["法院执行通知送达公司与全体股东日期及行权表示须查验执行卷宗。"])
 
 theorem art85_enforcement_transfer_iff (f : Art85Facts) :
@@ -108,13 +167,99 @@ theorem art85_enforcement_transfer_iff (f : Art85Facts) :
     ((art85EnforcementEquityTransfer.expected f).enforcementNoticeCompliant = .negated ↔
       f.courtNotifiedCompanyAndAllShareholders = .negated) ∧
     (art85EnforcementEquityTransfer.expected f).preemptionDeemedWaivedAt20Days =
-      ((calendarDaysBetween? f.courtNoticeDate f.checkDate).map fun d =>
+      ((withinCalendarDays f.courtNoticeDate f.checkDate 20 false).map fun within =>
         FactStatus.all [f.courtNotifiedCompanyAndAllShareholders,
-          FactStatus.ofBool (decide (20 ≤ d)), f.otherShareholderExercisedPreemption.not]) := by
+          FactStatus.ofBool (!within), f.otherShareholderExercisedPreemption.not]) := by
   simp [art85EnforcementEquityTransfer, LegalModel.literal]
 
-/-- 第 84 条第 2 款与第 85 条优先购买权失权期限对比定理：在通知后第 25 日（`20 ≤ 25 ≤ 30`），
-法院强制执行场景已满 20 日视为放弃，而意定对外转让场景尚在 30 日期限内未视为放弃。 -/
+/-- 第 85 条“满二十日不行使”失权端点候选解释 A（按《民法典》第 201、203 条排除起算当日，第 20 日仍在期内，日距 `d ≥ 21` 始视为放弃，待复核）。 -/
+@[legal_model] def art85WaiverAfter20StartExcludedCandidate : LegalModel (Candidate (Ymd × Ymd)) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 85) "1"
+      "人民法院依照法律规定的强制执行程序转让股东的股权时，应当通知公司及全体股东，其他股东在同等条件下有优先购买权。其他股东自人民法院通知之日起满二十日不行使优先购买权的，视为放弃优先购买权。")
+    "候选解释 A：按《民法典》第 201、203 条起算当日不计入、次日起算满二十日对应日 24 时届满，故公历日距 `d ≤ 20` 仍在行权期内，`d ≥ 21` 始视为放弃。"
+    "标为 `.unverified` 候选解释，与含起算当日/已届满日数口径（`d ≥ 20`）并列；与第 84 条候选解释 A 保持端点一致。"
+    { id := "company_art85_20days_waiver_start_excluded"
+      provisionId := "cn_03_007#art85.1"
+      methods := [.literal, .systematic]
+      basis := { kind := .statutoryText
+                 sourceTitle := "中华人民共和国公司法第85条与民法典第201、203条"
+                 effectiveDate := some 20240701
+                 scopeNote := "起算当日不计入，公历日距 d ≥ 21 始失权" }
+      status := .unverified
+      applies := fun p => p.1.valid = true ∧ p.2.valid = true ∧ p.1.toOrdinal ≤ p.2.toOrdinal
+      holds := fun p => withinCalendarDays p.1 p.2 20 false = some false }
+
+/-- 第 85 条“满二十日不行使”失权端点候选解释 B（含起算当日或直接以公历日距视同已届满日数，`d ≥ 20` 即视为放弃，待复核）。 -/
+@[legal_model] def art85WaiverAt20ElapsedCandidate : LegalModel (Candidate (Ymd × Ymd)) :=
+  LegalModel.literal
+    (LawSource.SourceText.inEdition ⟨"cn_03_007", "2023-12-29"⟩ (.ordinary 85) "1"
+      "人民法院依照法律规定的强制执行程序转让股东的股权时，应当通知公司及全体股东，其他股东在同等条件下有优先购买权。其他股东自人民法院通知之日起满二十日不行使优先购买权的，视为放弃优先购买权。")
+    "候选解释 B：含法院通知当日计入首日（或将日距直接等同于已届满法定日数），公历日距 `d ≥ 20` 即视为满二十日放弃优先购买权。"
+    "标为 `.unverified` 候选解释，与排除起算当日口径（`d ≥ 21`）并列，对应 `Company/EquityPreemption.lean` `days ≥ 20` 数值阈值。"
+    { id := "company_art85_20days_waiver_elapsed"
+      provisionId := "cn_03_007#art85.1"
+      methods := [.literal]
+      basis := { kind := .statutoryText
+                 sourceTitle := "中华人民共和国公司法第85条（含起算日/已届满日数口径）"
+                 effectiveDate := some 20240701
+                 scopeNote := "含起算当日，公历日距 d ≥ 20 失权" }
+      status := .unverified
+      applies := fun p => p.1.valid = true ∧ p.2.valid = true ∧ p.1.toOrdinal ≤ p.2.toOrdinal
+      holds := fun p => withinCalendarDays p.1 p.2 20 true = some false }
+
+theorem art85_20day_candidates_exact_disagreement_iff (courtNoticeDate checkDate : Ymd)
+    (hv1 : courtNoticeDate.valid = true) (hv2 : checkDate.valid = true)
+    (hord : courtNoticeDate.toOrdinal ≤ checkDate.toOrdinal) :
+    (art85WaiverAt20ElapsedCandidate.expected.holds (courtNoticeDate, checkDate) ∧
+      ¬ art85WaiverAfter20StartExcludedCandidate.expected.holds (courtNoticeDate, checkDate)) ↔
+    checkDate.toOrdinal - courtNoticeDate.toOrdinal = 20 := by
+  simp only [art85WaiverAt20ElapsedCandidate, art85WaiverAfter20StartExcludedCandidate,
+    LegalModel.literal, withinCalendarDays, calendarDaysBetween?, hv1, hv2, hord, decide_true,
+    Bool.and_self, Bool.false_eq_true, ↓reduceIte, Option.map_some, Option.some.injEq,
+    decide_eq_false_iff_not]
+  omega
+
+theorem art85_20day_candidates_disagree_witness :
+    DisagreeOn
+      (fun p : Ymd × Ymd => p.1.valid = true ∧ p.2.valid = true ∧ p.1.toOrdinal ≤ p.2.toOrdinal)
+      art85WaiverAt20ElapsedCandidate.expected.holds
+      art85WaiverAfter20StartExcludedCandidate.expected.holds := by
+  refine ⟨(⟨2025, 5, 1⟩, ⟨2025, 5, 21⟩), by decide, Or.inl ?_⟩
+  simp only [art85WaiverAt20ElapsedCandidate, art85WaiverAfter20StartExcludedCandidate,
+    LegalModel.literal]
+  exact ⟨by decide, by decide⟩
+
+/-- 第 84、85 条六档临界点（`d = 19/20/21` 与 `d = 29/30/31`）双口径对照证明：
+验证主模型（起算日排除 `d ≥ N + 1`）与含起算日/已届满日数口径（`d ≥ N`）仅在恰好 `d = 20` 与 `d = 30` 处分化，
+其余档位输出完全一致。 -/
+theorem art84_art85_six_boundary_points :
+    let d0 : Ymd := ⟨2025, 5, 1⟩
+    let d19 : Ymd := ⟨2025, 5, 20⟩
+    let d20 : Ymd := ⟨2025, 5, 21⟩
+    let d21 : Ymd := ⟨2025, 5, 22⟩
+    let d29 : Ymd := ⟨2025, 5, 30⟩
+    let d30 : Ymd := ⟨2025, 5, 31⟩
+    let d31 : Ymd := ⟨2025, 6, 1⟩
+    -- Art. 85 (N = 20): d = 19 / 20 / 21
+    (art85EnforcementEquityTransfer.expected ⟨.established, d0, d19, .negated⟩).preemptionDeemedWaivedAt20Days = some .negated ∧
+    ¬ art85WaiverAt20ElapsedCandidate.expected.holds (d0, d19) ∧
+    (art85EnforcementEquityTransfer.expected ⟨.established, d0, d20, .negated⟩).preemptionDeemedWaivedAt20Days = some .negated ∧
+    art85WaiverAt20ElapsedCandidate.expected.holds (d0, d20) ∧
+    (art85EnforcementEquityTransfer.expected ⟨.established, d0, d21, .negated⟩).preemptionDeemedWaivedAt20Days = some .established ∧
+    art85WaiverAt20ElapsedCandidate.expected.holds (d0, d21) ∧
+    -- Art. 84 (N = 30): d = 29 / 30 / 31
+    (art84LlcEquityTransferAndPreemption.expected ⟨.negated, .negated, .undetermined, .established, .established, d0, d29, .negated⟩).preemptionDeemedWaivedAfter30Days = some .negated ∧
+    ¬ art84WaiverAt30ElapsedCandidate.expected.holds (d0, d29) ∧
+    (art84LlcEquityTransferAndPreemption.expected ⟨.negated, .negated, .undetermined, .established, .established, d0, d30, .negated⟩).preemptionDeemedWaivedAfter30Days = some .negated ∧
+    art84WaiverAt30ElapsedCandidate.expected.holds (d0, d30) ∧
+    (art84LlcEquityTransferAndPreemption.expected ⟨.negated, .negated, .undetermined, .established, .established, d0, d31, .negated⟩).preemptionDeemedWaivedAfter30Days = some .established ∧
+    art84WaiverAt30ElapsedCandidate.expected.holds (d0, d31) := by
+  simp only [art84WaiverAt30ElapsedCandidate, art85WaiverAt20ElapsedCandidate, LegalModel.literal]
+  decide
+
+/-- 第 84 条第 2 款与第 85 条优先购买权失权期限对比定理：在通知后第 25 日（`21 ≤ 25 ≤ 30`），
+无论采用排除起算日还是含起算日口径，法院强制执行场景均已满 20 日视为放弃，而意定对外转让场景尚在 30 日期限内未视为放弃。 -/
 theorem art84_vs_art85_preemption_period_asymmetry :
     let d0 : Ymd := ⟨2025, 5, 1⟩
     let d25 : Ymd := ⟨2025, 5, 26⟩

@@ -505,9 +505,33 @@
   },
   {
     "law_id": "cn_03_007",
+    "article": "84",
+    "module": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer",
+    "theorem": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer.art84_30day_candidates_exact_disagreement_iff"
+  },
+  {
+    "law_id": "cn_03_007",
+    "article": "84",
+    "module": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer",
+    "theorem": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer.art84_30day_candidates_disagree_witness"
+  },
+  {
+    "law_id": "cn_03_007",
     "article": "85",
     "module": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer",
     "theorem": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer.art85_enforcement_transfer_iff"
+  },
+  {
+    "law_id": "cn_03_007",
+    "article": "85",
+    "module": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer",
+    "theorem": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer.art85_20day_candidates_exact_disagreement_iff"
+  },
+  {
+    "law_id": "cn_03_007",
+    "article": "85",
+    "module": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer",
+    "theorem": "CnLaw.Semantics.CivilCommercial.CompanyLawGeneralAndGovernance.LlcEquityTransfer.art85_20day_candidates_disagree_witness"
   },
   {
     "law_id": "cn_03_007",
