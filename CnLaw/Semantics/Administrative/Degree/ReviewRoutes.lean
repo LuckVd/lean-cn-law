@@ -207,7 +207,8 @@ theorem reversed_records (a r d : Nat) (h : r < a ∨ d < r) :
 
 /-- 本模块《学位法》撤销不授予及复核途径各规范分句类别。 -/
 @[legal_model, legal_non_action] inductive DegreeReviewNormClause where
-  | art37RefuseOrRevokeIntro
+  | art37CommitteeResolution
+  | art37InstitutionDisposition
   | art37Item1AcademicMisconduct
   | art37Item2UnlawfulAcquisition
   | art37Item3SeriousViolation
@@ -221,20 +222,53 @@ theorem reversed_records (a r d : Nat) (h : r < a ∨ d < r) :
 
 @[legal_model] def art37IntroClause : LegalModel (List DegreeReviewNormClause) :=
   adverseBasis.reading.source.literalModel
-    "学位申请人、学位获得者在攻读该学位过程中有法定情形之一的，经学位评定委员会决议，学位授予单位不授予学位或者撤销学位。"
-    "仅核对第 37 条第 1 款的统领罚则规范。"
-    [.art37RefuseOrRevokeIntro]
+    "学位申请人、学位获得者在攻读该学位过程中有法定情形之一的，须经学位评定委员会作出相应决议；本投影仅核对上游抽取记录已结构化承载的学位评定委员会决议角色，不覆盖学位授予单位的处分实施角色。"
+    "仅核对第 37 条第 1 款中学位评定委员会作出决议的抽取记录；学位授予单位不授予学位或者撤销学位的处分实施角色单列于 `art37InstitutionDispositionClause` 待核。"
+    [.art37CommitteeResolution]
 
 @[legal_model] def art37IntroMapping : LegalModel.EnumerationMapping art37IntroClause :=
   art37IntroClause.mapSingle
-    "学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议，学位授予单位不授予学位或者撤销学位："
+    "学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议"
 
 @[norm_projection] def art37IntroProjection : LegalModel.EnumerationProjection art37IntroClause :=
   art37IntroMapping.statement .penalty "学位评定委员会"
     (decode := art37IntroMapping.decodeExact
       "决议不授予学位或者撤销学位"
-      "学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议，学位授予单位不授予学位或者撤销学位：")
+      "学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议")
     (prerequisites := ["学位申请人、学位获得者在攻读该学位过程中有法定情形之一"])
+    (wrongActors := ["学位授予单位"])
+    (variants := [(fun _ => "不授予学位或者撤销学位", none)])
+
+/-- 第 37 条第 1 款后果实施主体（学位授予单位不授予学位或者撤销学位）：
+上游全国抽取记录（`S079.i_59` 首项）仅结构化承载学位评定委员会的决议角色，未独立抽取学位授予单位及其处分动作；
+此处保留原文词项映射并单列第二主体缺口，不声明 `@[norm_projection]`，由逐条机器核验如实标示为部分核验与待复核缺口。 -/
+@[legal_model] def art37InstitutionDispositionClause : LegalModel (List DegreeReviewNormClause) :=
+  (adverseBasis.reading.source.atPosition (.ordinary 37) "1"
+    "学位授予单位不授予学位或者撤销学位").literalModel
+    "经学位评定委员会决议后，由学位授予单位作为法定后果实施主体不授予学位或者撤销学位。"
+    "仅保留第 37 条第 1 款学位授予单位实施处分角色的原文词项映射；因上游抽取记录缺少学位授予单位结构化字段，本项不声明对照投影，在整条核验中保留待核。"
+    [.art37InstitutionDisposition]
+
+@[legal_model] def art37InstitutionDispositionMapping :
+    LegalModel.EnumerationMapping art37InstitutionDispositionClause :=
+  art37InstitutionDispositionClause.mapSingle "学位授予单位不授予学位或者撤销学位"
+
+/-- 第 37 条统领句双角色核验对照（不扩展实际处分执行模型）：
+在同一法条引文下区分（1）正确主体（委员会决议与授予单位处分各归其位）、（2）错换主体（授予单位充当决议主体或委员会充当处分主体）、
+（3）第二主体未抽取（仅见委员会决议、缺授予单位处分字段），后两种不得与双角色均已核实获得同等结论。 -/
+theorem art37_roles_distinguished :
+    (art37IntroProjection.actor = "学位评定委员会" ∧
+     art37IntroProjection.decode "决议不授予学位或者撤销学位" = some [.art37CommitteeResolution] ∧
+     art37InstitutionDispositionMapping.decode "学位授予单位不授予学位或者撤销学位" =
+       some [.art37InstitutionDisposition] ∧
+     DegreeReviewNormClause.art37CommitteeResolution ≠
+       DegreeReviewNormClause.art37InstitutionDisposition) ∧
+    (art37IntroProjection.actor ≠ "学位授予单位" ∧
+     art37InstitutionDispositionMapping.decode "学位评定委员会不授予学位或者撤销学位" = none) ∧
+    (art37IntroProjection.decode "决议不授予学位或者撤销学位" = some [.art37CommitteeResolution] ∧
+     art37InstitutionDispositionMapping.decode "决议不授予学位或者撤销学位" = none ∧
+     art37InstitutionDispositionMapping.decode "" = none) := by
+  decide
 
 @[legal_model] def art37Item1Clause : LegalModel (List DegreeReviewNormClause) :=
   (⟨⟨.registered "cn_04_079", "2024-04-26", .ordinary 37, "1.1"⟩,

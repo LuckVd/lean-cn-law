@@ -73,7 +73,9 @@ def NormSemanticsPilot.snapshot_cn_04_079 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",28,0,"1","学位评定委员会应当根据答辩委员会的决议，在对学位申请进行审核的基础上，作出是否授予硕士、博士学位的决议。"],"owners":["CnLaw.Semantics.Administrative.Degree.GrantingProcedure"],"spans":[[0,51]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",37,0,"1","学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议，学位授予单位不授予学位或者撤销学位："],"owners":["CnLaw.Semantics.Administrative.Degree.ReviewRoutes"],"spans":[[0,58]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",37,0,"1","学位授予单位不授予学位或者撤销学位"],"owners":["CnLaw.Semantics.Administrative.Degree.ReviewRoutes"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",37,0,"1","学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议，学位授予单位不授予学位或者撤销学位："],"owners":["CnLaw.Semantics.Administrative.Degree.ReviewRoutes"],"spans":[[0,39],[40,57]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",37,0,"1.1","（一）学位论文或者实践成果被认定为存在代写、剽窃、伪造等学术不端行为；"],"owners":["CnLaw.Semantics.Administrative.Degree.ReviewRoutes"],"spans":[[0,34]],"unmappedClauses":[]}
 
