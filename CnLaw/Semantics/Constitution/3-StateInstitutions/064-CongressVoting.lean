@@ -50,8 +50,8 @@ formalized_article article64
             use_term standing.npcscTerm =>
               model committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "实际提出修宪提议的机关。", value := .term committee }
-          | CCONJ "或者" =>
-            ClauseTree.word { explanation := "两条提议路径择一即可。", value := .term amendment.propose }
+          | CCONJ "或者",
+            { explanation := "两条提议路径择一即可。", value := .term amendment.propose }
           -- AI 层级原文：名词短语｜五分之一以上的全国人民代表大会代表
           | NOUN .conj
             -- AI 层级原文：名词短语·修饰｜五分之一以上的
@@ -170,8 +170,8 @@ formalized_article article64
         use_term constitutionalSupremacy.nationalLawTerm =>
           model nationalLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
             { explanation := "本款所说由全国人大表决的法律，不把行政法规并入此项。", value := .term nationalLaw }
-      | CCONJ "和" =>
-        ClauseTree.word { explanation := "两类事项各适用同一表决规则。", value := .term ordinaryMotion.adopt }
+      | CCONJ "和",
+        { explanation := "两类事项各适用同一表决规则。", value := .term ordinaryMotion.adopt }
       -- AI 层级原文：名词短语｜其他议案
       | NOUN .conj
         | DET "其他",

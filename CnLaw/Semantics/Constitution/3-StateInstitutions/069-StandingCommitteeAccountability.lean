@@ -38,8 +38,8 @@ formalized_article article69
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
               { explanation := "负责义务与报告工作分别履行。", value := .term responsibility }
-        | CCONJ "并" =>
-            ClauseTree.word { explanation := "并列两项义务，共用主体和相对机关。", value := .term accountability.obligation }
+        | CCONJ "并",
+          { explanation := "并列两项义务，共用主体和相对机关。", value := .term accountability.obligation }
         -- AI 层级原文：动词短语｜报告工作
         | VERB .conj
           | VERB "报告" =>

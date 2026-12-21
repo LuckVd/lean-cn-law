@@ -56,8 +56,8 @@ formalized_article article88
       | NOUN "副总理" =>
           model vice : Personnel.Office := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term assistants }
+      | PUNCT "、",
+        { explanation := "连接同一谓语支配的职务。", value := .term assistants }
       | NOUN "国务委员" .conj =>
           model councillor : Personnel.Office := composition.councillorSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
@@ -88,18 +88,18 @@ formalized_article article88
       | NOUN "总理" =>
           model premier : Personnel.Office := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term members }
+      | PUNCT "、",
+        { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "副总理" .conj =>
           model vice : Personnel.Office := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term members }
+      | PUNCT "、",
+        { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "国务委员" .conj =>
           model councillor : Personnel.Office := composition.councillorSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term members }
+      | PUNCT "、",
+        { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "秘书长" .conj =>
           model secretary : Personnel.Office := composition.secretarySeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term secretary }
@@ -136,8 +136,8 @@ formalized_article article88
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
               { explanation := "总理召集两类会议。", value := .term convene }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "两种行动各自适用。", value := .term proceedings.actions }
+        | CCONJ "和",
+          { explanation := "两种行动各自适用。", value := .term proceedings.actions }
         | VERB "主持" .conj =>
             model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
               { explanation := "总理主持两类会议。", value := .term chair }
@@ -153,8 +153,8 @@ formalized_article article88
               use_term standingMeeting.standingMeetingTerm =>
                 model standing : ObjectId := standingMeeting.meeting =>
                   { explanation := "指本条常务会议。", value := .term standing }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "两类会议都是召集及主持的对象。", value := .term proceedings.meetings }
+        | CCONJ "和",
+          { explanation := "两类会议都是召集及主持的对象。", value := .term proceedings.meetings }
         -- AI 层级原文：名词短语｜国务院全体会议
         | NOUN .conj
           | PROPN "国务院" =>

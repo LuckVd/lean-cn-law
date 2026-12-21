@@ -89,8 +89,8 @@ formalized_article article61
               model necessity : ObjectId := ⟨"cn.constitution.art61.necessity"⟩ =>
                 { explanation := "须认定本次临时会议必要。", value := .term necessity }
       | PUNCT "，"
-      | CCONJ "或者" =>
-          ClauseTree.word { explanation := "两条路径择一即可。", value := .term extraordinary.proposal }
+      | CCONJ "或者",
+        { explanation := "两条路径择一即可。", value := .term extraordinary.proposal }
       -- AI 层级原文：动词短语｜有五分之一以上的全国人民代表大会代表提议
       | VERB .conj
         | VERB "有",

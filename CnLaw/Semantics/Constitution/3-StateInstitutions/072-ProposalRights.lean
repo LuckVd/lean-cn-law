@@ -33,8 +33,8 @@ formalized_article article72
             use_term composition.deputyTerm =>
               model deputy : ObjectId := composition.deputy =>
                 { explanation := "沿用第五十九条的全国人大代表。", value := .term deputy }
-      | CCONJ "和" =>
-          ClauseTree.word { explanation := "并列两种提出者身份。", value := .term proposal.capacities }
+      | CCONJ "和",
+        { explanation := "并列两种提出者身份。", value := .term proposal.capacities }
       -- AI 层级原文：名词短语｜全国人民代表大会常务委员会组成人员
       | NOUN .conj
         | PROPN "全国人民代表大会常务委员会" =>
@@ -93,8 +93,8 @@ formalized_article article72
                   use_term powerOrgans.npcTerm =>
                     model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "并列两个职权机关。", value := .term proposal.authorities }
+              | CCONJ "和",
+                { explanation := "并列两个职权机关。", value := .term proposal.authorities }
               | PROPN "全国人民代表大会常务委员会" .conj =>
                   use_term standing.npcscTerm =>
                     model standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>

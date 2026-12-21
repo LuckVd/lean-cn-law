@@ -177,8 +177,8 @@ formalized_article article70
                 use_term powerOrgans.npcTerm =>
                   model congressLeader : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。", value := .term congressLeader }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
+            | CCONJ "和",
+              { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
             | PROPN "全国人民代表大会常务委员会" .conj =>
                 use_term standing.npcscTerm =>
                   model standingLeader : CnLaw.Objects.ObjectRef := standing.committee =>
@@ -196,13 +196,13 @@ formalized_article article70
           | VERB "研究" =>
               model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term study }
-          | PUNCT "、" =>
-              ClauseTree.word { explanation := "分隔研究与审议。", value := .term billWork.operations }
+          | PUNCT "、",
+            { explanation := "分隔研究与审议。", value := .term billWork.operations }
           | VERB "审议" .conj =>
               model consider : ObjectId := ⟨"cn.constitution.art70.consider"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term consider }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "连结拟订与其前的并列动作。", value := .term billWork.operations }
+          | CCONJ "和",
+            { explanation := "连结拟订与其前的并列动作。", value := .term billWork.operations }
           | VERB "拟订" .conj =>
               model draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term draft }

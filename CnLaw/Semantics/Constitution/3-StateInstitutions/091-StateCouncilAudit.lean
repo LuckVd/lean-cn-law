@@ -60,8 +60,8 @@ formalized_article article91
                   | NOUN "各部门" =>
                       model departments : ObjectId := ⟨"cn.constitution.art91.departments"⟩ =>
                         { explanation := "国务院各部门。", value := .term departments }
-                | CCONJ "和" =>
-                    ClauseTree.word { explanation := "并列两类财政收支主体。", value := .term audit.fiscal }
+                | CCONJ "和",
+                  { explanation := "并列两类财政收支主体。", value := .term audit.fiscal }
                 | NOUN "地方各级政府" .conj =>
                     model localGovernments : ObjectId := ⟨"cn.constitution.art91.localGovernments"⟩ =>
                       { explanation := "地方各级政府。", value := .term localGovernments }
@@ -91,8 +91,8 @@ formalized_article article91
                   | NOUN "财政金融机构" =>
                       model fiscalInstitutions : ObjectId := ⟨"cn.constitution.art91.fiscalInstitutions"⟩ =>
                         { explanation := "财务审计对象之一。", value := .term fiscalInstitutions }
-                | CCONJ "和" =>
-                    ClauseTree.word { explanation := "另一主体是企业事业组织。", value := .term audit.financial }
+                | CCONJ "和",
+                  { explanation := "另一主体是企业事业组织。", value := .term audit.financial }
                 | NOUN "企业事业组织" .conj =>
                     model enterprises : ObjectId := ⟨"cn.constitution.art91.enterprises"⟩ =>
                       { explanation := "财务审计另一主体。", value := .term enterprises }
@@ -197,13 +197,13 @@ formalized_article article91
                 | NOUN "行政机关" =>
                     model administrativeOrgan : ObjectId := ⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ =>
                       { explanation := "其他行政机关是第一种外部主体。", value := .term administrativeOrgan }
-              | PUNCT "、" =>
-                  ClauseTree.word { explanation := "列举外部主体。", value := .term independence.outsiders }
+              | PUNCT "、",
+                { explanation := "列举外部主体。", value := .term independence.outsiders }
               | NOUN "社会团体" .conj =>
                   model association : ObjectId := ⟨"cn.constitution.art91.association"⟩ =>
                     { explanation := "第二种外部主体。", value := .term association }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "列举第三种外部主体。", value := .term independence.outsiders }
+              | CCONJ "和",
+                { explanation := "列举第三种外部主体。", value := .term independence.outsiders }
               | NOUN "个人" .conj =>
                   model individual : ObjectId := ⟨"cn.constitution.art91.individual"⟩ =>
                     { explanation := "第三种外部主体。", value := .term individual }

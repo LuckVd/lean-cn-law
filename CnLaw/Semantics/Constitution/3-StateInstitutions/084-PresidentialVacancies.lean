@@ -142,8 +142,8 @@ formalized_article article84
             | NOUN "主席" =>
                 model vacantOfficesPresident : Personnel.Office := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesPresident }
-            | PUNCT "、" =>
-                ClauseTree.word { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
+            | PUNCT "、",
+              { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
             | NOUN "副主席" .conj =>
                 model vacantOfficesVice : Personnel.Office := election.electVicePresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesVice }

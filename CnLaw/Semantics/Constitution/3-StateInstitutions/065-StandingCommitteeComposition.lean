@@ -143,8 +143,8 @@ formalized_article article65
         | VERB "选举" =>
             model elect : ObjectId := ⟨"cn.constitution.art65.electCommitteeMember"⟩ =>
               { explanation := "选举本条对象；不是第五十九条的代表选举。", value := .term elect }
-        | CCONJ "并" =>
-            ClauseTree.word { explanation := "两项行为共享后面的同一人员对象；有权只引出罢免。", value := .term personnel.remove }
+        | CCONJ "并",
+          { explanation := "两项行为共享后面的同一人员对象；有权只引出罢免。", value := .term personnel.remove }
         -- AI 层级原文：动词短语｜有权罢免
         | VERB .conj
           | AUX "有权" =>
@@ -229,8 +229,8 @@ formalized_article article65
             | NOUN "审判机关" .conj =>
                 model courts : OrgType := stateOrganAccountability.court =>
                   { explanation := "职务所属机关类别，不是某一个具名人民法院。", value := .term courts }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "检察机关与前列各类同为职务所属机关。", value := .term incompatibility.holding }
+            | CCONJ "和",
+              { explanation := "检察机关与前列各类同为职务所属机关。", value := .term incompatibility.holding }
             | NOUN "检察机关" .conj =>
                 model procuratorates : OrgType := stateOrganAccountability.procuratorate =>
                   { explanation := "职务所属机关类别，不是某一个具名人民检察院。", value := .term procuratorates }

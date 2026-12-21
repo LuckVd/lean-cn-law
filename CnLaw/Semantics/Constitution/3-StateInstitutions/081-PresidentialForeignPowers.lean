@@ -128,8 +128,8 @@ formalized_article article81
           | VERB "派遣" =>
               model dispatch : ObjectId := ⟨"cn.constitution.art81.dispatch"⟩ =>
                 { explanation := "派遣驻外全权代表。", value := .term dispatch }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "连接派遣和召回，二者共用对象。", value := .term (⟨"cn.constitution.art81.dispatch"⟩ : ObjectId) }
+          | CCONJ "和",
+            { explanation := "连接派遣和召回，二者共用对象。", value := .term (⟨"cn.constitution.art81.dispatch"⟩ : ObjectId) }
           | VERB "召回" .conj =>
               model recallAgent : ObjectId := ⟨"cn.constitution.art81.recallAgent"⟩ =>
                 { explanation := "召回驻外全权代表。", value := .term recallAgent }
@@ -152,8 +152,8 @@ formalized_article article81
           | VERB "批准" =>
               model ratify : ObjectId := ⟨"cn.constitution.art81.ratify"⟩ =>
                 { explanation := "批准外国条约与重要协定。", value := .term ratify }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "连接批准与废除。", value := .term (⟨"cn.constitution.art81.ratify"⟩ : ObjectId) }
+          | CCONJ "和",
+            { explanation := "连接批准与废除。", value := .term (⟨"cn.constitution.art81.ratify"⟩ : ObjectId) }
           | VERB "废除" .conj =>
               model abrogate : ObjectId := ⟨"cn.constitution.art81.abrogate"⟩ =>
                 { explanation := "废除外国条约与重要协定。", value := .term abrogate }

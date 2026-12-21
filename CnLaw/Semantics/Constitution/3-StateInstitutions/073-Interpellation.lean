@@ -138,8 +138,8 @@ formalized_article article73
                 | NOUN "各部" =>
                     model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
                       { explanation := "国务院各部的类别。", value := .term ministry }
-                | PUNCT "、" =>
-                    ClauseTree.word { explanation := "并列国务院的部与委员会。", value := .term interpellation.departmentTypes }
+                | PUNCT "、",
+                  { explanation := "并列国务院的部与委员会。", value := .term interpellation.departmentTypes }
                 | NOUN "各委员会" .conj =>
                     model commission : OrgType := ⟨"prc.sc_commission"⟩ =>
                       { explanation := "国务院各委员会的类别。", value := .term commission }

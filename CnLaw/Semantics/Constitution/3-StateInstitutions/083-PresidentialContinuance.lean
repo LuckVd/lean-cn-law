@@ -34,8 +34,8 @@ formalized_article article83
         | NOUN "主席" =>
             model incumbentsPresident : Personnel.Office := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsPresident }
-        | PUNCT "、" =>
-            ClauseTree.word { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
+        | PUNCT "、",
+          { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
         | NOUN "副主席" .conj =>
             model incumbentsVice : Personnel.Office := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsVice }
@@ -77,8 +77,8 @@ formalized_article article83
               | NOUN "主席" =>
                   model successorsPresident : Personnel.Office := election.electPresident =>
                     { explanation := "沿用第七十九条的国家职务。", value := .term successorsPresident }
-              | PUNCT "、" =>
-                  ClauseTree.word { explanation := "主席、副主席并列。", value := .term continuance.successors }
+              | PUNCT "、",
+                { explanation := "主席、副主席并列。", value := .term continuance.successors }
               | NOUN "副主席" .conj =>
                   model successorsVice : Personnel.Office := election.electVicePresident =>
                     { explanation := "沿用第七十九条的国家职务。", value := .term successorsVice }

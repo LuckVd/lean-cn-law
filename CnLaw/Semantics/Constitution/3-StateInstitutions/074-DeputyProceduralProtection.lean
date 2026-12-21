@@ -102,8 +102,8 @@ formalized_article article74
         | VERB "逮捕" =>
             model arrest : ObjectId := ⟨"cn.constitution.art74.arrest"⟩ =>
               { explanation := "第一种明确列举的措施。", value := .term arrest }
-        | CCONJ "或者" =>
-            ClauseTree.word { explanation := "两项措施分别适用。", value := .term protection.measures }
+        | CCONJ "或者",
+          { explanation := "两项措施分别适用。", value := .term protection.measures }
         | NOUN "刑事审判" .conj =>
             model trial : ObjectId := ⟨"cn.constitution.art74.trial"⟩ =>
               { explanation := "第二种明确列举的措施。", value := .term trial }

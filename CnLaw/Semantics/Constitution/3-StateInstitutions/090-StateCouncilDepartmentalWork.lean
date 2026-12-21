@@ -41,8 +41,8 @@ formalized_article article90
           | NOUN "部长" =>
               model minister : Personnel.Office := departmentResponsibility.ministerOffice =>
                 { explanation := "负责本部工作的首长。", value := .term minister }
-        | PUNCT "、" =>
-            ClauseTree.word { explanation := "按部门类别配对各自负责人。", value := .term departments.heads }
+        | PUNCT "、",
+          { explanation := "按部门类别配对各自负责人。", value := .term departments.heads }
         -- AI 层级原文：名词短语｜各委员会主任
         | NOUN .conj
           | NOUN "各委员会" =>
@@ -82,8 +82,8 @@ formalized_article article90
           | VERB "召集" =>
               model convene : ObjectId := ⟨"cn.constitution.art90.convene"⟩ =>
                 { explanation := "首长召集对应部门会议。", value := .term convene }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "召集、主持都有相同的部门范围。", value := .term departments.meetingActions }
+          | CCONJ "和",
+            { explanation := "召集、主持都有相同的部门范围。", value := .term departments.meetingActions }
           | VERB "主持" .conj =>
               model chair : ObjectId := ⟨"cn.constitution.art90.chair"⟩ =>
                 { explanation := "首长主持对应部门会议。", value := .term chair }
@@ -92,15 +92,15 @@ formalized_article article90
           | NOUN "部务会议" =>
               model ministryMeeting : ObjectId := ⟨"cn.constitution.art90.ministryMeeting"⟩ =>
                 { explanation := "各部首长对应的会议。", value := .term ministryMeeting }
-          | CCONJ "或者" =>
-              ClauseTree.word { explanation := "与各委员会采用的会议形式相区别。", value := .term departments.commission }
+          | CCONJ "或者",
+            { explanation := "与各委员会采用的会议形式相区别。", value := .term departments.commission }
         -- AI 层级原文：名词短语｜委员会会议、委务会议
         | NOUN .conj
           | NOUN "委员会会议" =>
               model commissionMeeting : ObjectId := ⟨"cn.constitution.art90.commissionMeeting"⟩ =>
                 { explanation := "委员会的会议。", value := .term commissionMeeting }
-          | PUNCT "、" =>
-              ClauseTree.word { explanation := "并列两种委员会会议称谓。", value := .term departments.commission }
+          | PUNCT "、",
+            { explanation := "并列两种委员会会议称谓。", value := .term departments.commission }
           | NOUN "委务会议" .conj =>
               model commissionWorkMeeting : ObjectId := ⟨"cn.constitution.art90.commissionWorkMeeting"⟩ =>
                 { explanation := "委员会工作会议。", value := .term commissionWorkMeeting }
@@ -152,8 +152,8 @@ formalized_article article90
           use_term departmentResponsibility.ministryTerm =>
             model ministry : OrgType := departmentResponsibility.ministry =>
               { explanation := "国务院各部。", value := .term ministry }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "发文主体为两个部门类别。", value := .term publication.publishers }
+      | PUNCT "、",
+        { explanation := "发文主体为两个部门类别。", value := .term publication.publishers }
       -- AI 层级原文：名词短语｜各委员会
       | NOUN .conj
         | NOUN "各委员会" =>
@@ -172,8 +172,8 @@ formalized_article article90
               use_term constitutionalSupremacy.nationalLawTerm =>
                 model statute : ObjectId := constitutionalSupremacy.nationalLaw =>
                   { explanation := "法律层级。", value := .term statute }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "法律与国务院文书共同处于依据范围。", value := .term publication.statute }
+          | CCONJ "和",
+            { explanation := "法律与国务院文书共同处于依据范围。", value := .term publication.statute }
           -- AI 层级原文：名词短语｜国务院的行政法规、决定、命令
           | NOUN .conj
             -- AI 层级原文：名词短语·修饰｜国务院的
@@ -187,13 +187,13 @@ formalized_article article90
             | NOUN "行政法规" =>
                 model regulationBasis : ObjectId := ⟨"cn.constitution.art90.regulationBasis"⟩ =>
                   { explanation := "国务院行政法规作为发文依据。", value := .term regulationBasis }
-            | PUNCT "、" =>
-                ClauseTree.word { explanation := "区分三种依据文书。", value := .term publication.cabinet }
+            | PUNCT "、",
+              { explanation := "区分三种依据文书。", value := .term publication.cabinet }
             | NOUN "决定" .conj =>
                 model decisionBasis : ObjectId := ⟨"cn.constitution.art90.decisionBasis"⟩ =>
                   { explanation := "国务院决定作为发文依据。", value := .term decisionBasis }
-            | PUNCT "、" =>
-                ClauseTree.word { explanation := "列举第三种依据文书。", value := .term publication.cabinet }
+            | PUNCT "、",
+              { explanation := "列举第三种依据文书。", value := .term publication.cabinet }
             | NOUN "命令" .conj =>
                 model orderBasis : ObjectId := ⟨"cn.constitution.art90.orderBasis"⟩ =>
                   { explanation := "国务院命令作为发文依据。", value := .term orderBasis }
@@ -226,13 +226,13 @@ formalized_article article90
         | NOUN "命令" =>
             model order : ObjectId := ⟨"cn.constitution.art90.order"⟩ =>
               { explanation := "部委发布的命令。", value := .term order }
-        | PUNCT "、" =>
-            ClauseTree.word { explanation := "列举三种发文类型。", value := .term publication.instruments }
+        | PUNCT "、",
+          { explanation := "列举三种发文类型。", value := .term publication.instruments }
         | NOUN "指示" .conj =>
             model instruction : ObjectId := ⟨"cn.constitution.art90.instruction"⟩ =>
               { explanation := "部委发布的指示。", value := .term instruction }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "最后一项同属可发布的文种。", value := .term publication.instruments }
+        | CCONJ "和",
+          { explanation := "最后一项同属可发布的文种。", value := .term publication.instruments }
         | NOUN "规章" .conj =>
             model departmentalRule : ObjectId := ⟨"cn.constitution.art90.rule"⟩ =>
               { explanation := "部委发布的规章。", value := .term departmentalRule }

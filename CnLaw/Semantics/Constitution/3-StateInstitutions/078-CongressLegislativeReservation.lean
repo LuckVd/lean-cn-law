@@ -29,8 +29,8 @@ formalized_article article78
               use_term powerOrgans.npcTerm =>
                 model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "两个并列机关共用法律保留。", value := .term reservation.bodies }
+          | CCONJ "和",
+            { explanation := "两个并列机关共用法律保留。", value := .term reservation.bodies }
           | PROPN "全国人民代表大会常务委员会" .conj =>
               use_term standing.npcscTerm =>
                 model standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
@@ -42,8 +42,8 @@ formalized_article article78
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art78.organization"⟩ =>
               { explanation := "机关的组织由法律规定。", value := .term organization }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "组织和工作程序两类事项。", value := .term reservation.subjects }
+        | CCONJ "和",
+          { explanation := "组织和工作程序两类事项。", value := .term reservation.subjects }
         -- AI 层级原文：名词短语｜工作程序
         | NOUN .conj
           | NOUN "工作",

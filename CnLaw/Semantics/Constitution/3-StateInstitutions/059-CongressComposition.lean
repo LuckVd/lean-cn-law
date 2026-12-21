@@ -76,8 +76,8 @@ formalized_article article59
                     use_term establishSpecialRegion.specialRegionTerm =>
                       model region : (ObjectRef) := (.category divisionOutline.system establishSpecialRegion.region) =>
                         { explanation := "列为代表选出单位，不在此分配名额。", value := .term region }
-                | CCONJ "和" =>
-                    ClauseTree.word { explanation := "军队与之前各单位同为选出代表的主体。", value := .term composition.elect }
+                | CCONJ "和",
+                  { explanation := "军队与之前各单位同为选出代表的主体。", value := .term composition.elect }
                 | NOUN "军队" .conj =>
                     model forces : (ObjectRef) := (.object ⟨"cn.constitution.art59.armedForces"⟩) =>
                       { explanation := "列为代表选出单位，不在此分配名额。", value := .term forces }
@@ -199,8 +199,8 @@ formalized_article article59
         | NOUN "代表名额" =>
             model numbers : ReservedElectionMatter := .deputyNumbers =>
               { explanation := "法定名额事项，区别于个别群体名额是否适当。", value := .term numbers }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "两项都由法律规定。", value := .term reservation.matters }
+        | CCONJ "和",
+          { explanation := "两项都由法律规定。", value := .term reservation.matters }
         | NOUN "代表产生办法" .conj =>
             model method : ReservedElectionMatter := .selectionMethod =>
               { explanation := "代表产生办法单独核对法律规定。", value := .term method }

@@ -52,8 +52,8 @@ formalized_article article76
               use_term constitutionalSupremacy.constitutionTerm =>
                 model constitution : ObjectId := constitutionalSupremacy.constitution =>
                   { explanation := "沿用第五条的宪法。", value := .term constitution }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "共同限定遵守动作。", value := .term publicDuty.provisions }
+          | CCONJ "和",
+            { explanation := "共同限定遵守动作。", value := .term publicDuty.provisions }
           | NOUN "法律" .conj =>
               use_term constitutionalSupremacy.nationalLawTerm =>
                 model statute : ObjectId := constitutionalSupremacy.nationalLaw =>
@@ -94,13 +94,13 @@ formalized_article article76
               | NOUN "生产" =>
                   model production : ObjectId := ⟨"cn.constitution.art76.production"⟩ =>
                     { explanation := "第一类活动。", value := .term production }
-              | PUNCT "、" =>
-                  ClauseTree.word { explanation := "并列生产与工作。", value := .term publicDuty.activities }
+              | PUNCT "、",
+                { explanation := "并列生产与工作。", value := .term publicDuty.activities }
               | NOUN "工作" .conj =>
                   model work : ObjectId := ⟨"cn.constitution.art76.work"⟩ =>
                     { explanation := "第二类活动。", value := .term work }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "接入社会活动。", value := .term publicDuty.activities }
+              | CCONJ "和",
+                { explanation := "接入社会活动。", value := .term publicDuty.activities }
               | NOUN "社会活动" .conj =>
                   model socialActivity : ObjectId := ⟨"cn.constitution.art76.socialActivity"⟩ =>
                     { explanation := "第三类活动。", value := .term socialActivity }
@@ -118,8 +118,8 @@ formalized_article article76
                 use_term constitutionalSupremacy.constitutionTerm =>
                   model applicableConstitution : ObjectId := constitutionalSupremacy.constitution =>
                     { explanation := "沿用第五条的宪法。", value := .term applicableConstitution }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "两类实施依据并列。", value := .term publicDuty.implementationBasis }
+            | CCONJ "和",
+              { explanation := "两类实施依据并列。", value := .term publicDuty.implementationBasis }
             | NOUN "法律" .conj =>
                 use_term constitutionalSupremacy.nationalLawTerm =>
                   model applicableLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
@@ -186,8 +186,8 @@ formalized_article article76
             | NOUN "原选举单位" export_term electingUnitTerm =>
                 model electingUnit : ObjectId := ⟨"cn.constitution.art76.electingUnit"⟩ =>
                   { explanation := "指选出本代表的原单位，须查代表与单位的关系。", value := .term electingUnit }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "代表还应联系人民。", value := .term publicContact.contacts }
+            | CCONJ "和",
+              { explanation := "代表还应联系人民。", value := .term publicContact.contacts }
             | NOUN "人民" .conj =>
                 model peopleContact : ObjectId := ⟨"cn.constitution.art76.peopleContact"⟩ =>
                   { explanation := "另一类联系对象。", value := .term peopleContact }
@@ -212,8 +212,8 @@ formalized_article article76
           | VERB "听取" =>
               model hear : ObjectId := ⟨"cn.constitution.art76.hear"⟩ =>
                 { explanation := "听取人民的意见和要求。", value := .term hear }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "听取与反映分别成立。", value := .term publicContact.responseActions }
+          | CCONJ "和",
+            { explanation := "听取与反映分别成立。", value := .term publicContact.responseActions }
           | VERB "反映" .conj =>
               model reflect : ObjectId := ⟨"cn.constitution.art76.reflect"⟩ =>
                 { explanation := "反映人民的意见和要求。", value := .term reflect }
@@ -231,8 +231,8 @@ formalized_article article76
             | NOUN "意见" =>
                 model views : ObjectId := ⟨"cn.constitution.art76.views"⟩ =>
                   { explanation := "听取和反映的第一类内容。", value := .term views }
-            | CCONJ "和" =>
-                ClauseTree.word { explanation := "连接意见与要求。", value := .term publicContact.feedback }
+            | CCONJ "和",
+              { explanation := "连接意见与要求。", value := .term publicContact.feedback }
             | NOUN "要求" .conj =>
                 model requests : ObjectId := ⟨"cn.constitution.art76.requests"⟩ =>
                   { explanation := "听取和反映的第二类内容。", value := .term requests }

@@ -41,8 +41,8 @@ formalized_article article92
         | VERB "负责" =>
             model responsibility : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
               { explanation := "负责与实际报告是不同义务。", value := .term responsibility }
-        | CCONJ "并" =>
-            ClauseTree.word { explanation := "负责与报告两者并列。", value := .term accountability.report }
+        | CCONJ "并",
+          { explanation := "负责与报告两者并列。", value := .term accountability.report }
         -- AI 层级原文：动词短语｜报告工作
         | VERB .conj
           | VERB "报告" =>
@@ -86,8 +86,8 @@ formalized_article article92
           | VERB "负责" =>
               model responsibility2 : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                 { explanation := "负责与实际报告是不同义务。", value := .term responsibility2 }
-          | CCONJ "并" =>
-              ClauseTree.word { explanation := "负责与报告两者并列。", value := .term accountability.report2 }
+          | CCONJ "并",
+            { explanation := "负责与报告两者并列。", value := .term accountability.report2 }
           -- AI 层级原文：动词短语｜报告工作
           | VERB .conj
             | VERB "报告" =>

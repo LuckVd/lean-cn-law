@@ -27,8 +27,8 @@ formalized_article article71
           use_term powerOrgans.npcTerm =>
             model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
-      | CCONJ "和" =>
-          ClauseTree.word { explanation := "明列两个机关。", value := .term inquiry.authorities }
+      | CCONJ "和",
+        { explanation := "明列两个机关。", value := .term inquiry.authorities }
       | PROPN "全国人民代表大会常务委员会" .conj =>
           use_term standing.npcscTerm =>
             model standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
@@ -166,14 +166,14 @@ formalized_article article71
             use_term complianceDuty.stateAuthorityTerm =>
               model stateOrgan : ObjectId := complianceDuty.stateOrgans =>
                 { explanation := "复用第五条的国家机关类别。", value := .term stateOrgan }
-        | PUNCT "、" =>
-            ClauseTree.word { explanation := "并列国家机关和社会团体。", value := .term materials.suppliers }
+        | PUNCT "、",
+          { explanation := "并列国家机关和社会团体。", value := .term materials.suppliers }
         | NOUN "社会团体" .conj =>
             use_term complianceDuty.socialAssociationsTerm =>
               model socialGroup : ObjectId := complianceDuty.associations =>
                 { explanation := "复用第五条的社会团体类别。", value := .term socialGroup }
-        | CCONJ "和" =>
-            ClauseTree.word { explanation := "接入公民这一并列类别。", value := .term materials.suppliers }
+        | CCONJ "和",
+          { explanation := "接入公民这一并列类别。", value := .term materials.suppliers }
         | NOUN "公民" .conj =>
             use_term protectListedOwnership.citizenTerm =>
               model citizen : ObjectId := protectListedOwnership.citizen =>

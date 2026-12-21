@@ -136,8 +136,8 @@ formalized_article article86
       | NOUN "各部" export_term ministryTerm =>
           model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
             { explanation := "国务院所属的部门类别。", value := .term ministry }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "各部及各委员会分别对应各自首长。", value := .term departmentResponsibility.categories }
+      | PUNCT "、",
+        { explanation := "各部及各委员会分别对应各自首长。", value := .term departmentResponsibility.categories }
       | NOUN "各委员会" .conj export_term commissionTerm =>
           model commission : OrgType := ⟨"prc.sc_commission"⟩ =>
             { explanation := "国务院所属的部门类别。", value := .term commission }
@@ -153,8 +153,8 @@ formalized_article article86
           | NOUN "部长" =>
               model ministerOffice : Personnel.Office := .minister =>
                 { explanation := "部长负责本部。", value := .term ministerOffice }
-          | PUNCT "、" =>
-              ClauseTree.word { explanation := "部长与主任分别对应各类部门。", value := .term departmentResponsibility.heads }
+          | PUNCT "、",
+            { explanation := "部长与主任分别对应各类部门。", value := .term departmentResponsibility.heads }
           | NOUN "主任" .conj =>
               model directorOffice : Personnel.Office := .commissionDirector =>
                 { explanation := "主任负责本委员会。", value := .term directorOffice }

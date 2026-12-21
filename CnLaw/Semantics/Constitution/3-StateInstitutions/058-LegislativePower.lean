@@ -25,8 +25,8 @@ formalized_article article58
           use_term powerOrgans.npcTerm =>
             model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "全国人大，不扩至地方各级人大。", value := .term congress }
-      | CCONJ "和" =>
-          ClauseTree.word { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
+      | CCONJ "和",
+        { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
       | PROPN "全国人民代表大会常务委员会" .conj =>
           use_term standing.npcscTerm =>
             model committee : CnLaw.Objects.ObjectRef := standing.committee =>

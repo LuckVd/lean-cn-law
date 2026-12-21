@@ -78,13 +78,13 @@ formalized_article article87
       | NOUN "总理" =>
           model premier : Personnel.Office := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term offices }
+      | PUNCT "、",
+        { explanation := "连接同一谓语支配的职务。", value := .term offices }
       | NOUN "副总理" .conj =>
           model vice : Personnel.Office := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term offices }
+      | PUNCT "、",
+        { explanation := "连接同一谓语支配的职务。", value := .term offices }
       | NOUN "国务委员" .conj =>
           model councillor : Personnel.Office := composition.councillorSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }

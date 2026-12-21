@@ -39,8 +39,8 @@ formalized_article article79
         | NOUN "主席" =>
             model electPresident : Personnel.Office := .president =>
               { explanation := "国家主席职务。", value := .term electPresident }
-        | PUNCT "、" =>
-            ClauseTree.word { explanation := "并列国家主席、副主席。", value := .term election.offices }
+        | PUNCT "、",
+          { explanation := "并列国家主席、副主席。", value := .term election.offices }
         | NOUN "副主席" .conj =>
             model electVicePresident : Personnel.Office := .vicePresident =>
               { explanation := "国家副主席职务。", value := .term electVicePresident }
@@ -82,8 +82,8 @@ formalized_article article79
               use_term votingAndCandidacy.votingRightTerm =>
                 model voter : ObjectId := votingAndCandidacy.voteRight =>
                   { explanation := "沿用第三十四条选举权。", value := .term voter }
-          | CCONJ "和" =>
-              ClauseTree.word { explanation := "选举权与被选举权两项均需核定。", value := .term eligibility.rights }
+          | CCONJ "和",
+            { explanation := "选举权与被选举权两项均需核定。", value := .term eligibility.rights }
           | NOUN "被选举权" .conj =>
               use_term votingAndCandidacy.candidacyRightTerm =>
                 model candidate : ObjectId := votingAndCandidacy.candidacyRight =>
@@ -131,8 +131,8 @@ formalized_article article79
           | NOUN "主席" =>
               model eligiblePresident : Personnel.Office := .president =>
                 { explanation := "国家主席职务。", value := .term eligiblePresident }
-          | PUNCT "、" =>
-              ClauseTree.word { explanation := "并列国家主席、副主席。", value := .term eligibility.offices }
+          | PUNCT "、",
+            { explanation := "并列国家主席、副主席。", value := .term eligibility.offices }
           | NOUN "副主席" .conj =>
               model eligibleVicePresident : Personnel.Office := .vicePresident =>
                 { explanation := "国家副主席职务。", value := .term eligibleVicePresident }
@@ -168,8 +168,8 @@ formalized_article article79
         | NOUN "主席" =>
             model tenurePresident : Personnel.Office := .president =>
               { explanation := "国家主席职务。", value := .term tenurePresident }
-        | PUNCT "、" =>
-            ClauseTree.word { explanation := "并列国家主席、副主席。", value := .term Personnel.Office.vicePresident }
+        | PUNCT "、",
+          { explanation := "并列国家主席、副主席。", value := .term Personnel.Office.vicePresident }
         | NOUN "副主席" .conj =>
             model tenureVicePresident : Personnel.Office := .vicePresident =>
               { explanation := "国家副主席职务。", value := .term tenureVicePresident }

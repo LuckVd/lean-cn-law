@@ -84,8 +84,8 @@ formalized_article article68
           use_term offices.viceChairTerm =>
             model vice : ObjectId := offices.viceChair =>
               { explanation := "沿用第六十五条的常委会职务。", value := .term vice }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "两类协助职务的并列分隔。", value := .term assistance.helpers }
+      | PUNCT "、",
+        { explanation := "两类协助职务的并列分隔。", value := .term assistance.helpers }
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm =>
             model secretary : ObjectId := offices.secretary =>
@@ -125,14 +125,14 @@ formalized_article article68
           use_term offices.chairTerm =>
             model chair : ObjectId := offices.chair =>
               { explanation := "沿用第六十五条的常委会职务。", value := .term chair }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
+      | PUNCT "、",
+        { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "副委员长" .conj =>
           use_term offices.viceChairTerm =>
             model vice : ObjectId := offices.viceChair =>
               { explanation := "沿用第六十五条的常委会职务。", value := .term vice }
-      | PUNCT "、" =>
-          ClauseTree.word { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
+      | PUNCT "、",
+        { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm =>
             model secretary : ObjectId := offices.secretary =>
