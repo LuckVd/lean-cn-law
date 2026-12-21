@@ -89,6 +89,8 @@ def NormSemanticsPilot.snapshot_cn_05_048 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_05_048","2025-10-28",40,0,"1","关键信息基础设施的运营者应当自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险每年至少进行一次检测评估，并将检测评估情况和改进措施报送相关负责关键信息基础设施安全保护工作的部门。"],"owners":["CnLaw.Semantics.Economic.Cybersecurity.Operations"],"spans":[[0,93]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_05_048","2025-10-28",40,0,"1","相关负责关键信息基础设施安全保护工作的部门"],"owners":["CnLaw.Semantics.Economic.Cybersecurity.Operations"],"spans":[[0,21]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_05_048","2025-10-28",63,0,"1","违反本法第二十五条规定，销售或者提供未经安全认证、安全检测或者安全认证不合格、安全检测不符合要求的网络关键设备和网络安全专用产品的，由有关主管部门责令停止销售或者提供，给予警告，没收违法所得；没有违法所得或者违法所得不足十万元的，并处二万元以上十万元以下罚款；违法所得十万元以上的，并处违法所得一倍以上五倍以下罚款；情节严重的，并可以责令暂停相关业务、停业整顿、吊销相关业务许可证或者吊销营业执照。法律、行政法规另有规定的，依照其规定。"],"owners":["CnLaw.Semantics.Economic.Cybersecurity.SupplyChainReview"],"spans":[[0,217]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_048","2025-10-28",67,0,"1","关键信息基础设施的运营者违反本法第三十七条规定，使用未经安全审查或者安全审查未通过的网络产品或者服务的，由有关主管部门责令限期改正、停止使用、消除对国家安全的影响，处采购金额一倍以上十倍以下罚款，对直接负责的主管人员和其他直接责任人员处一万元以上十万元以下罚款。"],"owners":["CnLaw.Semantics.Economic.Cybersecurity.SupplyChainReview"],"spans":[[0,130]],"unmappedClauses":[]}

@@ -372,6 +372,7 @@ example :
   | art36Item5OtherStatutoryDuties
   | art39CrossBorderAssessment
   | art40AnnualSecurityAssessment
+  | art40ProtectionDeptQualification
   deriving DecidableEq, Repr
 
 @[legal_model] def art23SystemScope : LegalModel (List CyberOpsRuleClause) :=
@@ -754,19 +755,71 @@ example :
     (exceptions := ["法律、行政法规另有规定的，依照其规定"])
 
 @[legal_model] def art40Scope : LegalModel (List CyberOpsRuleClause) :=
-  ⟨annual.reading, [.art40AnnualSecurityAssessment]⟩
+  annual.reading.source.literalModel
+    "关键信息基础设施的运营者应当自行或者委托网络安全服务机构每年至少进行一次安全性和风险检测评估并报送情况和改进措施（本投影仅核对上游抽取记录已承载的年度检测评估与一般报送行为，不含法定保护工作部门职能限定）。"
+    "仅对应第40条上游抽取记录（`S048.i_50`）已覆盖的年度检测评估、次数时间与一般报送；受领机关“相关负责关键信息基础设施安全保护工作的部门”之法定职能限定单列于 `art40RecipientQualScope` 待核。"
+    [.art40AnnualSecurityAssessment]
 
 @[legal_model] def art40Map : LegalModel.EnumerationMapping art40Scope :=
   art40Scope.mapSingle
-    "关键信息基础设施的运营者应当自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险每年至少进行一次检测评估，并将检测评估情况和改进措施报送相关负责关键信息基础设施安全保护工作的部门"
+    "关键信息基础设施的运营者应当自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险每年至少进行一次检测评估，并将检测评估情况和改进措施报送"
 
 @[norm_projection] def art40Proj : LegalModel.EnumerationProjection art40Scope :=
   art40Map.statement .duty "关键信息基础设施的运营者"
     (decode := art40Map.decodeExact
       "自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险进行检测评估，并将检测评估情况和改进措施报送相关部门"
-      "关键信息基础设施的运营者应当自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险每年至少进行一次检测评估，并将检测评估情况和改进措施报送相关负责关键信息基础设施安全保护工作的部门")
+      "关键信息基础设施的运营者应当自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险每年至少进行一次检测评估，并将检测评估情况和改进措施报送")
     (proceduralTiming := some "每年至少进行一次")
     (quantityConstraint := some "每年至少一次")
+    (variants := [(fun _ => "自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险进行检测评估", none)])
+
+/-- 第40条受领机关法定职能限定（相关负责关键信息基础设施安全保护工作的部门）：
+上游全国抽取记录（`S048.i_50`）将收件机关缩略为一般“相关部门”，未结构化保留法定保护工作部门职能限定；
+此处保留原文词项映射并单列为未投影段落，不声明 `@[norm_projection]`，使第40条在逐条机器核验中如实标记为部分核验与待复核缺口。 -/
+@[legal_model] def art40RecipientQualScope : LegalModel (List CyberOpsRuleClause) :=
+  (annual.reading.source.atPosition (.ordinary 40) "1"
+    "相关负责关键信息基础设施安全保护工作的部门").literalModel
+    "检测评估情况和改进措施须报送相关负责关键信息基础设施安全保护工作的部门，而非一般业务相关部门。"
+    "仅保留第40条法定受领机关职能限定的原文词项映射；因上游抽取记录止于“相关部门”，本项不声明对照投影，在整条核验中保留待核。"
+    [.art40ProtectionDeptQualification]
+
+@[legal_model] def art40RecipientQualMap : LegalModel.EnumerationMapping art40RecipientQualScope :=
+  art40RecipientQualScope.mapSingle "相关负责关键信息基础设施安全保护工作的部门"
+
+/-- 第40条受领机关三态与次数分量独立性对照：
+复验（1）法定负责关基安全保护工作的部门、（2）仅一般“相关部门”、（3）部门职能未知三态，
+确认仅有法定部门满足报送职能核验，且年度检测评估次数分量不受收件人状态变化影响。 -/
+theorem art40_recipient_qualification_distinguished (f1 f2 : FactStatus) :
+    (annual.expected .established
+      { own := some 1, commissioned := some 0, findingsFiled := f1, improvementsFiled := f2 }).1 =
+        .established ∧
+    (art40RecipientQualMap.decode "相关负责关键信息基础设施安全保护工作的部门" =
+        some [.art40ProtectionDeptQualification] ∧
+     (annual.expected .established
+      { own := some 1, commissioned := some 0,
+        findingsFiled := .established, improvementsFiled := .established }).2 = .established) ∧
+    (art40RecipientQualMap.decode "相关部门" = none ∧
+     art40Proj.decode
+       "自行或者委托网络安全服务机构对其网络的安全性和可能存在的风险进行检测评估，并将检测评估情况和改进措施报送相关部门" =
+       some [.art40AnnualSecurityAssessment] ∧
+     (annual.expected .established
+      { own := some 1, commissioned := some 0,
+        findingsFiled := .negated, improvementsFiled := .negated }).2 = .negated) ∧
+    (art40RecipientQualMap.decode "" = none ∧
+     (annual.expected .established
+      { own := some 1, commissioned := some 0,
+        findingsFiled := .undetermined, improvementsFiled := .undetermined }).2 = .undetermined) := by
+  refine ⟨by cases f1 <;> cases f2 <;> rfl, ?_, ?_, ?_⟩
+  · refine ⟨?_, rfl⟩
+    simp [art40RecipientQualMap, art40RecipientQualScope, LegalModel.EnumerationMapping.decode,
+      LegalModel.mapSingle, LegalModel.EnumerationMapping.single,
+      LawSource.SourceText.literalModel, LegalModel.literal]
+  · refine ⟨by decide, ?_, rfl⟩
+    simp [art40Proj, art40Map, art40Scope, LegalModel.EnumerationMapping.statement,
+      LegalModel.EnumerationProjection.statement, LegalModel.EnumerationMapping.decodeExact,
+      LegalModel.EnumerationMapping.decode, LegalModel.mapSingle, LegalModel.EnumerationMapping.single,
+      LawSource.SourceText.literalModel, LegalModel.literal, guard]
+  · exact ⟨by decide, rfl⟩
 
 end CnLaw.Semantics.Cybersecurity.Operations
 
