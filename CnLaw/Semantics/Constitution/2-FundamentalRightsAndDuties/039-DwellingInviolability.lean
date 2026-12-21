@@ -29,11 +29,11 @@ formalized_article article39
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : ObjectId := defineCitizenship.citizenshipState =>
+                model country : ObjectId := defineCitizenship.citizenshipState =>
                   { explanation := "沿用第三十三条所指的国籍国家。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model_word citizenship :
+                model citizenship :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
                   { explanation := "公民身份沿用第三十三条，不等同于房屋所有权。",
@@ -41,26 +41,26 @@ formalized_article article39
         | PART "的",
           { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term dwellingInviolable.citizenship }
       | NOUN "住宅" export_term dwellingTerm =>
-          model_word dwelling : ObjectId := ⟨"cn.constitution.art39.dwelling"⟩ =>
+          model dwelling : ObjectId := ⟨"cn.constitution.art39.dwelling"⟩ =>
             { explanation := "公民生活居住的住宅；是否属于同一公民的住宅须另以事实核实。",
               value := .term dwelling }
     -- AI 层级原文：动词短语｜不受侵犯
     | VERB
       | ADV "不" =>
-          model_word negation : (FactStatus → FactStatus) := FactStatus.not =>
+          model negation : (FactStatus → FactStatus) := FactStatus.not =>
             { explanation := "否定住宅遭受侵犯；缺少侵犯证据不等于已证明未受侵犯。", value := .term negation }
       | AUX "受" =>
-          model_word affects : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+          model affects : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
             PropertyAttribution.mk =>
             { explanation := "住宅是受到侵犯的对象，不是施加侵犯的主体。", value := .term affects }
       | VERB "侵犯" =>
-          model_word infringement : ObjectId := ⟨"cn.constitution.art39.infringement"⟩ =>
+          model infringement : ObjectId := ⟨"cn.constitution.art39.infringement"⟩ =>
             { explanation := "指对住宅的侵犯行为，不是整句所确认的权利。", value := .term infringement }
       , { formalization := fun node =>
-            model_phrase root_field rightModality : NKind := .right =>
-            model_phrase root_field protectedAgainst : (PropertyAttribution ObjectId ObjectId) :=
+            model root_field rightModality : NKind := .right =>
+            model root_field protectedAgainst : (PropertyAttribution ObjectId ObjectId) :=
               (dwellingInviolable.affects dwellingInviolable.dwelling dwellingInviolable.infringement) =>
-            model_phrase root_field protection :
+            model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus) × FactStatus)
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, identity, residence) =>
@@ -68,7 +68,7 @@ formalized_article article39
                   scope.and ((citizenship.activeStatus identity).and residence)
                 blocked := fun _ => .negated
                 effect := (rightModality, protectedAgainst.subject) } =>
-            model_phrase protectedAt :
+            model protectedAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -78,7 +78,7 @@ formalized_article article39
                   nationality instant person dwellingInviolable.country
                     defineCitizenship.hasNationality defineCitizenship.nationality),
                   resides instant person home protectedAgainst.subject)) =>
-            model_phrase infringementAbsentOn :
+            model infringementAbsentOn :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun residence evidence => dwellingInviolable.negation
                 (evidence residence protectedAgainst.subject protectedAgainst.property)) => node }
@@ -87,7 +87,7 @@ formalized_article article39
   -- AI 层级原文：句子｜禁止非法搜查或者非法侵入公民的住宅。
   | S prohibitDwellingIntrusions source 39 "1"
     | VERB "禁止" =>
-        model_word banModality : NKind := .prohibition =>
+        model banModality : NKind := .prohibition =>
           { explanation := "禁止两项非法行为，不据此认定刑事处分或授予搜查权。",
             value := .term banModality }
     -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
@@ -97,23 +97,23 @@ formalized_article article39
         -- AI 层级原文：动词短语｜非法搜查
         | VERB
           | ADV "非法" .advmod =>
-              model_word unlawfulSearch : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩ =>
+              model unlawfulSearch : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩ =>
                 { explanation := "只核本次住宅搜查是否合法。", value := .term unlawfulSearch }
           | VERB "搜查" =>
-              model_word search : ObjectId := ⟨"cn.constitution.art39.searchDwelling"⟩ =>
+              model search : ObjectId := ⟨"cn.constitution.art39.searchDwelling"⟩ =>
                 { explanation := "对象为住宅；不能拿第三十七条的身体搜查事实替代。",
                   value := .term search }
         | CCONJ "或者" =>
-            model_word either : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
+            model either : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
               { explanation := "任一分支达到自己的前提即适用，两项可同时发生。",
                 value := .term either }
         -- AI 层级原文：动词短语｜非法侵入
         | VERB .conj
           | ADV "非法" .advmod =>
-              model_word unlawfulEntry : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩ =>
+              model unlawfulEntry : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩ =>
                 { explanation := "只核本次住宅侵入是否合法。", value := .term unlawfulEntry }
           | VERB "侵入" =>
-              model_word entry : ObjectId := ⟨"cn.constitution.art39.enterDwelling"⟩ =>
+              model entry : ObjectId := ⟨"cn.constitution.art39.enterDwelling"⟩ =>
                 { explanation := "侵入单独判断，不以同时发生搜查为条件。", value := .term entry }
       -- AI 层级原文：名词短语｜公民的住宅
       | NOUN
@@ -121,7 +121,7 @@ formalized_article article39
         | NOUN .adjunction
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model_word root_field targetCitizen :
+                model root_field targetCitizen :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
                   { explanation := "所核身份是住宅关联的公民，不是实施搜查或侵入的人。",
@@ -130,12 +130,12 @@ formalized_article article39
             { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term prohibitDwellingIntrusions.targetCitizen }
         | NOUN "住宅" =>
             use_term dwellingInviolable.dwellingTerm =>
-              model_word targetDwelling : ObjectId := dwellingInviolable.dwelling =>
+              model targetDwelling : ObjectId := dwellingInviolable.dwelling =>
                 { explanation := "复用第一句受保护的住宅，为两项行为的共同对象。",
                   value := .term targetDwelling }
       , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。",
           formalization := fun node =>
-            model_phrase root_field prohibition :
+            model root_field prohibition :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))
                 (NKind × ObjectId) FactStatus) :=
@@ -146,7 +146,7 @@ formalized_article article39
                     (prohibited.foldr prohibitDwellingIntrusions.either .negated)))
                 blocked := fun _ => .negated
                 effect := (prohibitDwellingIntrusions.banModality, prohibitDwellingIntrusions.targetDwelling) } =>
-            model_phrase prohibitAt :
+            model prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →

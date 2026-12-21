@@ -29,11 +29,11 @@ formalized_article article41
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定行使监督权的公民身份。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word root_field holder : ObjectId := protectListedOwnership.citizen =>
+            model root_field holder : ObjectId := protectListedOwnership.citizen =>
               { explanation := "沿用公民身份术语。", value := .term holder }
     -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
     | VERB
@@ -44,44 +44,44 @@ formalized_article article41
         -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
         | NOUN
           | DET "任何" =>
-              model_word anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+              model anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。", value := .term anyTarget }
           -- AI 层级原文：名词短语｜国家机关和国家工作人员
           | NOUN collect_selected targets
             | NOUN "国家机关" =>
-                model_word criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
+                model criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
                   { explanation := "国家机关是这一短语所列的主体类别之一。", value := .term criticizedOrgan }
             | CCONJ "和" []
             | NOUN "国家工作人员" .conj =>
-                model_word criticizedOfficial : ObjectId := ⟨"cn.constitution.art41.stateOfficial"⟩ =>
+                model criticizedOfficial : ObjectId := ⟨"cn.constitution.art41.stateOfficial"⟩ =>
                   { explanation := "与国家机关并列，不等同于所有个人。", value := .term criticizedOfficial }
       | PUNCT "，"
       | VERB "有" =>
-          model_word criticismRight : NKind := .right =>
+          model criticismRight : NKind := .right =>
             { explanation := "确认提出批评和建议的权利。", value := .term criticismRight }
       -- AI 层级原文：名词短语｜提出批评和建议的权利
       | NOUN
         -- AI 层级原文：动词短语｜提出批评和建议的
         | VERB .adjunction
           | VERB "提出" =>
-              model_word offerCriticism : ObjectId := ⟨"cn.constitution.art41.offerCriticism"⟩ =>
+              model offerCriticism : ObjectId := ⟨"cn.constitution.art41.offerCriticism"⟩ =>
                 { explanation := "提出针对机关或工作人员的意见。", value := .term offerCriticism }
           -- AI 层级原文：名词短语｜批评和建议
           | NOUN collect_selected opinions
             | NOUN "批评" =>
-                model_word criticism : ObjectId := ⟨"cn.constitution.art41.criticism"⟩ =>
+                model criticism : ObjectId := ⟨"cn.constitution.art41.criticism"⟩ =>
                   { explanation := "批评不要求预先证明被批评者违法。", value := .term criticism }
             | CCONJ "和" []
             | NOUN "建议" .conj =>
-                model_word suggestion : ObjectId := serveAndAnswer.suggestions =>
+                model suggestion : ObjectId := serveAndAnswer.suggestions =>
                   { explanation := "同一建议概念，本句确认公民提出权，第二十七条另规定机关听取义务。", value := .term suggestion }
           | PART "的",
             { explanation := "提出两类意见的权利。", value := .term oversight.criticismEntitlement }
         | NOUN "权利" =>
-            model_word criticismEntitlement : ObjectId := ⟨"cn.constitution.art41.criticismEntitlement"⟩ =>
+            model criticismEntitlement : ObjectId := ⟨"cn.constitution.art41.criticismEntitlement"⟩ =>
               { explanation := "批评或建议的权利。", value := .term criticismEntitlement }
       , { formalization := fun node =>
-          model_phrase root_field criticismRule :
+          model root_field criticismRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, target) =>
                 if oversight.anyTarget == .universal then
@@ -89,7 +89,7 @@ formalized_article article41
                 else .undetermined
               blocked := fun _ => .negated
               effect := (oversight.criticismRight, oversight.opinions) } =>
-          model_phrase opinionsFor :=
+          model opinionsFor :=
             (fun (person target : ObjectId) (scope : FactStatus)
                 (citizen : ObjectId → ObjectId → ObjectId → FactStatus) (kind : ObjectId → ObjectId → FactStatus) =>
               let status := criticismRule.activeStatus
@@ -109,33 +109,33 @@ formalized_article article41
             -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
             | NOUN
               | DET "任何" =>
-                  model_word anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+                  model anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "统摄本短语所列范围。", value := .term anyRespondent }
               -- AI 层级原文：名词短语｜国家机关和国家工作人员
               | NOUN collect_selected respondents
                 | NOUN "国家机关" =>
-                    model_word reportedOrgan : ObjectId := oversight.criticizedOrgan =>
+                    model reportedOrgan : ObjectId := oversight.criticizedOrgan =>
                       { explanation := "国家机关是这一短语所列的主体类别之一。", value := .term reportedOrgan }
                 | CCONJ "和" []
                 | NOUN "国家工作人员" .conj =>
-                    model_word reportedOfficial : ObjectId := oversight.criticizedOfficial =>
+                    model reportedOfficial : ObjectId := oversight.criticizedOfficial =>
                       { explanation := "与国家机关并列，不等同于所有个人。", value := .term reportedOfficial }
             | PART "的",
               { explanation := "行为归于所指机关或工作人员。", value := .term oversight.respondents }
           -- AI 层级原文：名词短语｜违法失职行为
           | NOUN
             | ADJ "违法" =>
-                model_word unlawful : ObjectId := ⟨"cn.constitution.art41.unlawful"⟩ =>
+                model unlawful : ObjectId := ⟨"cn.constitution.art41.unlawful"⟩ =>
                   { explanation := "指提出内容所述违法，不要求提交前已有定论。", value := .term unlawful }
             | VERB "失职" =>
-                model_word dereliction : ObjectId := ⟨"cn.constitution.art41.dereliction"⟩ =>
+                model dereliction : ObjectId := ⟨"cn.constitution.art41.dereliction"⟩ =>
                   { explanation := "包括所述失职，不要求同时证明违法与失职。", value := .term dereliction }
             | NOUN "行为" =>
-                model_word conduct : ObjectId := ⟨"cn.constitution.art41.conduct"⟩ =>
+                model conduct : ObjectId := ⟨"cn.constitution.art41.conduct"⟩ =>
                   { explanation := "违法失职行为是投诉所指事项。", value := .term conduct }
       | PUNCT "，"
       | VERB "有" =>
-          model_word filingRight : NKind := .right =>
+          model filingRight : NKind := .right =>
             { explanation := "确认通过有关机关提交三类请求的权利。", value := .term filingRight }
       -- AI 层级原文：名词短语｜向有关国家机关提出申诉、控告或者检举的权利
       | NOUN
@@ -148,34 +148,34 @@ formalized_article article41
             -- AI 层级原文：名词短语｜有关国家机关
             | NOUN
               | ADJ "有关" =>
-                  model_word relevant : ObjectId := ⟨"cn.constitution.art41.relevant"⟩ =>
+                  model relevant : ObjectId := ⟨"cn.constitution.art41.relevant"⟩ =>
                     { explanation := "须核对是有关机关。", value := .term relevant }
               | NOUN "国家机关" =>
-                  model_word receivingOrgan : ObjectId := oversight.criticizedOrgan =>
+                  model receivingOrgan : ObjectId := oversight.criticizedOrgan =>
                     { explanation := "接受提交的是有关国家机关。", value := .term receivingOrgan }
           | VERB "提出" =>
-              model_word file : ObjectId := ⟨"cn.constitution.art41.file"⟩ =>
+              model file : ObjectId := ⟨"cn.constitution.art41.file"⟩ =>
                 { explanation := "提出的行为本身不同于请求成立。", value := .term file }
           -- AI 层级原文：名词短语｜申诉、控告或者检举
           | NOUN collect_selected forms
             | NOUN "申诉" export_term appealTerm =>
-                model_word appeal : ObjectId := ⟨"cn.constitution.art41.appeal"⟩ =>
+                model appeal : ObjectId := ⟨"cn.constitution.art41.appeal"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term appeal }
             | PUNCT "、"
             | NOUN "控告" .conj export_term accusationTerm =>
-                model_word accusation : ObjectId := ⟨"cn.constitution.art41.accusation"⟩ =>
+                model accusation : ObjectId := ⟨"cn.constitution.art41.accusation"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term accusation }
             | CCONJ "或者" []
             | NOUN "检举" .conj export_term reportTerm =>
-                model_word report : ObjectId := ⟨"cn.constitution.art41.report"⟩ =>
+                model report : ObjectId := ⟨"cn.constitution.art41.report"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term report }
           | PART "的",
             { explanation := "三种提出方式均受保护。", value := .term oversight.filingEntitlement }
         | NOUN "权利" =>
-            model_word filingEntitlement : ObjectId := ⟨"cn.constitution.art41.filingEntitlement"⟩ =>
+            model filingEntitlement : ObjectId := ⟨"cn.constitution.art41.filingEntitlement"⟩ =>
               { explanation := "提出申诉、控告或检举的权利。", value := .term filingEntitlement }
       , { formalization := fun node =>
-          model_phrase root_field filingRule :
+          model root_field filingRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus) × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, actor, receiver, alleged) =>
                 let subject := if oversight.anyRespondent == .universal then
@@ -184,7 +184,7 @@ formalized_article article41
                 scope.and (citizen.and (subject.and (receiver.and allege)))
               blocked := fun _ => .negated
               effect := (oversight.filingRight, oversight.forms) } =>
-          model_phrase filingFor :=
+          model filingFor :=
             (fun (person respondent matter receiver : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
                 (related : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -199,39 +199,39 @@ formalized_article article41
       | CCONJ "但是",
         { explanation := "行权不排除本项禁令。", value := .term oversight.abuseBan }
       | AUX "不得" =>
-          model_word abuseBan : NKind := .prohibition =>
+          model abuseBan : NKind := .prohibition =>
             { explanation := "禁止独立于有权提出批评或申诉，不能因证据不足自动推出违反。", value := .term abuseBan }
       -- AI 层级原文：动词短语｜捏造或者歪曲事实
       | VERB
         -- AI 层级原文：动词短语｜捏造或者歪曲
         | VERB collect_selected alterations
           | VERB "捏造" =>
-              model_word fabricate : ObjectId := ⟨"cn.constitution.art41.fabricate"⟩ =>
+              model fabricate : ObjectId := ⟨"cn.constitution.art41.fabricate"⟩ =>
                 { explanation := "捏造事实，与歪曲是两个可独立满足的分支。", value := .term fabricate }
           | CCONJ "或者" []
           | VERB "歪曲" .conj =>
-              model_word distort : ObjectId := ⟨"cn.constitution.art41.distort"⟩ =>
+              model distort : ObjectId := ⟨"cn.constitution.art41.distort"⟩ =>
                 { explanation := "歪曲事实，不等同于证据不足。", value := .term distort }
         | NOUN "事实" =>
-            model_word factsItem : ObjectId := ⟨"cn.constitution.art41.factsItem"⟩ =>
+            model factsItem : ObjectId := ⟨"cn.constitution.art41.factsItem"⟩ =>
               { explanation := "捏造或歪曲的对象，须与本次诬告陷害相连。", value := .term factsItem }
       | VERB "进行" =>
-          model_word performsAbuse : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model performsAbuse : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
             { explanation := "同一行为中以捏造或歪曲的事实进行诬告陷害。",
               value := .term performsAbuse }
       | VERB "诬告陷害" =>
-          model_word maliciousAccusation : ObjectId := prohibitedDignityActs.falseAccusation =>
+          model maliciousAccusation : ObjectId := prohibitedDignityActs.falseAccusation =>
             { explanation := "承接第三十八条行为；本句另外写明使用捏造或歪曲的事实。", value := .term maliciousAccusation }
       , { formalization := fun node =>
           -- 底层输入限同一主体、同一事件、同一事实项，不能先逐行为跨项取或。
-          model_phrase root_field abuseRule :
+          model root_field abuseRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
             { applies := fun (scope, citizen, evidence) =>
                 let falsehood := FactStatus.any (oversight.alterations.map evidence)
                 scope.and (citizen.and (oversight.performsAbuse falsehood (evidence oversight.maliciousAccusation)))
               blocked := fun _ => .negated
               effect := oversight.abuseBan } =>
-          model_phrase abuseAt :=
+          model abuseAt :=
             (fun (person event item : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
                 (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -249,7 +249,7 @@ formalized_article article41
         | NOUN .adjunction
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model_word root_field applicant : ObjectId := protectListedOwnership.citizen =>
+                model root_field applicant : ObjectId := protectListedOwnership.citizen =>
                   { explanation := "沿用公民身份术语。", value := .term applicant }
           | PART "的",
             { explanation := "公民是提出者。", value := .term handlePetitions.applicant }
@@ -257,60 +257,60 @@ formalized_article article41
         | NOUN collect_selected petitions
           | NOUN "申诉" =>
               use_term oversight.appealTerm =>
-                model_word petitionAppeal : ObjectId := oversight.appeal =>
+                model petitionAppeal : ObjectId := oversight.appeal =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term petitionAppeal }
           | PUNCT "、"
           | NOUN "控告" .conj =>
               use_term oversight.accusationTerm =>
-                model_word petitionAccusation : ObjectId := oversight.accusation =>
+                model petitionAccusation : ObjectId := oversight.accusation =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term petitionAccusation }
           | CCONJ "或者" []
           | NOUN "检举" .conj =>
               use_term oversight.reportTerm =>
-                model_word petitionReport : ObjectId := oversight.report =>
+                model petitionReport : ObjectId := oversight.report =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term petitionReport }
     | PUNCT "，"
     -- AI 层级原文：名词短语｜有关国家机关
     | NOUN
       | ADJ "有关" =>
-          model_word relevant : ObjectId := oversight.relevant =>
+          model relevant : ObjectId := oversight.relevant =>
             { explanation := "负责机关须与该次提交有法定关联。", value := .term relevant }
       | NOUN "国家机关" =>
-          model_word handlingOrgan : ObjectId := oversight.criticizedOrgan =>
+          model handlingOrgan : ObjectId := oversight.criticizedOrgan =>
             { explanation := "负责处理的机关。", value := .term handlingOrgan }
     -- AI 层级原文：动词短语｜必须查清事实，负责处理
     | VERB
       | AUX "必须" =>
-          model_word dutyModality : NKind := .duty =>
+          model dutyModality : NKind := .duty =>
             { explanation := "依法承担查清事实及负责处理两项义务。", value := .term dutyModality }
       -- AI 层级原文：动词短语｜查清事实，负责处理
       | VERB
         -- AI 层级原文：动词短语｜查清事实
         | VERB
           | VERB "查清" =>
-              model_word investigate : ObjectId := ⟨"cn.constitution.art41.investigate"⟩ =>
+              model investigate : ObjectId := ⟨"cn.constitution.art41.investigate"⟩ =>
                 { explanation := "查清相应事项的事实。", value := .term investigate }
           | NOUN "事实" =>
-              model_word submittedFacts : ObjectId := ⟨"cn.constitution.art41.submittedFacts"⟩ =>
+              model submittedFacts : ObjectId := ⟨"cn.constitution.art41.submittedFacts"⟩ =>
                 { explanation := "调查的标的是提出事项所涉及事实。", value := .term submittedFacts }
         | PUNCT "，" []
         -- AI 层级原文：动词短语｜负责处理
         | VERB .conj
           | VERB "负责" =>
-              model_word responsibility : ObjectId := ⟨"cn.constitution.art41.responsibility"⟩ =>
+              model responsibility : ObjectId := ⟨"cn.constitution.art41.responsibility"⟩ =>
                 { explanation := "由相关机关对处理负责。", value := .term responsibility }
           | VERB "处理" =>
-              model_word handle : ObjectId := ⟨"cn.constitution.art41.handle"⟩ =>
+              model handle : ObjectId := ⟨"cn.constitution.art41.handle"⟩ =>
                 { explanation := "处理本次投诉，不预先认定投诉实体上成立。", value := .term handle }
       , { formalization := fun node =>
-          model_phrase root_field handlingRule :
+          model root_field handlingRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, responsible, submitted) =>
                 let eligible := FactStatus.any (handlePetitions.petitions.map submitted)
                 scope.and (citizen.and (responsible.and eligible))
               blocked := fun _ => .negated
               effect := (handlePetitions.dutyModality, [handlePetitions.investigate, handlePetitions.handle]) } =>
-          model_phrase dutiesAt :=
+          model dutiesAt :=
             (fun (who event organ : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
                 (related : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -328,27 +328,27 @@ formalized_article article41
     -- AI 层级原文：名词短语｜任何人
     | NOUN
       | DET "任何" =>
-          model_word anyPerson : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model anyPerson : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "统摄本短语所列范围。", value := .term anyPerson }
       | NOUN "人" =>
-          model_word person : ObjectId := ⟨"cn.constitution.art41.person"⟩ =>
+          model person : ObjectId := ⟨"cn.constitution.art41.person"⟩ =>
             { explanation := "禁止不只约束承担处理义务的机关。", value := .term person }
     -- AI 层级原文：动词短语｜不得压制和打击报复
     | VERB
       | AUX "不得" =>
-          model_word ban : NKind := .prohibition =>
+          model ban : NKind := .prohibition =>
             { explanation := "独立禁止压制或打击报复。", value := .term ban }
       -- AI 层级原文：动词短语｜压制和打击报复
       | VERB collect_selected acts
         | VERB "压制" =>
-            model_word suppress : ObjectId := ⟨"cn.constitution.art41.suppress"⟩ =>
+            model suppress : ObjectId := ⟨"cn.constitution.art41.suppress"⟩ =>
               { explanation := "压制独立判断，不要求同时有报复。", value := .term suppress }
         | CCONJ "和" []
         | VERB "打击报复" .conj =>
-            model_word retaliate : ObjectId := ⟨"cn.constitution.art41.retaliate"⟩ =>
+            model retaliate : ObjectId := ⟨"cn.constitution.art41.retaliate"⟩ =>
               { explanation := "报复独立判断，不要求同时有压制。", value := .term retaliate }
       , { formalization := fun node =>
-          model_phrase root_field retaliationRule :
+          model root_field retaliationRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
             { applies := fun (scope, person, evidence) =>
                 if prohibitRetaliation.anyPerson == .universal then
@@ -356,7 +356,7 @@ formalized_article article41
                 else .undetermined
               blocked := fun _ => .negated
               effect := prohibitRetaliation.ban } =>
-          model_phrase retaliationAt :=
+          model retaliationAt :=
             (fun (actor event target : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
                 (evidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -377,41 +377,41 @@ formalized_article article41
             -- AI 层级原文：名词短语｜国家机关和国家工作人员
             | NOUN collect_selected liableActors
               | NOUN "国家机关" =>
-                  model_word responsibleOrgan : ObjectId := oversight.criticizedOrgan =>
+                  model responsibleOrgan : ObjectId := oversight.criticizedOrgan =>
                     { explanation := "国家机关是这一短语所列的主体类别之一。", value := .term responsibleOrgan }
               | CCONJ "和" []
               | NOUN "国家工作人员" .conj =>
-                  model_word responsibleOfficial : ObjectId := oversight.criticizedOfficial =>
+                  model responsibleOfficial : ObjectId := oversight.criticizedOfficial =>
                     { explanation := "与国家机关并列，不等同于所有个人。", value := .term responsibleOfficial }
             | VERB "侵犯" =>
-                model_word infringement : ObjectId := ⟨"cn.constitution.art41.infringement"⟩ =>
+                model infringement : ObjectId := ⟨"cn.constitution.art41.infringement"⟩ =>
                   { explanation := "须核国家机关或国家工作人员侵犯公民权利。", value := .term infringement }
             -- AI 层级原文：名词短语｜公民权利
             | NOUN
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model_word root_field protectedCitizen : ObjectId := protectListedOwnership.citizen =>
+                    model root_field protectedCitizen : ObjectId := protectListedOwnership.citizen =>
                       { explanation := "沿用公民身份术语。", value := .term protectedCitizen }
               | NOUN "权利" =>
-                  model_word protectedRight : ObjectId := ⟨"cn.constitution.art41.protectedRight"⟩ =>
+                  model protectedRight : ObjectId := ⟨"cn.constitution.art41.protectedRight"⟩ =>
                     { explanation := "与受侵害事实对应的公民权利。", value := .term protectedRight }
         | CCONJ "而",
           { explanation := "损失与该侵害之间有因果关联。", value := .term seekCompensation.loss }
         | AUX "受到",
           { explanation := "损失由请求人承受。", value := .term seekCompensation.sufferer }
         | NOUN "损失" =>
-            model_word loss : ObjectId := ⟨"cn.constitution.art41.loss"⟩ =>
+            model loss : ObjectId := ⟨"cn.constitution.art41.loss"⟩ =>
               { explanation := "所主张损失必须由该侵害造成。", value := .term loss }
         | PART "的",
           { explanation := "限定请求人。", value := .term seekCompensation.sufferer }
       | NOUN "人" =>
-          model_word sufferer : ObjectId := ⟨"cn.constitution.art41.sufferer"⟩ =>
+          model sufferer : ObjectId := ⟨"cn.constitution.art41.sufferer"⟩ =>
             { explanation := "请求权主体是因此受到损失的人，不另加国籍条件。", value := .term sufferer }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜有依照法律规定取得赔偿的权利
     | VERB
       | VERB "有" =>
-          model_word compensationModality : NKind := .right =>
+          model compensationModality : NKind := .right =>
             { explanation := "依法律规定取得赔偿的权利。", value := .term compensationModality }
       -- AI 层级原文：名词短语｜依照法律规定取得赔偿的权利
       | NOUN
@@ -425,31 +425,31 @@ formalized_article article41
             | NOUN
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
-                    model_word law : ObjectId := constitutionalSupremacy.nationalLaw =>
+                    model law : ObjectId := constitutionalSupremacy.nationalLaw =>
                       { explanation := "适用法律另核。", value := .term law }
               | VERB "规定" =>
-                  model_word rule : ObjectId := ⟨"cn.constitution.art41.rule"⟩ =>
+                  model rule : ObjectId := ⟨"cn.constitution.art41.rule"⟩ =>
                     { explanation := "核对赔偿适用的法律规定。", value := .term rule }
           | VERB "取得" =>
-              model_word receive : ObjectId := ⟨"cn.constitution.art41.receive"⟩ =>
+              model receive : ObjectId := ⟨"cn.constitution.art41.receive"⟩ =>
                 { explanation := "确认可依法取得，不直接计算金额。", value := .term receive }
           | NOUN "赔偿" export_term compensationTerm =>
-              model_word compensation : ObjectId := ⟨"cn.constitution.art41.compensation"⟩ =>
+              model compensation : ObjectId := ⟨"cn.constitution.art41.compensation"⟩ =>
                 { explanation := "侵权所致损失的赔偿，不同于第十三条征收征用的补偿。", value := .term compensation }
           | PART "的",
             { explanation := "取得赔偿是权利。", value := .term seekCompensation.entitlement }
         | NOUN "权利" =>
-            model_word entitlement : ObjectId := ⟨"cn.constitution.art41.entitlement"⟩ =>
+            model entitlement : ObjectId := ⟨"cn.constitution.art41.entitlement"⟩ =>
               { explanation := "返还或支付的具体请求另依法律。", value := .term entitlement }
       , { formalization := fun node =>
-          model_phrase root_field compensationRule :
+          model root_field compensationRule :
             (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, actor, infringed, harmed, caused, legalBasis) =>
                 let official := FactStatus.any (seekCompensation.liableActors.map actor)
                 scope.and (official.and (infringed.and (harmed.and (caused.and legalBasis))))
               blocked := fun _ => .negated
               effect := (seekCompensation.compensationModality, seekCompensation.compensation) } =>
-          model_phrase compensationFor :
+          model compensationFor :
             ({Key : Type} → Key → (Key → FactStatus) →
               (Key → ObjectId → FactStatus) → (Key → FactStatus) →
               (Key → FactStatus) → (Key → FactStatus) →
@@ -457,7 +457,7 @@ formalized_article article41
             (fun key scope actor infringement damage caused legalBasis =>
               compensationRule.activeStatus
                 (scope key, actor key, infringement key, damage key, caused key, legalBasis key)) =>
-          model_phrase claimAt :=
+          model claimAt :=
             (fun (event actor injured claimant harm : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
                 (violated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -470,7 +470,7 @@ formalized_article article41
                 (fun _ => suffered claimant harm sufferer loss)
                 (fun e => cause e actor injured claimant harm)
                 (fun e => basis e claimant harm law rule)) =>
-          model_phrase receivedAt :=
+          model receivedAt :=
             (fun (event claimant harm : ObjectId)
                 (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               evidence event claimant harm receive compensation) => node }

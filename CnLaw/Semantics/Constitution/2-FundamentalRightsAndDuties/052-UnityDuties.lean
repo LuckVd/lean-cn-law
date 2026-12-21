@@ -25,11 +25,11 @@ formalized_article article52
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定义务主体的国籍。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word citizen : ObjectId := protectListedOwnership.citizen =>
+            model citizen : ObjectId := protectListedOwnership.citizen =>
               { explanation := "两项维护义务共用公民主体。", value := .term citizen }
     -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
     | VERB
@@ -42,20 +42,20 @@ formalized_article article52
           -- AI 层级原文：动词短语｜维护国家统一和全国各民族团结
           | VERB
             | VERB "维护" =>
-                model_word maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
+                model maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
                   { explanation := "同时支配国家统一和全国各民族团结。", value := .term maintain }
             -- AI 层级原文：名词短语｜国家统一和全国各民族团结
             | NOUN
               -- AI 层级原文：名词短语｜国家统一
               | NOUN export_term nationalUnityTerm
                 | NOUN "国家" =>
-                    model_word state : ObjectId := stateNature.subject.id =>
+                    model state : ObjectId := stateNature.subject.id =>
                       { explanation := "统一所指的国家，沿用第一条的国家主体。", value := .term state }
                 | NOUN "统一" =>
-                    model_word unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
+                    model unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
                       { explanation := "指国家统一，不等同于法制统一或统一领导。", value := .term unity }
                 , { formalization := fun node =>
-                    model_phrase root_field nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
+                    model root_field nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨maintainUnity.state, maintainUnity.unity⟩ => node }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
@@ -64,38 +64,38 @@ formalized_article article52
                 -- AI 层级原文：名词短语｜全国各民族
                 | NOUN
                   | NOUN "全国" .nmod =>
-                      model_word nationwide : ObjectId := maintainUnity.country =>
+                      model nationwide : ObjectId := maintainUnity.country =>
                         { explanation := "各民族的地域范围为全国。", value := .term nationwide }
                   -- AI 层级原文：名词短语｜各民族
                   | NOUN
                     | DET "各" =>
-                        model_word everyCommunity : CnLaw.LegalModel.ScopeQuantifier := ethnicEquality.quantifier =>
+                        model everyCommunity : CnLaw.LegalModel.ScopeQuantifier := ethnicEquality.quantifier =>
                           { explanation := "沿用第四条各民族的全称范围，不限少数民族。", value := .term everyCommunity }
                     | NOUN "民族" =>
                         use_term ethnicEquality.communityTerm =>
-                          model_word community : ObjectId := ethnicEquality.community =>
+                          model community : ObjectId := ethnicEquality.community =>
                             { explanation := "第四条各民族的同一群体概念。", value := .term community }
                 | NOUN "团结" =>
-                    model_word solidarity : ObjectId := ethnicConductBans.unityTarget =>
+                    model solidarity : ObjectId := ethnicConductBans.unityTarget =>
                       { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。", value := .term solidarity }
                 , { formalization := fun node =>
-                    model_phrase root_field ethnicUnity :
+                    model root_field ethnicUnity :
                       (PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId) :=
                       ⟨(maintainUnity.nationwide, maintainUnity.everyCommunity, maintainUnity.community),
                         maintainUnity.solidarity⟩ => node }
           | PART "的",
             { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
         | NOUN "义务" =>
-            model_word obligation : NKind := .duty =>
+            model obligation : NKind := .duty =>
               { explanation := "规定公民的义务，不在本条增设处罚。", value := .term obligation }
       , { formalization := fun node =>
-          model_phrase root_field maintenance :
+          model root_field maintenance :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, member) => scope.and member
               blocked := fun _ => .negated
               effect := (maintainUnity.obligation, maintainUnity.maintain) } =>
-          model_phrase maintenanceAt :=
+          model maintenanceAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (national : ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)

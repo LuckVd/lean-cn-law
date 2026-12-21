@@ -26,11 +26,11 @@ formalized_article article56
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定公民身份。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word citizen : ObjectId := protectListedOwnership.citizen =>
+            model citizen : ObjectId := protectListedOwnership.citizen =>
               { explanation := "本条的一般义务主体。", value := .term citizen }
     -- AI 层级原文：动词短语｜有依照法律纳税的义务
     | VERB
@@ -48,24 +48,24 @@ formalized_article article56
                 { explanation := "限定纳税所依据的规范。", value := .term taxation.law }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
-                    model_word law : ObjectId := constitutionalSupremacy.nationalLaw =>
+                    model law : ObjectId := constitutionalSupremacy.nationalLaw =>
                       { explanation := "具体税项须有相应法律规定。", value := .term law }
             | VERB "纳税" export_term payTaxTerm =>
-                model_word payTax : ObjectId := ⟨"cn.constitution.art56.payTax"⟩ =>
+                model payTax : ObjectId := ⟨"cn.constitution.art56.payTax"⟩ =>
                   { explanation := "按税项和期间核对缴纳行为。", value := .term payTax }
           | PART "的",
             { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
         | NOUN "义务" =>
-            model_word obligation : NKind := .duty =>
+            model obligation : NKind := .duty =>
               { explanation := "义务成立不证明已经缴纳。", value := .term obligation }
       , { formalization := fun node =>
-          model_phrase root_field taxRule :
+          model root_field taxRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)
               (NKind × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, member) => scope.and member
               blocked := fun _ => .negated
               effect := (taxation.obligation, taxation.law, taxation.payTax) } =>
-          model_phrase taxAt :=
+          model taxAt :=
             (fun (person tax period provision : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (authority : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

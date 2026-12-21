@@ -27,47 +27,47 @@ formalized_article article33
       -- AI 层级原文：动词短语·修饰｜具有中华人民共和国国籍的
       | VERB .adjunction
         | VERB "具有" =>
-            model_word hasNationality : ObjectId := ⟨"cn.constitution.art33.holdsNationality"⟩ =>
+            model hasNationality : ObjectId := ⟨"cn.constitution.art33.holdsNationality"⟩ =>
               { explanation := "只以同一人的有效国籍作为本款认定的关系。", value := .term hasNationality }
         -- AI 层级原文：名词短语｜中华人民共和国国籍
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word nationalityState : ObjectId := stateNature.subject.id =>
+                model nationalityState : ObjectId := stateNature.subject.id =>
                   { explanation := "国籍判断的所属国家。", value := .term nationalityState }
           | NOUN "国籍" export_term nationalityTerm =>
-              model_word nationality : ObjectId := ⟨"cn.constitution.nationality"⟩ =>
+              model nationality : ObjectId := ⟨"cn.constitution.nationality"⟩ =>
                 { explanation := "此处以中华人民共和国为所属国家；本条不规定如何取得或丧失。", value := .term nationality }
         | PART "的",
           { explanation := "具有该国籍限定人。", value := .term defineCitizenship.hasNationality }
       | NOUN "人" =>
-          model_word person : ObjectId := ⟨"cn.constitution.art33.person"⟩ =>
+          model person : ObjectId := ⟨"cn.constitution.art33.person"⟩ =>
             { explanation := "被分类者为人；不是依机关、团体或其他对象核证。", value := .term person }
     -- AI 层级原文：动词短语｜都是中华人民共和国公民
     | VERB
       | ADV "都",
         { explanation := "符合条件者均属公民。", value := .term defineCitizenship.citizenClass }
       | AUX "是" =>
-          model_word definitionKind : NKind := .definition =>
+          model definitionKind : NKind := .definition =>
             { explanation := "国籍判定公民身份。", value := .term definitionKind }
       -- AI 层级原文：名词短语｜中华人民共和国公民
       | NOUN
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model_word citizenshipState : ObjectId := stateNature.subject.id =>
+              model citizenshipState : ObjectId := stateNature.subject.id =>
                 { explanation := "公民身份所属国家。", value := .term citizenshipState }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
-              model_word citizenClass : ObjectId := protectListedOwnership.citizen =>
+              model citizenClass : ObjectId := protectListedOwnership.citizen =>
                 { explanation := "原有公民标识在这里取得国籍定义，不另造同名类别。", value := .term citizenClass }
       , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。",
           formalization := fun node =>
-            model_phrase root_field recognition :
+            model root_field recognition :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, isPerson, hasNationality) => inScope.and (isPerson.and hasNationality)
                 blocked := fun _ => .negated
                 effect := defineCitizenship.definitionKind } =>
-            model_phrase root_field recognizeFrom :
+            model root_field recognizeFrom :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun country category inScope evidence =>
                 if country == defineCitizenship.nationalityState && country == defineCitizenship.citizenshipState &&
@@ -75,7 +75,7 @@ formalized_article article33
                   defineCitizenship.recognition.activeStatus
                     (inScope, evidence defineCitizenship.person, evidence defineCitizenship.nationality)
                 else .negated) =>
-            model_phrase recognizeAt :
+            model recognizeAt :
               ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant who scope classify nationalityRecord =>
@@ -90,11 +90,11 @@ formalized_article article33
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word citizenshipCountry : ObjectId := defineCitizenship.citizenshipState =>
+            model citizenshipCountry : ObjectId := defineCitizenship.citizenshipState =>
               { explanation := "本国公民适用平等保障。", value := .term citizenshipCountry }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word equalityCitizen : ObjectId := protectListedOwnership.citizen =>
+            model equalityCitizen : ObjectId := protectListedOwnership.citizen =>
               { explanation := "复用第十三条的公民类别，身份判断依第一款。", value := .term equalityCitizen }
     -- AI 层级原文：形容词短语｜在法律面前一律平等
     | ADJ
@@ -105,37 +105,37 @@ formalized_article article33
         -- AI 层级原文：名词短语｜法律面前
         | NOUN
           | NOUN "法律" =>
-              model_word lawContext : ObjectId := constitutionalSupremacy.nationalLaw =>
+              model lawContext : ObjectId := constitutionalSupremacy.nationalLaw =>
                 { explanation := "平等的语境是法律，不代替核查具体待遇。", value := .term lawContext }
           | NOUN "面前" =>
-              model_word legalTreatment : ObjectId := ⟨"cn.constitution.art33.legalTreatment"⟩ =>
+              model legalTreatment : ObjectId := ⟨"cn.constitution.art33.legalTreatment"⟩ =>
                 { explanation := "说明平等适用的法律语境，不等同于个案待遇已经相同。", value := .term legalTreatment }
       | ADV "一律",
         { explanation := "平等适用于全体该国公民。", value := .term equalBeforeLaw.equalityKind }
       | ADJ "平等" =>
-          model_word equalityKind : ObjectId := ⟨"cn.constitution.art33.equalBeforeLaw"⟩ =>
+          model equalityKind : ObjectId := ⟨"cn.constitution.art33.equalBeforeLaw"⟩ =>
             { explanation := "法律面前的平等，不由条文推出个案待遇已经相同。", value := .term equalityKind }
       , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。",
           formalization := fun node =>
-            model_phrase root_field equality :
+            model root_field equality :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, citizen) => inScope.and citizen
                 blocked := fun _ => .negated
                 effect := .right } =>
-            model_phrase root_field equalityFor :
+            model root_field equalityFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun kind inScope evidence =>
                 if kind == equalBeforeLaw.equalityKind then
                   equalBeforeLaw.equality.activeStatus (inScope, evidence equalBeforeLaw.equalityCitizen)
                 else .negated) =>
-            model_phrase equalityInLegalContext :
+            model equalityInLegalContext :
               (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who context scope classify legalContext =>
                 equalityFor equalBeforeLaw.equalityKind
                   (scope.and (legalContext context equalBeforeLaw.lawContext equalBeforeLaw.legalTreatment))
                   (classify who)) =>
-            model_phrase equalityForCitizen :
+            model equalityForCitizen :
               (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who context scope classify =>
@@ -145,37 +145,37 @@ formalized_article article33
   -- AI 层级原文：句子｜国家尊重和保障人权。
   | S respectHumanRights source 33 "3" retained_from .amended2004
     | NOUN "国家" =>
-        model_word responsibleState : ObjectId := stateNature.subject.id =>
+        model responsibleState : ObjectId := stateNature.subject.id =>
           { explanation := "两项人权职责的共同主体，不指称特定救济机关。", value := .term responsibleState }
     -- AI 层级原文：动词短语｜尊重和保障人权
     | VERB
       -- AI 层级原文：动词短语｜尊重和保障
       | VERB collect_selected actions
         | VERB "尊重" =>
-            model_word respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
+            model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。", value := .term respect }
         | CCONJ "和" []
         | VERB "保障" .conj =>
-            model_word protect : ObjectId := ⟨"cn.constitution.art33.protectHumanRights"⟩ =>
+            model protect : ObjectId := ⟨"cn.constitution.art33.protectHumanRights"⟩ =>
               { explanation := "国家负有独立的保障职责。", value := .term protect }
       | NOUN "人权" export_term humanRightsTerm =>
-          model_word humanRight : ObjectId := ⟨"cn.constitution.humanRights"⟩ =>
+          model humanRight : ObjectId := ⟨"cn.constitution.humanRights"⟩ =>
             { explanation := "国家尊重和保障的对象，不附加公民身份条件。", value := .term humanRight }
       , { description := "下列适用判断覆盖任一职责，不能据此认定两项均已履行。国家同时负有尊重、保障职责；本款主语与对象不含国籍条件，也不直接列举个案救济。",
           formalization := fun node =>
-            model_phrase root_field protection :
+            model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               { applies := fun (inScope, humanRight, respect, protect) =>
                   inScope.and (humanRight.and (respect.or protect))
                 blocked := fun _ => .negated
                 effect := .duty } =>
-            model_phrase root_field responsibility :
+            model root_field responsibility :
               (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who action inScope evidence =>
                 if who == respectHumanRights.responsibleState && respectHumanRights.actions.contains action
                 then inScope.and (evidence respectHumanRights.humanRight)
                 else .negated) =>
-            model_phrase performanceFor :
+            model performanceFor :
               (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus)) :=
               (fun holder claim evidence =>
@@ -192,14 +192,14 @@ formalized_article article33
         { explanation := "两项规范共享公民主体。", value := .term rightsAndDuties.entitledCitizen }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word entitledCitizen : ObjectId := protectListedOwnership.citizen =>
+            model entitledCitizen : ObjectId := protectListedOwnership.citizen =>
               { explanation := "复用第十三条的公民类别，身份判断依第一款。", value := .term entitledCitizen }
     -- AI 层级原文：动词短语｜享有宪法和法律规定的权利，同时必须履行宪法和法律规定的义务
     | VERB
       -- AI 层级原文：动词短语｜享有宪法和法律规定的权利
       | VERB
         | VERB "享有" =>
-            model_word enjoy : ObjectId := ⟨"cn.constitution.art33.enjoyRight"⟩ =>
+            model enjoy : ObjectId := ⟨"cn.constitution.art33.enjoyRight"⟩ =>
               { explanation := "权利分支，不以前已履行义务为前提。", value := .term enjoy }
         -- AI 层级原文：名词短语｜宪法和法律规定的权利
         | NOUN
@@ -209,40 +209,40 @@ formalized_article article33
             | NOUN collect_selected rightSources
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm =>
-                    model_word rightConstitution : ObjectId := constitutionalSupremacy.constitution =>
+                    model rightConstitution : ObjectId := constitutionalSupremacy.constitution =>
                       { explanation := "宪法作为规定依据。", value := .term rightConstitution }
               | CCONJ "和" []
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
-                    model_word rightLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
+                    model rightLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
                       { explanation := "法律作为规定依据。", value := .term rightLaw }
             | VERB "规定" =>
-                model_word rightPrescription : ObjectId := ⟨"cn.constitution.art33.rightPrescription"⟩ =>
+                model rightPrescription : ObjectId := ⟨"cn.constitution.art33.rightPrescription"⟩ =>
                   { explanation := "核实所主张权利的具体规定。", value := .term rightPrescription }
             | PART "的",
               { explanation := "规定限定权利。", value := .term rightsAndDuties.rightPrescription }
           | NOUN "权利" =>
-              model_word sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
+              model sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
                 { explanation := "权利的依据须分别查证，不将履行义务当作前提。", value := .term sourcedRight }
         , { formalization := fun node =>
-              model_phrase root_field right :
+              model root_field right :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, citizen, sourcedRight) => inScope.and (citizen.and sourcedRight)
                   blocked := fun _ => .negated
                   effect := .right } =>
-              model_phrase root_field rightFor :
+              model root_field rightFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
                   rightsAndDuties.right.activeStatus
                     (inScope, evidence rightsAndDuties.entitledCitizen,
                       evidence rightsAndDuties.sourcedRight)) =>
-              model_phrase rightFrom :
+              model rightFrom :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope person claim classify basis =>
                   right.activeStatus (scope, classify person rightsAndDuties.entitledCitizen,
                     basis person claim rightsAndDuties.enjoy rightsAndDuties.rightPrescription)) =>
-              model_phrase rightUnder :
+              model rightUnder :
                 (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope person item sourceId classify evidence =>
@@ -255,10 +255,10 @@ formalized_article article33
         | ADV "同时",
           { explanation := "承接同一公民，不设权利先决条件。", value := .term rightsAndDuties.entitledCitizen }
         | AUX "必须" =>
-            model_word mandatory : NKind := .duty =>
+            model mandatory : NKind := .duty =>
               { explanation := "履行义务具有强制性。", value := .term mandatory }
         | VERB "履行" =>
-            model_word perform : ObjectId := ⟨"cn.constitution.art33.performDuty"⟩ =>
+            model perform : ObjectId := ⟨"cn.constitution.art33.performDuty"⟩ =>
               { explanation := "义务分支，不以享有一项具体权利为前提。", value := .term perform }
         -- AI 层级原文：名词短语｜宪法和法律规定的义务
         | NOUN
@@ -268,41 +268,41 @@ formalized_article article33
             | NOUN collect_selected dutySources
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm =>
-                    model_word dutyConstitution : ObjectId := constitutionalSupremacy.constitution =>
+                    model dutyConstitution : ObjectId := constitutionalSupremacy.constitution =>
                       { explanation := "宪法作为规定依据。", value := .term dutyConstitution }
               | CCONJ "和" []
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
-                    model_word dutyLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
+                    model dutyLaw : ObjectId := constitutionalSupremacy.nationalLaw =>
                       { explanation := "法律作为规定依据。", value := .term dutyLaw }
             | VERB "规定" =>
-                model_word dutyPrescription : ObjectId := ⟨"cn.constitution.art33.dutyPrescription"⟩ =>
+                model dutyPrescription : ObjectId := ⟨"cn.constitution.art33.dutyPrescription"⟩ =>
                   { explanation := "核实义务的具体规定，与权利依据分别核对。", value := .term dutyPrescription }
             | PART "的",
               { explanation := "规定限定义务。", value := .term rightsAndDuties.dutyPrescription }
           | NOUN "义务" =>
-              model_word sourcedDuty : ObjectId := ⟨"cn.constitution.art33.sourcedDuty"⟩ =>
+              model sourcedDuty : ObjectId := ⟨"cn.constitution.art33.sourcedDuty"⟩ =>
                 { explanation := "义务的依据须分别查证，不将享有权利当作前提。", value := .term sourcedDuty }
         , { description := "「同时」连接同一主体的两类规范，不把先履行义务设为享有权利的条件。",
             formalization := fun node =>
-              model_phrase root_field duty :
+              model root_field duty :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 { applies := fun (inScope, citizen, sourcedDuty) => inScope.and (citizen.and sourcedDuty)
                   blocked := fun _ => .negated
                   effect := rightsAndDuties.mandatory } =>
-              model_phrase root_field dutyFor :
+              model root_field dutyFor :
                 (FactStatus → (ObjectId → FactStatus) → FactStatus) :=
                 (fun inScope evidence =>
                   rightsAndDuties.duty.activeStatus
                     (inScope, evidence rightsAndDuties.entitledCitizen,
                       evidence rightsAndDuties.sourcedDuty)) =>
-              model_phrase dutyFrom :
+              model dutyFrom :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope person act classify basis =>
                   duty.activeStatus (scope, classify person rightsAndDuties.entitledCitizen,
                     basis person act rightsAndDuties.perform rightsAndDuties.dutyPrescription)) =>
-              model_phrase dutyUnder :
+              model dutyUnder :
                 (FactStatus → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun scope person item sourceId classify evidence =>

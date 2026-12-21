@@ -25,40 +25,40 @@ formalized_article article43
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "劳动者所属范围，不附加国籍或职工身份条件。", value := .term country }
       | NOUN "劳动者" =>
-          model_word root_field worker : ObjectId := developProductivity.workers =>
+          model root_field worker : ObjectId := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。",
               value := .term worker }
     -- AI 层级原文：动词短语｜有休息的权利
     | VERB
       | VERB "有" =>
-          model_word membership : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
+          model membership : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
             { explanation := "将休息权系于本款所属劳动者。", value := .term membership }
       -- AI 层级原文：名词短语｜休息的权利
       | NOUN
         -- AI 层级原文：动词短语·修饰｜休息的
         | VERB .adjunction
           | VERB "休息" export_term restTerm =>
-              model_word rest : ObjectId := ⟨"cn.constitution.art43.rest"⟩ =>
+              model rest : ObjectId := ⟨"cn.constitution.art43.rest"⟩ =>
                 { explanation := "休息是权利内容；本款不直接确定工时和休假天数。",
                   value := .term rest }
           | PART "的",
             { explanation := "休息是权利的内容。", value := .term rightToRest.rest }
         | NOUN "权利" =>
-            model_word kind : NKind := .right =>
+            model kind : NKind := .right =>
               { explanation := "确认劳动者休息的权利，不意味着已行使权利。",
                 value := .term kind }
       , { formalization := fun node =>
-            model_phrase root_field entitlement :
+            model root_field entitlement :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, evidence) =>
                   rightToRest.membership scope (evidence rightToRest.worker)
                 blocked := fun _ => .negated
                 effect := (rightToRest.kind, rightToRest.rest) } =>
-            model_phrase restAt :=
+            model restAt :=
               (fun (person event : ObjectId) (scope : FactStatus)
                   (membershipAt : ObjectId → ObjectId → ObjectId → FactStatus)
                   (enjoyed : ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -68,50 +68,50 @@ formalized_article article43
   -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
   | S supportRest source 43 "2"
     | NOUN "国家" =>
-        model_word state : ObjectId := stateNature.subject.id =>
+        model state : ObjectId := stateNature.subject.id =>
           { explanation := "两项制度措施的主体，未指定某一执行机关。", value := .term state }
     -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
     | VERB
       -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
       | VERB
         | VERB "发展" =>
-            model_word development : NKind := .duty =>
+            model development : NKind := .duty =>
               { explanation := "对两种用途的设施承担发展职责。", value := .term development }
         -- AI 层级原文：名词短语｜劳动者休息和休养的设施
         | NOUN
           -- AI 层级原文：从句·修饰｜劳动者休息和休养的
           | S .adjunction
             | NOUN "劳动者" =>
-                model_word beneficiary : ObjectId := rightToRest.worker =>
+                model beneficiary : ObjectId := rightToRest.worker =>
                   { explanation := "设施服务于劳动者；不以职工身份作额外条件。",
                     value := .term beneficiary }
             -- AI 层级原文：动词短语｜休息和休养
             | VERB collect_selected purposes
               | VERB "休息" =>
                   use_term rightToRest.restTerm =>
-                    model_word resting : ObjectId := rightToRest.rest =>
+                    model resting : ObjectId := rightToRest.rest =>
                       { explanation := "设施供休息使用，复用第一款概念。", value := .term resting }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
               | VERB "休养" .conj =>
-                  model_word recuperation : ObjectId := ⟨"cn.constitution.art43.recuperation"⟩ =>
+                  model recuperation : ObjectId := ⟨"cn.constitution.art43.recuperation"⟩ =>
                     { explanation := "与休息并列的设施用途，不据此确定医疗待遇。",
                       value := .term recuperation }
             | PART "的",
               { explanation := "设施供劳动者休息和休养。", value := .term supportRest.facilities }
           | NOUN "设施" =>
-              model_word facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
+              model facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
                 { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。",
                   value := .term facilities }
         , { formalization := fun node =>
-              model_phrase root_field developFacilities :
+              model root_field developFacilities :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
                 { applies := fun (scope, actor) => scope.and (actor supportRest.state)
                   blocked := fun _ => .negated
                   effect := (supportRest.development, supportRest.beneficiary,
                     supportRest.facilities, supportRest.purposes) } =>
-              model_phrase facilitiesAt :=
+              model facilitiesAt :=
                 (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                     (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                   let (_, workers, site, uses) := developFacilities.effect
@@ -121,7 +121,7 @@ formalized_article article43
       -- AI 层级原文：动词短语｜规定职工的工作时间和休假制度
       | VERB .conj
         | VERB "规定" =>
-            model_word regulation : NKind := .duty =>
+            model regulation : NKind := .duty =>
               { explanation := "国家需规定工时和休假制度，不能用发展设施替代。",
                 value := .term regulation }
         -- AI 层级原文：名词短语｜职工的工作时间和休假制度
@@ -129,7 +129,7 @@ formalized_article article43
           -- AI 层级原文：名词短语·修饰｜职工的
           | NOUN .adjunction
             | NOUN "职工" =>
-                model_word employee : ObjectId := democraticManagement.workers =>
+                model employee : ObjectId := democraticManagement.workers =>
                   { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。",
                     value := .term employee }
             | PART "的",
@@ -139,11 +139,11 @@ formalized_article article43
             -- AI 层级原文：名词短语｜工作时间
             | NOUN export_term workingTimeTerm
               | VERB "工作" =>
-                  model_word work : ObjectId := ⟨"cn.constitution.art43.work"⟩ =>
+                  model work : ObjectId := ⟨"cn.constitution.art43.work"⟩ =>
                     { explanation := "限定制度中的时间为工作时间，不是休假时段。",
                       value := .term work }
               | NOUN "时间" =>
-                  model_word workingTime : ObjectId := ⟨"cn.constitution.art43.workingTime"⟩ =>
+                  model workingTime : ObjectId := ⟨"cn.constitution.art43.workingTime"⟩ =>
                     { explanation := "应规定工作时间，不由本条填入数值。",
                       value := .term workingTime }
             | CCONJ "和" =>
@@ -151,21 +151,21 @@ formalized_article article43
             -- AI 层级原文：名词短语｜休假制度
             | NOUN .conj export_term leaveSystemTerm
               | VERB "休假" =>
-                  model_word leave : ObjectId := ⟨"cn.constitution.art43.leave"⟩ =>
+                  model leave : ObjectId := ⟨"cn.constitution.art43.leave"⟩ =>
                     { explanation := "独立制度事项，不等于所有休息方式。", value := .term leave }
               | NOUN "制度" =>
-                  model_word leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
+                  model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。",
                       value := .term leaveSystem }
         , { formalization := fun node =>
-              model_phrase root_field regulateTimeAndLeave :
+              model root_field regulateTimeAndLeave :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × List ObjectId) FactStatus) :=
                 { applies := fun (scope, actor) => scope.and (actor supportRest.state)
                   blocked := fun _ => .negated
                   effect := (supportRest.regulation, supportRest.employee,
                     supportRest.subjects.map Prod.snd) } =>
-              model_phrase rulesAt :=
+              model rulesAt :=
                 (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                     (regulated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                   let due := regulateTimeAndLeave.activeStatus (scope, actor)

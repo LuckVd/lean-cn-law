@@ -30,11 +30,11 @@ formalized_article article38
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : ObjectId := defineCitizenship.citizenshipState =>
+                model country : ObjectId := defineCitizenship.citizenshipState =>
                   { explanation := "公民身份所属国家。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model_word root_field citizenship :
+                model root_field citizenship :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
                   { explanation := "沿用第三十三条第一款的公民认定。",
@@ -44,15 +44,15 @@ formalized_article article38
       -- AI 层级原文：名词短语｜人格尊严
       | NOUN export_term personalityDignityTerm
         | NOUN "人格" =>
-            model_word personality : ObjectId := ⟨"cn.constitution.art38.personality"⟩ =>
+            model personality : ObjectId := ⟨"cn.constitution.art38.personality"⟩ =>
               { explanation := "限定为人的人格，不是第五条社会主义法制的尊严。",
                 value := .term personality }
         | NOUN "尊严" =>
-            model_word dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
+            model dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
               { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。",
                 value := .term dignity }
         , { formalization := fun node =>
-              model_phrase root_field dignityScope : (PropertyAttribution ObjectId ObjectId) :=
+              model root_field dignityScope : (PropertyAttribution ObjectId ObjectId) :=
                 ⟨dignityInviolable.dignity, dignityInviolable.personality⟩ => node }
     -- AI 层级原文：动词短语｜不受侵犯
     | VERB
@@ -61,25 +61,25 @@ formalized_article article38
       | AUX "受",
         { explanation := "人格尊严是受保护的对象。", value := .term dignityInviolable.dignity }
       | VERB "侵犯" =>
-          model_word rightModality : NKind := .right =>
+          model rightModality : NKind := .right =>
             { explanation := "「不受侵犯」确认受保护的权利，不预判个案。",
               value := .term rightModality }
       , { formalization := fun node =>
-            model_phrase root_field protection :
+            model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus))
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, identity) =>
                   scope.and (dignityInviolable.citizenship.activeStatus identity)
                 blocked := fun _ => .negated
                 effect := (dignityInviolable.rightModality, dignityInviolable.dignity) } =>
-            model_phrase protectedAt :
+            model protectedAt :
               ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant person scope classify nationality =>
                 protection.activeStatus (scope, (scope, classify person defineCitizenship.person,
                   nationality instant person dignityInviolable.country
                     defineCitizenship.hasNationality defineCitizenship.nationality))) =>
-            model_phrase infringementAt :
+            model infringementAt :
               ((Time : Type) → Time → ObjectId → ObjectId →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant event target evidence =>
@@ -89,7 +89,7 @@ formalized_article article38
   -- AI 层级原文：句子｜禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。
   | S prohibitedDignityActs source 38 "1"
     | VERB "禁止" =>
-        model_word banModality : NKind := .prohibition =>
+        model banModality : NKind := .prohibition =>
           { explanation := "禁止下列行为，不从本句推出具体处罚。", value := .term banModality }
     -- AI 层级原文：动词短语｜用任何方法对公民进行侮辱、诽谤和诬告陷害
     | VERB
@@ -100,11 +100,11 @@ formalized_article article38
         -- AI 层级原文：名词短语｜任何方法
         | NOUN
           | DET "任何" =>
-              model_word root_field allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+              model root_field allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。",
                   value := .term allMethods }
           | NOUN "方法" =>
-              model_word means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
+              model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
                 { explanation := "三项行为共同的手段维度，不是第四种行为。",
                   value := .term means }
       -- AI 层级原文：介词短语·修饰｜对公民
@@ -113,36 +113,36 @@ formalized_article article38
           , { explanation := "引出行为对象。", value := .term prohibitedDignityActs.targetCitizenship }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
-              model_word targetCitizenship :
+              model targetCitizenship :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 defineCitizenship.model.expected.recognition =>
                 { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。",
                   value := .term targetCitizenship }
       | VERB "进行" =>
-          model_word directedConduct : (FactStatus → FactStatus → FactStatus) :=
+          model directedConduct : (FactStatus → FactStatus → FactStatus) :=
             (fun target acted => target.and acted) =>
             { explanation := "三种行为均须针对同一公民，不另设第四种行为。",
               value := .term directedConduct }
       -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
       | NOUN collect_selected acts
         | VERB "侮辱" =>
-            model_word insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
+            model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
               { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。",
                 value := .term insult }
         | PUNCT "、" []
         | VERB "诽谤" .conj =>
-            model_word defamation : ObjectId := ⟨"cn.constitution.art38.defamation"⟩ =>
+            model defamation : ObjectId := ⟨"cn.constitution.art38.defamation"⟩ =>
               { explanation := "独立禁止项，不以同时构成侮辱为必要条件。",
                 value := .term defamation }
         | CCONJ "和" []
         | VERB "诬告陷害" .conj =>
-            model_word falseAccusation : ObjectId :=
+            model falseAccusation : ObjectId :=
               ⟨"cn.constitution.art38.falseAccusation"⟩ =>
               { explanation := "原文中为一项，不自行拆成两个独立禁项。",
                 value := .term falseAccusation }
       , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。",
           formalization := fun node =>
-            model_phrase root_field prohibition :
+            model root_field prohibition :
               (CnLaw.RulePair.Rule
                 (FactStatus × FactStatus × (ObjectId → FactStatus))
                 (NKind × List ObjectId) FactStatus) :=
@@ -153,7 +153,7 @@ formalized_article article38
                   else .undetermined
                 blocked := fun _ => .negated
                 effect := (prohibitedDignityActs.banModality, prohibitedDignityActs.acts) } =>
-            model_phrase prohibitAt :
+            model prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -167,7 +167,7 @@ formalized_article article38
                 prohibition.activeStatus
                   (scope, citizen, actedAgainst instant event target)) =>
             -- 单项查询只纳入指定行为。其余分支在析取中取中性值，不改变原始证据。
-            model_phrase byActAt :
+            model byActAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →

@@ -37,11 +37,11 @@ formalized_article article37
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : ObjectId := defineCitizenship.citizenshipState =>
+                model country : ObjectId := defineCitizenship.citizenshipState =>
                   { explanation := "公民所属国家复用第三十三条。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model_word root_field citizenForFreedom :
+                model root_field citizenForFreedom :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
                   { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
@@ -51,10 +51,10 @@ formalized_article article37
       -- AI 层级原文：名词短语｜人身自由
       | NOUN export_term personalFreedomTerm
         | NOUN "人身" =>
-            model_word root_field personalSphere : ObjectId := ⟨"cn.constitution.art37.personalSphere"⟩ =>
+            model root_field personalSphere : ObjectId := ⟨"cn.constitution.art37.personalSphere"⟩ =>
               { explanation := "限定本款自由涉及人的人身，不泛指财产或其他自由。", value := .term personalSphere }
         | NOUN "自由" =>
-            model_word root_field personalFreedom : ObjectId :=
+            model root_field personalFreedom : ObjectId :=
               ⟨"cn.constitution.art37.personalFreedom"⟩ =>
               { explanation := "人身自由是本条保护的权利客体；具体范围和限制另依法源与事实核对。",
                 value := .term personalFreedom }
@@ -65,19 +65,19 @@ formalized_article article37
       | AUX "受",
         { explanation := "人身自由是受保护对象。", value := .term personalFreedomInviolable.personalFreedom }
       | VERB "侵犯" =>
-          model_word inviolability : NKind := .right =>
+          model inviolability : NKind := .right =>
             { explanation := "「不受侵犯」确认权利，不预先认定个案构成侵犯。", value := .term inviolability }
       , { description := "公民的人身自由受宪法保护；本句不认定具体行为是否构成侵犯或引致何种责任。",
           formalization := fun node =>
-            model_phrase root_field entitlement :
+            model root_field entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId) FactStatus) :=
               { applies := fun (inScope, citizen) => inScope.and citizen
                 blocked := fun _ => .negated
                 effect := (personalFreedomInviolable.inviolability, personalFreedomInviolable.personalFreedom) } =>
-            model_phrase protectedSphere :
+            model protectedSphere :
               (PropertyAttribution ObjectId ObjectId) :=
               ⟨personalFreedomInviolable.personalFreedom, personalFreedomInviolable.personalSphere⟩ =>
-            model_phrase protectedFor :
+            model protectedFor :
               (ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun person scope identity =>
                 entitlement.activeStatus (scope, identity person personalFreedomInviolable.country
@@ -89,12 +89,12 @@ formalized_article article37
     -- AI 层级原文：名词短语｜任何公民
     | NOUN
       | DET "任何" =>
-          model_word root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。",
               value := .term quantified }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word root_field citizenForArrest :
+            model root_field citizenForArrest :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               defineCitizenship.model.expected.recognition =>
               { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
@@ -112,21 +112,21 @@ formalized_article article37
           -- AI 层级原文：从句｜人民检察院批准或者决定
           | S
             | PROPN "人民检察院" =>
-                model_word root_field procuratorateOrganization : OrgType :=
+                model root_field procuratorateOrganization : OrgType :=
                   stateOrganAccountability.procuratorate =>
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。",
                     value := .term procuratorateOrganization }
             -- AI 层级原文：动词短语｜批准或者决定
             | VERB
               | VERB "批准" condition_input =>
-                  model_word root_field procuratorateApproval : ObjectId :=
+                  model root_field procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
                       { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。"
                         value := .term procuratorateApproval  }
               | CCONJ "或者",
                 { explanation := "检察院的批准、决定择一。", value := .term arrestProtection.authorizationRoutes }
               | VERB "决定" .conj condition_input =>
-                  model_word root_field procuratorateDecision : ObjectId :=
+                  model root_field procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
                       { explanation := "人民检察院决定逮捕这一授权路径，与批准并列而非同一动作。"
                         value := .term procuratorateDecision  }
@@ -136,18 +136,18 @@ formalized_article article37
           -- AI 层级原文：从句｜人民法院决定
           | S .conj
             | PROPN "人民法院" =>
-                model_word root_field courtOrganization : OrgType := stateOrganAccountability.court =>
+                model root_field courtOrganization : OrgType := stateOrganAccountability.court =>
                   { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。",
                     value := .term courtOrganization }
             | VERB "决定" condition_input =>
-                model_word root_field courtDecision : ObjectId :=
+                model root_field courtDecision : ObjectId :=
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
                     { explanation := "人民法院决定逮捕这一授权路径；不与其他两种路径混同。"
                       value := .term courtDecision  }
           , { description := "「或者」连接人民检察院批准、人民检察院决定与人民法院决定三条择一授权路径。",
               conditionGrouping := some .any,
               formalization := fun node =>
-                model_phrase authorizationRoutes : List ObjectId :=
+                model authorizationRoutes : List ObjectId :=
                   [arrestProtection.procuratorateApproval,
                     arrestProtection.procuratorateDecision,
                     arrestProtection.courtDecision] => node }
@@ -159,11 +159,11 @@ formalized_article article37
           | ADP "由",
             { explanation := "指定执行机关。", value := .term arrestProtection.publicSecurityOrganization }
           | PROPN "公安机关" =>
-              model_word root_field publicSecurityOrganization : OrgType := ⟨"prc.public_security_organ"⟩ =>
+              model root_field publicSecurityOrganization : OrgType := ⟨"prc.public_security_organ"⟩ =>
                 { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。",
                   value := .term publicSecurityOrganization }
           | VERB "执行" condition_input =>
-              model_word root_field publicSecurityExecution : ObjectId :=
+              model root_field publicSecurityExecution : ObjectId :=
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
                   { explanation := "公安机关执行逮捕这一要件，与授权路径共同构成前提。"
                     value := .term publicSecurityExecution  }
@@ -178,14 +178,14 @@ formalized_article article37
         | AUX "受",
           { explanation := "受逮捕的对象是本句公民。", value := .term arrestProtection.arrest }
         | VERB "逮捕" =>
-            model_word root_field arrest : ObjectId :=
+            model root_field arrest : ObjectId :=
               ⟨"cn.constitution.art37.arrest"⟩ =>
               { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。",
                 value := .term arrest }
         , { description := "没有合法的批准、决定路径或没有公安机关执行时，不得逮捕；不由此确定具体逮捕程序或责任。",
             formalization := fun node =>
-              model_phrase root_field arrestModality : NKind := .prohibition =>
-              model_phrase arrestInputs :
+              model root_field arrestModality : NKind := .prohibition =>
+              model arrestInputs :
                 (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → OrgType → ObjectId → FactStatus) →
@@ -199,7 +199,7 @@ formalized_article article37
                    procuratorate arrestProtection.procuratorateDecision,
                    forCase arrestProtection.courtOrganization arrestProtection.courtDecision,
                    forCase arrestProtection.publicSecurityOrganization arrestProtection.publicSecurityExecution)) =>
-              model_phrase arrestRuleFromTree :
+              model arrestRuleFromTree :
                 (Except ConditionError (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus)
                   (NKind × ObjectId) FactStatus)) :=
@@ -221,7 +221,7 @@ formalized_article article37
                       inScope.and (citizen.and (arrest.and (procedure.evaluate facts)))
                     blocked := fun _ => .negated
                     effect := (arrestProtection.arrestModality, arrestProtection.arrest) }) =>
-              model_phrase arrestStatusFromNationality :
+              model arrestStatusFromNationality :
                 (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
                   FactStatus → FactStatus → Except ConditionError FactStatus) :=
                 (fun inScope person prcNationality arrest approval decision court execution => do
@@ -238,7 +238,7 @@ formalized_article article37
     -- AI 层级原文：动词短语｜禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
     | VERB
       | VERB "禁止" =>
-          model_word root_field detentionModality : NKind := .prohibition =>
+          model root_field detentionModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。",
               value := .term detentionModality }
       -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
@@ -246,10 +246,10 @@ formalized_article article37
         -- AI 层级原文：动词短语｜非法拘禁
         | VERB
           | ADV "非法" .advmod =>
-              model_word unlawfulDetention : ObjectId := ⟨"cn.constitution.art37.unlawfulDetention"⟩ =>
+              model unlawfulDetention : ObjectId := ⟨"cn.constitution.art37.unlawfulDetention"⟩ =>
                 { explanation := "与拘禁证据独立；缺证不判为合法。", value := .term unlawfulDetention }
           | VERB "拘禁" condition_input =>
-              model_word root_field detentionAction : ObjectId := ⟨"cn.constitution.art37.detention"⟩ =>
+              model root_field detentionAction : ObjectId := ⟨"cn.constitution.art37.detention"⟩ =>
                 { explanation := "拘禁行为；是否非法另由证据核定。", value := .term detentionAction }
         | CCONJ "和",
           { explanation := "连接两类独立禁止的行为。", value := .term prohibitDetentionAndSearch.detentionModality }
@@ -262,23 +262,23 @@ formalized_article article37
             -- AI 层级原文：名词短语｜其他方法
             | NOUN
               | ADJ "其他" =>
-                  model_word otherCategory : ObjectId := ⟨"cn.constitution.art37.otherMethodsCharacter"⟩ =>
+                  model otherCategory : ObjectId := ⟨"cn.constitution.art37.otherMethodsCharacter"⟩ =>
                     { explanation := "与上一分支的拘禁相区分；只限定所选句法树的修饰范围，不以此证明行为非法。",
                       value := .term otherCategory }
               | NOUN "方法" =>
-                  model_word otherMeans : ObjectId := ⟨"cn.constitution.art37.otherMeans"⟩ =>
+                  model otherMeans : ObjectId := ⟨"cn.constitution.art37.otherMeans"⟩ =>
                     { explanation := "只限定备选句法树选定的动作范围；不取代非法性证据。", value := .term otherMeans }
             , { description := "「以其他方法」是方式修饰语，默认覆盖其后的「剥夺或者限制」。",
                 syntaxRef := some `otherMethodPhrase }
           | ADV "非法" .advmod =>
-              model_word unlawfulOther : ObjectId := ⟨"cn.constitution.art37.unlawfulOther"⟩ =>
+              model unlawfulOther : ObjectId := ⟨"cn.constitution.art37.unlawfulOther"⟩ =>
                 { explanation := "与剥夺或者限制的行为类别独立。", value := .term unlawfulOther }
           -- AI 层级原文：动词短语｜剥夺或者限制
           | VERB
             -- AI 层级原文：动词短语｜剥夺
             | VERB
               | VERB "剥夺" condition_input =>
-                  model_word root_field deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>
+                  model root_field deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>
                     { explanation := "剥夺公民的人身自由；其他方法与非法性另证。", value := .term deprivationAction }
               , { description := "「剥夺」是并列行为中的第一项，备选读法可只由此项承接「以其他方法」。",
                   syntaxRef := some `deprivationOnly }
@@ -287,7 +287,7 @@ formalized_article article37
             -- AI 层级原文：动词短语｜限制
             | VERB .conj
               | VERB "限制" condition_input =>
-                  model_word root_field restrictionAction : ObjectId := ⟨"cn.constitution.art37.restriction"⟩ =>
+                  model root_field restrictionAction : ObjectId := ⟨"cn.constitution.art37.restriction"⟩ =>
                     { explanation := "限制公民的人身自由；所需方式随选定读法而定。", value := .term restrictionAction }
             , { description := "默认修饰对象是两个行为的并列组。", syntaxRef := some `deprivationOrRestriction }
           -- AI 层级原文：名词短语｜公民的人身自由
@@ -296,7 +296,7 @@ formalized_article article37
             | NOUN .adjunction
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model_word root_field citizenForDeprivation :
+                    model root_field citizenForDeprivation :
                       (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                       defineCitizenship.model.expected.recognition =>
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
@@ -306,11 +306,11 @@ formalized_article article37
             -- AI 层级原文：名词短语｜人身自由
             | NOUN
               | NOUN "人身" =>
-                  model_word libertySphere : ObjectId := personalFreedomInviolable.personalSphere =>
+                  model libertySphere : ObjectId := personalFreedomInviolable.personalSphere =>
                     { explanation := "复用第一款的人身范围，仍需核对同一公民是否遭受剥夺或限制。",
                       value := .term libertySphere }
               | NOUN "自由" =>
-                  model_word libertyObject : ObjectId :=
+                  model libertyObject : ObjectId :=
                     personalFreedomInviolable.personalFreedom =>
                     { explanation := "复用第一款的人身自由概念；本款禁止对其非法剥夺或限制。",
                       value := .term libertyObject }
@@ -323,12 +323,12 @@ formalized_article article37
                 target := `deprivationOnly
                 reason := "「以其他方法」也可只就近限定「剥夺」，不及于「限制」。只有明确选中这项才按该限定范围推理。" }],
               formalization := fun node =>
-                model_phrase root_field personalFreedom : ObjectId :=
+                model root_field personalFreedom : ObjectId :=
                   prohibitDetentionAndSearch.libertyObject =>
-                model_phrase libertyScope :
+                model libertyScope :
                   (PropertyAttribution ObjectId ObjectId) :=
                   ⟨prohibitDetentionAndSearch.libertyObject, prohibitDetentionAndSearch.libertySphere⟩ =>
-                model_phrase root_field freedomDeprivationBan :
+                model root_field freedomDeprivationBan :
                   (CnLaw.RulePair.Rule
                     (FactStatus × FactStatus × FactStatus × FactStatus ×
                       FactStatus × FactStatus × FactStatus × FactStatus)
@@ -342,7 +342,7 @@ formalized_article article37
                     effect := (prohibitDetentionAndSearch.detentionModality,
                       prohibitDetentionAndSearch.personalFreedom) } =>
                 -- 备选挂接只改变「限制」是否要求「以其他方法」。
-                model_phrase freedomRuleForSyntax :
+                model freedomRuleForSyntax :
                   (Option Lean.Name → Except SyntaxSelectionError (type_of% prohibitDetentionAndSearch.freedomDeprivationBan)) :=
                   (fun choice => do
                     let tree := prohibitDetentionAndSearch.syntax
@@ -366,16 +366,16 @@ formalized_article article37
     -- AI 层级原文：动词短语｜禁止非法搜查公民的身体
     | VERB .conj
       | VERB "禁止" =>
-          model_word root_field searchModality : NKind := .prohibition =>
+          model root_field searchModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。",
               value := .term searchModality }
       -- AI 层级原文：动词短语｜非法搜查公民的身体
       | VERB
         | ADV "非法" .advmod =>
-            model_word unlawfulSearch : ObjectId := ⟨"cn.constitution.art37.unlawfulSearch"⟩ =>
+            model unlawfulSearch : ObjectId := ⟨"cn.constitution.art37.unlawfulSearch"⟩ =>
               { explanation := "只限定身体搜查，不与拘禁的合法性混用。", value := .term unlawfulSearch }
         | VERB "搜查" condition_input =>
-            model_word root_field searchAction : ObjectId := ⟨"cn.constitution.art37.search"⟩ =>
+            model root_field searchAction : ObjectId := ⟨"cn.constitution.art37.search"⟩ =>
               { explanation := "搜查公民身体；是否非法另由证据核定。", value := .term searchAction }
         -- AI 层级原文：名词短语｜公民的身体
         | NOUN
@@ -383,7 +383,7 @@ formalized_article article37
           | NOUN .adjunction
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
-                  model_word root_field citizenForSearch :
+                  model root_field citizenForSearch :
                     (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                     defineCitizenship.model.expected.recognition =>
                     { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
@@ -391,14 +391,14 @@ formalized_article article37
             | PART "的",
               { explanation := "搜查对象为公民的身体。", value := .term prohibitDetentionAndSearch.citizenForSearch }
           | NOUN "身体" =>
-              model_word searchObject : ObjectId :=
+              model searchObject : ObjectId :=
                 ⟨"cn.constitution.art37.body"⟩ =>
                 { explanation := "身体是搜查行为的对象；不由此认定任何具体检查程序。",
                   value := .term searchObject }
         , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。",
             formalization := fun node =>
-              model_phrase root_field body : ObjectId := prohibitDetentionAndSearch.searchObject =>
-              model_phrase root_field bodySearchBan :
+              model root_field body : ObjectId := prohibitDetentionAndSearch.searchObject =>
+              model root_field bodySearchBan :
                 (CnLaw.RulePair.Rule
                   (FactStatus × FactStatus × FactStatus × FactStatus)
                   (NKind × ObjectId) FactStatus) :=
@@ -407,7 +407,7 @@ formalized_article article37
                   blocked := fun _ => .negated
                   effect := (prohibitDetentionAndSearch.searchModality,
                     prohibitDetentionAndSearch.body) } =>
-              model_phrase evidenceFor :
+              model evidenceFor :
                 (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                   ObjectId → FactStatus) :=
                 (fun person event evidence key =>
@@ -423,7 +423,7 @@ formalized_article article37
                           key == prohibitDetentionAndSearch.unlawfulOther then
                     lookup prohibitDetentionAndSearch.personalFreedom
                   else .undetermined) =>
-              model_phrase article37ConductStatusForEvidence :
+              model article37ConductStatusForEvidence :
                 (FactStatus → FactStatus → (ObjectId → FactStatus) → optParam (Option Lean.Name) none →
                   Except SyntaxSelectionError (FactStatus × FactStatus)) :=
                 (fun inScope citizen evidence choice => do

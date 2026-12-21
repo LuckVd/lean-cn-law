@@ -19,21 +19,21 @@ formalized_article article50
   | S protectOverseas source 50 "1"
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
-          model_word country : ObjectId := stateNature.subject.id =>
+          model country : ObjectId := stateNature.subject.id =>
             { explanation := "两个保护分句共用的国家主体。", value := .term country }
     -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益
     | VERB
       -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益
       | VERB
         | VERB "保护" =>
-            model_word abroadDuty : NKind := .duty =>
+            model abroadDuty : NKind := .duty =>
               { explanation := "保护华侨的正当权利与利益。", value := .term abroadDuty }
         -- AI 层级原文：名词短语｜华侨的正当的权利和利益
         | NOUN
           -- AI 层级原文：名词短语·修饰｜华侨的
           | NOUN .adjunction
             | NOUN "华侨" export_term overseasTerm =>
-                model_word overseas : ObjectId := ⟨"cn.constitution.art50.overseas"⟩ =>
+                model overseas : ObjectId := ⟨"cn.constitution.art50.overseas"⟩ =>
                   { explanation := "首个保护分句的权利和利益归属者。", value := .term overseas }
             | PART "的",
               { explanation := "限定两类保护对象的归属。", value := .term protectOverseas.overseas }
@@ -42,22 +42,22 @@ formalized_article article50
             -- AI 层级原文：形容词短语·修饰｜正当的
             | ADJ .adjunction
               | ADJ "正当" =>
-                  model_word legitimate : ObjectId := ⟨"cn.constitution.art50.legitimate"⟩ =>
+                  model legitimate : ObjectId := ⟨"cn.constitution.art50.legitimate"⟩ =>
                     { explanation := "华侨的权利和利益均受此限定。", value := .term legitimate }
               | PART "的",
                 { explanation := "修饰整个并列短语。", value := .term protectOverseas.legitimate }
             -- AI 层级原文：名词短语｜权利和利益
             | NOUN collect_selected abroadObjects
               | NOUN "权利" =>
-                  model_word right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
+                  model right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
                     { explanation := "权利存否不由利益推定。", value := .term right }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "并列两类保护对象。", value := .term protectOverseas.abroadObjects }
               | NOUN "利益" .conj =>
-                  model_word interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
+                  model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。", value := .term interest }
         , { formalization := fun node =>
-            model_phrase root_field abroadRule :
+            model root_field abroadRule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 (NKind × List ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor, member, qualified) =>
@@ -69,7 +69,7 @@ formalized_article article50
       -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
       | VERB .conj
         | VERB "保护" =>
-            model_word domesticDuty : NKind := protectOverseas.abroadDuty =>
+            model domesticDuty : NKind := protectOverseas.abroadDuty =>
               { explanation := "保护归侨和侨眷的合法权利与利益。", value := .term domesticDuty }
         -- AI 层级原文：名词短语｜归侨和侨眷的合法的权利和利益
         | NOUN
@@ -78,12 +78,12 @@ formalized_article article50
             -- AI 层级原文：名词短语｜归侨和侨眷
             | NOUN collect_selected groups
               | NOUN "归侨" export_term returneeTerm =>
-                  model_word returnee : ObjectId := ⟨"cn.constitution.art50.returnee"⟩ =>
+                  model returnee : ObjectId := ⟨"cn.constitution.art50.returnee"⟩ =>
                     { explanation := "归侨身份须单独取证。", value := .term returnee }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "归侨与侨眷并列，不要求一人兼具两种身份。", value := .term protectOverseas.groups }
               | NOUN "侨眷" .conj export_term relativeTerm =>
-                  model_word relative : ObjectId := ⟨"cn.constitution.art50.relative"⟩ =>
+                  model relative : ObjectId := ⟨"cn.constitution.art50.relative"⟩ =>
                     { explanation := "侨眷身份不能由归侨身份直接推出。", value := .term relative }
             | PART "的",
               { explanation := "限定两类保护对象的归属。", value := .term protectOverseas.groups }
@@ -92,29 +92,29 @@ formalized_article article50
             -- AI 层级原文：形容词短语·修饰｜合法的
             | ADJ .adjunction
               | ADJ "合法" =>
-                  model_word lawful : ObjectId := ⟨"cn.constitution.art50.lawful"⟩ =>
+                  model lawful : ObjectId := ⟨"cn.constitution.art50.lawful"⟩ =>
                     { explanation := "归侨和侨眷的权利和利益均受此限定。", value := .term lawful }
               | PART "的",
                 { explanation := "修饰整个并列短语。", value := .term protectOverseas.lawful }
             -- AI 层级原文：名词短语｜权利和利益
             | NOUN collect_selected domesticObjects
               | NOUN "权利" =>
-                  model_word localRight : ObjectId := protectOverseas.right =>
+                  model localRight : ObjectId := protectOverseas.right =>
                     { explanation := "权利存否不由利益推定。", value := .term localRight }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "并列两类保护对象。", value := .term protectOverseas.domesticObjects }
               | NOUN "利益" .conj =>
-                  model_word localInterest : ObjectId := protectOverseas.interest =>
+                  model localInterest : ObjectId := protectOverseas.interest =>
                     { explanation := "利益与权利分别取证。", value := .term localInterest }
         , { formalization := fun node =>
-            model_phrase root_field domesticRule :
+            model root_field domesticRule :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × FactStatus)
                 (NKind × List ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { protectOverseas.abroadRule with
                 effect := (protectOverseas.domesticDuty, protectOverseas.groups,
                   protectOverseas.lawful, protectOverseas.domesticObjects) } => node }
       , { formalization := fun node =>
-          model_phrase protectionAt :=
+          model protectionAt :=
             (fun (event person : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (member : ObjectId → ObjectId → ObjectId → FactStatus)
                 (qualified : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)

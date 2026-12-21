@@ -25,17 +25,17 @@ formalized_article article35
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定公民身份所属国家。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model_word citizen : ObjectId := protectListedOwnership.citizen =>
+            model citizen : ObjectId := protectListedOwnership.citizen =>
               { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。",
                 value := .term citizen }
     -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
     | VERB
       | VERB "有" =>
-          model_word entitlementRelation : (FactStatus → FactStatus → FactStatus) :=
+          model entitlementRelation : (FactStatus → FactStatus → FactStatus) :=
             (fun inScope citizen => inScope.and citizen) =>
             { explanation := "连接公民主体与六项自由，不等于已实际行使某项自由。",
               value := .term entitlementRelation }
@@ -48,63 +48,63 @@ formalized_article article35
         -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
         | VERB .adjunction
           | NOUN "言论" export_term speechTerm =>
-              model_word speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
+              model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
                 { explanation := "表达意见的内容或活动，不等于其法律保障。", value := .term speech }
           | PUNCT "、" []
           | VERB "出版" .conj export_term publicationTerm =>
-              model_word publication : ObjectId := ⟨"cn.constitution.art35.publication"⟩ =>
+              model publication : ObjectId := ⟨"cn.constitution.art35.publication"⟩ =>
                 { explanation := "出版活动，不等于出版自由本身。", value := .term publication }
           | PUNCT "、" []
           | VERB "集会" .conj export_term assemblyTerm =>
-              model_word assembly : ObjectId := ⟨"cn.constitution.art35.assembly"⟩ =>
+              model assembly : ObjectId := ⟨"cn.constitution.art35.assembly"⟩ =>
                 { explanation := "集会活动，不由此认定特定集会已经举行或获准。", value := .term assembly }
           | PUNCT "、" []
           | VERB "结社" .conj export_term associationTerm =>
-              model_word association : ObjectId := ⟨"cn.constitution.art35.association"⟩ =>
+              model association : ObjectId := ⟨"cn.constitution.art35.association"⟩ =>
                 { explanation := "结社活动，不由此认定特定组织已经登记或成立。", value := .term association }
           | PUNCT "、" []
           | VERB "游行" .conj export_term processionTerm =>
-              model_word procession : ObjectId := ⟨"cn.constitution.art35.procession"⟩ =>
+              model procession : ObjectId := ⟨"cn.constitution.art35.procession"⟩ =>
                 { explanation := "游行活动，与集会、示威分别识别。", value := .term procession }
           | PUNCT "、" []
           | VERB "示威" .conj export_term demonstrationTerm =>
-              model_word demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
+              model demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
                 { explanation := "示威活动，与集会、游行分别识别。", value := .term demonstration }
           | PART "的",
             { explanation := "六项并列活动一起限定自由。", value := .term politicalFreedoms.freedomHead }
         | NOUN "自由" =>
-            model_word freedomHead : ObjectId := ⟨"cn.constitution.art35.politicalFreedoms"⟩ =>
+            model freedomHead : ObjectId := ⟨"cn.constitution.art35.politicalFreedoms"⟩ =>
               { explanation := "六项并列动作共同修饰「自由」。", value := .term freedomHead }
       , { description :=
             "六项以顿号并列，共用「的」修饰中心语「自由」；六项分别写入同一权利效果，互不设定前提。",
           formalization := fun node =>
-            model_phrase root_field freedomsByActivity : List (ObjectId × ObjectId) :=
+            model root_field freedomsByActivity : List (ObjectId × ObjectId) :=
               [(⟨"cn.constitution.art35.freedomOfSpeech"⟩, politicalFreedoms.speech),
               (⟨"cn.constitution.art35.freedomOfPublication"⟩, politicalFreedoms.publication),
               (⟨"cn.constitution.art35.freedomOfAssembly"⟩, politicalFreedoms.assembly),
               (⟨"cn.constitution.art35.freedomOfAssociation"⟩, politicalFreedoms.association),
               (⟨"cn.constitution.art35.freedomOfProcession"⟩, politicalFreedoms.procession),
               (⟨"cn.constitution.art35.freedomOfDemonstration"⟩, politicalFreedoms.demonstration)] =>
-            model_phrase root_field entitlement :
+            model root_field entitlement :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List ObjectId) FactStatus) :=
               { applies := fun (inScope, citizen) => politicalFreedoms.entitlementRelation inScope citizen
                 blocked := fun _ => .negated
                 effect := freedomsByActivity.map Prod.fst } =>
-            model_phrase root_field freedomCategory : ObjectId := politicalFreedoms.freedomHead =>
-            model_phrase root_field freedomFor :
+            model root_field freedomCategory : ObjectId := politicalFreedoms.freedomHead =>
+            model root_field freedomFor :
               (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun freedom inScope evidence =>
                 let rule := politicalFreedoms.entitlement
                 if rule.effect.contains freedom then
                   rule.activeStatus (inScope, evidence politicalFreedoms.citizen)
                 else .negated) =>
-            model_phrase freedomOf :
+            model freedomOf :
               (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 Option (NKind × ObjectId × FactStatus)) :=
               (fun holder activity scope identity => do
                 let (right, _) ← freedomsByActivity.find? (·.2 == activity)
                 return (.right, right, freedomFor right scope (identity holder politicalFreedoms.country))) =>
-            model_phrase protectionInCase :
+            model protectionInCase :
               (ObjectId → ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun holder activity event scope identity evidence =>

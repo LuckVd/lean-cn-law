@@ -26,20 +26,20 @@ formalized_article article49
     -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
     | NOUN collect_selected protectedGroups
       | NOUN "婚姻" export_term marriageTerm =>
-          model_word marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
+          model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。", value := .term marriage }
       | PUNCT "、"
       | NOUN "家庭" .conj export_term familyTerm =>
-          model_word family : ObjectId := ⟨"cn.constitution.art49.family"⟩ =>
+          model family : ObjectId := ⟨"cn.constitution.art49.family"⟩ =>
             { explanation := "保护家庭本身，区别于家庭生活领域的平等。", value := .term family }
       | PUNCT "、"
       | NOUN "母亲" .conj export_term motherTerm =>
-          model_word mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
+          model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
             { explanation := "母亲是单独列举的保护对象。", value := .term mother }
       | CCONJ "和" =>
           ClauseTree.word { explanation := "连接最后两项。", value := .term protectFamily.protectedGroups }
       | NOUN "儿童" .conj export_term childrenTerm =>
-          model_word children : ObjectId := cultivateFullDevelopment.children =>
+          model children : ObjectId := cultivateFullDevelopment.children =>
             { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。", value := .term children }
     -- AI 层级原文：动词短语｜受国家的保护
     | VERB
@@ -50,19 +50,19 @@ formalized_article article49
         -- AI 层级原文：名词短语·修饰｜国家的
         | NOUN .adjunction
           | NOUN "国家" =>
-              model_word state : ObjectId := stateNature.subject.id =>
+              model state : ObjectId := stateNature.subject.id =>
                 { explanation := "保护职责归于国家。", value := .term state }
           | PART "的",
             { explanation := "限定保护的主体。", value := .term protectFamily.state }
         | NOUN "保护" =>
-            model_word protection : NKind := .duty =>
+            model protection : NKind := .duty =>
               { explanation := "国家承担保护职责。", value := .term protection }
       , { formalization := fun node =>
-          model_phrase root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor) => scope.and (actor protectFamily.state)
               blocked := fun _ => .negated
               effect := (protectFamily.protection, protectFamily.protectedGroups) } =>
-          model_phrase protectionAt :=
+          model protectionAt :=
             (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → FactStatus) =>
               protectionRule.effect.2.map fun target =>
@@ -73,10 +73,10 @@ formalized_article article49
     -- AI 层级原文：名词短语｜夫妻双方
     | NOUN
       | NOUN "夫妻" export_term spousesTerm =>
-          model_word spouses : ObjectId := ⟨"cn.constitution.art49.spouses"⟩ =>
+          model spouses : ObjectId := ⟨"cn.constitution.art49.spouses"⟩ =>
             { explanation := "配偶关系须由个案证据确定。", value := .term spouses }
       | NUM "双方" =>
-          model_word both : Nat := 2 =>
+          model both : Nat := 2 =>
             { explanation := "分别核对每一方，不以一方行为替代另一方。", value := .term both }
     -- AI 层级原文：动词短语｜有实行计划生育的义务
     | VERB
@@ -89,23 +89,23 @@ formalized_article article49
           -- AI 层级原文：动词短语｜实行计划生育
           | VERB
             | VERB "实行" =>
-                model_word practice : ObjectId := ⟨"cn.constitution.art49.practice"⟩ =>
+                model practice : ObjectId := ⟨"cn.constitution.art49.practice"⟩ =>
                   { explanation := "夫妻实行，与国家推行是不同的行为。", value := .term practice }
             | NOUN "计划生育" =>
                 use_term populationPolicy.familyPlanningTerm =>
-                  model_word policy : ObjectId := populationPolicy.policy =>
+                  model policy : ObjectId := populationPolicy.policy =>
                     { explanation := "沿用第二十五条的政策对象。", value := .term policy }
           | PART "的",
             { explanation := "限定义务内容。", value := .term spousalPlanning.practice }
         | NOUN "义务" =>
-            model_word planningDuty : NKind := .duty =>
+            model planningDuty : NKind := .duty =>
               { explanation := "未规定具体生育数量或处罚。", value := .term planningDuty }
       , { formalization := fun node =>
-          model_phrase root_field planningRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
+          model root_field planningRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, married) => scope.and married
               blocked := fun _ => .negated
               effect := (spousalPlanning.planningDuty, spousalPlanning.practice, spousalPlanning.policy) } =>
-          model_phrase planningAt :=
+          model planningAt :=
             (fun (event first second : ObjectId) (scope : FactStatus)
                 (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -119,7 +119,7 @@ formalized_article article49
     -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
     | VERB
       | NOUN "父母" export_term parentTerm =>
-          model_word parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
+          model parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
             { explanation := "以对应亲子关系确定父母。", value := .term parent }
       -- AI 层级原文：动词短语｜有抚养教育未成年子女的义务
       | VERB
@@ -134,30 +134,30 @@ formalized_article article49
               -- AI 层级原文：动词短语｜抚养教育
               | VERB collect_selected careSteps
                 | VERB "抚养" =>
-                    model_word nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
+                    model nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
                       { explanation := "抚养义务单独核对。", value := .term nurture }
                 | VERB "教育" .conj =>
-                    model_word educate : ObjectId := ⟨"cn.constitution.art49.educate"⟩ =>
+                    model educate : ObjectId := ⟨"cn.constitution.art49.educate"⟩ =>
                       { explanation := "教育义务单独核对。", value := .term educate }
               -- AI 层级原文：名词短语｜未成年子女
               | NOUN
                 | ADJ "未成年" .amod =>
-                    model_word minor : ObjectId := ⟨"cn.constitution.art49.minor"⟩ =>
+                    model minor : ObjectId := ⟨"cn.constitution.art49.minor"⟩ =>
                       { explanation := "仅限定本分句的子女。", value := .term minor }
                 | NOUN "子女" export_term childTerm =>
-                    model_word child : ObjectId := ⟨"cn.constitution.art49.child"⟩ =>
+                    model child : ObjectId := ⟨"cn.constitution.art49.child"⟩ =>
                       { explanation := "子女由亲子关系确定，不等同于儿童。", value := .term child }
             | PART "的",
               { explanation := "两项行为均属义务内容。", value := .term familyCare.careSteps }
           | NOUN "义务" =>
-              model_word raiseDuty : NKind := .duty =>
+              model raiseDuty : NKind := .duty =>
                 { explanation := "本分句的法定义务。", value := .term raiseDuty }
       , { formalization := fun node =>
-          model_phrase root_field raiseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+          model root_field raiseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, kin, status) => scope.and (kin.and status)
               blocked := fun _ => .negated
               effect := (familyCare.raiseDuty, familyCare.careSteps) } =>
-          model_phrase raiseAt :=
+          model raiseAt :=
             (fun (event parentId childId : ObjectId) (scope : FactStatus)
                 (kin : ObjectId → ObjectId → ObjectId → FactStatus)
                 (age : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -170,11 +170,11 @@ formalized_article article49
       -- AI 层级原文：名词短语｜成年子女
       | NOUN
         | ADJ "成年" .amod =>
-            model_word adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
+            model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
               { explanation := "仅限定本分句的子女。", value := .term adult }
         | NOUN "子女" =>
             use_term familyCare.childTerm =>
-              model_word adultChild : ObjectId := familyCare.child =>
+              model adultChild : ObjectId := familyCare.child =>
                 { explanation := "子女由亲子关系确定，不等同于儿童。", value := .term adultChild }
       -- AI 层级原文：动词短语｜有赡养扶助父母的义务
       | VERB
@@ -189,26 +189,26 @@ formalized_article article49
               -- AI 层级原文：动词短语｜赡养扶助
               | VERB collect_selected supportSteps
                 | VERB "赡养" =>
-                    model_word maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
+                    model maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
                       { explanation := "赡养义务单独核对。", value := .term maintain }
                 | VERB "扶助" .conj =>
-                    model_word assist : ObjectId := ⟨"cn.constitution.art49.assist"⟩ =>
+                    model assist : ObjectId := ⟨"cn.constitution.art49.assist"⟩ =>
                       { explanation := "扶助义务单独核对。", value := .term assist }
               | NOUN "父母" =>
                   use_term familyCare.parentTerm =>
-                    model_word recipient : ObjectId := familyCare.parent =>
+                    model recipient : ObjectId := familyCare.parent =>
                       { explanation := "以对应亲子关系确定父母。", value := .term recipient }
             | PART "的",
               { explanation := "两项行为均属义务内容。", value := .term familyCare.supportSteps }
           | NOUN "义务" =>
-              model_word supportDuty : NKind := .duty =>
+              model supportDuty : NKind := .duty =>
                 { explanation := "本分句的法定义务。", value := .term supportDuty }
       , { formalization := fun node =>
-          model_phrase root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
+          model root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, kin, status) => scope.and (kin.and status)
               blocked := fun _ => .negated
               effect := (familyCare.supportDuty, familyCare.supportSteps) } =>
-          model_phrase supportAt :=
+          model supportAt :=
             (fun (event childId parentId : ObjectId) (scope : FactStatus)
                 (kin : ObjectId → ObjectId → ObjectId → FactStatus)
                 (age : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -221,28 +221,28 @@ formalized_article article49
     -- AI 层级原文：动词短语｜禁止破坏婚姻自由
     | VERB
       | VERB "禁止" =>
-          model_word disruptBan : NKind := .prohibition =>
+          model disruptBan : NKind := .prohibition =>
             { explanation := "仅支配后接的行为和对象。", value := .term disruptBan }
       -- AI 层级原文：动词短语｜破坏婚姻自由
       | VERB
         | VERB "破坏" =>
-            model_word disrupt : ObjectId := ⟨"cn.constitution.art49.disrupt"⟩ =>
+            model disrupt : ObjectId := ⟨"cn.constitution.art49.disrupt"⟩ =>
               { explanation := "由具体行为证据确定。", value := .term disrupt }
         -- AI 层级原文：名词短语｜婚姻自由
         | NOUN export_term marriageFreedomTerm
           | NOUN "婚姻" .nmod =>
               use_term protectFamily.marriageTerm =>
-                model_word marriage : ObjectId := protectFamily.marriage =>
+                model marriage : ObjectId := protectFamily.marriage =>
                   { explanation := "限定自由的领域。", value := .term marriage }
           | NOUN "自由" =>
-              model_word marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
+              model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
                 { explanation := "破坏行为的对象是婚姻自由。", value := .term marriageFreedom }
       , { formalization := fun node =>
-          model_phrase root_field disruptRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model root_field disruptRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, act) => scope.and act
               blocked := fun _ => .negated
               effect := (familyProhibitions.disruptBan, familyProhibitions.disrupt, [familyProhibitions.marriageFreedom]) } =>
-          model_phrase disruptAt :=
+          model disruptAt :=
             (fun (event actor target : ObjectId) (scope : FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (_, action, groups) := disruptRule.effect
@@ -252,35 +252,35 @@ formalized_article article49
     -- AI 层级原文：动词短语｜禁止虐待老人、妇女和儿童
     | VERB .conj
       | VERB "禁止" =>
-          model_word abuseBan : NKind := .prohibition =>
+          model abuseBan : NKind := .prohibition =>
             { explanation := "仅支配后接的行为和对象。", value := .term abuseBan }
       -- AI 层级原文：动词短语｜虐待老人、妇女和儿童
       | VERB
         | VERB "虐待" =>
-            model_word abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
+            model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
               { explanation := "由具体行为证据确定。", value := .term abuse }
         -- AI 层级原文：名词短语｜老人、妇女和儿童
         | NOUN collect_selected victims
           | NOUN "老人" export_term elderlyTerm =>
-              model_word elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
+              model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
                 { explanation := "老人独立列举，不预设年龄界线。", value := .term elderly }
           | PUNCT "、"
           | NOUN "妇女" .conj =>
               use_term equalLifeRights.womenTerm =>
-                model_word women : ObjectId := equalLifeRights.women =>
+                model women : ObjectId := equalLifeRights.women =>
                   { explanation := "沿用第四十八条妇女。", value := .term women }
           | CCONJ "和" =>
               ClauseTree.word { explanation := "连接最后两项。", value := .term familyProhibitions.victims }
           | NOUN "儿童" .conj =>
               use_term protectFamily.childrenTerm =>
-                model_word children : ObjectId := protectFamily.children =>
+                model children : ObjectId := protectFamily.children =>
                   { explanation := "与首款儿童同义。", value := .term children }
       , { formalization := fun node =>
-          model_phrase root_field abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model root_field abuseRule : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, act) => scope.and act
               blocked := fun _ => .negated
               effect := (familyProhibitions.abuseBan, familyProhibitions.abuse, familyProhibitions.victims) } =>
-          model_phrase abuseAt :=
+          model abuseAt :=
             (fun (event actor target : ObjectId) (scope : FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (_, action, groups) := abuseRule.effect

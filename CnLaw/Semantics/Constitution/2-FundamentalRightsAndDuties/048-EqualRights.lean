@@ -32,10 +32,10 @@ formalized_article article48
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "第一款所述范围，不把就业作为一般资格条件。", value := .term country }
       | NOUN "妇女" export_term womenTerm =>
-          model_word root_field women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
+          model root_field women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
             { explanation := "本款平等权主体，不能用干部或在职工人范围替代。", value := .term women }
     -- AI 层级原文：介词短语·修饰｜在政治的、经济的、文化的、社会的和家庭的生活等各方面
     | ADP .adjunction .advmod
@@ -50,7 +50,7 @@ formalized_article article48
             -- AI 层级原文：名词短语·修饰｜政治的
             | NOUN .adjunction
               | NOUN "政治" =>
-                  model_word political : ObjectId := ⟨"cn.constitution.art48.political"⟩ =>
+                  model political : ObjectId := ⟨"cn.constitution.art48.political"⟩ =>
                     { explanation := "政治生活为明列领域，不排除有依据的其他方面。", value := .term political }
               | PART "的",
                 { explanation := "政治修饰生活。", value := .term equalLifeRights.political }
@@ -58,7 +58,7 @@ formalized_article article48
             -- AI 层级原文：名词短语·修饰｜经济的
             | NOUN .adjunction .conj
               | NOUN "经济" =>
-                  model_word economic : ObjectId := ⟨"cn.constitution.art48.economic"⟩ =>
+                  model economic : ObjectId := ⟨"cn.constitution.art48.economic"⟩ =>
                     { explanation := "经济生活为明列领域，不排除有依据的其他方面。", value := .term economic }
               | PART "的",
                 { explanation := "经济修饰生活。", value := .term equalLifeRights.economic }
@@ -66,7 +66,7 @@ formalized_article article48
             -- AI 层级原文：名词短语·修饰｜文化的
             | NOUN .adjunction .conj
               | NOUN "文化" =>
-                  model_word cultural : ObjectId := ⟨"cn.constitution.art48.cultural"⟩ =>
+                  model cultural : ObjectId := ⟨"cn.constitution.art48.cultural"⟩ =>
                     { explanation := "文化生活为明列领域，不排除有依据的其他方面。", value := .term cultural }
               | PART "的",
                 { explanation := "文化修饰生活。", value := .term equalLifeRights.cultural }
@@ -74,7 +74,7 @@ formalized_article article48
             -- AI 层级原文：名词短语·修饰｜社会的
             | NOUN .adjunction .conj
               | NOUN "社会" =>
-                  model_word social : ObjectId := ⟨"cn.constitution.art48.social"⟩ =>
+                  model social : ObjectId := ⟨"cn.constitution.art48.social"⟩ =>
                     { explanation := "社会生活为明列领域，不排除有依据的其他方面。", value := .term social }
               | PART "的",
                 { explanation := "社会修饰生活。", value := .term equalLifeRights.social }
@@ -83,28 +83,28 @@ formalized_article article48
             -- AI 层级原文：名词短语·修饰｜家庭的
             | NOUN .adjunction .conj
               | NOUN "家庭" =>
-                  model_word family : ObjectId := ⟨"cn.constitution.art48.family"⟩ =>
+                  model family : ObjectId := ⟨"cn.constitution.art48.family"⟩ =>
                     { explanation := "家庭生活为明列领域，不排除有依据的其他方面。", value := .term family }
               | PART "的",
                 { explanation := "家庭修饰生活。", value := .term equalLifeRights.family }
           | NOUN "生活" =>
-              model_word life : ObjectId := ⟨"cn.constitution.art48.life"⟩ =>
+              model life : ObjectId := ⟨"cn.constitution.art48.life"⟩ =>
                 { explanation := "五项定语共用生活中心语。", value := .term life }
         | PART "等" =>
-            model_word nonExhaustive : (Bool → FactStatus → FactStatus) := (fun listed evidence => if listed then .established else evidence) =>
+            model nonExhaustive : (Bool → FactStatus → FactStatus) := (fun listed evidence => if listed then .established else evidence) =>
               { explanation := "未列举的方面要另核依据。", value := .term nonExhaustive }
         -- AI 层级原文：名词短语｜各方面
         | NOUN
           | DET "各" =>
-              model_word allAspects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+              model allAspects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。", value := .term allAspects }
           | NOUN "方面" =>
-              model_word dimensions : ObjectId := ⟨"cn.constitution.art48.dimensions"⟩ =>
+              model dimensions : ObjectId := ⟨"cn.constitution.art48.dimensions"⟩ =>
                 { explanation := "并列领域分别受保障，不限于经济生活。", value := .term dimensions }
     -- AI 层级原文：动词短语｜享有同男子平等的权利
     | VERB
       | VERB "享有" =>
-          model_word entitlement : NKind := .right =>
+          model entitlement : NKind := .right =>
             { explanation := "确认本款权利，不推定具体待遇事实已经平等。", value := .term entitlement }
       -- AI 层级原文：名词短语｜同男子平等的权利
       | NOUN
@@ -115,18 +115,18 @@ formalized_article article48
             | ADP "同",
               { explanation := "比较对象为男子。", value := .term equalLifeRights.men }
             | NOUN "男子" =>
-                model_word men : ObjectId := ⟨"cn.constitution.art48.men"⟩ =>
+                model men : ObjectId := ⟨"cn.constitution.art48.men"⟩ =>
                   { explanation := "平等比较对象，不以个别男子的实际待遇直接代替法律标准。", value := .term men }
           | ADJ "平等" =>
-              model_word equality : ObjectId := ⟨"cn.constitution.art48.equality"⟩ =>
+              model equality : ObjectId := ⟨"cn.constitution.art48.equality"⟩ =>
                 { explanation := "确定权利的比较关系。", value := .term equality }
           | PART "的",
             { explanation := "平等修饰权利。", value := .term equalLifeRights.rights }
         | NOUN "权利" =>
-            model_word rights : ObjectId := ⟨"cn.constitution.art48.rights"⟩ =>
+            model rights : ObjectId := ⟨"cn.constitution.art48.rights"⟩ =>
               { explanation := "该权利涵盖各项列举生活领域。", value := .term rights }
       , { formalization := fun node =>
-          model_phrase root_field equalityRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
+          model root_field equalityRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × ObjectId × FactStatus) (NKind × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, roleEvidence, domain, additionalCoverage) =>
                 let named := equalLifeRights.domains
 
@@ -135,7 +135,7 @@ formalized_article article48
                   (equalLifeRights.nonExhaustive (named.contains domain) additionalCoverage))
               blocked := fun _ => .negated
               effect := (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality) } =>
-          model_phrase equalityAt :=
+          model equalityAt :=
             (fun (person event domain : ObjectId) (scope : FactStatus)
                 (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                 (additional : ObjectId → ObjectId → FactStatus)
@@ -148,14 +148,14 @@ formalized_article article48
   -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
   | S stateEqualityMeasures source 48 "2"
     | NOUN "国家" =>
-        model_word state : ObjectId := stateNature.subject.id =>
+        model state : ObjectId := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term state }
     -- AI 层级原文：动词短语｜保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部
     | VERB
       -- AI 层级原文：动词短语｜保护妇女的权利和利益
       | VERB
         | VERB "保护" =>
-            model_word protection : NKind := .duty =>
+            model protection : NKind := .duty =>
               { explanation := "保护权利和利益为国家的单列职责。", value := .term protection }
         -- AI 层级原文：名词短语｜妇女的权利和利益
         | NOUN
@@ -163,27 +163,27 @@ formalized_article article48
           | NOUN .adjunction
             | NOUN "妇女" =>
                 use_term equalLifeRights.womenTerm =>
-                  model_word protectedWomen : ObjectId := equalLifeRights.women =>
+                  model protectedWomen : ObjectId := equalLifeRights.women =>
                     { explanation := "保护对象与第一款权利主体相同。", value := .term protectedWomen }
             | PART "的",
               { explanation := "权利和利益均属妇女。", value := .term stateEqualityMeasures.protectedWomen }
           -- AI 层级原文：名词短语｜权利和利益
           | NOUN collect_selected objects
             | NOUN "权利" =>
-                model_word womenRights : ObjectId := ⟨"cn.constitution.art48.womenRights"⟩ =>
+                model womenRights : ObjectId := ⟨"cn.constitution.art48.womenRights"⟩ =>
                   { explanation := "权利与利益并列。", value := .term womenRights }
             | CCONJ "和" =>
                 ClauseTree.word { explanation := "两类保护对象。", value := .term stateEqualityMeasures.objects }
             | NOUN "利益" .conj =>
-                model_word womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
+                model womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。", value := .term womenInterests }
         , { formalization := fun node =>
-            model_phrase root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+            model root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
                   stateEqualityMeasures.objects) } =>
-            model_phrase protectionAt :=
+            model protectionAt :=
               (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 let due := protectionRule.activeStatus (scope, actor)
@@ -193,44 +193,44 @@ formalized_article article48
       -- AI 层级原文：动词短语｜实行男女同工同酬
       | VERB .conj
         | VERB "实行" =>
-            model_word implementPay : NKind := .duty =>
+            model implementPay : NKind := .duty =>
               { explanation := "国家实行同工同酬。其适用与个案是否真的同酬分别判断。", value := .term implementPay }
         -- AI 层级原文：名词短语｜男女同工同酬
         | NOUN
           -- AI 层级原文：名词短语｜男女
           | NOUN
             | NOUN "男" =>
-                model_word maleComparator : ObjectId := equalLifeRights.men =>
+                model maleComparator : ObjectId := equalLifeRights.men =>
                   { explanation := "本次对照的男子。", value := .term maleComparator }
             | NOUN "女" =>
-                model_word femaleComparator : ObjectId := equalLifeRights.women =>
+                model femaleComparator : ObjectId := equalLifeRights.women =>
                   { explanation := "本次对照的妇女。", value := .term femaleComparator }
           -- AI 层级原文：动词短语｜同工同酬
           | VERB export_term equalWorkPayTerm
             -- AI 层级原文：动词短语｜同工
             | VERB
               | ADJ "同" =>
-                  model_word sameWork : ObjectId := ⟨"cn.constitution.art48.sameWork"⟩ =>
+                  model sameWork : ObjectId := ⟨"cn.constitution.art48.sameWork"⟩ =>
                     { explanation := "所比较的实际工作是否相同，不能仅据岗位名称。", value := .term sameWork }
               | NOUN "工" =>
-                  model_word work : ObjectId := laborRights.labor =>
+                  model work : ObjectId := laborRights.labor =>
                     { explanation := "工作证据与同一对照双方对应。", value := .term work }
             -- AI 层级原文：动词短语｜同酬
             | VERB
               | ADJ "同" =>
-                  model_word samePay : ObjectId := ⟨"cn.constitution.art48.samePay"⟩ =>
+                  model samePay : ObjectId := ⟨"cn.constitution.art48.samePay"⟩ =>
                     { explanation := "同酬是应达到的结果；报酬无证不能推出相等。", value := .term samePay }
               | NOUN "酬" =>
-                  model_word pay : ObjectId := employmentMeasures.remuneration =>
+                  model pay : ObjectId := employmentMeasures.remuneration =>
                     { explanation := "报酬与同一对照范围对应。", value := .term pay }
         , { formalization := fun node =>
-            model_phrase root_field equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
+            model root_field equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
               { applies := fun (scope, actor, woman, man, sameWork) =>
                   scope.and ((actor stateEqualityMeasures.state).and (woman.and (man.and
                     (sameWork stateEqualityMeasures.sameWork stateEqualityMeasures.work))))
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay) } =>
-            model_phrase assessPay :
+            model assessPay :
               ((Key : Type) → Key → FactStatus → (ObjectId → FactStatus) →
                 (Key → ObjectId → FactStatus) →
                 (Key → ObjectId → ObjectId → FactStatus) →
@@ -240,7 +240,7 @@ formalized_article article48
                   role key stateEqualityMeasures.femaleComparator, role key stateEqualityMeasures.maleComparator, work key)
                 let (_, expected, pay) := equalPayRule.effect
                 (applicable, applicable.and (paid key expected pay).not)) =>
-            model_phrase comparisonAt :=
+            model comparisonAt :=
               (fun (Time : Type) (atTime : Time) (woman man workCase payCase : ObjectId)
                   (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (role : Time → ObjectId → ObjectId → FactStatus)
@@ -258,29 +258,29 @@ formalized_article article48
         -- AI 层级原文：动词短语｜培养和选拔
         | VERB collect_selected actions
           | VERB "培养" =>
-              model_word training : ObjectId := ⟨"cn.constitution.art48.training"⟩ =>
+              model training : ObjectId := ⟨"cn.constitution.art48.training"⟩ =>
                 { explanation := "培养与选拔分别是国家措施。", value := .term training }
           | CCONJ "和" =>
               ClauseTree.word { explanation := "培养、选拔并列。", value := .term stateEqualityMeasures.actions }
           | VERB "选拔" .conj =>
-              model_word selection : ObjectId := ⟨"cn.constitution.art48.selection"⟩ =>
+              model selection : ObjectId := ⟨"cn.constitution.art48.selection"⟩ =>
                 { explanation := "选拔不等于任何特定人自动任职。", value := .term selection }
         -- AI 层级原文：名词短语｜妇女干部
         | NOUN
           | NOUN "妇女" =>
               use_term equalLifeRights.womenTerm =>
-                model_word cadreWomen : ObjectId := equalLifeRights.women =>
+                model cadreWomen : ObjectId := equalLifeRights.women =>
                   { explanation := "与第一款妇女概念相同；这里限定干部。", value := .term cadreWomen }
           | NOUN "干部" =>
-              model_word cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
+              model cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
                 { explanation := "培养和选拔共享妇女干部对象。", value := .term cadres }
         , { formalization := fun node =>
-            model_phrase root_field cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
+            model root_field cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,
                   stateEqualityMeasures.actions) } =>
-            model_phrase cadresAt :=
+            model cadresAt :=
               (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 let due := cadreRule.activeStatus (scope, actor)
