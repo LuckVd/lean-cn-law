@@ -580,31 +580,80 @@ theorem art195_diversion_candidates_witness :
     ("依据有关保险合同或者担保合同的法律规定提起直接诉讼的", .directSuitByInsuranceOrGuaranteeLaw)
   ]
 
-/-- 第196条第1–2款：直接诉权成立判定及禁止无效/追溯终止抗辩。 -/
+/-- 第196条第1–2款核验输入：三项直接诉权法定事由、保险人/担保人是否拟以无效或追溯力终止抗辩，
+以及该抗辩是否落入第195条第1款保留抗辩范围。 -/
+@[legal_model] structure Art196DirectActionFacts where
+  groundPresent : Art196DirectActionGround → FactStatus
+  invokesInvalidityOrRetroTermination : FactStatus
+  fallsUnderArt195PreservedDefense : FactStatus
+
+/-- 第196条第1–2款两输出：
+1. `directActionAvailable`：受害人依第196条第1款三项封闭事由是否享有本章直接诉权；
+2. `invalidityDefenseBarredByArt196`：在依本章提起的直接诉讼适用范围内，保险人或担保人拟以无效或追溯力终止抗辩（且不属于第195条第1款保留抗辩）是否触发第196条第2款禁令。
+本输出绝不将无直接诉权或未触发本款禁令解释为保险人享有实体抗辩许可；第195条第1款保留抗辩的实体成立要件另由 `art195InsurerLimitedDefenses` 独立核验。 -/
+@[legal_auxiliary "第196条直接诉权与第2款抗辩禁令触发两输出"]
+structure Art196DirectActionOutcome where
+  directActionAvailable : FactStatus
+  invalidityDefenseBarredByArt196 : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 第196条第1–2款：直接诉权成立判定及第2款无效/追溯终止抗辩禁令触发判定。 -/
 @[legal_model] def art196DirectActionAndDefenseBar :
-    LegalModel ((Art196DirectActionGround → FactStatus) → FactStatus → FactStatus × FactStatus) :=
+    LegalModel (Art196DirectActionFacts → Art196DirectActionOutcome) :=
   LegalModel.literal
     art196DirectActionGrounds.reading.source
-    "三项法定直接诉权事由任一成立即允许直接起诉保险人或担保人；在此直接诉讼中，保险人/担保人主张合同无效或追溯终止抗辩始终被禁止。"
-    "第一输出为受害人享有直接诉权，第二输出为允许保险人援用无效/追溯终止抗辩（在直接诉讼成立前提下恒否定）。"
-    (externalFacts := ["三项直接诉权事由核定状态、保险人/担保人拟以无效或追溯终止抗辩。"])
-    (fun groundPresent invokesInvalidityOrRetroTermination =>
-      let canSue := anyStatus (art196DirectActionGrounds.expected.map groundPresent)
-      (canSue, canSue.not.and invokesInvalidityOrRetroTermination))
+    "三项法定直接诉权事由任一成立即享有本章直接诉权；在依本章提起的直接诉讼适用范围内，除第195条第1款规定的抗辩权外，保险人或担保人拟以保险或担保无效或者追溯力终止为由抗辩的，触发第196条第2款禁止抗辩红线。"
+    "第一输出 `directActionAvailable` 仅判定第196条第1款直接诉权；第二输出 `invalidityDefenseBarredByArt196` 仅判定第196条第2款禁令何时触发。三项事由均不成立时本款禁令不触发，但不据此肯定保险人享有实体抗辩许可（拟援引亦不证明有权援引）；第195条第1款保留抗辩依但书不落入本款禁令，其实际成立边界另见 `art195InsurerLimitedDefenses`。"
+    (supporting := art196DirectActionGrounds.reading.supporting)
+    (externalFacts := ["三项直接诉权事由核定状态、保险人/担保人是否拟以无效或追溯力终止抗辩、该抗辩是否属于第195条第1款保留抗辩。"])
+    (fun f =>
+      let canSue := anyStatus (art196DirectActionGrounds.expected.map f.groundPresent)
+      let barTriggered :=
+        canSue.and (f.invokesInvalidityOrRetroTermination.and f.fallsUnderArt195PreservedDefense.not)
+      ⟨canSue, barTriggered⟩)
 
-/-- 第196条全称充要刻画。 -/
-theorem art196_direct_action_iff (g : Art196DirectActionGround → FactStatus) (inv : FactStatus) :
-    ((art196DirectActionAndDefenseBar.expected g inv).1 = .established ↔
-      ∃ k ∈ art196DirectActionGrounds.expected, g k = .established) ∧
-    ((art196DirectActionAndDefenseBar.expected g inv).1 = .negated ↔
-      ∀ k ∈ art196DirectActionGrounds.expected, g k = .negated) ∧
-    ((art196DirectActionAndDefenseBar.expected g inv).2 = .established ↔
-      (∀ k ∈ art196DirectActionGrounds.expected, g k = .negated) ∧ inv = .established) ∧
-    ((art196DirectActionAndDefenseBar.expected g inv).2 = .negated ↔
-      (∃ k ∈ art196DirectActionGrounds.expected, g k = .established) ∨ inv = .negated) := by
+/-- 第196条全称充要刻画（严格刻画直接诉权与第2款禁令在适用范围内的触发边界，不将无直接诉权证成为允许抗辩）。 -/
+theorem art196_direct_action_iff (f : Art196DirectActionFacts) :
+    ((art196DirectActionAndDefenseBar.expected f).directActionAvailable = .established ↔
+      ∃ k ∈ art196DirectActionGrounds.expected, f.groundPresent k = .established) ∧
+    ((art196DirectActionAndDefenseBar.expected f).directActionAvailable = .negated ↔
+      ∀ k ∈ art196DirectActionGrounds.expected, f.groundPresent k = .negated) ∧
+    ((art196DirectActionAndDefenseBar.expected f).invalidityDefenseBarredByArt196 = .established ↔
+      (∃ k ∈ art196DirectActionGrounds.expected, f.groundPresent k = .established) ∧
+      f.invokesInvalidityOrRetroTermination = .established ∧
+      f.fallsUnderArt195PreservedDefense = .negated) ∧
+    ((art196DirectActionAndDefenseBar.expected f).invalidityDefenseBarredByArt196 = .negated ↔
+      (∀ k ∈ art196DirectActionGrounds.expected, f.groundPresent k = .negated) ∨
+      f.invokesInvalidityOrRetroTermination = .negated ∨
+      f.fallsUnderArt195PreservedDefense = .established) := by
   simp [art196DirectActionAndDefenseBar, FactStatus.and_eq_established_iff, and_eq_negated_iff,
     not_eq_established_iff, not_eq_negated_iff, anyStatus_eq_established_iff,
     anyStatus_eq_negated_iff]
+
+/-- 第196条边界区分见证：
+1. 仅运营人破产成立、保险人拟以无效抗辩且非第195条保留抗辩：享有直接诉权且触发第2款抗辩禁令；
+2. 三项直接诉权事由均不成立、保险人拟以无效抗辩：无直接诉权且第2款禁令未触发（模型不输出“抗辩允许”）；
+3. 享有直接诉权但抗辩落入第195条第1款保留抗辩：第2款禁令不触发，归由第195条独立审查；
+4. 直接诉权事由或保留抗辩属性未查明时保持 `.undetermined`，严格区分事实未决与明确否定。 -/
+theorem art196_defense_bar_and_boundary_witness :
+    let onlyBankrupt : Art196DirectActionGround → FactStatus
+      | .operatorBankrupt => .established
+      | _ => .negated
+    let noGround : Art196DirectActionGround → FactStatus := fun _ => .negated
+    let unknownBankrupt : Art196DirectActionGround → FactStatus
+      | .operatorBankrupt => .undetermined
+      | _ => .negated
+    art196DirectActionAndDefenseBar.expected ⟨onlyBankrupt, .established, .negated⟩ =
+      ⟨.established, .established⟩ ∧
+    art196DirectActionAndDefenseBar.expected ⟨noGround, .established, .negated⟩ =
+      ⟨.negated, .negated⟩ ∧
+    art196DirectActionAndDefenseBar.expected ⟨onlyBankrupt, .established, .established⟩ =
+      ⟨.established, .negated⟩ ∧
+    art196DirectActionAndDefenseBar.expected ⟨unknownBankrupt, .established, .negated⟩ =
+      ⟨.undetermined, .undetermined⟩ ∧
+    art196DirectActionAndDefenseBar.expected ⟨onlyBankrupt, .established, .undetermined⟩ =
+      ⟨.established, .undetermined⟩ := by
+  decide
 
 /-- 第197条：依照第194条提供的保险或担保，应当被专门指定优先支付第十章规定的赔偿。 -/
 @[legal_model] def art197DedicatedPriorityPayment :
@@ -625,30 +674,47 @@ theorem art197_dedicated_priority_iff (s d : FactStatus) :
       s = .negated ∨ d = .negated) := by
   simp [art197DedicatedPriorityPayment, FactStatus.and_eq_established_iff, and_eq_negated_iff]
 
+/-- 第198条两输出：
+1. `shieldedFromOperatorCreditors`：款项当前受第198条防运营人债权人扣留与处理的特别保护；
+2. `art198SpecialShieldLifted`：该类应付运营人款项上第198条设定的特别防扣留限制已因第三人赔偿请求获满足而解除（仅表示本条特别限制不再适用，不产生或肯定债权人的实体扣留、保全或强制执行处分权）。 -/
+@[legal_auxiliary "第198条第三人赔付隔离保护与特别限制解除两输出"]
+structure Art198CreditorShieldOutcome where
+  shieldedFromOperatorCreditors : FactStatus
+  art198SpecialShieldLifted : FactStatus
+  deriving DecidableEq, Repr
+
 /-- 第198条：保险人应当支付给运营人的款项，在第十章第三人赔偿请求未满足前，不受运营人债权人扣留和处理。 -/
 @[legal_model] def art198CreditorAttachmentShield :
-    LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
+    LegalModel (FactStatus → FactStatus → Art198CreditorShieldOutcome) :=
   LegalModel.literal
     ⟨⟨.registered "cn_05_024", "2026-07-01", .ordinary 198, "1"⟩, "保险人应当支付给民用航空器运营人的款项，在本章规定的第三人的赔偿请求未满足前，不受民用航空器运营人的债权人的扣留和处理。"⟩
-    "只要保险人应付运营人款项对应的第十章第三人赔偿请求尚未获得满足，运营人一般债权人即不得对该款项实施扣留或处理。"
-    "第一输出为款项受防扣留隔离保护，第二输出为允许运营人债权人扣留处理。"
+    "只要保险人应付运营人款项对应的第十章第三人赔偿请求尚未获得满足，该款项即受第198条特别隔离保护，不受运营人债权人扣留和处理；赔偿请求获满足后仅解除本条特别限制，不据此创设债权人的扣留或处分权。"
+    "第一输出 `shieldedFromOperatorCreditors` 为款项受本条防扣留隔离保护；第二输出 `art198SpecialShieldLifted` 最多表示该类款项上第198条特别防扣留限制已解除，绝不表示债权人已取得民事保全、扣留或强制执行权限（另依民事与执行法律核定）。"
     (externalFacts := ["属于保险人应付给运营人的款项、第十章第三人赔偿请求已获满足。"])
     (fun isInsurerPayoutToOperator ch10ClaimsSatisfied =>
-      (isInsurerPayoutToOperator.and ch10ClaimsSatisfied.not,
-       isInsurerPayoutToOperator.and ch10ClaimsSatisfied))
+      ⟨isInsurerPayoutToOperator.and ch10ClaimsSatisfied.not,
+       isInsurerPayoutToOperator.and ch10ClaimsSatisfied⟩)
 
-/-- 第198条全称充要刻画。 -/
+/-- 第198条全称充要刻画（保留隔离保护第一输出，明确第二输出仅表本条特别限制已解除）。 -/
 theorem art198_creditor_shield_iff (p s : FactStatus) :
-    ((art198CreditorAttachmentShield.expected p s).1 = .established ↔
+    ((art198CreditorAttachmentShield.expected p s).shieldedFromOperatorCreditors = .established ↔
       p = .established ∧ s = .negated) ∧
-    ((art198CreditorAttachmentShield.expected p s).1 = .negated ↔
+    ((art198CreditorAttachmentShield.expected p s).shieldedFromOperatorCreditors = .negated ↔
       p = .negated ∨ s = .established) ∧
-    ((art198CreditorAttachmentShield.expected p s).2 = .established ↔
+    ((art198CreditorAttachmentShield.expected p s).art198SpecialShieldLifted = .established ↔
       p = .established ∧ s = .established) ∧
-    ((art198CreditorAttachmentShield.expected p s).2 = .negated ↔
+    ((art198CreditorAttachmentShield.expected p s).art198SpecialShieldLifted = .negated ↔
       p = .negated ∨ s = .negated) := by
   simp [art198CreditorAttachmentShield, FactStatus.and_eq_established_iff, and_eq_negated_iff,
     not_eq_established_iff, not_eq_negated_iff]
+
+/-- 第198条隔离保护与特别限制解除边界见证（区分未满足受保护、已满足仅解除本条特别限制、请求满足状态未决及非本条款项）。 -/
+theorem art198_shield_lift_boundary_witness :
+    art198CreditorAttachmentShield.expected .established .negated = ⟨.established, .negated⟩ ∧
+    art198CreditorAttachmentShield.expected .established .established = ⟨.negated, .established⟩ ∧
+    art198CreditorAttachmentShield.expected .established .undetermined = ⟨.undetermined, .undetermined⟩ ∧
+    art198CreditorAttachmentShield.expected .negated .established = ⟨.negated, .negated⟩ := by
+  decide
 
 /-! ## 第199–200条：二年诉讼时效/三年绝对上限（精确公历 + 双候选）与第三人适用范围 -/
 

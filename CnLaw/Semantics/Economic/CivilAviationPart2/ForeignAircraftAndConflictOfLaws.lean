@@ -177,30 +177,57 @@ theorem art205_foreign_chinese_conditions_iff (a p u d : FactStatus) :
   simp [art205ForeignChineseConditionsAndComplaints, FactStatus.and_eq_established_iff,
     and_eq_negated_iff, or_eq_established_iff, FactStatus.or_eq_negated_iff]
 
+/-- 第206条两输出：仅判定本条国内载运权禁令是否触发及其未触发状态，
+不表示已获得第204条国际航班/不定期运输许可或其他实质经营资格。 -/
+@[legal_auxiliary "第206条国内载运权禁令适用性两输出"]
+structure Art206CabotageOutcome where
+  prohibitedByArt206 : FactStatus
+  notBarredByArt206 : FactStatus
+  deriving DecidableEq, Repr
+
 /-- 第206条：外国民用航空器运营人不得经营中华人民共和国境内两点之间的航空运输（绝对禁止国内载运权）。 -/
 @[legal_model] def art206CabotageProhibition :
-    LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
+    LegalModel (FactStatus → FactStatus → Art206CabotageOutcome) :=
   LegalModel.literal
     ⟨⟨.registered "cn_05_024", "2026-07-01", .ordinary 206, "1"⟩, "外国民用航空器运营人，不得经营中华人民共和国境内两点之间的航空运输。"⟩
-    "外国民用航空器运营人从事我国境内两点间航空运输构成法定禁止（无豁免但书）。"
-    "第一输出为是否触犯国内载运权禁止，第二输出为允许经营（在外国运营人+境内两点前提下恒否定）。"
+    "外国民用航空器运营人从事我国境内两点间航空运输触犯第206条国内载运权禁令（无豁免但书）；未触发本条禁令仅排除本条本身之禁止，不构成经营许可或实际经营授权。"
+    "第一输出 `prohibitedByArt206` 为是否触犯第206条国内载运权禁令；第二输出 `notBarredByArt206` 仅表示未触发第206条禁令，绝不表示已取得第204条国际运输许可或其他经营资格（外国运营人国际航班经营资格另由 `art204ForeignInternationalOperations` 独立核验）。"
     (externalFacts := ["属于外国民用航空器运营人、拟经营我国境内两点之间的航空运输。"])
     (fun isForeignOperator isDomesticPointToPoint =>
       let prohibited := isForeignOperator.and isDomesticPointToPoint
-      (prohibited, prohibited.not))
+      ⟨prohibited, prohibited.not⟩)
 
-/-- 第206条全称充要刻画。 -/
+/-- 第206条全称充要刻画（严格限定第二输出仅表示未触发本条禁令，保留三态未决边界）。 -/
 theorem art206_cabotage_prohibition_iff (f d : FactStatus) :
-    ((art206CabotageProhibition.expected f d).1 = .established ↔
+    ((art206CabotageProhibition.expected f d).prohibitedByArt206 = .established ↔
       f = .established ∧ d = .established) ∧
-    ((art206CabotageProhibition.expected f d).1 = .negated ↔
+    ((art206CabotageProhibition.expected f d).prohibitedByArt206 = .negated ↔
       f = .negated ∨ d = .negated) ∧
-    ((art206CabotageProhibition.expected f d).2 = .established ↔
+    ((art206CabotageProhibition.expected f d).notBarredByArt206 = .established ↔
       f = .negated ∨ d = .negated) ∧
-    ((art206CabotageProhibition.expected f d).2 = .negated ↔
+    ((art206CabotageProhibition.expected f d).notBarredByArt206 = .negated ↔
       f = .established ∧ d = .established) := by
   simp [art206CabotageProhibition, FactStatus.and_eq_established_iff, and_eq_negated_iff,
     not_eq_established_iff, not_eq_negated_iff]
+
+/-- 第206条与第204条边界区分见证：
+1. 外国运营人定期国际航班在航权、指定、航线经营许可齐备但缺少运行许可时，第204条定期国际航班许可由 `.established` 翻转为 `.negated`，
+   而第206条仅表明未触发国内载运权禁令（`prohibitedByArt206 = .negated`、`notBarredByArt206 = .established`），不输出“允许经营”；
+2. 外国运营人经营境内两点间运输仍触犯第206条禁令（`prohibitedByArt206 = .established`、`notBarredByArt206 = .negated`）；
+3. 是否境内两点未查明时两输出均保持 `.undetermined`，严格区分事实未决与明确否定。 -/
+theorem art206_not_barred_distinct_from_art204_permit :
+    let withOpPermit : Art204ForeignTrafficRightsFacts :=
+      ⟨.established, .established, .established, .established, .established,
+        .negated, .negated, .established⟩
+    let withoutOpPermit : Art204ForeignTrafficRightsFacts :=
+      ⟨.established, .established, .established, .established, .negated,
+        .negated, .negated, .established⟩
+    (art204ForeignInternationalOperations.expected withOpPermit).scheduledTransportAuthorized = .established ∧
+    (art204ForeignInternationalOperations.expected withoutOpPermit).scheduledTransportAuthorized = .negated ∧
+    art206CabotageProhibition.expected .established .negated = ⟨.negated, .established⟩ ∧
+    art206CabotageProhibition.expected .established .established = ⟨.established, .negated⟩ ∧
+    art206CabotageProhibition.expected .established .undetermined = ⟨.undetermined, .undetermined⟩ := by
+  decide
 
 /-- 第207条第1–2款：按批准班期时刻或飞行计划飞行；变更须获批准；因故变更/取消须及时报告；擅自变更可责令改正并采取必要措施。 -/
 @[legal_model] def art207FlightPlanComplianceAndRemedies :

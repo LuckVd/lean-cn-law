@@ -141,6 +141,12 @@
     "law_id": "cn_05_024",
     "article": "165",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart2.AviationSecurity",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.AviationSecurity.art165_exempt_vs_inspected_risk_witness"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "165",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart2.AviationSecurity",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.AviationSecurity.art165_security_screening_iff"
   },
   {
@@ -363,6 +369,12 @@
     "law_id": "cn_05_024",
     "article": "196",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability.art196_defense_bar_and_boundary_witness"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "196",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability.art196_direct_action_iff"
   },
   {
@@ -376,6 +388,12 @@
     "article": "198",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability.art198_creditor_shield_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "198",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.ThirdPartySurfaceLiability.art198_shield_lift_boundary_witness"
   },
   {
     "law_id": "cn_05_024",
@@ -436,6 +454,12 @@
     "article": "206",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart2.ForeignAircraftAndConflictOfLaws",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.ForeignAircraftAndConflictOfLaws.art206_cabotage_prohibition_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "206",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart2.ForeignAircraftAndConflictOfLaws",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart2.ForeignAircraftAndConflictOfLaws.art206_not_barred_distinct_from_art204_permit"
   },
   {
     "law_id": "cn_05_024",
