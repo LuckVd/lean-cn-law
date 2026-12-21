@@ -14,14 +14,14 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans.History
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Semantics.Constitution.LocalOrgans
-open CnLaw.Semantics.Constitution (constitutionFamily Edition)
+open CnLaw.Semantics.Constitution (editionFamily Edition)
 
 /-! ## 1954、1975、1978、1979年的特有组织类别 -/
 
 @[legal_model] def peopleCommitteeType : OrgType := ⟨"prc.historical.people_committee"⟩
 
 @[legal_model] def peopleCommitteeIdentity : LegalModel OrgType :=
-  ⟨{ source := constitutionFamily.source .enacted1954 62 "1" "地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
+  ⟨{ source := editionFamily.source .enacted1954 62 "1" "地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
      methods := [.literal,.historical]
      conclusion := "1954年宪法文本中的地方各级人民委员会为明示组织类别。"
      scopeNote := "历史法定组织类别，不根据同名推定现行机关或实际组织连续性。" }, peopleCommitteeType⟩
@@ -32,7 +32,7 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 @[legal_model] def revolutionaryCommitteeType : OrgType := ⟨"prc.historical.revolutionary_committee"⟩
 
 @[legal_model] def revolutionaryCommitteeIdentity : LegalModel OrgType :=
-  ⟨{ source := constitutionFamily.source .enacted1975 22 "1" "地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。"
+  ⟨{ source := editionFamily.source .enacted1975 22 "1" "地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。"
      methods := [.literal,.historical]
      conclusion := "1975年宪法文本中的地方各级革命委员会为明示组织类别。"
      scopeNote := "历史法定组织类别，不根据同名推定现行机关或实际组织连续性。" }, revolutionaryCommitteeType⟩
@@ -43,11 +43,11 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 @[legal_model] def communeCommitteeType : OrgType := ⟨"prc.historical.commune_management_committee"⟩
 
 @[legal_model] def communeCommitteeIdentity : LegalModel OrgType :=
-  ⟨{ source := constitutionFamily.source .amended1979 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。"
+  ⟨{ source := editionFamily.source .amended1979 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。"
      methods := [.literal,.historical]
      conclusion := "1979年宪法文本中的人民公社管理委员会为明示组织类别。"
      scopeNote := "历史法定组织类别，不根据同名推定现行机关或实际组织连续性。"
-     supporting := [⟨constitutionFamily.source .amended1979 35 "5" "地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。",.relatedProvision,"人民公社管理委员会召集会议的明文。 "⟩] }, communeCommitteeType⟩
+     supporting := [⟨editionFamily.source .amended1979 35 "5" "地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。",.relatedProvision,"人民公社管理委员会召集会议的明文。 "⟩] }, communeCommitteeType⟩
 
 @[legal_model, legal_organization] def communeCommitteeNames : IdentityNames communeCommitteeIdentity :=
   ⟨["人民公社管理委员会","管理委员会"], by decide, by decide, by decide, false, []⟩
@@ -55,7 +55,7 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 @[legal_model] def administrativeOfficeType : OrgType := ⟨"prc.historical.administrative_office"⟩
 
 @[legal_model] def administrativeOfficeIdentity : LegalModel OrgType :=
-  ⟨{ source := constitutionFamily.source .enacted1978 34 "3" "省革命委员会可以按地区设立行政公署，作为自己的派出机构。"
+  ⟨{ source := editionFamily.source .enacted1978 34 "3" "省革命委员会可以按地区设立行政公署，作为自己的派出机构。"
      methods := [.literal,.historical]
      conclusion := "1978年宪法文本中的行政公署为明示组织类别。"
      scopeNote := "历史法定组织类别，不根据同名推定现行机关或实际组织连续性。" }, administrativeOfficeType⟩
@@ -71,7 +71,7 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 @[legal_model] def administrativeOfficeFounder (category : OrgType) : ObjectRef := .organizationType category
 
 @[legal_versioned_model] def administrativeOfficeFounders :=
-  CnLaw.LegalModel.Versioned.fromEditions constitutionFamily administrativeOfficeFounder [
+  CnLaw.LegalModel.Versioned.fromEditions editionFamily administrativeOfficeFounder [
     .at .enacted1978 34 "3" "省革命委员会可以按地区设立行政公署，作为自己的派出机构。"
       (fun src => { source := src, methods := [.literal,.historical]
                     conclusion := "省革命委员会有此设立权限。"
@@ -107,7 +107,7 @@ example : administrativeOfficeFounderChange.expected.1 ≠
 
 @[legal_auxiliary "从已绑定版别派生权限主体；未绑定的版别不采用最近规则"]
 def administrativeOfficeFounderAt? (edition : Edition) : Option ObjectRef :=
-  LegalModel.expectedAtEdition? constitutionFamily administrativeOfficeFounders.rules edition
+  LegalModel.expectedAtEdition? editionFamily administrativeOfficeFounders.rules edition
 
 example : administrativeOfficeFounderAt? .enacted1978 = some (.organizationType revolutionaryCommitteeType) ∧
     administrativeOfficeFounderAt? .amended1979 = some (.organizationType localGovernmentType) ∧
@@ -148,80 +148,80 @@ example : administrativeOfficeFounderAt? .enacted1978 = some (.organizationType 
 -/
 
 @[legal_model] def localLayout1954 : LegalModel ((Unit → Option OrgType) × (Unit → Option Level → Option OrgType)) :=
-  ⟨{ source := constitutionFamily.source .enacted1954 62 "1" "地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
+  ⟨{ source := editionFamily.source .enacted1954 62 "1" "地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
      methods := [.literal,.historical,.systematic]
      conclusion := "1954年宪法明确地方机关及已核对的常设机关结构。"
      scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
-     supporting := [⟨constitutionFamily.source .enacted1954 54 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民委员会。",.relatedProvision,"本版行政单位范围。 "⟩] },
+     supporting := [⟨editionFamily.source .enacted1954 54 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民委员会。",.relatedProvision,"本版行政单位范围。 "⟩] },
    layoutRules ⟨peopleCommitteeType,[.province,.municipality,.county,.city,.municipalDistrict,.township,.ethnicTownship,.town],none,none,.undetermined⟩⟩
 
 @[legal_model] def localLayout1975 : LegalModel ((Unit → Option OrgType) × (Unit → Option Level → Option OrgType)) :=
-  ⟨{ source := constitutionFamily.source .enacted1975 22 "1" "地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。"
+  ⟨{ source := editionFamily.source .enacted1975 22 "1" "地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。"
      methods := [.literal,.historical,.systematic]
      conclusion := "1975年宪法明确地方机关及已核对的常设机关结构。"
      scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
-     supporting := [⟨constitutionFamily.source .enacted1975 21 "2" "省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .enacted1975 24 "1" "自治区、自治州、自治县都是民族自治地方，它的自治机关是人民代表大会和革命委员会。",.relatedProvision,"本版民族自治机关。 "⟩] },
+     supporting := [⟨editionFamily.source .enacted1975 21 "2" "省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .enacted1975 24 "1" "自治区、自治州、自治县都是民族自治地方，它的自治机关是人民代表大会和革命委员会。",.relatedProvision,"本版民族自治机关。 "⟩] },
    layoutRules ⟨revolutionaryCommitteeType,[.province,.municipality,.region,.city,.county,.peopleCommune,.town,.autonomousRegion,.autonomousPrefecture,.autonomousCounty],some revolutionaryCommitteeType,some revolutionaryCommitteeType,.undetermined⟩⟩
 
 @[legal_versioned_model] def local1978Layouts :=
-  CnLaw.LegalModel.Versioned.fromEditions constitutionFamily layoutRules [
+  CnLaw.LegalModel.Versioned.fromEditions editionFamily layoutRules [
     .at .enacted1978 37 "1" "地方各级革命委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1978年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .enacted1978 34 "1" "省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .enacted1978 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和革命委员会。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .enacted1978 34 "1" "省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .enacted1978 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和革命委员会。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨revolutionaryCommitteeType,[.province,.municipality,.county,.city,.municipalDistrict,.peopleCommune,.town,.autonomousRegion,.autonomousPrefecture,.autonomousCounty],some revolutionaryCommitteeType,none,.undetermined⟩,
     .at .amended1979 37 "1" "地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1979年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "官方修正案重建工作文本，未取得独立整合本。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended1979 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended1979 35 "4" "县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended1979 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended1979 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended1979 35 "4" "县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended1979 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,[.province,.municipality,.county,.city,.municipalDistrict,.peopleCommune,.town,.autonomousRegion,.autonomousPrefecture,.autonomousCounty],some communeCommitteeType,none,.established⟩,
     .at .amended1980 37 "1" "地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1980年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "官方修正案重建工作文本，未取得独立整合本。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended1980 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended1980 35 "4" "县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended1980 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended1980 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended1980 35 "4" "县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended1980 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,[.province,.municipality,.county,.city,.municipalDistrict,.peopleCommune,.town,.autonomousRegion,.autonomousPrefecture,.autonomousCounty],some communeCommitteeType,none,.established⟩
   ] (namedProjections := [(.enacted1978,"localLayout1978"),(.amended1979,"localLayout1979"),(.amended1980,"localLayout1980")])
 
 @[legal_versioned_model] def local1982Layouts :=
-  CnLaw.LegalModel.Versioned.fromEditions constitutionFamily layoutRules [
+  CnLaw.LegalModel.Versioned.fromEditions editionFamily layoutRules [
     .at .enacted1982 105 "1" "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1982年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .enacted1982 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .enacted1982 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .enacted1982 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .enacted1982 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .enacted1982 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .enacted1982 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩,
     .at .amended1988 105 "1" "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1988年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "官方修正案重建工作文本，未取得独立整合本。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended1988 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended1988 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended1988 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended1988 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended1988 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended1988 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩,
     .at .amended1993 105 "1" "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1993年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "官方修正案重建工作文本，未取得独立整合本。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended1993 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended1993 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended1993 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended1993 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended1993 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended1993 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩,
     .at .amended1999 105 "1" "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "1999年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "官方修正案重建工作文本，未取得独立整合本。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended1999 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended1999 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended1999 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended1999 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended1999 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended1999 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩,
     .at .amended2004 105 "1" "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "2004年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended2004 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended2004 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended2004 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended2004 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended2004 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended2004 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩,
     .at .amended2018 105 "1" "地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "2018年宪法明确地方机关及已核对的常设机关结构。"
                     scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
-                    supporting := [⟨constitutionFamily.source .amended2018 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended2018 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended2018 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
+                    supporting := [⟨editionFamily.source .amended2018 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨editionFamily.source .amended2018 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨editionFamily.source .amended2018 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩
   ] (namedProjections := [(.enacted1982,"localLayout1982"),(.amended1988,"localLayout1988"),(.amended1993,"localLayout1993"),(.amended1999,"localLayout1999"),(.amended2004,"localLayout2004"),(.amended2018,"localLayout2018")])
 
@@ -236,12 +236,12 @@ def localLayouts : List (LegalModel ((Unit → Option OrgType) × (Unit → Opti
 /-- 无相应规则时不回退到现行机关。 -/
 @[legal_auxiliary "仅调用实际版别已绑定的规则"]
 def executiveAt? (edition : Edition) (unit : Unit) : Option OrgType := do
-  let rules ← LegalModel.expectedAtEdition? constitutionFamily localLayouts edition
+  let rules ← LegalModel.expectedAtEdition? editionFamily localLayouts edition
   rules.1 unit
 
 @[legal_auxiliary "仅调用实际版别已绑定的规则"]
 def standingAt? (edition : Edition) (unit : Unit) (level : Option Level) : Option OrgType := do
-  let rules ← LegalModel.expectedAtEdition? constitutionFamily localLayouts edition
+  let rules ← LegalModel.expectedAtEdition? editionFamily localLayouts edition
   rules.2 unit level
 
 -- 1975的双重地位不可回填1978文字中的组织关系；1979明文改用分立机关。
