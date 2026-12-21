@@ -445,6 +445,12 @@
   },
   {
     "law_id": "cn_02_054",
+    "article": "55",
+    "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SafeguardsAndMedia",
+    "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.art55p2_unit_arrangement_independent_of_managed_lawfully"
+  },
+  {
+    "law_id": "cn_02_054",
     "article": "56",
     "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SafeguardsAndMedia",
     "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.art56_plan_evaluation_full_iff"

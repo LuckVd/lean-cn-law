@@ -504,13 +504,13 @@ theorem art54_innovation_and_accuracy_iff (i a m : FactStatus) :
   LegalModel.literal
     (publicityFamily.source .enacted2025 55 "1"
       "县级以上人民政府应当将法治宣传教育经费列入本级预算，加强资金管理，提高资金使用效益，保障法治宣传教育工作需要。")
-    "第 55 条三款建立“县级以上政府列入本级预算 + 国家机关/群团组织/事业单位合理安排经费 + 社会资金鼓励引导并依法加强管理”三轨经费保障体系。"
-    "违反本条经费管理规定者衔接既有第 60 条责令限期改正及情节严重处分规则。"
+    "第 55 条三款建立“县级以上政府列入本级预算并加强资金管理 + 国家机关/群团组织/事业单位合理安排经费保障工作开展 + 国家鼓励引导社会资金参与并依法加强管理”三轨经费保障体系。"
+    "第 1 款与第 3 款原文均明文包含资金管理要求；第 2 款仅要求单位合理安排经费、保障工作开展，不含将资金管理合规并入单位安排义务的独立转致。单位若另有违反经费管理规定之情形，应另依第 60 条独立核验，不得单据此否定先前的第 2 款安排事实。"
     [.countyOrAboveGovernmentBudget, .organMassOrgOrInstitutionArrangement, .socialFunds]
     (supporting := [
       ⟨publicityFamily.source .enacted2025 55 "2"
         "国家机关、群团组织、事业单位应当合理安排经费，保障法治宣传教育工作开展。",
-       .relatedProvision, "第 55 条第 2 款国家机关、群团组织、事业单位合理安排经费。"⟩,
+       .relatedProvision, "第 55 条第 2 款国家机关、群团组织、事业单位合理安排经费、保障法治宣传教育工作开展。"⟩,
       ⟨publicityFamily.source .enacted2025 55 "3"
         "国家鼓励、引导社会资金参与法治宣传教育工作，并依法加强管理。",
        .relatedProvision, "第 55 条第 3 款社会资金参与与依法管理。"⟩])
@@ -522,19 +522,24 @@ theorem art54_innovation_and_accuracy_iff (i a m : FactStatus) :
      ("社会资金", .socialFunds)]
 
 /-- 第 55 条三轨经费保障分轨事实输入：
-1. 政府预算轨：县级以上政府层级 + 列入本级预算 + 加强资金管理；
-2. 单位合理安排轨：国家机关/群团组织/事业单位合理安排经费 + 依法管理；
-3. 社会资金轨：国家鼓励引导社会资金参与 + 依法加强管理（独立于实际是否已筹集或出资 `socialFundsContributed`）。 -/
+1. 政府预算轨（第 1 款）：县级以上政府层级 + 列入本级预算 + 加强资金管理（`managedLawfully`）；
+2. 单位合理安排轨（第 2 款）：仅由 `unitReasonablyArranged` 决定，该字段综合表示“合理安排经费，保障法治宣传教育工作开展”的本款自身履行事实，不耦合第 1/3 款或第 60 条的 `managedLawfully`；
+3. 社会资金轨（第 3 款）：国家鼓励引导社会资金参与 + 依法加强管理（`managedLawfully`，独立于实际是否已筹集或出资 `socialFundsContributed`）。 -/
 @[legal_model] structure Art55FundingFacts where
   track : FundingTrack
   govLevel : Option AdminLevel
   govBudgetIncluded : FactStatus
+  /-- 综合表示第 55 条第 2 款“合理安排经费，保障法治宣传教育工作开展”的单位安排与保障事实。 -/
   unitReasonablyArranged : FactStatus
   stateEncouragesAndGuidesSocialFunds : FactStatus
   socialFundsContributed : FactStatus
+  /-- 第 1 款政府资金管理与第 3 款社会资金依法管理的合规状态（不参与第 2 款单位安排轨判定；第 60 条经费管理违规责任另行独立核验）。 -/
   managedLawfully : FactStatus
 
-/-- 第 55 条三轨经费保障分轨合规核验（第 3 轨严格核验国家鼓励引导与依法管理，不以实际筹资或预算安排为前提）。 -/
+/-- 第 55 条三轨经费保障分轨合规核验：
+- 第 1 轨（政府预算轨）核验县级以上层级、列入本级预算与加强资金管理；
+- 第 2 轨（单位安排轨）仅依第 2 款自身事实 `unitReasonablyArranged` 判定，与 `managedLawfully` 严格解耦；
+- 第 3 轨（社会资金轨）严格核验国家鼓励引导与依法管理，不以实际筹资或预算安排为前提。 -/
 @[legal_model] def evalArt55Funding (f : Art55FundingFacts) : FactStatus :=
   match f.track with
   | .countyOrAboveGovernmentBudget =>
@@ -544,34 +549,36 @@ theorem art54_innovation_and_accuracy_iff (i a m : FactStatus) :
       | none => .undetermined
     FactStatus.all [lvOk, f.govBudgetIncluded, f.managedLawfully]
   | .organMassOrgOrInstitutionArrangement =>
-    FactStatus.and f.unitReasonablyArranged f.managedLawfully
+    f.unitReasonablyArranged
   | .socialFunds =>
     FactStatus.and f.stateEncouragesAndGuidesSocialFunds f.managedLawfully
 
 @[legal_model] def art55Binding :
     LegalModel (Art55FundingFacts → FactStatus) :=
   art55FundingTracks.withExpected evalArt55Funding
-    "按第 55 条三轨分别核验：县级以上政府预算轨、国家机关/群团/事业单位合理安排轨、以及社会资金国家鼓励引导与依法管理轨（第 3 轨不要求实际出资或预算安排）。"
+    "按第 55 条三轨分别核验：第 1 轨核县级以上政府列入本级预算并加强资金管理；第 2 轨仅核国家机关/群团/事业单位是否合理安排经费并保障普法开展（`unitReasonablyArranged` 已包含“保障开展”，不将 `managedLawfully` 强加于第 2 款，另有经费管理违规另依第 60 条独立审查）；第 3 轨核社会资金国家鼓励引导与依法管理（不要求实际出资或预算安排）。"
 
-/-- 第 55 条三轨分流全称定理（含社会资金轨鼓励已做但未实际出资、实际出资但鼓励未核两项对照；违反经费管理规定之第 60 条无通报批评档另见 `SupervisionAndLiability.art60_no_circulate_criticism_tier`）。 -/
+/-- 第 55 条三轨分流全称定理（明确第 2 轨不受 `managedLawfully` 约束，并保留社会资金轨鼓励已做但未实际出资、实际出资但鼓励未核两项对照；违反经费管理规定之第 60 条无通报批评档另见 `SupervisionAndLiability.art60_no_circulate_criticism_tier`）。 -/
 theorem art55_funding_iff (f : Art55FundingFacts) :
     (evalArt55Funding f = .established ↔
-        ((f.track = .countyOrAboveGovernmentBudget ∧
+        (f.track = .countyOrAboveGovernmentBudget ∧
           (f.govLevel = some .stateCouncil ∨ f.govLevel = some .countyOrAboveLocal) ∧
-          f.govBudgetIncluded = .established) ∨
-         (f.track = .organMassOrgOrInstitutionArrangement ∧
+          f.govBudgetIncluded = .established ∧
+          f.managedLawfully = .established) ∨
+        (f.track = .organMassOrgOrInstitutionArrangement ∧
           f.unitReasonablyArranged = .established) ∨
-         (f.track = .socialFunds ∧
-          f.stateEncouragesAndGuidesSocialFunds = .established)) ∧
-        f.managedLawfully = .established) ∧
+        (f.track = .socialFunds ∧
+          f.stateEncouragesAndGuidesSocialFunds = .established ∧
+          f.managedLawfully = .established)) ∧
     (evalArt55Funding f = .negated ↔
         (f.track = .countyOrAboveGovernmentBudget ∧
-          (f.govLevel = some .belowCounty ∨ f.govBudgetIncluded = .negated)) ∨
+          (f.govLevel = some .belowCounty ∨ f.govBudgetIncluded = .negated ∨
+            f.managedLawfully = .negated)) ∨
         (f.track = .organMassOrgOrInstitutionArrangement ∧
           f.unitReasonablyArranged = .negated) ∨
         (f.track = .socialFunds ∧
-          f.stateEncouragesAndGuidesSocialFunds = .negated) ∨
-        f.managedLawfully = .negated) ∧
+          (f.stateEncouragesAndGuidesSocialFunds = .negated ∨
+            f.managedLawfully = .negated))) ∧
     (evalArt55Funding ⟨.socialFunds, none, .negated, .negated, .established, .negated, .established⟩ = .established) ∧
     (evalArt55Funding ⟨.socialFunds, none, .negated, .negated, .undetermined, .established, .established⟩ = .undetermined) := by
   refine ⟨?_, ?_, by decide, by decide⟩
@@ -583,7 +590,7 @@ theorem art55_funding_iff (f : Art55FundingFacts) :
         | none => cases gb <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.all, FactStatus.and]
         | some x => cases x <;> cases gb <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.all, FactStatus.and]
       | organMassOrgOrInstitutionArrangement =>
-        cases ua <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.and]
+        cases ua <;> simp [evalArt55Funding]
       | socialFunds =>
         cases enc <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.and]
   · cases f with
@@ -594,9 +601,23 @@ theorem art55_funding_iff (f : Art55FundingFacts) :
         | none => cases gb <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.all, FactStatus.and]
         | some x => cases x <;> cases gb <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.all, FactStatus.and]
       | organMassOrgOrInstitutionArrangement =>
-        cases ua <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.and]
+        cases ua <;> simp [evalArt55Funding]
       | socialFunds =>
         cases enc <;> cases mgmt <;> simp [evalArt55Funding, FactStatus.and]
+
+/-- 第 55 条第 2 款解耦全称不变性与反例排除见证：
+1. 对任意其他字段与任意 `managedLawfully` 取值 `m1 m2`，单改资金管理合规字段绝不翻转第 2 款单位安排轨结果；
+2. 事业单位已合理安排经费并保障普法开展时，无论 `managedLawfully` 为 `.established`、`.undetermined` 或 `.negated`（后者须另依第 60 条独立审查），第 2 款结果均保持 `.established`；未安排或未核定时分别返回 `.negated` 与 `.undetermined`。 -/
+theorem art55p2_unit_arrangement_independent_of_managed_lawfully
+    (lv : Option AdminLevel) (gb ua enc contrib m1 m2 : FactStatus) :
+    evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, lv, gb, ua, enc, contrib, m1⟩ =
+      evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, lv, gb, ua, enc, contrib, m2⟩ ∧
+    evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, none, .negated, .established, .negated, .negated, .established⟩ = .established ∧
+    evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, none, .negated, .established, .negated, .negated, .undetermined⟩ = .established ∧
+    evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, none, .negated, .established, .negated, .negated, .negated⟩ = .established ∧
+    evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, none, .negated, .negated, .negated, .negated, .established⟩ = .negated ∧
+    evalArt55Funding ⟨.organMassOrgOrInstitutionArrangement, none, .negated, .undetermined, .negated, .negated, .established⟩ = .undetermined := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 第 56 条：司法行政部门组织规划实施评估并向社会公布结果、接受社会监督核验。 -/
 @[legal_model] structure Art56PlanEvaluationCheck where
