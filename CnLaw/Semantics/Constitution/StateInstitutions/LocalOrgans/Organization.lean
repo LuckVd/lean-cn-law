@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 import CnLaw.Kernel.OrganizationIdentity
 import CnLaw.Semantics.Shared.OpenEnumeration
