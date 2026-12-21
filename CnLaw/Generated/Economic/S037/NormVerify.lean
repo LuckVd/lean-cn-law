@@ -87,9 +87,9 @@ def NormSemanticsPilot.snapshot_cn_05_037 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",62,0,"2","畜禽批发市场选址，应当符合法律、行政法规和国务院农业农村主管部门规定的动物防疫条件，并距离种畜禽场和大型畜禽养殖场三公里以外。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms"],"spans":[[0,62]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,220]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,193]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,251]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,193],[194,251]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",85,0,"1","销售种畜禽有本法第三十一条第一项至第四项违法行为之一的，由县级以上地方人民政府农业农村主管部门和市场监督管理部门按照职责分工责令停止销售，没收违法销售的（种）畜禽和违法所得；违法所得在五万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五万元的，并处五千元以上五万元以下罚款；情节严重的，并处吊销种畜禽生产经营许可证或者营业执照。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,176]],"unmappedClauses":[]}
 
@@ -123,14 +123,6 @@ def NormSemanticsPilot.snapshot_cn_05_037 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.AnimalHusbandry.BreedingLicense.art24p1Scope
     CnLaw.Semantics.AnimalHusbandry.BreedingLicense.art24p1Projection
-    NormSemanticsPilot.snapshot_cn_05_037)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense","key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借","List CnLaw.Semantics.AnimalHusbandry.BreedingLicense.Art82LicensePenaltyRule","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.AnimalHusbandry.BreedingLicense.art82Scope
-    CnLaw.Semantics.AnimalHusbandry.BreedingLicense.art82Projection
     NormSemanticsPilot.snapshot_cn_05_037)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense","key":["cn_05_037","2022-10-30",31,0,"1","销售种畜禽，不得有下列行为：\n（一）以其他畜禽品种、配套系冒充所销售的种畜禽品种、配套系；\n（二）以低代别种畜禽冒充高代别种畜禽；\n（三）以不符合种用标准的畜禽冒充种畜禽；\n（四）销售未经批准进口的种畜禽；\n（五）销售未附具本法第三十条规定的种畜禽合格证明、检疫证明的种畜禽或者未附具家畜系谱的种畜；\n（六）销售未经审定或者鉴定的种畜禽品种、配套系。","List CnLaw.Semantics.AnimalHusbandry.BreedingLicense.Art31ProhibitedSaleRule","enumeration"]}

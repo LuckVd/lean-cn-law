@@ -848,36 +848,96 @@ example :
     (prerequisites := ["销售种畜禽"])
     (joinPrintedLines := true)
 
-/-- 第82条许可证违法行政处罚（上游 N 触发220字引文截断上限）。 -/
-@[legal_model, legal_non_action] inductive Art82LicensePenaltyRule where
-  | licenseViolationSanction
+/-- 第82条基础行政处罚（首句：六类许可证违法行为的停违、收缴、没收与三万元双档罚款，不含尾句吊证）。
+上游锁定抽取快照 `CnLawNational.N.Economic.S037.i_130` 既在 220 字处截断引文，又将尾句“情节严重的，并处吊销种畜禽生产经营许可证”
+直接并入含伪造、变造、无证在内的六类行为宽条件记录下，缺失尾句对“违反许可证规定生产经营、转让、租借”三类行为的专门限定。
+因此此处不声明将宽条件记录记为通过的 `@[norm_projection]`，而是将首句基础处罚与尾句限缩吊证拆分保留完整原文映射，
+并将吊证行为范围要件明确标为“条件待核”，防止把六类共用处罚标签算作吊证要件对齐。 -/
+@[legal_model, legal_non_action] inductive Art82BaseSanctionRule where
+  | sixActBaseSanctions
   deriving DecidableEq, Repr
 
-@[legal_model] def art82Scope : LegalModel (List Art82LicensePenaltyRule) :=
+@[legal_model] def art82BasePenaltyScope : LegalModel (List Art82BaseSanctionRule) :=
   (art82.atPosition 82 "1"
-    "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借").literalModel
-    "许可证六类违法行为的责令停违、收缴、没收、双档罚款及情节严重吊证处罚（上游 N 引文截断于220字）。"
-    "对应第82条可核验引文节录。"
-    [.licenseViolationSanction]
-@[legal_model] def art82Mapping : LegalModel.EnumerationMapping art82Scope :=
-  art82Scope.mapSingle "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借"
-@[norm_projection] def art82Projection : LegalModel.EnumerationProjection art82Scope :=
-  art82Mapping.statement .penalty "县级以上地方人民政府农业农村主管部门"
-    (decode := art82Mapping.decodeExact
-      "责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款；情节严重的，并处吊销种畜禽生产经营许可证"
-      "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借")
-    (prerequisites := ["违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证"])
-    (quantityConstraint := some "违法所得一倍以上三倍以下；三千元以上三万元以下")
+    "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。").literalModel
+    "许可证六类违法行为触发责令停止违法行为、收缴伪造或变造许可证、没收种畜禽与商品代仔畜雏禽及违法所得、以及以三万元为界的两档罚款；本句不含吊销许可证。"
+    "对应第82条首句完整原文映射。因上游锁定抽取记录 i_130 将尾句吊证合并于六类宽前提且引文截断于220字，本条不以宽条件记录作 `@[norm_projection]` 通过证据，诚实保持 partial。"
+    [.sixActBaseSanctions]
 
-/-- 第82条尾句情节严重吊销许可证完整法源词项映射（覆盖上游 N 220字截断后的尾段）。 -/
+@[legal_model] def art82BasePenaltyMapping : LegalModel.EnumerationMapping art82BasePenaltyScope :=
+  art82BasePenaltyScope.mapSingle "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款"
+
+/-- 第82条尾句情节严重吊销许可证完整法源词项映射（仅限违证生产经营、转让、租借三类行为，不适用于无证、伪造或变造；
+因上游抽取 `i_130` 将吊证置于六类宽前提下未拆出三类行为限定，本分量在结构化抽取核验层明确列为“条件待核”）。 -/
 @[legal_model] def art82RevokeFullScope : LegalModel (List LicenseSanction) :=
   art82.literalModel
-    "违反许可证规定生产经营或者转让、租借许可证且情节严重的，并处吊销种畜禽生产经营许可证。"
-    "对应第82条完整尾句。"
+    "仅限违反种畜禽生产经营许可证规定生产经营或者转让、租借许可证且情节严重的，方并处吊销种畜禽生产经营许可证；伪造、变造、无证经营不凭本句触发吊证。"
+    "对应第82条完整尾句原文映射。上游快照 i_130 缺失三类行为限定且将吊证归入六类宽前提，故本分量在结构化抽取层明确列为条件待核（无 `@[norm_projection]`）；业务分流由 `art82MeasuresRule` 与 `art82_revoke_iff` 独立证成。"
     [.revokeLicense]
 
 @[legal_model] def art82RevokeFullMapping : LegalModel.EnumerationMapping art82RevokeFullScope :=
   art82RevokeFullScope.mapSingle "违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证"
+
+/-- 第82条尾句吊证法定限定前提原文（仅限违证生产经营、转让或租借三类行为）。 -/
+@[legal_auxiliary "第82条尾句吊证法定三类限定前提原文常量，供抽取范围校核引用"]
+def art82RevokeExpectedCond : String :=
+  "违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证"
+
+/-- 第82条尾句吊证法定后果原文（须叠加情节严重）。 -/
+@[legal_auxiliary "第82条尾句情节严重吊证后果原文常量，供抽取范围校核引用"]
+def art82RevokeExpectedAction : String :=
+  "情节严重的，并处吊销种畜禽生产经营许可证"
+
+/-- 第82条尾句吊证要件的抽取范围校核（fail-closed）：只有当抽取记录的前提精确限定于违证生产经营、
+转让或租借三类行为（绝不接受包含无证、伪造、变造在内的六类宽条件），且行为后果明确包含“情节严重”与吊销许可证时，
+方解码为 `[.revokeLicense]`；其余（含上游宽条件记录 `i_130`）均返回 `none`（条件待核）。 -/
+@[legal_auxiliary "仅用于核验第82条吊证尾句抽取前提是否保留三类行为限定，拒绝把六类宽条件记录当作吊证通过证据"]
+def art82RevokeExtractionDecode (prerequisites : List String) (actionText : String) :
+    Option (List LicenseSanction) :=
+  if prerequisites = [art82RevokeExpectedCond] ∧ actionText = art82RevokeExpectedAction then
+    some art82RevokeFullScope.expected
+  else none
+
+/-- 验证第82条尾句吊证的三组业务对照输入：
+1. 转让许可证 + 行为成立 + 情节严重 → 并处吊证；
+2. 伪造许可证 + 行为成立 + 情节严重 → 触发收缴、停违、没收与罚款，但不凭尾句触发吊证；
+3. 转让许可证 + 行为成立 + 情节不严重 → 触发停违、没收与罚款，但不触发吊证。 -/
+theorem art82_revocation_three_cases (e : FactStatus) :
+    (art82MeasuresRule.expected .transferLicense .established e .established).revokeLicense = .established ∧
+    (art82MeasuresRule.expected .forgeLicense .established e .established).seizeForgedAltered = .established ∧
+    (art82MeasuresRule.expected .forgeLicense .established e .established).orderStop = .established ∧
+    (art82MeasuresRule.expected .forgeLicense .established e .established).confiscateStockAndProceeds = .established ∧
+    (art82MeasuresRule.expected .forgeLicense .established e .established).fineDue = .established ∧
+    (art82MeasuresRule.expected .forgeLicense .established e .established).revokeLicense = .negated ∧
+    (art82MeasuresRule.expected .transferLicense .established e .negated).orderStop = .established ∧
+    (art82MeasuresRule.expected .transferLicense .established e .negated).confiscateStockAndProceeds = .established ∧
+    (art82MeasuresRule.expected .transferLicense .established e .negated).fineDue = .established ∧
+    (art82MeasuresRule.expected .transferLicense .established e .negated).revokeLicense = .negated := by
+  cases e <;> decide
+
+/-- 验证宽条件抽取记录（含伪造等六类前提）不得作为第82条吊证尾句的通过证据，
+仅明确限定三类行为且含情节严重要件的记录方可通过吊证解码。 -/
+theorem art82_broad_condition_rejected_for_revocation :
+    art82RevokeExtractionDecode
+      ["违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证"]
+      "责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款；情节严重的，并处吊销种畜禽生产经营许可证" = none ∧
+    art82RevokeExtractionDecode
+      [art82RevokeExpectedCond]
+      art82RevokeExpectedAction = some [.revokeLicense] ∧
+    art82RevokeExtractionDecode
+      [art82RevokeExpectedCond]
+      "并处吊销种畜禽生产经营许可证" = none := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hne :
+        "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证" ≠
+          art82RevokeExpectedCond := by
+      simp [art82RevokeExpectedCond]
+    simp [art82RevokeExtractionDecode, hne]
+  · simp [art82RevokeExtractionDecode, art82RevokeFullScope, LawSource.SourceText.literalModel,
+      LegalModel.literal]
+  · have hne : "并处吊销种畜禽生产经营许可证" ≠ art82RevokeExpectedAction := by
+      simp [art82RevokeExpectedAction]
+    simp [art82RevokeExtractionDecode, hne]
 
 /-- 第85条销售种畜禽第一至四项违法双档处罚。 -/
 @[legal_model, legal_non_action] inductive Art85SalePenaltyRule where
