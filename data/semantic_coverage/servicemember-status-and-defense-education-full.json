@@ -523,6 +523,12 @@
   },
   {
     "law_id": "cn_04_038",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.NationalDefenseEducationFull.SocialGuaranteesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.NationalDefenseEducationFull.SocialGuaranteesAndLiability.art28_township_gov_unit_budget_regression"
+  },
+  {
+    "law_id": "cn_04_038",
     "article": "29",
     "module": "CnLaw.Semantics.Administrative.NationalDefenseEducationFull.SocialGuaranteesAndLiability",
     "theorem": "CnLaw.Semantics.Administrative.NationalDefenseEducationFull.SocialGuaranteesAndLiability.art29_donation_and_artifact_iff"

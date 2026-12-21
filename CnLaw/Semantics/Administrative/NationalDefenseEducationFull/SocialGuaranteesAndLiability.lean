@@ -483,7 +483,7 @@ theorem art26_activities_iff (r h : FactStatus) (d : Ymd) :
 
 /-! ## 第 28 条：国防教育规划预算与四轨经费列支渠道 -/
 
-/-- 第 28 条四款区分的五类经费保障主体（含乡镇人民政府对照组以验证县级以上预算门槛）。 -/
+/-- 第 28 条四款区分的五类经费保障主体（含乡镇人民政府以验证第 1 款县级以上规划预算门槛与第 2 款国家机关本单位预算列支渠道）。 -/
 @[legal_model, legal_non_action] inductive Art28FundingActor where
   /-- 第 1 款：县级以上人民政府（纳入规划计划与财政预算）。 -/
   | countyAndAboveGov
@@ -493,19 +493,19 @@ theorem art26_activities_iff (r h : FactStatus) (d : Ymd) :
   | enterprise
   /-- 第 4 款：组织学生军事训练的学校（按国家有关规定执行）。 -/
   | schoolMilitaryTraining
-  /-- 范围外对照组：乡镇人民政府（不触发第 28 条第 1 款县级以上纳入国民经济和社会发展规划义务）。 -/
+  /-- 地方基层国家行政机关：乡镇人民政府（不触发第 28 条第 1 款县级以上规划预算轨道，但其本单位开展国防教育所需经费依第 2 款在本单位预算经费内列支）。 -/
   | townshipGov
   deriving DecidableEq, Repr
 
-attribute [legal_auxiliary "用于验证第 28 条第 1 款“县级以上人民政府”规划预算门槛的对照组"]
+attribute [legal_auxiliary "用于验证第 28 条第 1 款“县级以上人民政府”规划预算门槛与第 2 款国家机关本单位预算渠道区分的乡镇政府项"]
   Art28FundingActor.townshipGov
 
 /-- 第 28 条明列四类经费渠道主体全集。 -/
 @[legal_model] def art28ActorsScope : LegalModel (List Art28FundingActor) :=
   LegalModel.literal
     ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 28, "1"⟩, "县级以上人民政府应当将国防教育纳入国民经济和社会发展规划以及年度计划，将国防教育经费纳入预算。"⟩
-    "第 28 条四款将国防教育经费保障严格分流为县级以上政府规划预算、机关事业群团本单位预算经费、企业职工教育经费、学校学生军训按国家规定执行四条互斥轨道。"
-    "乡镇级人民政府不负第 1 款编制国民经济和社会发展规划义务，其自身作为国家机关的本单位开展经费依第 2 款处理。"
+    "第 28 条四款将特定国防教育经费支出需求按主体分流为县级以上政府财政预算、机关事业群团（含乡镇人民政府）本单位预算经费、企业职工教育经费、学校学生军训按国家规定执行四条经费列支轨道。"
+    "口径说明：（1）本函数仅就特定国防教育经费支出需求判定法定列支渠道，不否定县级以上人民政府依第 1 款将国防教育纳入国民经济和社会发展规划及年度计划的常态义务；（2）乡镇级人民政府不触发第 1 款县级以上规划预算轨道，但其作为地方国家行政机关开展本单位国防教育所需经费依第 2 款在本单位预算经费内列支。"
     (methods := [.literal, .systematic])
     (supporting := [
       .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 28, "2"⟩, "国家机关、事业组织、群团组织开展国防教育所需经费，在本单位预算经费内列支。"⟩
@@ -524,7 +524,7 @@ attribute [legal_auxiliary "用于验证第 28 条第 1 款“县级以上人民
      ("企业", .enterprise),
      ("学校组织学生军事训练", .schoolMilitaryTraining)]
 
-/-- 第 28 条输出：四条法定经费列支/预算轨道状态。 -/
+/-- 第 28 条输出：针对特定国防教育经费支出需求的四条法定经费列支/预算轨道状态（仅作经费列支渠道分流，不代表第 1 款宏观发展规划常态义务的存废）。 -/
 @[legal_model] structure Art28FundingChannelResult where
   govPlanAndBudgetTrack : FactStatus
   unitBudgetTrack : FactStatus
@@ -532,7 +532,7 @@ attribute [legal_auxiliary "用于验证第 28 条第 1 款“县级以上人民
   nationalMilitaryTrainingRulesTrack : FactStatus
   deriving DecidableEq, Repr
 
-/-- 依第 28 条四款判定各类主体适用的经费规划与列支渠道。 -/
+/-- 依第 28 条四款，就特定国防教育经费支出需求判定各类主体适用的法定经费列支渠道。 -/
 @[legal_model] def art28EvaluateFundingChannel
     (actor : Art28FundingActor) (hasDefenseEduExpenditure : FactStatus) :
     Art28FundingChannelResult :=
@@ -541,25 +541,25 @@ attribute [legal_auxiliary "用于验证第 28 条第 1 款“县级以上人民
   | .stateOrganInstitutionOrMassOrg => ⟨.negated, hasDefenseEduExpenditure, .negated, .negated⟩
   | .enterprise => ⟨.negated, .negated, hasDefenseEduExpenditure, .negated⟩
   | .schoolMilitaryTraining => ⟨.negated, .negated, .negated, hasDefenseEduExpenditure⟩
-  | .townshipGov => ⟨.negated, .negated, .negated, .negated⟩
+  | .townshipGov => ⟨.negated, hasDefenseEduExpenditure, .negated, .negated⟩
 
 /-- 第 28 条模型绑定。 -/
 @[legal_model] def art28FundingModel :
     LegalModel (Art28FundingActor → FactStatus → Art28FundingChannelResult) :=
   art28ActorsScope.withExpected art28EvaluateFundingChannel
-    "四类经费主体分别对应唯一法定列支轨道；乡镇政府不触发第 1 款县级以上规划预算轨道。"
-    "企业职工教育经费计提比例与税前扣除依财务会计和税法规定另核。"
+    "针对特定国防教育经费支出需求分流四条法定列支轨道；乡镇政府不触发第 1 款县级以上规划预算轨道，但作为地方国家行政机关，其本单位国防教育经费需求依第 2 款落入本单位预算经费轨道。"
+    "本模型仅分流具体经费支出的列支渠道，不否定县级以上人民政府第 1 款常态规划计划义务；企业职工教育经费计提比例与税前扣除依财务会计和税法规定另核。"
 
-/-- 第 28 条全称四输出三态刻画：证明四轨严格分流与县级以上规划预算门槛。 -/
+/-- 第 28 条全称四输出三态刻画：证明四轨经费渠道分流、第 1 款县级以上门槛及乡镇政府依第 2 款归入本单位预算经费轨道。 -/
 theorem art28_funding_channel_iff (a : Art28FundingActor) (e : FactStatus) :
     ((art28EvaluateFundingChannel a e).govPlanAndBudgetTrack = .established ↔
       a = .countyAndAboveGov ∧ e = .established) ∧
     ((art28EvaluateFundingChannel a e).govPlanAndBudgetTrack = .negated ↔
       a ≠ .countyAndAboveGov ∨ e = .negated) ∧
     ((art28EvaluateFundingChannel a e).unitBudgetTrack = .established ↔
-      a = .stateOrganInstitutionOrMassOrg ∧ e = .established) ∧
+      (a = .stateOrganInstitutionOrMassOrg ∨ a = .townshipGov) ∧ e = .established) ∧
     ((art28EvaluateFundingChannel a e).unitBudgetTrack = .negated ↔
-      a ≠ .stateOrganInstitutionOrMassOrg ∨ e = .negated) ∧
+      (a ≠ .stateOrganInstitutionOrMassOrg ∧ a ≠ .townshipGov) ∨ e = .negated) ∧
     ((art28EvaluateFundingChannel a e).enterpriseEmployeeEduFundTrack = .established ↔
       a = .enterprise ∧ e = .established) ∧
     ((art28EvaluateFundingChannel a e).enterpriseEmployeeEduFundTrack = .negated ↔
@@ -569,6 +569,17 @@ theorem art28_funding_channel_iff (a : Art28FundingActor) (e : FactStatus) :
     ((art28EvaluateFundingChannel a e).nationalMilitaryTrainingRulesTrack = .negated ↔
       a ≠ .schoolMilitaryTraining ∨ e = .negated) := by
   cases a <;> simp [art28EvaluateFundingChannel]
+
+/-- 第 28 条乡镇人民政府回归证明：对任意三态经费需求 `e`，乡镇政府不触发第 1 款县级以上财政预算轨道（恒否），
+但作为地方国家行政机关，其本单位开展国防教育所需经费依第 2 款在本单位预算经费内列支（`unitBudgetTrack = e`）。 -/
+theorem art28_township_gov_unit_budget_regression (e : FactStatus) :
+    (art28EvaluateFundingChannel .townshipGov e).govPlanAndBudgetTrack = .negated ∧
+    (art28EvaluateFundingChannel .townshipGov e).unitBudgetTrack = e ∧
+    (art28EvaluateFundingChannel .townshipGov e).enterpriseEmployeeEduFundTrack = .negated ∧
+    (art28EvaluateFundingChannel .townshipGov e).nationalMilitaryTrainingRulesTrack = .negated ∧
+    (art28EvaluateFundingChannel .townshipGov .established).unitBudgetTrack = .established ∧
+    (art28EvaluateFundingChannel .townshipGov .established).govPlanAndBudgetTrack = .negated := by
+  simp [art28EvaluateFundingChannel]
 
 /-! ## 第 29 条：社会捐赠资助财产依法管理与提供使用实物保管归还分化 -/
 
@@ -869,13 +880,13 @@ theorem art34_instructor_iff (l t m v eqc : FactStatus) :
 
 /-! ## 第 35 条：解放军与武警协助有组织活动及军营开放批准前置 -/
 
-/-- 第 35 条输出：解放军/武警为有组织活动选派教员并提供场地器材等便利义务，及军营向社会开放合法性。 -/
+/-- 第 35 条输出：解放军/武警为有组织活动选派教员并提供场地器材等便利义务，及军营向社会开放合规许可条件（仅判断“经批准且按军队有关规定开放”的合规许可，不用于反向否定经批准军营依第 2 款负有的按规定开放义务）。 -/
 @[legal_model] structure Art35MilitarySupportResult where
   organizedActivitySupportDuty : FactStatus
   barracksPublicOpeningPermitted : FactStatus
   deriving DecidableEq, Repr
 
-/-- 依第 35 条两款判定军队武警对有组织国防教育活动的协助义务与军营向社会开放的批准要件。 -/
+/-- 依第 35 条两款判定军队武警对有组织国防教育活动的协助义务与军营向社会开放的批准及按规定合规要件。 -/
 @[legal_model] def art35EvaluateMilitarySupport
     (isOrganizedDefenseEduActivity
      neededAndWithinRegulations
@@ -891,8 +902,8 @@ theorem art34_instructor_iff (l t m v eqc : FactStatus) :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Art35MilitarySupportResult) :=
   LegalModel.literal
     ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 35, "1"⟩, "中国人民解放军、中国人民武装警察部队应当根据需要，按照有关规定为有组织的国防教育活动选派军事教员，提供必要的军事训练场地、设施、器材和其他便利条件。"⟩
-    "军队和武警按规定根据需要为“有组织的”国防教育活动提供军事教员与场地器材等便利；军营向社会开放必须同时满足“经批准”与“按照军队有关规定”，未经批准严禁擅自开放。"
-    "无组织零散个人活动不触发第 1 款协助义务；涉密营区与开放审批层级由军队军营开放办法核定。"
+    "军队和武警按规定根据需要为“有组织的”国防教育活动提供军事教员与场地器材等便利；军营向社会开放合规许可要求同时满足“经批准”与“按照军队有关规定”，未经批准严禁擅自开放。"
+    "范围边界：（1）无组织零散个人活动不触发第 1 款协助义务；（2）`barracksPublicOpeningPermitted` 仅核验军营具体开放行为的许可合规要件，审批已通过而开放方式不合规时返回 `.negated` 仅表示该开放方式不合规，不表示经批准军营依第 35 条第 2 款负有的按规定向社会开放的法定义务消失；涉密营区与审批层级由军队军营开放办法核定。"
     (methods := [.literal, .systematic])
     (supporting := [
       .related ⟨⟨.registered "cn_04_038", "2024-09-21", .ordinary 35, "2"⟩, "经批准的军营应当按照军队有关规定向社会开放。"⟩
