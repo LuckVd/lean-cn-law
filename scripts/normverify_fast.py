@@ -35,15 +35,14 @@ from generation import build_norm_verify  # noqa: E402
 from parsers import (  # noqa: E402
     ARTICLE_LABEL_RE,
     DOTTED,
-    ITEM_RE,
     Article,
     ArticleId,
     article_parts,
+    addressed_items,
     child_paths,
     lean_article_id,
     parse_article_identity,
     parse_china_law_dir,
-    parse_cn_numeral,
     parse_single_markdown,
 )
 from lean_module_path import module_name_for_path, source_path_for_module, valid_module_name  # noqa: E402
@@ -804,11 +803,8 @@ def complete_source_rows_for_articles(
         add("0", article.full_text)
         for para in article.paragraphs:
             add(str(para.para_no), "\n".join([para.text, *para.items]))
-            for item in para.items:
-                label = ITEM_RE.match(item)
-                if label:
-                    n = parse_cn_numeral(label.group(1) or label.group(2))
-                    add(f"{para.para_no}.{n}", item)
+        for path, item in addressed_items(article):
+            add(".".join(map(str, path)), item)
     return result
 
 
@@ -1253,9 +1249,11 @@ def render_combined_fast_driver(
     for idx, src in enumerate(selected_sources):
         aliases = src.get("law_aliases", [])
         alias_field = f", lawAliases := {q(aliases)}" if aliases else ""
+        item_sources = src.get("_item_sources", "")
+        item_field = f", itemSources := [\n    {item_sources}]" if item_sources else ""
         lines.extend([
             f"private def fastSnap_{idx} : CnLawNormVerify.Snapshot :=",
-            f"  {{ law := {q(src['law'])}, edition := {q(src['edition'])}, items := {src['items']}{alias_field} }}",
+            f"  {{ law := {q(src['law'])}, edition := {q(src['edition'])}, items := {src['items']}{alias_field}{item_field} }}",
             f"private def fastSnapOk_{idx} : Bool × Bool :=",
             f"  (CnLawNormVerify.snapshotMatchesSource fastSnap_{idx} {src['statute']} {q(src['effective'])},",
             f"   {src['fingerprint']} == {q(src['sha256'])})",
@@ -1746,6 +1744,9 @@ def run_fast_verification(
             if src.get("_autodiscovered"):
                 continue
             raise
+        item_articles = [article for article in parsed_arts
+                         if _article_base_tag(article.article_no) in scope["candidate_article_bases"]]
+        src = {**src, "_item_sources": build_norm_verify.render_item_sources(src, item_articles)}
         verified_selected_sources.append(src)
         identity = (src["law"], src["edition"])
         sources_by_identity[identity] = src

@@ -849,8 +849,9 @@ private def hasRegisteredIdentity (laws : List LawIdentity) : Bool :=
   laws.any (fun law => match law with | .registered _ => true | .pending .. => false)
 
 private def itemPathMismatch (source : SourceText)
-    (structures : List NormSemanticsPilot.SourceStructure) : Option String := do
-  let path ← NormSemanticsPilot.expectedSingleItemPath? source structures
+    (structures : List NormSemanticsPilot.SourceStructure)
+    (completeSources : List NormSemanticsPilot.CompleteSourceEvidence) : Option String := do
+  let path ← NormSemanticsPilot.expectedSingleItemPath? source structures completeSources
   let expected := String.intercalate "." (path.map toString)
   if source.provision.paragraph == expected then none
   else some s!"printed item source must use verified structural path {expected}, not {source.provision.paragraph}"
@@ -1011,7 +1012,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           | .mismatch =>
             IO.println s!"REVIEW {decl}: quotation differs from independently pinned full source; not a semantic verdict"
           | _ => pure ()
-          if let some message := itemPathMismatch src structures then
+          if let some message := itemPathMismatch src structures completeSources then
             validityIncomplete := validityIncomplete.insert m
               ((validityIncomplete.getD m #[]).push s!"{decl}: {message}")
       let related := p.law :: support.map (·.provision.law)
@@ -1814,7 +1815,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             IO.println s!"REVIEW transition #2348: {n}: {msg}"
           else
             errors := errors.push s!"{n}: {msg}"
-        if let some message := itemPathMismatch s structures then
+        if let some message := itemPathMismatch s structures completeSources then
           let issue := s!"{n}: {message}"
           strictErrors := strictErrors.push issue
           errors := errors.push issue

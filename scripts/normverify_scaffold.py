@@ -1637,11 +1637,10 @@ def inspect_articles(
         law_id, articles, edition=edition, source_file=source_file, root=root
     )
     norms_by_art = load_national_norms(law_id, articles, root=root, catalog=catalog)
-    norms_by_art = locate_national_item_records(
-        norms_by_art, resolved, load_skeleton_sections(law_id, articles, root=root, catalog=catalog),
-        catalog.get(law_id, {}).get("effective_date", ""),
-    )
     skel_by_art = load_skeleton_sections(law_id, articles, root=root, catalog=catalog)
+    norms_by_art = locate_national_item_records(
+        norms_by_art, resolved, skel_by_art, catalog.get(law_id, {}).get("effective_date", ""),
+    )
 
     article_reports: list[dict[str, Any]] = []
     for art_no in articles:
@@ -3554,7 +3553,8 @@ def diagnose_lean_file(
                     }
                 )
                 continue
-            child_path = source_child_path(units, anc.paragraph, anc.quotation, prefix_only=True)
+            child_path = (source_child_path(units, anc.paragraph, anc.quotation, prefix_only=True)
+                          if resolved.pinned else None)
             if child_path is not None:
                 quotation_issues.append(
                     {

@@ -12,6 +12,8 @@ structure Snapshot where
   items : List Item
   /-- Reviewed identity links only; edition and original national item identities remain unchanged. -/
   lawAliases : List String := []
+  /-- Parent and item text from the independently registered edition archive. -/
+  itemSources : List SourceText := []
 
 def Snapshot.acceptsLaw (s : Snapshot) (law : String) : Bool :=
   law == s.law || s.lawAliases.contains law
@@ -22,40 +24,6 @@ def snapshotMatchesSource (s : Snapshot) (statute : Statute) (effective : String
   s.law == statute.id && statute.effectiveDate == effective && !s.items.isEmpty &&
     s.items.all (fun i => i.loc.valid && i.loc.sec.lawId == statute.id)
 
-/-- 印刷项号的有限语法（不解释法律含义）。支持常见的一至九十九；
-其他格式不猜测，也不按抽取列表顺序补号。 -/
-private def itemNumber (n : Nat) : Option String := do
-  guard (0 < n && n < 100)
-  let digits := ["","一","二","三","四","五","六","七","八","九"]
-  if n < 10 then digits[n]?
-  else do
-    let tens ← digits[n / 10]?
-    let ones ← digits[n % 10]?
-    return (if n / 10 == 1 then "" else tens) ++ "十" ++ ones
-
-private def itemMarkers (n : Nat) : List String :=
-  (itemNumber n).map (fun label => ["（" ++ label ++ "）", "(" ++ label ++ ")"]) |>.getD []
-
--- Materialize the same ordered grammar once for all lookups in a snapshot.
-private def printedMarkers : List (Nat × String) :=
-  (List.range 99).flatMap fun k => (itemMarkers (k + 1)).map fun marker => (k + 1, marker)
-
-private def firstPrintedMarker? (quote : String) : Option (Nat × String) :=
-  if quote.startsWith "（" || quote.startsWith "(" then
-    printedMarkers.find? (fun entry => quote.startsWith entry.2)
-  else none
-
-def printedItemOrdinal? (quote : String) : Option Nat :=
-  (firstPrintedMarker? quote).map Prod.fst
-
-/-- 一个印刷项的引文，不把多个编号项的合引猜成单项。 -/
-def singlePrintedItem? (quote : String) : Option Nat := do
-  let (n, marker) ← firstPrintedMarker? quote
-  let rest := (quote.drop marker.length).toString
-  if rest.contains "（" || rest.contains "(" then
-    guard (!printedMarkers.any (fun entry => rest.contains entry.2))
-  return n
-
 /-- 架构门禁只注入已审定骨架的版别身份及摘要，不读取抽取语义值。 -/
 structure SourceStructure where
   reference : CnLaw.Edition.Reference
@@ -63,20 +31,6 @@ structure SourceStructure where
   effective : String
   actualDigest : String
   expectedDigest : String
-
-/-- 只从唯一、可核对的骨架读取印刷项号对应的真实结构位置。
-多个同号项或缺少结构证据不猜测；引文内容仍由独立核验比较。 -/
-def expectedSingleItemPath? (source : SourceText) (structures : List SourceStructure) : Option StructuralPath := do
-  let .registered law := source.provision.law | none
-  let ordinal ← singlePrintedItem? source.quotation
-  let [row] := structures.filter (fun r =>
-    r.reference.instrument == law && r.reference.key == source.provision.edition &&
-      r.statute.id == law && r.statute.effectiveDate == r.effective &&
-      !r.expectedDigest.isEmpty && r.actualDigest == r.expectedDigest) | none
-  let [sec] := row.statute.sections.filter (·.articleId == source.provision.article) | none
-  let [path] := sec.childPaths.filter (fun path =>
-    match path with | [_, n] => n == ordinal && sec.hasPath path | _ => false) | none
-  return path
 
 /-- 完整原文证据与抽取文字分开。仅有 Norm 引句不足以证明结构单元全文。 -/
 inductive QuotationCoverage where
@@ -115,10 +69,72 @@ def verifiedCompleteSource? (declared : SourceText) (structures : List SourceStr
     decide (e.childPaths.Perm sec.childPaths)) | none
   return entry.full
 
+private def canonicalPath? (text : String) : Option StructuralPath := do
+  let path ← (text.splitOn ".").mapM String.toNat?
+  guard (path.all (· > 0) && String.intercalate "." (path.map toString) == text)
+  return path
+
+/-- Parent and all its immediate items must agree with the actual skeleton.
+The quotation is compared to their registered text, independent of its label. -/
+private def recordedChildTexts? (s : Snapshot) (sec : Sec) (parent : StructuralPath) :
+    Option (String × List (StructuralPath × String)) := do
+  let pathText := String.intercalate "." (parent.map toString)
+  let texts := s.itemSources.filter fun row =>
+    row.provision.law == .registered s.law && row.provision.article == sec.articleId &&
+      row.provision.edition == s.edition
+  let [parentText] := texts.filter (·.provision.paragraph == pathText) | none
+  let children := texts.filterMap fun row => do
+    let path ← canonicalPath? row.provision.paragraph
+    guard (path.dropLast == parent)
+    return (path, row.quotation)
+  let expected := sec.childPaths.filter (fun path => path.dropLast == parent)
+  guard (!expected.isEmpty && decide ((children.map Prod.fst).Perm expected) &&
+    expected.all sec.hasPath && children.all (fun entry =>
+      !entry.2.isEmpty && parentText.quotation.contains entry.2))
+  return (parentText.quotation, children)
+
+private def uniqueExcerpt (text quote : String) : Bool :=
+  !quote.isEmpty && match text.splitOn quote with
+    | [_, after] => !(((quote.drop 1).toString ++ after).contains quote)
+    | _ => false
+
+private def matchChildQuote (texts : String × List (StructuralPath × String))
+    (quote : String) : Option StructuralPath := do
+  guard (uniqueExcerpt texts.1 quote)
+  let [(path, _)] := texts.2.filter (fun row => row.2.contains quote) | none
+  return path
+
+/-- Path of a parent record's quote when the registered source proves it
+belongs to one child. Missing or ambiguous evidence yields no candidate. -/
+def Snapshot.childPathForQuote? (s : Snapshot) (item : Item) (quote : String) : Option String := do
+  guard (item.loc.valid && item.loc.sec.lawId == s.law && item.read)
+  let parent ← canonicalPath? item.loc.path
+  let texts ← recordedChildTexts? s item.loc.sec parent
+  let path ← matchChildQuote texts quote
+  return String.intercalate "." (path.map toString)
+
+/-- Identify an item-scoped quotation only with independent complete text
+whose coordinate agrees with the registered skeleton and edition. -/
+def expectedSingleItemPath? (source : SourceText) (structures : List SourceStructure)
+    (evidence : List CompleteSourceEvidence) : Option StructuralPath := do
+  guard (!source.quotation.isEmpty)
+  let targets := evidence.filterMap fun entry => do
+    let full := entry.full
+    guard (full.provision.law == source.provision.law &&
+      full.provision.edition == source.provision.edition &&
+      full.provision.article == source.provision.article && full.quotation.startsWith source.quotation)
+    let path ← canonicalPath? full.provision.paragraph
+    guard (path.length > 1)
+    let _ ← verifiedCompleteSource? full structures evidence
+    return path
+  let [target] := targets | none
+  return target
+
 inductive Lookup where
   | unregisteredLaw
   | unavailableEdition
   | missingPosition
+  | missingItemEvidence
   | ambiguousPosition
   | unreadPosition
   | found (rules : List Norm)
@@ -126,21 +142,26 @@ inductive Lookup where
   | foundThroughParent (parent : String) (rules : List Norm)
   deriving DecidableEq, Repr
 
-/-- 父款回退限于已经登记的真实子路径及抽取文本的明确印刷项号。
-不按列表索引猜测，不降级到整款作为该项的证据。 -/
+/-- Match records only after locating a registered child of an actual
+read parent. Quote order and typography carry no address information. -/
 private def numberedChildLookup (p : Provision) (law : String) (s : Snapshot) : Lookup := Id.run do
-  let [parent, child] := p.paragraph.splitOn "." | return .missingPosition
-  let some k := parent.toNat? | return .missingPosition
-  let some n := child.toNat? | return .missingPosition
-  if parent != toString k || child != toString n then return .missingPosition
+  let some path := canonicalPath? p.paragraph | return .missingPosition
+  let parentPath := path.dropLast
+  if parentPath.isEmpty then return .missingPosition
+  let parent := String.intercalate "." (parentPath.map toString)
   let parents := s.items.filter (fun i => i.loc.sec.articleId == p.article && i.loc.path == parent &&
-    i.loc.sec.lawId == law && i.loc.valid && i.loc.sec.hasPath [k,n])
+    i.loc.sec.lawId == law && i.loc.valid)
   match parents with
   | [] => return .missingPosition
   | [i] =>
+    if !i.loc.sec.hasPath path then
+      if i.loc.sec.childPaths.any (fun child => child.dropLast == parentPath && i.loc.sec.hasPath child)
+      then return .missingPosition
+      else return .missingItemEvidence
     if !i.read then return .unreadPosition
-    let rules := i.rules.filter (fun r => singlePrintedItem? r.quote == some n)
-    if rules.isEmpty then return .missingPosition
+    let some texts := recordedChildTexts? s i.loc.sec parentPath | return .missingItemEvidence
+    let rules := i.rules.filter (fun r => matchChildQuote texts r.quote == some path)
+    if rules.isEmpty then return .missingItemEvidence
     return .foundThroughParent parent rules
   | _ => return .ambiguousPosition
 
@@ -217,7 +238,7 @@ def ConditionRelation.extractedText (role : ConditionRelation) (rule : Norm) : L
 /-- AI: Keep a missing or ambiguous witness distinct from a contradiction. -/
 inductive RelationEvidenceGap where
   | unregisteredLaw | lawMismatch | editionMismatch | unavailableEdition
-  | missingPosition | ambiguousPosition | unreadPosition
+  | missingPosition | missingItemEvidence | ambiguousPosition | unreadPosition
   | emptyQuotation | missingQuotation | ambiguousQuotation
   | missingRelation | malformedRelation | unsupportedRelation
   deriving DecidableEq, Repr
@@ -236,6 +257,7 @@ def compareConditionRelation [DecidableEq α] (source : SourceText) (result : Lo
     | .unregisteredLaw => return .unavailable .unregisteredLaw
     | .unavailableEdition => return .unavailable .unavailableEdition
     | .missingPosition => return .unavailable .missingPosition
+    | .missingItemEvidence => return .unavailable .missingItemEvidence
     | .ambiguousPosition => return .unavailable .ambiguousPosition
     | .unreadPosition => return .unavailable .unreadPosition
     | .found rules | .foundThroughParent _ rules => pure rules

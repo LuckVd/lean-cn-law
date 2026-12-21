@@ -71,6 +71,9 @@ def render_argument(argument: dict[str, str], output: Path) -> str:
         if value not in {"exactParagraph", "uniqueExcerpt"}:
             raise ValueError("Invalid historical quotation extent")
         return "." + value
+    if set(argument) == {"historical_item"}:
+        path, text = argument["historical_item"]
+        return f"(some ({json.dumps(path)}, {json.dumps(text, ensure_ascii=False)}))"
     if set(argument) == {"historical_text"}:
         return json.dumps(argument["historical_text"], ensure_ascii=False)
     if set(argument) == {"declaration"}:
@@ -258,13 +261,39 @@ def registered_sources(registrations: dict) -> dict[str, dict]:
     return attach_reviewed_law_aliases(sources)
 
 
+def render_item_sources(source: dict, articles) -> str:
+    """Carry independently parsed source addresses and text into the snapshot."""
+    from parsers import addressed_items, lean_article_id
+    q = lambda text: json.dumps(text, ensure_ascii=False)
+    law, edition = q(source["law"]), q(source["edition"])
+    rows = []
+    for article in articles:
+        if article.reserved or not any(p.items for p in article.paragraphs):
+            continue
+        identity = "ArticleId.body" if article.article_no == 0 else lean_article_id(article.article_no)
+
+        def add(path, text):
+            address = q(".".join(map(str, path)))
+            rows.append(f"⟨⟨.registered {law}, {edition}, {identity}, {address}⟩, {q(text)}⟩")
+
+        for paragraph in article.paragraphs:
+            if paragraph.items:
+                add([paragraph.para_no], "\n".join([paragraph.text, *paragraph.items]))
+        for path, text in addressed_items(article):
+            add(path, text)
+    return ",\n    ".join(rows)
+
+
 def render_snapshot(source: dict) -> list[str]:
+    from verification.check_semantics_conformance import complete_source_articles
     name = source["declaration"]
     law, edition, effective, digest = (json.dumps(source[k], ensure_ascii=False) for k in ("law", "edition", "effective", "sha256"))
-    value = (f"  {{ law := {law}, edition := {edition}, items := {source['items']}, "
-             f"lawAliases := {json.dumps(source.get('law_aliases', []), ensure_ascii=False)} }}"
-             if source.get("law_aliases") else f"  {{ law := {law}, edition := {edition}, items := {source['items']} }}")
-    return ["", f"def {name} : CnLawNormVerify.Snapshot :=", value,
+    fields = f"law := {law}, edition := {edition}, items := {source['items']}"
+    if source.get("law_aliases"):
+        fields += f", lawAliases := {json.dumps(source['law_aliases'], ensure_ascii=False)}"
+    if item_sources := render_item_sources(source, complete_source_articles(source)):
+        fields += f", itemSources := [\n    {item_sources}]"
+    return ["", f"def {name} : CnLawNormVerify.Snapshot :=", f"  {{ {fields} }}",
             f"#guard CnLawNormVerify.snapshotMatchesSource {name} {source['statute']} {effective}",
             f"#guard {source['fingerprint']} == {digest}"]
 
@@ -577,24 +606,31 @@ def historical_article(text: str, article: int) -> tuple[str, str]:
     return headings[i][0], segment.rstrip("\n")
 
 
-def historical_quote_extent(claim: dict, heading: str, article: str) -> str:
+def historical_item_source(claim: dict, article: str) -> tuple[str, str] | None:
+    """Read the item from indexed source units in the independently pinned edition."""
+    from parsers import parse_single_markdown, addressed_items
+    path = claim["paragraph"]
+    if "." not in path:
+        return None
+    parsed = parse_single_markdown(claim["law"], Path("registered-history"), "registered-history",
+                                   source_bytes=article.encode("utf-8"))
+    matches = [value for unit in parsed if unit.article_no == claim["article"]
+               for address, value in addressed_items(unit)
+               if ".".join(map(str, address)) == path]
+    return (path, matches[0]) if len(matches) == 1 else None
+
+
+def historical_quote_extent(claim: dict, heading: str, article: str,
+                            item_source: tuple[str, str] | None = None) -> str:
     """Exact locator and extent; excerpts stay separately named in generated checks."""
-    from parsers import ITEM_RE, parse_cn_numeral
     lines = article.splitlines()
-    path = claim["paragraph"].split(".")
+    path = claim["paragraph"]
     actual = None
-    if len(path) == 1 and path[0].isdigit() and int(path[0]) > 0:
-        n = int(path[0])
-        if n <= len(lines):
-            actual = lines[n-1][len(heading):] if n == 1 else lines[n-1]
-    elif len(path) == 2 and path[0] == "1" and path[1].isdigit():
-        found = []
-        for line in lines:
-            match = ITEM_RE.match(line)
-            if match and parse_cn_numeral(match.group(1) or match.group(2)) == int(path[1]):
-                found.append(line)
-        if len(found) == 1:
-            actual = found[0]
+    if path.isdecimal() and str(int(path)) == path and 0 < int(path) <= len(lines):
+        n = int(path)
+        actual = lines[n-1][len(heading):] if n == 1 else lines[n-1]
+    elif item_source is not None and item_source[0] == path and lines.count(item_source[1]) == 1:
+        actual = item_source[1]
     quote = claim["quotation"]
     if actual == quote:
         return "exactParagraph"
@@ -1191,11 +1227,16 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                 text, provenance = evidence
                 heading, article = historical_article(text, claim["article"])
                 owner = next(iter(owners))
+                item_source = historical_item_source(claim, article)
+                if "." in claim["paragraph"] and item_source is None:
+                    print(f"PENDING [historical item structure] {b['declaration']} {claim['edition']} {claim['paragraph']}")
+                    continue
                 checks.setdefault(owner, []).append({
                     "function": "CnLawNormVerify.optionalHistoricalQuotationRegressions",
                     "arguments": [{"historical_witness": {"projection": lean_name(b["declaration"]), "index": i, "heading": heading}},
                                   {"historical_text": article},
-                                  {"historical_extent": historical_quote_extent(claim, heading, article)}],
+                                  {"historical_extent": historical_quote_extent(claim, heading, article, item_source)},
+                                  *([{"historical_item": item_source}] if item_source is not None else [])],
                     "ownerImport": module_import(b["module"])})
                 print(f"MATCHED [historical text: {provenance}] {b['declaration']} {claim['edition']} {claim['article']}.{claim['paragraph']} (not a Norm comparison)")
             continue

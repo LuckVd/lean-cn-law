@@ -120,12 +120,15 @@ private def projectionRecord (model : LegalModel (List α))
 只取实际父款的明列项号，不用缺失或普通非编号句的记录冒充列举。 -/
 private def introductionRows (model : LegalModel (List α)) (snapshot : Snapshot) : Option (List Norm) := do
   let .found rows := lookup model.provision snapshot | none
-  guard (!rows.isEmpty && rows.all (fun r => (NormSemanticsPilot.singlePrintedItem? r.quote).isSome))
   return rows
 
 private def compareIntroduction [DecidableEq α] (model : LegalModel (List α))
-    (projection : LegalModel.EnumerationProjection model) (rows : List Norm) : Option Bool := do
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot)
+    (rows : List Norm) : Option Bool := do
   let suffix ← projection.introductionSuffix
+  let [parent] := snapshot.items.filter (fun item =>
+    item.loc.sec.lawId == snapshot.law && item.loc.sec.articleId == model.provision.article &&
+      item.loc.path == model.provision.paragraph && item.loc.valid) | none
   guard (!projection.actor.isEmpty && !rows.isEmpty && suffix.endsWith "：" &&
     model.quotation == projection.actor ++ suffix &&
     projection.focus == .statement && projection.paragraphRelations == [projection.relation] &&
@@ -133,7 +136,7 @@ private def compareIntroduction [DecidableEq α] (model : LegalModel (List α))
     projection.territorialScope.isNone && projection.proceduralTiming.isNone &&
     projection.quantityConstraint.isNone && !projection.joinPrintedLines &&
     projection.recordSeparators.isEmpty &&
-    rows.all (fun r => (NormSemanticsPilot.singlePrintedItem? r.quote).isSome))
+    rows.all (fun r => (snapshot.childPathForQuote? parent r.quote).isSome))
   let values ← projection.decode (projection.actor ++ suffix)
   return rows.all (fun r => r.who == projection.actor && r.kind == relationKind projection.relation) &&
     decide (values.Perm model.expected)
@@ -143,13 +146,13 @@ private def compareIntroduction [DecidableEq α] (model : LegalModel (List α))
 @[nospecialize] def introductionVerified [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Bool :=
   projection.introductionSuffix.isSome &&
-    (introductionRows model snapshot >>= compareIntroduction model projection) == some true
+    (introductionRows model snapshot >>= compareIntroduction model projection snapshot) == some true
 
 private def introductionRegressions [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
   let rows := introductionRows model snapshot
   let compare (edit : Norm → Norm) :=
-    rows.bind (fun records => compareIntroduction model projection (records.map edit))
+    rows.bind (fun records => compareIntroduction model projection snapshot (records.map edit))
   [compare id == some true,
     compare (fun r => {r with who := r.who ++ "synthetic-other"}) == some false,
     compare (fun r => {r with kind := if r.kind == .power then .duty else .power}) == some false,
@@ -275,7 +278,8 @@ inductive HistoricalQuoteEvidence where
   deriving DecidableEq, Repr
 
 /-- 显式条号、款项定位后，再分别报告完整引句或唯一逐字节录。 -/
-def historicalQuotationEvidence (witness : HistoricalQuotation) (text : String) : HistoricalQuoteEvidence :=
+def historicalQuotationEvidence (witness : HistoricalQuotation) (text : String)
+    (itemSource : Option (String × String) := none) : HistoricalQuoteEvidence :=
   let allLines := text.splitOn "\n"
   let lines := allLines.dropWhile (!·.startsWith witness.heading)
   let result : Option String := do
@@ -286,11 +290,11 @@ def historicalQuotationEvidence (witness : HistoricalQuotation) (text : String) 
         if paragraph == 0 then none
         else if paragraph == 1 then lines.head?.map (fun s => (s.drop witness.heading.length).toString)
         else lines[paragraph - 1]?
-    | ["1", item] =>
-        let ordinal ← item.toNat?
-        let [line] := lines.filter (fun line => NormSemanticsPilot.printedItemOrdinal? line == some ordinal) | none
-        return line
-    | _ => none
+    | _ =>
+        let (path, unit) ← itemSource
+        guard (path == witness.source.provision.paragraph &&
+          (lines.filter (· == unit)).length == 1)
+        return unit
   match result with
   | none => .absentOrAmbiguous
   | some actual =>
@@ -306,10 +310,11 @@ def historicalQuotationRegressions (witness : HistoricalQuotation) (text : Strin
 
 /-- 自动发现的安全索引入口；丢失登记或错误索引明确失败，不跳过。 -/
 def optionalHistoricalQuotationRegressions (witness : Option HistoricalQuotation)
-    (text : String) (expected : HistoricalQuoteEvidence) : List Bool :=
+    (text : String) (expected : HistoricalQuoteEvidence)
+    (itemSource : Option (String × String) := none) : List Bool :=
   match witness with
   | none => [false]
-  | some w => [expected != .absentOrAmbiguous && historicalQuotationEvidence w text == expected]
+  | some w => [expected != .absentOrAmbiguous && historicalQuotationEvidence w text itemSource == expected]
 
 
 /- 合成定位控制，包括重叠的重复出现；节录不能通过整款预期。 -/
@@ -343,7 +348,7 @@ inductive ProjectionDiagnosis where
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : ProjectionDiagnosis :=
   if ((lookup model.provision snapshot).decode some).isNone then .sourceUnavailable
   else if projection.introductionSuffix.isSome then
-    match introductionRows model snapshot >>= compareIntroduction model projection with
+    match introductionRows model snapshot >>= compareIntroduction model projection snapshot with
     | some true => .agrees
     | some false => .structuredDivergence
     | none => .structuredUndetermined
@@ -453,8 +458,7 @@ private def evidenceAt (item : Item) (record : Norm) (snapshot : Snapshot)
   evidence.source.article == item.loc.sec.articleId &&
   evidence.record == record &&
   (evidence.source.paragraph == item.loc.path ||
-    (NormSemanticsPilot.singlePrintedItem? record.quote).any
-      (fun n => evidence.source.paragraph == item.loc.path ++ "." ++ toString n))
+    snapshot.childPathForQuote? item record.quote == some evidence.source.paragraph)
 
 /-- 罗列指定版别条文的实际规范记录。未读和空抽取独立列出，不能当成已覆盖；
 未知历史版不构造空通过结果。 -/

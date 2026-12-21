@@ -132,19 +132,34 @@ class ConformanceTest(unittest.TestCase):
         self.assertIn("Probe.unbound: unclassified", result.stdout)
         self.assertNotIn("no such file", result.stdout)
 
-    def test_printed_items_keep_exact_delimiters_and_reject_combined_quotations(self):
+    def test_item_fallback_uses_registered_addresses_and_text(self):
         source = """import CnLawNormVerify.Comparison
-open NormSemanticsPilot
-#guard singlePrintedItem? "（一）例（备注）" == some 1
-#guard singlePrintedItem? "(十)例" == some 10
-#guard singlePrintedItem? "（十一）例" == some 11
-#guard singlePrintedItem? "(九十九)例" == some 99
-#guard printedItemOrdinal? "（二）例(九十九)例" == some 2
-#guard singlePrintedItem? "（二）例(九十九)例" == none
-#guard singlePrintedItem? "(十)例（十一）例" == none
-#guard singlePrintedItem? "（一百）例" == none
-#guard singlePrintedItem? "（一)例" == none
-#guard singlePrintedItem? " （一）例" == none
+open CnLaw CnLaw.LawSource NormSemanticsPilot
+def sec : Sec := ⟨"fixture#1","fixture",1,.inForce,[("1",.inForce)],[],"",1,0,[[1,1],[1,2]]⟩
+def p (path : String) : Provision := ⟨.registered "fixture", "v1", 1, path⟩
+def quote (text : String) : Norm := { kind := .duty, who := "", what := "", quote := text }
+def texts : List SourceText := [⟨p "1", "Intro: a) supply; plain second."⟩,
+  ⟨p "1.2","plain second."⟩, ⟨p "1.1","a) supply;"⟩]
+def compiled (rules : List Norm) (sources : List SourceText := texts) : Snapshot :=
+  { law := "fixture", edition := "v1", items := [⟨⟨sec,"1",some 0⟩,rules,true⟩], itemSources := sources }
+#guard lookup (p "1.1") (compiled [quote "plain second", quote "a) supply"]) ==
+  .foundThroughParent "1" [quote "a) supply"]
+#guard lookup (p "1.2") (compiled [quote "plain second"]) ==
+  .foundThroughParent "1" [quote "plain second"]
+#guard lookup (p "1.2") (compiled [quote "a) supply; plain second"]) == .missingItemEvidence
+#guard lookup (p "1.2") (compiled [quote "plain second"] []) == .missingItemEvidence
+#guard lookup (p "1.2") (compiled [quote "plain second"] (texts ++ [⟨p "1.2", "plain second."⟩])) ==
+  .missingItemEvidence
+#guard lookup (p "1.2") (compiled [quote "plain second"] (texts.map (fun row =>
+  {row with provision := {row.provision with edition := "v0"}}))) == .missingItemEvidence
+#guard lookup (p "1.3") (compiled [quote "plain second"]) == .missingPosition
+#guard
+  let snapshot := compiled [quote "plain second"]
+  let item := snapshot.items.head!
+  lookup (p "1.2") {snapshot with items := [{item with loc :=
+    {item.loc with sec := {sec with childPaths := []}}}]} == .missingItemEvidence
+#guard lookup (p "1.1") (compiled [quote "aa"]
+  [⟨p "1","aaa other"⟩, ⟨p "1.1","aaa"⟩, ⟨p "1.2","other"⟩]) == .missingItemEvidence
 """
         subprocess.run(["lean", "--stdin"], cwd=ROOT, input=source, text=True, encoding="utf-8",
                        env={**os.environ, "LEAN_PATH": self.lean_path}, check=True)
@@ -1256,7 +1271,7 @@ end EditionEvidenceFixture
         fixture = """
 namespace ItemStructureFixture
 @[legal_source] def cited : LawSource.SourceText :=
-  ⟨⟨.registered "item_fixture","v1",(.ordinary 1),"1.2"⟩,"（二）示例；"⟩
+  ⟨⟨.registered "item_fixture","v1",(.ordinary 1),"1.2"⟩,"b) sample;"⟩
 end ItemStructureFixture
 """
         structures = """[⟨⟨"item_fixture","v1"⟩,
@@ -1266,16 +1281,19 @@ end ItemStructureFixture
             sections := [⟨"item_fixture#1","item_fixture",1,.inForce,
               [("1",.inForce)],[],"",1,0,[[1,1],[1,2]]⟩] },
           "e1","pinned","pinned"⟩]"""
-        good = self.audit(fixture, strict_validity=True, structures=structures)
+        complete = """[⟨⟨⟨.registered "item_fixture","v1",(.ordinary 1),"1.2"⟩,
+                         "b) sample;"⟩,["1"],[[1,1],[1,2]]⟩]"""
+        good = self.audit(fixture, strict_validity=True, structures=structures, complete_sources=complete)
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
         for wrong in ("1", "1.1"):
             bad = self.audit(fixture.replace('"1.2"', json.dumps(wrong)),
-                             strict_validity=True, structures=structures)
+                             strict_validity=True, structures=structures, complete_sources=complete)
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("verified structural path 1.2", bad.stdout)
         # If the independent structure is missing, do not treat its absence as a mismatch.
         unknown = self.audit(fixture.replace('"1.2"', '"1"'), strict_validity=True,
-                             structures=structures.replace('"pinned","pinned"', '"wrong","pinned"'))
+                             structures=structures.replace('"pinned","pinned"', '"wrong","pinned"'),
+                             complete_sources=complete)
         self.assertEqual(unknown.returncode, 0, unknown.stdout + unknown.stderr)
 
     def test_complete_text_evidence_uses_pinned_raw_corpus_not_norm_excerpts(self):
@@ -1546,7 +1564,7 @@ import CnLawNormVerify.Adapter
 open CnLaw CnLawNormVerify NormSemanticsPilot
 def parent := (CnLawNational.N.Constitution.S001.items.find? (fun i =>
   i.loc.sec.articleId == (.ordinary 67))).get!
-def snap : Snapshot := { law := "cn_01_001", edition := "2018-03-11", items := [parent] }
+def snap : Snapshot := { law := "cn_01_001", edition := "2018-03-11", items := [parent], itemSources := [__ITEM_SOURCES__] }
 def source : LawSource.SourceText :=
   ⟨⟨.registered "cn_01_001","2018-03-11",(.ordinary 67),"1.9"⟩,
     "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"⟩
@@ -1558,16 +1576,15 @@ def source : LawSource.SourceText :=
 #guard lookup {source.provision with paragraph := "1.23"} snap == .missingPosition
 #guard lookup source.provision {snap with edition := "2004-03-14"} == .unavailableEdition
 #guard (match lookup source.provision snap with | .foundThroughParent "1" _ => true | _ => false)
-def structureEvidence : SourceStructure :=
-  ⟨⟨"cn_01_001","2018-03-11"⟩, CnLawNational.S.Constitution.S001.statute,
-    "2018-03-11", CnLawNational.S.Constitution.S001.sha256,
-    "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf"⟩
-#guard expectedSingleItemPath? source [structureEvidence] == some [1,9]
-#guard expectedSingleItemPath? {source with provision := {source.provision with paragraph := "1.10"}}
-  [structureEvidence] == some [1,9]
-#guard expectedSingleItemPath? source [{structureEvidence with actualDigest := "wrong"}] == none
-
+#guard lookup source.provision {snap with itemSources := []} == .missingItemEvidence
 """
+        from verification.check_semantics_conformance import complete_source_articles
+        from verification.norm_verify_generation import render_item_sources
+        registrations = json.loads((ROOT / "scripts/norm_verify_registrations.json").read_text(encoding="utf-8"))
+        source = next(row for row in registrations["sources"] if row["law"] == "cn_01_001")
+        item_sources = render_item_sources(source, [a for a in complete_source_articles(source)
+                                                        if a.article_no == 67])
+        body = body.replace("__ITEM_SOURCES__", item_sources)
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "ItemProjection.lean"
             file.write_text(body, encoding="utf-8")

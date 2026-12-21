@@ -42,7 +42,7 @@ def complete_source_articles(source: dict):
 
 def complete_source_rows(source: dict) -> list[str]:
     """Lean source anchors for the independent structural check."""
-    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral
+    from parsers import addressed_items, lean_article_id, child_paths
     articles = complete_source_articles(source)
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result = []
@@ -57,11 +57,8 @@ def complete_source_rows(source: dict) -> list[str]:
         add("0", article.full_text)
         for para in article.paragraphs:
             add(str(para.para_no), "\n".join([para.text, *para.items]))
-            for item in para.items:
-                label = ITEM_RE.match(item)
-                if label:
-                    n = parse_cn_numeral(label.group(1) or label.group(2))
-                    add(f"{para.para_no}.{n}", item)
+        for path, item in addressed_items(article):
+            add(".".join(map(str, path)), item)
     return result
 
 

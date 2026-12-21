@@ -12,6 +12,7 @@ def pairingReason (result : Lookup) : String :=
   | .unregisteredLaw => "unregisteredLaw"
   | .unavailableEdition => "unavailableEdition"
   | .missingPosition => "missingPosition"
+  | .missingItemEvidence => "missingItemEvidence"
   | .ambiguousPosition => "ambiguousPosition"
   | .unreadPosition => "unreadPosition"
   | .found [] => "emptyRules"
@@ -29,6 +30,7 @@ theorem pairingReason_candidates_iff (result : Lookup) :
   | unregisteredLaw => decide
   | unavailableEdition => decide
   | missingPosition => decide
+  | missingItemEvidence => decide
   | ambiguousPosition => decide
   | unreadPosition => decide
   | found rules => cases rules <;> simp only [pairingReason] <;> decide
@@ -44,6 +46,7 @@ theorem pairingReason_emptyRules_iff (result : Lookup) :
   | unregisteredLaw => decide
   | unavailableEdition => decide
   | missingPosition => decide
+  | missingItemEvidence => decide
   | ambiguousPosition => decide
   | unreadPosition => decide
   | found rules => cases rules <;> simp only [pairingReason] <;> decide
