@@ -40,8 +40,8 @@ formalized_article article89
       | NOUN
         -- AI 层级原文：DET·修饰｜下列
         | DET .adjunction
-          | DET "下列" =>
-              ClauseTree.word { explanation := "下位项依此列举。", value := .fromSyntax }
+          | DET "下列" [],
+            { explanation := "下位项依此列举。" }
         | NOUN "职权" =>
             model modality : NKind := .power =>
               { explanation := "限于职权登记。", value := .term modality }
@@ -53,17 +53,17 @@ formalized_article article89
           | PUNCT "（一）"
           -- AI 层级原文：介词短语·修饰｜根据宪法和法律
           | ADP .adjunction
-            | ADP "根据" =>
-                ClauseTree.word { explanation := "引出并列制定依据。", value := .fromSyntax }
+            | ADP "根据" [],
+              { explanation := "引出并列制定依据。" }
             -- AI 层级原文：名词短语｜宪法和法律
             | NOUN
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm =>
                     model constitution2 : ObjectId := constitutionalSupremacy.constitution =>
                       { explanation := "引用同一法律概念。", value := .term constitution2 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "宪法和法律都是依据。", value := .fromSyntax }
-              | NOUN "法律" =>
+              | CCONJ "和" [],
+                { explanation := "宪法和法律都是依据。" }
+              | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
                     model statute4 : ObjectId := constitutionalSupremacy.nationalLaw =>
                       { explanation := "引用同一法律概念。", value := .term statute4 }
@@ -101,9 +101,9 @@ formalized_article article89
               | NOUN "决定" =>
                   model decisionBinding10 : CouncilDetail := .decision =>
                     { explanation := "此处限定本分句的决定。", value := .term decisionBinding10 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种同级文书。", value := .fromSyntax }
-              | NOUN "命令" =>
+              | CCONJ "和" [],
+                { explanation := "两种同级文书。" }
+              | NOUN "命令" .conj =>
                   model orderBinding12 : CouncilDetail := .order =>
                     { explanation := "此处限定本分句的命令。", value := .term orderBinding12 }
           | PUNCT "；"
@@ -114,17 +114,17 @@ formalized_article article89
           | VERB
             -- AI 层级原文：介词短语·修饰｜向全国人民代表大会或者全国人民代表大会常务委员会
             | ADP .adjunction
-              | ADP "向" =>
-                  ClauseTree.word { explanation := "引出可接收议案的两个机关。", value := .fromSyntax }
+              | ADP "向" [],
+                { explanation := "引出可接收议案的两个机关。" }
               -- AI 层级原文：名词短语｜全国人民代表大会或者全国人民代表大会常务委员会
               | NOUN
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
                       model npc14 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                         { explanation := "引用同一法律概念。", value := .term npc14 }
-                | CCONJ "或者" =>
-                    ClauseTree.word { explanation := "两机关分别可以为议案相对方。", value := .fromSyntax }
-                | PROPN "全国人民代表大会常务委员会" =>
+                | CCONJ "或者" [],
+                  { explanation := "两机关分别可以为议案相对方。" }
+                | PROPN "全国人民代表大会常务委员会" .conj =>
                     use_term standing.npcscTerm =>
                       model npcsc16 : CnLaw.Objects.ObjectRef := standing.committee =>
                         { explanation := "引用同一法律概念。", value := .term npcsc16 }
@@ -155,20 +155,20 @@ formalized_article article89
                       use_term departmentResponsibility.ministryTerm =>
                         model ministry20 : OrgType := departmentResponsibility.ministry =>
                           { explanation := "引用同一法律概念。", value := .term ministry20 }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "两类部委共同受本分句限定。", value := .fromSyntax }
-                  | NOUN "各委员会" =>
+                  | CCONJ "和" [],
+                    { explanation := "两类部委共同受本分句限定。" }
+                  | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm =>
                         model commission22 : OrgType := departmentResponsibility.commission =>
                           { explanation := "引用同一法律概念。", value := .term commission22 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | NOUN "任务" =>
                   model taskBinding24 : CouncilDetail := .task =>
                     { explanation := "此处限定本分句的任务。", value := .term taskBinding24 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "任务和职责都由前置部委限定。", value := .fromSyntax }
-              | NOUN "职责" =>
+              | CCONJ "和" [],
+                { explanation := "任务和职责都由前置部委限定。" }
+              | NOUN "职责" .conj =>
                   model dutyBinding26 : CouncilDetail := .duty =>
                     { explanation := "此处限定本分句的职责。", value := .term dutyBinding26 }
           | PUNCT "，"
@@ -192,20 +192,20 @@ formalized_article article89
                       use_term departmentResponsibility.ministryTerm =>
                         model ministry29 : OrgType := departmentResponsibility.ministry =>
                           { explanation := "引用同一法律概念。", value := .term ministry29 }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "两类部委共同受本分句限定。", value := .fromSyntax }
-                  | NOUN "各委员会" =>
+                  | CCONJ "和" [],
+                    { explanation := "两类部委共同受本分句限定。" }
+                  | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm =>
                         model commission31 : OrgType := departmentResponsibility.commission =>
                           { explanation := "引用同一法律概念。", value := .term commission31 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | NOUN "工作" =>
                   model workBinding33 : CouncilDetail := .work =>
                     { explanation := "此处限定本分句的工作。", value := .term workBinding33 }
           | PUNCT "，"
-          | CCONJ "并且" =>
-              ClauseTree.word { explanation := "后句另指部委范围以外的全国性行政工作。", value := .fromSyntax }
+          | CCONJ "并且" [],
+            { explanation := "后句另指部委范围以外的全国性行政工作。" }
           -- AI 层级原文：动词短语｜领导不属于各部和各委员会的全国性的行政工作
           | VERB .conj
             | VERB "领导" =>
@@ -224,21 +224,21 @@ formalized_article article89
                       use_term departmentResponsibility.ministryTerm =>
                         model ministry37 : OrgType := departmentResponsibility.ministry =>
                           { explanation := "引用同一法律概念。", value := .term ministry37 }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "两类部委共同受本分句限定。", value := .fromSyntax }
-                  | NOUN "各委员会" =>
+                  | CCONJ "和" [],
+                    { explanation := "两类部委共同受本分句限定。" }
+                  | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm =>
                         model commission39 : OrgType := departmentResponsibility.commission =>
                           { explanation := "引用同一法律概念。", value := .term commission39 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "排除已属于各部委的工作。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "排除已属于各部委的工作。" }
               -- AI 层级原文：形容词短语·修饰｜全国性的
               | ADJ .adjunction
                 | ADJ "全国性" =>
                     model nationalScopeBinding41 : CouncilDetail := .nationalScope =>
                       { explanation := "此处限定本分句的全国性。", value := .term nationalScopeBinding41 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "限于全国性的工作。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "限于全国性的工作。" }
               | NOUN "行政工作" =>
                   model administrativeWorkBinding43 : CouncilDetail := .administrativeWork =>
                     { explanation := "此处限定本分句的行政工作。", value := .term administrativeWorkBinding43 }
@@ -268,8 +268,8 @@ formalized_article article89
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding47 : CouncilDetail := .localAdministrativeOrgan =>
                         { explanation := "此处限定本分句的国家行政机关。", value := .term localAdministrativeOrganBinding47 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | NOUN "工作" =>
                   model workBinding49 : CouncilDetail := .work =>
                     { explanation := "此处限定本分句的工作。", value := .term workBinding49 }
@@ -285,40 +285,42 @@ formalized_article article89
               | NOUN .adjunction
                 -- AI 层级原文：名词短语｜中央和省、自治区、直辖市的国家行政机关的职权
                 | NOUN
-                  -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的
+                  -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的国家行政机关的
                   | NOUN .adjunction
-                    -- AI 层级原文：名词短语｜中央和省、自治区、直辖市
-                    | NOUN
-                      | NOUN "中央" =>
-                          model centralBinding51 : CouncilDetail := .central =>
-                            { explanation := "此处限定本分句的中央。", value := .term centralBinding51 }
-                      | CCONJ "和" =>
-                          ClauseTree.word { explanation := "中央与后列地方层级构成划分两侧。", value := .fromSyntax }
-                      -- AI 层级原文：名词短语｜省、自治区、直辖市
+                    -- AI 层级原文：名词短语·修饰｜中央和省、自治区、直辖市的
+                    | NOUN .adjunction
+                      -- AI 层级原文：名词短语｜中央和省、自治区、直辖市
                       | NOUN
-                        | NOUN "省" =>
-                            model provinceBinding53 : CouncilDetail := .province =>
-                              { explanation := "此处限定本分句的省。", value := .term provinceBinding53 }
-                        | PUNCT "、"
-                        | NOUN "自治区" =>
-                            model autonomousRegionBinding54 : CouncilDetail := .autonomousRegion =>
-                              { explanation := "此处限定本分句的自治区。", value := .term autonomousRegionBinding54 }
-                        | PUNCT "、"
-                        | NOUN "直辖市" =>
-                            model municipalityBinding55 : CouncilDetail := .municipality =>
-                              { explanation := "此处限定本分句的直辖市。", value := .term municipalityBinding55 }
-                    | PART "的" =>
-                        ClauseTree.word { explanation := "scope", value := .fromSyntax }
-                  | NOUN "国家行政机关" =>
-                      model stateAdministrativeOrganBinding57 : CouncilDetail := .stateAdministrativeOrgan =>
-                        { explanation := "此处限定本分句的国家行政机关。", value := .term stateAdministrativeOrganBinding57 }
-                  | PART "的" =>
-                      ClauseTree.word { explanation := "职权归属这些国家行政机关。", value := .fromSyntax }
+                        | NOUN "中央" =>
+                            model centralBinding51 : CouncilDetail := .central =>
+                              { explanation := "此处限定本分句的中央。", value := .term centralBinding51 }
+                        | CCONJ "和" [],
+                          { explanation := "中央与后列地方层级构成划分两侧。" }
+                        -- AI 层级原文：名词短语｜省、自治区、直辖市
+                        | NOUN .conj
+                          | NOUN "省" =>
+                              model provinceBinding53 : CouncilDetail := .province =>
+                                { explanation := "此处限定本分句的省。", value := .term provinceBinding53 }
+                          | PUNCT "、"
+                          | NOUN "自治区" =>
+                              model autonomousRegionBinding54 : CouncilDetail := .autonomousRegion =>
+                                { explanation := "此处限定本分句的自治区。", value := .term autonomousRegionBinding54 }
+                          | PUNCT "、"
+                          | NOUN "直辖市" =>
+                              model municipalityBinding55 : CouncilDetail := .municipality =>
+                                { explanation := "此处限定本分句的直辖市。", value := .term municipalityBinding55 }
+                      | PART "的" [],
+                        { explanation := "scope" }
+                    | NOUN "国家行政机关" =>
+                        model stateAdministrativeOrganBinding57 : CouncilDetail := .stateAdministrativeOrgan =>
+                          { explanation := "此处限定本分句的国家行政机关。", value := .term stateAdministrativeOrganBinding57 }
+                    | PART "的" [],
+                      { explanation := "职权归属这些国家行政机关。" }
                   | NOUN "职权" =>
                       model competenceBinding59 : CouncilDetail := .competence =>
                         { explanation := "此处限定本分句的职权。", value := .term competenceBinding59 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | ADJ "具体" =>
                   model specificBinding61 : CouncilDetail := .specific =>
                     { explanation := "此处限定本分句的具体。", value := .term specificBinding61 }
@@ -336,9 +338,9 @@ formalized_article article89
               | VERB "编制" =>
                   model prepareBinding63 : CouncilOperation := .prepare =>
                     { explanation := "本分句的行为为编制。", value := .term prepareBinding63 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种行动共用后置对象。", value := .fromSyntax }
-              | VERB "执行" =>
+              | CCONJ "和" [],
+                { explanation := "两种行动共用后置对象。" }
+              | VERB "执行" .conj =>
                   model implementBinding65 : CouncilOperation := .implement =>
                     { explanation := "本分句的行为为执行。", value := .term implementBinding65 }
             -- AI 层级原文：名词短语｜国民经济和社会发展计划和国家预算
@@ -350,17 +352,17 @@ formalized_article article89
                   | NOUN "国民经济" =>
                       model nationalEconomyBinding66 : CouncilDetail := .nationalEconomy =>
                         { explanation := "此处限定本分句的国民经济。", value := .term nationalEconomyBinding66 }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "共同修饰发展计划。", value := .fromSyntax }
-                  | NOUN "社会" =>
+                  | CCONJ "和" [],
+                    { explanation := "共同修饰发展计划。" }
+                  | NOUN "社会" .conj =>
                       model societyBinding68 : CouncilDetail := .society =>
                         { explanation := "此处限定本分句的社会。", value := .term societyBinding68 }
                 | NOUN "发展计划" =>
                     model developmentPlanBinding69 : CouncilDetail := .developmentPlan =>
                       { explanation := "此处限定本分句的发展计划。", value := .term developmentPlanBinding69 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "计划与国家预算同为编制和执行的对象。", value := .fromSyntax }
-              | NOUN "国家预算" =>
+              | CCONJ "和" [],
+                { explanation := "计划与国家预算同为编制和执行的对象。" }
+              | NOUN "国家预算" .conj =>
                   model stateBudgetBinding71 : CouncilDetail := .stateBudget =>
                     { explanation := "此处限定本分句的国家预算。", value := .term stateBudgetBinding71 }
           | PUNCT "；"
@@ -374,9 +376,9 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding72 : CouncilOperation := .lead =>
                     { explanation := "本分句的行为为领导。", value := .term leadBinding72 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种行动共用后置对象。", value := .fromSyntax }
-              | VERB "管理" =>
+              | CCONJ "和" [],
+                { explanation := "两种行动共用后置对象。" }
+              | VERB "管理" .conj =>
                   model manageBinding74 : CouncilOperation := .manage =>
                     { explanation := "本分句的行为为管理。", value := .term manageBinding74 }
             -- AI 层级原文：名词短语｜经济工作和城乡建设
@@ -384,10 +386,10 @@ formalized_article article89
               | NOUN "经济工作" =>
                   model economicWorkBinding75 : CouncilDetail := .economicWork =>
                     { explanation := "此处限定本分句的经济工作。", value := .term economicWorkBinding75 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "连接经济工作和建设领域。", value := .fromSyntax }
+              | CCONJ "和" [],
+                { explanation := "连接经济工作和建设领域。" }
               -- AI 层级原文：名词短语｜城乡建设
-              | NOUN
+              | NOUN .conj
                 | NOUN "城乡建设" =>
                     model urbanRuralDevelopmentBinding77 : CouncilDetail := .urbanRuralDevelopment =>
                       { explanation := "此处限定本分句的城乡建设。", value := .term urbanRuralDevelopmentBinding77 }
@@ -406,37 +408,39 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding79 : CouncilOperation := .lead =>
                     { explanation := "本分句的行为为领导。", value := .term leadBinding79 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种行动共用后置对象。", value := .fromSyntax }
-              | VERB "管理" =>
+              | CCONJ "和" [],
+                { explanation := "两种行动共用后置对象。" }
+              | VERB "管理" .conj =>
                   model manageBinding81 : CouncilOperation := .manage =>
                     { explanation := "本分句的行为为管理。", value := .term manageBinding81 }
             -- AI 层级原文：名词短语｜教育、科学、文化、卫生、体育和计划生育工作
             | NOUN
-              | NOUN "教育" =>
-                  model educationBinding82 : CouncilDetail := .education =>
-                    { explanation := "此处限定本分句的教育。", value := .term educationBinding82 }
-              | PUNCT "、"
-              | NOUN "科学" =>
-                  model scienceBinding83 : CouncilDetail := .science =>
-                    { explanation := "此处限定本分句的科学。", value := .term scienceBinding83 }
-              | PUNCT "、"
-              | NOUN "文化" =>
-                  model cultureBinding84 : CouncilDetail := .culture =>
-                    { explanation := "此处限定本分句的文化。", value := .term cultureBinding84 }
-              | PUNCT "、"
-              | NOUN "卫生" =>
-                  model healthBinding85 : CouncilDetail := .health =>
-                    { explanation := "此处限定本分句的卫生。", value := .term healthBinding85 }
-              | PUNCT "、"
-              | NOUN "体育" =>
-                  model sportsBinding86 : CouncilDetail := .sports =>
-                    { explanation := "此处限定本分句的体育。", value := .term sportsBinding86 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "六个领域共同限定工作。", value := .fromSyntax }
-              | NOUN "计划生育" =>
-                  model familyPlanningBinding88 : CouncilDetail := .familyPlanning =>
-                    { explanation := "此处限定本分句的计划生育。", value := .term familyPlanningBinding88 }
+              -- AI 层级原文：名词短语·修饰｜教育、科学、文化、卫生、体育和计划生育
+              | NOUN .adjunction
+                | NOUN "教育" =>
+                    model educationBinding82 : CouncilDetail := .education =>
+                      { explanation := "此处限定本分句的教育。", value := .term educationBinding82 }
+                | PUNCT "、"
+                | NOUN "科学" .conj =>
+                    model scienceBinding83 : CouncilDetail := .science =>
+                      { explanation := "此处限定本分句的科学。", value := .term scienceBinding83 }
+                | PUNCT "、"
+                | NOUN "文化" .conj =>
+                    model cultureBinding84 : CouncilDetail := .culture =>
+                      { explanation := "此处限定本分句的文化。", value := .term cultureBinding84 }
+                | PUNCT "、"
+                | NOUN "卫生" .conj =>
+                    model healthBinding85 : CouncilDetail := .health =>
+                      { explanation := "此处限定本分句的卫生。", value := .term healthBinding85 }
+                | PUNCT "、"
+                | NOUN "体育" .conj =>
+                    model sportsBinding86 : CouncilDetail := .sports =>
+                      { explanation := "此处限定本分句的体育。", value := .term sportsBinding86 }
+                | CCONJ "和" [],
+                  { explanation := "六个领域共同限定工作。" }
+                | NOUN "计划生育" .conj =>
+                    model familyPlanningBinding88 : CouncilDetail := .familyPlanning =>
+                      { explanation := "此处限定本分句的计划生育。", value := .term familyPlanningBinding88 }
               | NOUN "工作" =>
                   model workBinding89 : CouncilDetail := .work =>
                     { explanation := "此处限定本分句的工作。", value := .term workBinding89 }
@@ -451,9 +455,9 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding90 : CouncilOperation := .lead =>
                     { explanation := "本分句的行为为领导。", value := .term leadBinding90 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种行动共用后置对象。", value := .fromSyntax }
-              | VERB "管理" =>
+              | CCONJ "和" [],
+                { explanation := "两种行动共用后置对象。" }
+              | VERB "管理" .conj =>
                   model manageBinding92 : CouncilOperation := .manage =>
                     { explanation := "本分句的行为为管理。", value := .term manageBinding92 }
             -- AI 层级原文：名词短语｜民政、公安、司法行政等工作
@@ -499,8 +503,8 @@ formalized_article article89
           | VERB .conj
             -- AI 层级原文：介词短语·修饰｜同外国
             | ADP .adjunction
-              | ADP "同" =>
-                  ClauseTree.word { explanation := "条约和协定的相对方。", value := .fromSyntax }
+              | ADP "同" [],
+                { explanation := "条约和协定的相对方。" }
               | NOUN "外国" =>
                   model foreignStateBinding103 : CouncilDetail := .foreignState =>
                     { explanation := "此处限定本分句的外国。", value := .term foreignStateBinding103 }
@@ -512,9 +516,9 @@ formalized_article article89
               | NOUN "条约" =>
                   model treatyBinding105 : CouncilDetail := .treaty =>
                     { explanation := "此处限定本分句的条约。", value := .term treatyBinding105 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种可缔结的文书。", value := .fromSyntax }
-              | NOUN "协定" =>
+              | CCONJ "和" [],
+                { explanation := "两种可缔结的文书。" }
+              | NOUN "协定" .conj =>
                   model agreementBinding107 : CouncilDetail := .agreement =>
                     { explanation := "此处限定本分句的协定。", value := .term agreementBinding107 }
           | PUNCT "；"
@@ -528,9 +532,9 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding108 : CouncilOperation := .lead =>
                     { explanation := "本分句的行为为领导。", value := .term leadBinding108 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种行动共用后置对象。", value := .fromSyntax }
-              | VERB "管理" =>
+              | CCONJ "和" [],
+                { explanation := "两种行动共用后置对象。" }
+              | VERB "管理" .conj =>
                   model manageBinding110 : CouncilOperation := .manage =>
                     { explanation := "本分句的行为为管理。", value := .term manageBinding110 }
             -- AI 层级原文：名词短语｜国防建设事业
@@ -549,9 +553,9 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding112 : CouncilOperation := .lead =>
                     { explanation := "本分句的行为为领导。", value := .term leadBinding112 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "两种行动共用后置对象。", value := .fromSyntax }
-              | VERB "管理" =>
+              | CCONJ "和" [],
+                { explanation := "两种行动共用后置对象。" }
+              | VERB "管理" .conj =>
                   model manageBinding114 : CouncilOperation := .manage =>
                     { explanation := "本分句的行为为管理。", value := .term manageBinding114 }
             -- AI 层级原文：名词短语｜民族事务
@@ -574,22 +578,22 @@ formalized_article article89
                   | NOUN "少数民族" =>
                       model ethnicMinoritiesBinding117 : CouncilDetail := .ethnicMinorities =>
                         { explanation := "此处限定本分句的少数民族。", value := .term ethnicMinoritiesBinding117 }
-                  | PART "的" =>
-                      ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                  | PART "的" [],
+                    { explanation := "scope" }
                 | NOUN "平等权利" =>
                     model equalRightsBinding119 : CouncilDetail := .equalRights =>
                       { explanation := "此处限定本分句的平等权利。", value := .term equalRightsBinding119 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "连接具有不同权利主体的两类权利。", value := .fromSyntax }
+              | CCONJ "和" [],
+                { explanation := "连接具有不同权利主体的两类权利。" }
               -- AI 层级原文：名词短语｜民族自治地方的自治权利
-              | NOUN
+              | NOUN .conj
                 -- AI 层级原文：名词短语·修饰｜民族自治地方的
                 | NOUN .adjunction
                   | NOUN "民族自治地方" =>
                       model ethnicAutonomousAreasBinding121 : CouncilDetail := .ethnicAutonomousAreas =>
                         { explanation := "此处限定本分句的民族自治地方。", value := .term ethnicAutonomousAreasBinding121 }
-                  | PART "的" =>
-                      ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                  | PART "的" [],
+                    { explanation := "scope" }
                 | NOUN "自治权利" =>
                     model autonomyRightsBinding123 : CouncilDetail := .autonomyRights =>
                       { explanation := "此处限定本分句的自治权利。", value := .term autonomyRightsBinding123 }
@@ -609,21 +613,21 @@ formalized_article article89
                 | NOUN "华侨" =>
                     model overseasChineseBinding125 : CouncilDetail := .overseasChinese =>
                       { explanation := "此处限定本分句的华侨。", value := .term overseasChineseBinding125 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               -- AI 层级原文：形容词短语·修饰｜正当的
               | ADJ .adjunction
                 | ADJ "正当" =>
                     model properBinding127 : CouncilDetail := .proper =>
                       { explanation := "此处限定本分句的正当。", value := .term properBinding127 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "共同限定华侨的权利和利益。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "共同限定华侨的权利和利益。" }
               | NOUN "权利" =>
                   model rightBinding129 : CouncilDetail := .right =>
                     { explanation := "此处限定本分句的权利。", value := .term rightBinding129 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "保护同时及于权利和利益。", value := .fromSyntax }
-              | NOUN "利益" =>
+              | CCONJ "和" [],
+                { explanation := "保护同时及于权利和利益。" }
+              | NOUN "利益" .conj =>
                   model interestBinding131 : CouncilDetail := .interest =>
                     { explanation := "此处限定本分句的利益。", value := .term interestBinding131 }
           | PUNCT "，"
@@ -641,26 +645,26 @@ formalized_article article89
                   | NOUN "归侨" =>
                       model returnedOverseasChineseBinding133 : CouncilDetail := .returnedOverseasChinese =>
                         { explanation := "此处限定本分句的归侨。", value := .term returnedOverseasChineseBinding133 }
-                  | CCONJ "和" =>
-                      ClauseTree.word { explanation := "归侨和侨眷的权利利益同受保护。", value := .fromSyntax }
-                  | NOUN "侨眷" =>
+                  | CCONJ "和" [],
+                    { explanation := "归侨和侨眷的权利利益同受保护。" }
+                  | NOUN "侨眷" .conj =>
                       model relativesOfOverseasChineseBinding135 : CouncilDetail := .relativesOfOverseasChinese =>
                         { explanation := "此处限定本分句的侨眷。", value := .term relativesOfOverseasChineseBinding135 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               -- AI 层级原文：形容词短语·修饰｜合法的
               | ADJ .adjunction
                 | ADJ "合法" =>
                     model lawfulBinding137 : CouncilDetail := .lawful =>
                       { explanation := "此处限定本分句的合法。", value := .term lawfulBinding137 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "合法限定后面的权利和利益。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "合法限定后面的权利和利益。" }
               | NOUN "权利" =>
                   model rightBinding139 : CouncilDetail := .right =>
                     { explanation := "此处限定本分句的权利。", value := .term rightBinding139 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "连接两个保护对象。", value := .fromSyntax }
-              | NOUN "利益" =>
+              | CCONJ "和" [],
+                { explanation := "连接两个保护对象。" }
+              | NOUN "利益" .conj =>
                   model interestBinding141 : CouncilDetail := .interest =>
                     { explanation := "此处限定本分句的利益。", value := .term interestBinding141 }
           | PUNCT "；"
@@ -674,9 +678,9 @@ formalized_article article89
               | VERB "改变" =>
                   model alterBinding142 : CouncilOperation := .alter =>
                     { explanation := "本分句的行为为改变。", value := .term alterBinding142 }
-              | CCONJ "或者" =>
-                  ClauseTree.word { explanation := "改变与撤销是不同处置方式。", value := .fromSyntax }
-              | VERB "撤销" =>
+              | CCONJ "或者" [],
+                { explanation := "改变与撤销是不同处置方式。" }
+              | VERB "撤销" .conj =>
                   model revokeBinding144 : CouncilOperation := .revoke =>
                     { explanation := "本分句的行为为撤销。", value := .term revokeBinding144 }
             -- AI 层级原文：名词短语｜各部、各委员会发布的不适当的命令、指示和规章
@@ -697,25 +701,25 @@ formalized_article article89
                 | VERB "发布" =>
                     model publicationBinding147 : CouncilDetail := .publication =>
                       { explanation := "此处限定本分句的发布。", value := .term publicationBinding147 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "文书须由该组部委发布。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "文书须由该组部委发布。" }
               -- AI 层级原文：形容词短语·修饰｜不适当的
               | ADJ .adjunction
                 | ADJ "不适当" =>
                     model inappropriateBinding149 : CouncilDetail := .inappropriate =>
                       { explanation := "此处限定本分句的不适当。", value := .term inappropriateBinding149 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "不适当限定文书。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "不适当限定文书。" }
               | NOUN "命令" =>
                   model orderBinding151 : CouncilDetail := .order =>
                     { explanation := "此处限定本分句的命令。", value := .term orderBinding151 }
               | PUNCT "、"
-              | NOUN "指示" =>
+              | NOUN "指示" .conj =>
                   model instructionBinding152 : CouncilDetail := .instruction =>
                     { explanation := "此处限定本分句的指示。", value := .term instructionBinding152 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "列举同源三类文书。", value := .fromSyntax }
-              | NOUN "规章" =>
+              | CCONJ "和" [],
+                { explanation := "列举同源三类文书。" }
+              | NOUN "规章" .conj =>
                   model ruleBinding154 : CouncilDetail := .rule =>
                     { explanation := "此处限定本分句的规章。", value := .term ruleBinding154 }
           | PUNCT "；"
@@ -729,9 +733,9 @@ formalized_article article89
               | VERB "改变" =>
                   model alterBinding155 : CouncilOperation := .alter =>
                     { explanation := "本分句的行为为改变。", value := .term alterBinding155 }
-              | CCONJ "或者" =>
-                  ClauseTree.word { explanation := "改变与撤销是不同处置方式。", value := .fromSyntax }
-              | VERB "撤销" =>
+              | CCONJ "或者" [],
+                { explanation := "改变与撤销是不同处置方式。" }
+              | VERB "撤销" .conj =>
                   model revokeBinding157 : CouncilOperation := .revoke =>
                     { explanation := "本分句的行为为撤销。", value := .term revokeBinding157 }
             -- AI 层级原文：名词短语｜地方各级国家行政机关的不适当的决定和命令
@@ -746,21 +750,21 @@ formalized_article article89
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding159 : CouncilDetail := .localAdministrativeOrgan =>
                         { explanation := "此处限定本分句的国家行政机关。", value := .term localAdministrativeOrganBinding159 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               -- AI 层级原文：形容词短语·修饰｜不适当的
               | ADJ .adjunction
                 | ADJ "不适当" =>
                     model inappropriateBinding161 : CouncilDetail := .inappropriate =>
                       { explanation := "此处限定本分句的不适当。", value := .term inappropriateBinding161 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "不适当限定文书。", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "不适当限定文书。" }
               | NOUN "决定" =>
                   model decisionBinding163 : CouncilDetail := .decision =>
                     { explanation := "此处限定本分句的决定。", value := .term decisionBinding163 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "地方行政机关分支只列决定和命令。", value := .fromSyntax }
-              | NOUN "命令" =>
+              | CCONJ "和" [],
+                { explanation := "地方行政机关分支只列决定和命令。" }
+              | NOUN "命令" .conj =>
                   model orderBinding165 : CouncilDetail := .order =>
                     { explanation := "此处限定本分句的命令。", value := .term orderBinding165 }
           | PUNCT "；"
@@ -789,8 +793,8 @@ formalized_article article89
                   | NOUN "直辖市" =>
                       model municipalityBinding169 : CouncilDetail := .municipality =>
                         { explanation := "此处限定本分句的直辖市。", value := .term municipalityBinding169 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | NOUN "区域划分" =>
                   model territorialDivisionBinding171 : CouncilDetail := .territorialDivision =>
                     { explanation := "此处限定本分句的区域划分。", value := .term territorialDivisionBinding171 }
@@ -821,14 +825,14 @@ formalized_article article89
                   | NOUN "市" =>
                       model cityBinding176 : CouncilDetail := .city =>
                         { explanation := "此处限定本分句的市。", value := .term cityBinding176 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | NOUN "建置" =>
                   model establishmentBinding178 : CouncilDetail := .establishment =>
                     { explanation := "此处限定本分句的建置。", value := .term establishmentBinding178 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "批准事项为建置和区域划分。", value := .fromSyntax }
-              | NOUN "区域划分" =>
+              | CCONJ "和" [],
+                { explanation := "批准事项为建置和区域划分。" }
+              | NOUN "区域划分" .conj =>
                   model territorialDivisionBinding180 : CouncilDetail := .territorialDivision =>
                     { explanation := "此处限定本分句的区域划分。", value := .term territorialDivisionBinding180 }
           | PUNCT "；"
@@ -839,8 +843,8 @@ formalized_article article89
           | VERB
             -- AI 层级原文：介词短语·修饰｜依照法律规定
             | ADP .adjunction retained_from .amended2004
-              | ADP "依照" =>
-                  ClauseTree.word { explanation := "引出本分句的法定依据。", value := .fromSyntax }
+              | ADP "依照" [],
+                { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
                     model statute182 : ObjectId := constitutionalSupremacy.nationalLaw =>
@@ -870,8 +874,8 @@ formalized_article article89
                     | NOUN "直辖市" =>
                         model municipalityBinding187 : CouncilDetail := .municipality =>
                           { explanation := "此处限定本分句的直辖市。", value := .term municipalityBinding187 }
-                  | PART "的" =>
-                      ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                  | PART "的" [],
+                    { explanation := "scope" }
                 | ADP "范围内" =>
                     model withinBinding189 : CouncilDetail := .within =>
                       { explanation := "此处限定本分句的范围内。", value := .term withinBinding189 }
@@ -905,8 +909,8 @@ formalized_article article89
                 | NOUN "行政机构" =>
                     model administrativeBodyBinding196 : CouncilDetail := .administrativeBody =>
                       { explanation := "此处限定本分句的行政机构。", value := .term administrativeBodyBinding196 }
-                | PART "的" =>
-                    ClauseTree.word { explanation := "scope", value := .fromSyntax }
+                | PART "的" [],
+                  { explanation := "scope" }
               | NOUN "编制" =>
                   model staffingBinding198 : CouncilDetail := .staffing =>
                     { explanation := "此处限定本分句的编制。", value := .term staffingBinding198 }
@@ -915,8 +919,8 @@ formalized_article article89
           | VERB .conj
             -- AI 层级原文：介词短语·修饰｜依照法律规定
             | ADP .adjunction
-              | ADP "依照" =>
-                  ClauseTree.word { explanation := "引出本分句的法定依据。", value := .fromSyntax }
+              | ADP "依照" [],
+                { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
                     model statute200 : ObjectId := constitutionalSupremacy.nationalLaw =>
@@ -930,16 +934,16 @@ formalized_article article89
                   model appointRemoveBinding202 : CouncilOperation := .appointRemove =>
                     { explanation := "本分句的行为为任免。", value := .term appointRemoveBinding202 }
               | PUNCT "、"
-              | VERB "培训" =>
+              | VERB "培训" .conj =>
                   model trainBinding203 : CouncilOperation := .train =>
                     { explanation := "本分句的行为为培训。", value := .term trainBinding203 }
               | PUNCT "、"
-              | VERB "考核" =>
+              | VERB "考核" .conj =>
                   model assessBinding204 : CouncilOperation := .assess =>
                     { explanation := "本分句的行为为考核。", value := .term assessBinding204 }
-              | CCONJ "和" =>
-                  ClauseTree.word { explanation := "所列行为同受法律限定。", value := .fromSyntax }
-              | VERB "奖惩" =>
+              | CCONJ "和" [],
+                { explanation := "所列行为同受法律限定。" }
+              | VERB "奖惩" .conj =>
                   model rewardDisciplineBinding206 : CouncilOperation := .rewardDiscipline =>
                     { explanation := "本分句的行为为奖惩。", value := .term rewardDisciplineBinding206 }
             -- AI 层级原文：名词短语｜行政人员
@@ -961,17 +965,17 @@ formalized_article article89
                     use_term powerOrgans.npcTerm =>
                       model npc208 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                         { explanation := "引用同一法律概念。", value := .term npc208 }
-                | CCONJ "和" =>
-                    ClauseTree.word { explanation := "两个机关并列为授权来源。", value := .fromSyntax }
-                | PROPN "全国人民代表大会常务委员会" =>
+                | CCONJ "和" [],
+                  { explanation := "两个机关并列为授权来源。" }
+                | PROPN "全国人民代表大会常务委员会" .conj =>
                     use_term standing.npcscTerm =>
                       model npcsc210 : CnLaw.Objects.ObjectRef := standing.committee =>
                         { explanation := "引用同一法律概念。", value := .term npcsc210 }
               | VERB "授予" =>
                   model delegateBinding211 : CouncilDetail := .delegate =>
                     { explanation := "此处限定本分句的授予。", value := .term delegateBinding211 }
-              | PART "的" =>
-                  ClauseTree.word { explanation := "确有授权是其他职权的依据。", value := .fromSyntax }
+              | PART "的" [],
+                { explanation := "确有授权是其他职权的依据。" }
             | DET "其他" =>
                 model otherBinding213 : CouncilDetail := .other =>
                   { explanation := "此处限定本分句的其他。", value := .term otherBinding213 }
@@ -1037,6 +1041,14 @@ private def expectedActions : List (List (List CouncilOperation)) :=
     targets 13 == [.publication,.inappropriate,.order,.instruction,.rule] &&
     targets 14 == [.localLevels,.localAdministrativeOrgan,.inappropriate,.decision,.order] &&
     (clausesAt model 14).flatMap (fun clause => subjects clause.target) == []
+-- 连词和助词只有挂在实际并列或修饰层级才继承该层关系。
+#guard article89.reviewProjection.sentences.all fun row =>
+  let phrases := row.tree.subtrees.map fun phrase => phrase.children.map (String.join ∘ Tree.tokens)
+  phrases.contains ["宪法", "和", "法律"] &&
+    phrases.contains ["根据", "宪法和法律"] &&
+    phrases.contains ["教育、科学、文化、卫生、体育和计划生育", "工作"] &&
+    phrases.contains ["教育", "、", "科学", "、", "文化", "、", "卫生", "、", "体育", "和", "计划生育"] &&
+    phrases.contains ["中央和省、自治区、直辖市的", "国家行政机关", "的"]
 private def reference := CnLawNational.N.Constitution.S001.i_191.rules
 #guard (article89.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
    (·.source.quotation) == ["国务院行使下列职权：" ++ String.join (reference.map (·.quote))]

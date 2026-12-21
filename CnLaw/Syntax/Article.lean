@@ -3657,6 +3657,15 @@ private partial def containsVersionedNode (stx : Syntax) : Bool :=
     stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
     stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
 
+-- A changed descendant does not make its direct parent optional. Require a
+-- stable printed child so a phrase made entirely of optional words cannot
+-- supply a shared relation in editions where it has no text.
+private partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) =>
+    window.isNone && children.any hasStablePrinting
+  | _ => !containsVersionedNode line.raw
+
 syntax (name := articleSourceAddressInForce) withPosition(
   "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?
   colGt many1Indent(ppLine colEq articleIndentedLine)) : articleSentenceSpec
@@ -4121,7 +4130,7 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
         `(ClauseTree.selectConjuncts $built) else pure built
     -- Only stable direct children can establish the shared grammatical role.
     -- The parent quotation itself depends on the selected edition.
-    let stable := children.filter (fun child => !containsVersionedNode child.raw)
+    let stable := children.filter hasStablePrinting
     let parent : Option IndentedParentRelation := if hasGrammarRelation marks stable then some (.grammatical none) else none
     let retained ← children.mapM fun child => do
       lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child)
