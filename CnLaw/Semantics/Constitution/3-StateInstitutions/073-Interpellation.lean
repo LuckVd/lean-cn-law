@@ -32,11 +32,11 @@ formalized_article article73
         | NOUN
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                model deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term deputyBody }
           | NOUN "代表" =>
               use_term composition.deputyTerm =>
-                model_word deputy : ObjectId := composition.deputy =>
+                model deputy : ObjectId := composition.deputy =>
                   { explanation := "沿用第五十九条的全国人大代表。", value := .term deputy }
         -- AI 层级原文：介词短语·修饰｜在全国人民代表大会开会期间
         | ADP .adjunction
@@ -48,10 +48,10 @@ formalized_article article73
             | VERB .adjunction
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word deputySession : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                    model deputySession : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "沿用第二条的全国人民代表大会。", value := .term deputySession }
               | VERB "开会" =>
-                  model_word deputySitting : ObjectId := annual.hold =>
+                  model deputySitting : ObjectId := annual.hold =>
                     { explanation := "事实是全国人大开会。", value := .term deputySitting }
             | NOUN "期间",
                 { explanation := "期限限于该会议期间。", value := .term interpellation.deputySitting }
@@ -62,11 +62,11 @@ formalized_article article73
         | NOUN
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model_word memberBody : CnLaw.Objects.ObjectRef := standing.committee =>
+                model memberBody : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term memberBody }
           | NOUN "组成人员" =>
               use_term proposal.committeeMemberTerm =>
-                model_word member : ObjectId := proposal.member =>
+                model member : ObjectId := proposal.member =>
                   { explanation := "承接第七十二条的常委会组成人员。", value := .term member }
         -- AI 层级原文：介词短语·修饰｜在常务委员会开会期间
         | ADP .adjunction
@@ -78,10 +78,10 @@ formalized_article article73
             | VERB .adjunction
               | PROPN "常务委员会" =>
                   use_term standing.npcscTerm =>
-                    model_word memberSession : CnLaw.Objects.ObjectRef := standing.committee =>
+                    model memberSession : CnLaw.Objects.ObjectRef := standing.committee =>
                       { explanation := "在本句回指全国人大常委会。", value := .term memberSession }
               | VERB "开会" =>
-                  model_word memberSitting : ObjectId := annual.hold =>
+                  model memberSitting : ObjectId := annual.hold =>
                     { explanation := "事实是常委会开会。", value := .term memberSitting }
             | NOUN "期间",
                 { explanation := "期限限于该会议期间。", value := .term interpellation.memberSitting }
@@ -91,7 +91,7 @@ formalized_article article73
       | VERB "有",
           { explanation := "引出提出质询的权利。", value := .term interpellation.authorization }
       | NOUN "权" =>
-          model_word authorization : NKind := .right =>
+          model authorization : NKind := .right =>
             { explanation := "本句赋予依法提出质询案的权利。", value := .term authorization }
       -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
       | ADP .adjunction
@@ -102,18 +102,18 @@ formalized_article article73
           -- AI 层级原文：动词短语·修饰｜法律规定的
           | VERB .adjunction
             | NOUN "法律" =>
-                model_word statute : ObjectId := proposal.statute =>
+                model statute : ObjectId := proposal.statute =>
                   { explanation := "法律是程序依据。", value := .term statute }
             | VERB "规定" =>
-                model_word prescribe : ObjectId := proposal.prescribe =>
+                model prescribe : ObjectId := proposal.prescribe =>
                   { explanation := "用法律规定的程序。", value := .term prescribe }
             | PART "的",
                 { explanation := "连接法律规定与程序。", value := .term interpellation.prescribe }
           | NOUN "程序" =>
-              model_word procedure : ObjectId := proposal.procedure =>
+              model procedure : ObjectId := proposal.procedure =>
                 { explanation := "本次质询的程序须按适用法律查明。", value := .term procedure }
       | VERB "提出" =>
-          model_word submit : ObjectId := ⟨"cn.constitution.art73.submit"⟩ =>
+          model submit : ObjectId := ⟨"cn.constitution.art73.submit"⟩ =>
             { explanation := "提出的对象是质询案。", value := .term submit }
       -- AI 层级原文：名词短语｜对国务院或者国务院各部、各委员会的质询案
       | NOUN
@@ -124,41 +124,41 @@ formalized_article article73
           -- AI 层级原文：名词短语｜国务院或者国务院各部、各委员会
           | NOUN
             | PROPN "国务院" =>
-                model_word cabinet : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                model cabinet : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                   { explanation := "复用第六十二条的国务院机关身份。", value := .term cabinet }
             | CCONJ "或者",
                 { explanation := "列明国务院或其部门两类选择。", value := .term interpellation.cabinet }
             -- AI 层级原文：名词短语｜国务院各部、各委员会
             | NOUN .conj
               | PROPN "国务院" =>
-                  model_word departmentOwner : CnLaw.Objects.ObjectRef := interpellation.cabinet =>
+                  model departmentOwner : CnLaw.Objects.ObjectRef := interpellation.cabinet =>
                     { explanation := "各部、各委员会隶属同一国务院。", value := .term departmentOwner }
               -- AI 层级原文：名词短语｜各部、各委员会
               | NOUN collect_selected departmentTypes
                 | NOUN "各部" =>
-                    model_word ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
+                    model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
                       { explanation := "国务院各部的类别。", value := .term ministry }
                 | PUNCT "、" =>
                     ClauseTree.word { explanation := "并列国务院的部与委员会。", value := .term interpellation.departmentTypes }
                 | NOUN "各委员会" .conj =>
-                    model_word commission : OrgType := ⟨"prc.sc_commission"⟩ =>
+                    model commission : OrgType := ⟨"prc.sc_commission"⟩ =>
                       { explanation := "国务院各委员会的类别。", value := .term commission }
           | PART "的",
               { explanation := "相对机关限定后接质询案。", value := .term interpellation.departmentOwner }
         | NOUN "质询案" =>
-            model_word question : ObjectId := ⟨"cn.constitution.art73.question"⟩ =>
+            model question : ObjectId := ⟨"cn.constitution.art73.question"⟩ =>
               { explanation := "区分本案、其他质询及其他事项。", value := .term question }
       , { formalization := fun node =>
-          model_phrase root_field filing : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
+          model root_field filing : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
             (interpellation.authorization, interpellation.submit, interpellation.question,
               interpellation.statute, interpellation.procedure) =>
-          model_phrase targetEligible :=
+          model targetEligible :=
             (fun (target : CnLaw.Objects.ObjectRef)
                 (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus) =>
               if target == interpellation.cabinet then .established else
                 FactStatus.any (interpellation.departmentTypes.map
                   (department target interpellation.departmentOwner))) =>
-          model_phrase maySubmitAt :=
+          model maySubmitAt :=
             (fun (person meeting motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId)
                 (assembly target : CnLaw.Objects.ObjectRef)
                 (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
@@ -181,36 +181,36 @@ formalized_article article73
       -- AI 层级原文：动词短语·修饰｜受质询的
       | VERB .adjunction
         | VERB "受" =>
-            model_word receive : ObjectId := ⟨"cn.constitution.art73.receive"⟩ =>
+            model receive : ObjectId := ⟨"cn.constitution.art73.receive"⟩ =>
               { explanation := "机关实际是本次质询相对者。", value := .term receive }
         | VERB "质询" =>
-            model_word question : ObjectId := interpellation.filing.2.2.1 =>
+            model question : ObjectId := interpellation.filing.2.2.1 =>
               { explanation := "回指前一句所列范围内的质询案。", value := .term question }
         | PART "的",
             { explanation := "限定义务承担的机关。", value := .term reply.receive }
       | NOUN "机关" =>
-          model_word agency : ObjectId := ⟨"cn.constitution.art73.agency"⟩ =>
+          model agency : ObjectId := ⟨"cn.constitution.art73.agency"⟩ =>
             { explanation := "必须是本案的被质询机关。", value := .term agency }
     -- AI 层级原文：动词短语｜必须负责答复
     | VERB
       | ADV "必须" =>
-          model_word answerDuty : NKind := .duty =>
+          model answerDuty : NKind := .duty =>
             { explanation := "答复是受质询机关的法定义务。", value := .term answerDuty }
       | VERB "负责",
           { explanation := "义务由该机关承担。", value := .term reply.answerDuty }
       | VERB "答复" =>
-          model_word answer : ObjectId := ⟨"cn.constitution.art73.answer"⟩ =>
+          model answer : ObjectId := ⟨"cn.constitution.art73.answer"⟩ =>
             { explanation := "本项义务与实际答复分开。", value := .term answer }
       , { formalization := fun node =>
-          model_phrase root_field obligation : (NKind × ObjectId × ObjectId × ObjectId) :=
+          model root_field obligation : (NKind × ObjectId × ObjectId × ObjectId) :=
             (reply.answerDuty, reply.question, reply.receive, reply.answer) =>
-          model_phrase dutyAt :=
+          model dutyAt :=
             (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
                 (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
                 (addressed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (target == respondent), interpellation.targetEligible target department,
                 addressed target motion obligation.2.1 obligation.2.2.1]) =>
-          model_phrase performanceAt :=
+          model performanceAt :=
             (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
                 (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
                 (addressed answered : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>

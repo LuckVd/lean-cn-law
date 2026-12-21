@@ -27,20 +27,20 @@ formalized_article article78
         | NOUN collect_selected bodies
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
           | CCONJ "和" =>
               ClauseTree.word { explanation := "两个并列机关共用法律保留。", value := .term reservation.bodies }
           | PROPN "全国人民代表大会常务委员会" .conj =>
               use_term standing.npcscTerm =>
-                model_word standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
+                model standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
         | PART "的",
             { explanation := "确定组织和工作程序所归属的机关。", value := .term reservation.bodies }
       -- AI 层级原文：名词短语｜组织和工作程序
       | NOUN collect_selected subjects
         | NOUN "组织" =>
-            model_word organization : ObjectId := ⟨"cn.constitution.art78.organization"⟩ =>
+            model organization : ObjectId := ⟨"cn.constitution.art78.organization"⟩ =>
               { explanation := "机关的组织由法律规定。", value := .term organization }
         | CCONJ "和" =>
             ClauseTree.word { explanation := "组织和工作程序两类事项。", value := .term reservation.subjects }
@@ -49,7 +49,7 @@ formalized_article article78
           | NOUN "工作",
               { explanation := "限定为机关工作程序。", value := .term reservation.procedure }
           | NOUN "程序" =>
-              model_word procedure : ObjectId := ⟨"cn.constitution.art78.procedure"⟩ =>
+              model procedure : ObjectId := ⟨"cn.constitution.art78.procedure"⟩ =>
                 { explanation := "机关工作程序由法律规定。", value := .term procedure }
     -- AI 层级原文：动词短语｜由法律规定
     | VERB
@@ -59,18 +59,18 @@ formalized_article article78
             { explanation := "指明作出规定的规范形式。", value := .term reservation.statute }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm =>
-              model_word statute : ObjectId := constitutionalSupremacy.nationalLaw =>
+              model statute : ObjectId := constitutionalSupremacy.nationalLaw =>
                 { explanation := "沿用第五条的法律类别。", value := .term statute }
       | VERB "规定" =>
-          model_word prescribe : ObjectId := ⟨"cn.constitution.art78.prescribe"⟩ =>
+          model prescribe : ObjectId := ⟨"cn.constitution.art78.prescribe"⟩ =>
             { explanation := "组织和工作程序的法律保留。", value := .term prescribe }
       , { formalization := fun node =>
-          model_phrase root_field reserved : (List CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId) :=
+          model root_field reserved : (List CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId) :=
             (reservation.bodies, reservation.subjects, reservation.statute, reservation.prescribe) =>
-          model_phrase reservedFor :=
+          model reservedFor :=
             (fun (body : CnLaw.Objects.ObjectRef) (subject : ObjectId) =>
               FactStatus.ofBool (reserved.1.contains body && reserved.2.1.contains subject)) =>
-          model_phrase legalBasisAt :=
+          model legalBasisAt :=
             (fun (body : CnLaw.Objects.ObjectRef) (subject actualSource : ObjectId)
                 (sourceIs : ObjectId → ObjectId → FactStatus)
                 (governs : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>

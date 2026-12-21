@@ -30,23 +30,23 @@ formalized_article article61
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+            model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "本条所称全国人民代表大会。", value := .term congress }
       | NOUN "会议" export_term meetingTerm =>
-          model_word meeting : ObjectId := ⟨"cn.constitution.art61.meeting"⟩ =>
+          model meeting : ObjectId := ⟨"cn.constitution.art61.meeting"⟩ =>
             { explanation := "全国人大会议，个案按会议标识查证。", value := .term meeting }
     -- AI 层级原文：动词短语｜每年举行一次
     | VERB
       | ADV "每年" =>
-          model_word period : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
+          model period : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
             { explanation := "按年。", value := .term period }
       | VERB "举行" =>
-          model_word hold : ObjectId := ⟨"cn.constitution.art61.hold"⟩ =>
+          model hold : ObjectId := ⟨"cn.constitution.art61.hold"⟩ =>
             { explanation := "举行会议。", value := .term hold }
       -- AI 层级原文：名词短语｜一次
       | NOUN
         | NUM "一" =>
-            model_word count : Nat := 1 =>
+            model count : Nat := 1 =>
               { explanation := "每年一次。", value := .term count }
         | NOUN "次",
           { explanation := "计数单位为次数。", value := .term annual.count }
@@ -59,13 +59,13 @@ formalized_article article61
           { explanation := "指明召集机关。", value := .term annual.committee }
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
+              model committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "常委会承担召集或必要性认定。", value := .term committee }
       | VERB "召集" export_term conveneTerm =>
-          model_word convene : ObjectId := ⟨"cn.constitution.art61.convene"⟩ =>
+          model convene : ObjectId := ⟨"cn.constitution.art61.convene"⟩ =>
             { explanation := "与举行会议分开。", value := .term convene }
       , { formalization := fun node =>
-          model_phrase root_field arrangement :
+          model root_field arrangement :
             (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Semantics.ComparisonConditions.Unit × Nat × CnLaw.Objects.ObjectRef × ObjectId) :=
             (annual.congress, annual.meeting, annual.hold, annual.period, annual.count, annual.committee, annual.convene) => node }
     | PUNCT "。"
@@ -79,14 +79,14 @@ formalized_article article61
       | VERB
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
+              model committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "常委会承担召集或必要性认定。", value := .term committee }
         -- AI 层级原文：动词短语｜认为必要
         | VERB
           | VERB "认为",
             { explanation := "常委会的认定。", value := .term extraordinary.necessity }
           | ADJ "必要" =>
-              model_word necessity : ObjectId := ⟨"cn.constitution.art61.necessity"⟩ =>
+              model necessity : ObjectId := ⟨"cn.constitution.art61.necessity"⟩ =>
                 { explanation := "须认定本次临时会议必要。", value := .term necessity }
       | PUNCT "，"
       | CCONJ "或者" =>
@@ -102,10 +102,10 @@ formalized_article article61
             -- AI 层级原文：名词短语｜五分之一以上
             | NOUN
               | NUM "五分之一" =>
-                  model_word ratio : (Nat × Nat) := (1, 5) =>
+                  model ratio : (Nat × Nat) := (1, 5) =>
                     { explanation := "以全体全国人大代表为比例基数。", value := .term ratio }
               | ADV "以上" =>
-                  model_word inclusive : ThresholdKind := .atLeast =>
+                  model inclusive : ThresholdKind := .atLeast =>
                     { explanation := "包含恰好五分之一。", value := .term inclusive }
             | PART "的",
               { explanation := "比例限定提议代表。", value := .term extraordinary.ratio }
@@ -113,45 +113,45 @@ formalized_article article61
           | NOUN
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                  model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "本条所称全国人民代表大会。", value := .term congress }
             | NOUN "代表" =>
                 use_term composition.deputyTerm =>
-                  model_word deputy : ObjectId := composition.deputy =>
+                  model deputy : ObjectId := composition.deputy =>
                     { explanation := "全国人大代表。", value := .term deputy }
         | VERB "提议" =>
-            model_word proposal : ObjectId := ⟨"cn.constitution.art61.proposal"⟩ =>
+            model proposal : ObjectId := ⟨"cn.constitution.art61.proposal"⟩ =>
               { explanation := "对象是本次临时会议。", value := .term proposal }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜可以临时召集全国人民代表大会会议
     | VERB
       | AUX "可以" =>
-          model_word permissionMode : NKind := .permission =>
+          model permissionMode : NKind := .permission =>
             { explanation := "许可召集。", value := .term permissionMode }
       | ADV "临时" .advmod =>
-          model_word special : ObjectId := ⟨"cn.constitution.art61.special"⟩ =>
+          model special : ObjectId := ⟨"cn.constitution.art61.special"⟩ =>
             { explanation := "限定召集类型。", value := .term special }
       | VERB "召集" =>
           use_term annual.conveneTerm =>
-            model_word convene : ObjectId := annual.convene =>
+            model convene : ObjectId := annual.convene =>
               { explanation := "与通常召集行为同类。", value := .term convene }
       -- AI 层级原文：名词短语｜全国人民代表大会会议
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word body : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+              model body : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "被召集会议所属机关。", value := .term body }
         | NOUN "会议" =>
             use_term annual.meetingTerm =>
-              model_word meeting : ObjectId := annual.meeting =>
+              model meeting : ObjectId := annual.meeting =>
                 { explanation := "全国人大会议，个案按会议标识查证。", value := .term meeting }
       , { formalization := fun node =>
-          model_phrase root_field authority :
+          model root_field authority :
             (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × RatioThreshold) :=
             (extraordinary.permissionMode, extraordinary.committee, extraordinary.necessity,
               extraordinary.convene, extraordinary.special, extraordinary.body, extraordinary.meeting,
               extraordinary.proposal, ⟨extraordinary.ratio.1, extraordinary.ratio.2, extraordinary.inclusive⟩) =>
-          model_phrase mayConveneAt :=
+          model mayConveneAt :=
             (fun (event : ObjectId)
                 (necessary : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (proposed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
@@ -174,14 +174,14 @@ formalized_article article61
         | VERB
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "本条所称全国人民代表大会。", value := .term congress }
           | VERB "举行" =>
-              model_word hold : ObjectId := annual.hold =>
+              model hold : ObjectId := annual.hold =>
                 { explanation := "本次会议正在举行。", value := .term hold }
           | NOUN "会议" =>
               use_term annual.meetingTerm =>
-                model_word meeting : ObjectId := annual.meeting =>
+                model meeting : ObjectId := annual.meeting =>
                   { explanation := "全国人大会议，个案按会议标识查证。", value := .term meeting }
         | PART "的",
           { explanation := "时间限制。", value := .term chairing.hold }
@@ -191,26 +191,26 @@ formalized_article article61
     -- AI 层级原文：动词短语｜选举主席团主持会议
     | VERB
       | VERB "选举" =>
-          model_word elect : ObjectId := ⟨"cn.constitution.art61.elect"⟩ =>
+          model elect : ObjectId := ⟨"cn.constitution.art61.elect"⟩ =>
             { explanation := "须为本次会议选举。", value := .term elect }
       | NOUN "主席团" =>
-          model_word presidium : OrgType := ⟨"prc.npc.session_presidium"⟩ =>
+          model presidium : OrgType := ⟨"prc.npc.session_presidium"⟩ =>
             { explanation := "本次会议选出的主席团。", value := .term presidium }
       -- AI 层级原文：动词短语｜主持会议
       | VERB
         | VERB "主持" =>
-            model_word chair : ObjectId := ⟨"cn.constitution.art61.chair"⟩ =>
+            model chair : ObjectId := ⟨"cn.constitution.art61.chair"⟩ =>
               { explanation := "主持本次会议。", value := .term chair }
         | NOUN "会议" =>
             use_term annual.meetingTerm =>
-              model_word chairedMeeting : ObjectId := annual.meeting =>
+              model chairedMeeting : ObjectId := annual.meeting =>
                 { explanation := "全国人大会议，个案按会议标识查证。", value := .term chairedMeeting }
       , { formalization := fun node =>
-          model_phrase root_field procedure :
+          model root_field procedure :
             (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × OrgType × ObjectId × ObjectId × ObjectId) :=
             (chairing.congress, chairing.hold, chairing.elect, chairing.presidium,
               chairing.chair, chairing.meeting, chairing.chairedMeeting) =>
-          model_phrase mayChairAt :=
+          model mayChairAt :=
             (fun (event candidate : ObjectId)
                 (inSession : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
                 (elected : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → OrgType → ObjectId → ObjectId → FactStatus) =>

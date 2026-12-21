@@ -23,29 +23,29 @@ formalized_article article58
     | NOUN collect_selected actors
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+            model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "全国人大，不扩至地方各级人大。", value := .term congress }
       | CCONJ "和" =>
           ClauseTree.word { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
       | PROPN "全国人民代表大会常务委员会" .conj =>
           use_term standing.npcscTerm =>
-            model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
+            model committee : CnLaw.Objects.ObjectRef := standing.committee =>
               { explanation := "沿用第五十七条的常设机关身份。", value := .term committee }
     -- AI 层级原文：动词短语｜行使国家立法权
     | VERB
       | VERB "行使" =>
-          model_word exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
+          model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
             { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。", value := .term exercise }
       -- AI 层级原文：名词短语｜国家立法权
       | NOUN export_term stateLegislationTerm
         | NOUN "国家" =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定立法权的层级。", value := .term country }
         | NOUN "立法权" =>
-            model_word legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
+            model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
               { explanation := "本句限定的权力，不泛指全部国家权力。", value := .term legislative }
       , { formalization := fun node =>
-          model_phrase root_field authority :
+          model root_field authority :
             (CnLaw.RulePair.Rule (FactStatus × CnLaw.Objects.ObjectRef)
               (NKind × ObjectId × PropertyAttribution ObjectId ObjectId) FactStatus) :=
             { applies := fun (scope, actor) =>
@@ -53,7 +53,7 @@ formalized_article article58
                 else if legislation.actors.contains actor then scope else .negated
               blocked := fun _ => .negated
               effect := (.power, legislation.exercise, ⟨legislation.country, legislation.legislative⟩) } =>
-          model_phrase exerciseAt :=
+          model exerciseAt :=
             (fun (scope : FactStatus) (actor : CnLaw.Objects.ObjectRef) (event provision : ObjectId)
                 (applicable procedure observed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
                   ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus) =>

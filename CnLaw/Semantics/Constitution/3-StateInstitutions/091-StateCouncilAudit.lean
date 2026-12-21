@@ -26,17 +26,17 @@ formalized_article article91
   | S audit source 91 "1"
     | PROPN "国务院" =>
         use_term identity.cabinetTerm =>
-          model_word cabinet : ObjectId := identity.cabinet =>
+          model cabinet : ObjectId := identity.cabinet =>
             { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
     -- AI 层级原文：动词短语｜设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
     | VERB
       -- AI 层级原文：动词短语｜设立审计机关
       | VERB
         | VERB "设立" =>
-            model_word establish : ObjectId := ⟨"cn.constitution.art91.establish"⟩ =>
+            model establish : ObjectId := ⟨"cn.constitution.art91.establish"⟩ =>
               { explanation := "国务院设立审计机关。", value := .term establish }
         | NOUN "审计机关" export_term auditAgencyTerm =>
-            model_word agency : OrgType := ⟨"prc.central_audit_organ"⟩ =>
+            model agency : OrgType := ⟨"prc.central_audit_organ"⟩ =>
               { explanation := "从事本条审计监督的机关类别。", value := .term agency }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
@@ -55,20 +55,20 @@ formalized_article article91
                 | NOUN
                   | PROPN "国务院" =>
                       use_term identity.cabinetTerm =>
-                        model_word departmentOwner : ObjectId := identity.cabinet =>
+                        model departmentOwner : ObjectId := identity.cabinet =>
                           { explanation := "指第八十五条规定的国务院。", value := .term departmentOwner }
                   | NOUN "各部门" =>
-                      model_word departments : ObjectId := ⟨"cn.constitution.art91.departments"⟩ =>
+                      model departments : ObjectId := ⟨"cn.constitution.art91.departments"⟩ =>
                         { explanation := "国务院各部门。", value := .term departments }
                 | CCONJ "和" =>
                     ClauseTree.word { explanation := "并列两类财政收支主体。", value := .term audit.fiscal }
                 | NOUN "地方各级政府" .conj =>
-                    model_word localGovernments : ObjectId := ⟨"cn.constitution.art91.localGovernments"⟩ =>
+                    model localGovernments : ObjectId := ⟨"cn.constitution.art91.localGovernments"⟩ =>
                       { explanation := "地方各级政府。", value := .term localGovernments }
               | PART "的",
                   { explanation := "限定两个主体的财政收支。", value := .term audit.fiscal }
             | NOUN "财政收支" =>
-                model_word fiscal : ObjectId := ⟨"cn.constitution.art91.fiscal"⟩ =>
+                model fiscal : ObjectId := ⟨"cn.constitution.art91.fiscal"⟩ =>
                   { explanation := "不同于第二支财务收支。", value := .term fiscal }
         | PUNCT "，"
         -- AI 层级原文：介词短语·修饰｜对国家的财政金融机构和企业事业组织的财务收支
@@ -84,37 +84,37 @@ formalized_article article91
                 -- AI 层级原文：名词短语｜国家的财政金融机构
                 | NOUN
                   | NOUN "国家" =>
-                      model_word state : ObjectId := ⟨"cn.constitution.art91.state"⟩ =>
+                      model state : ObjectId := ⟨"cn.constitution.art91.state"⟩ =>
                         { explanation := "限定财政金融机构。", value := .term state }
                   | PART "的",
                       { explanation := "国家的财政金融机构。", value := .term audit.state }
                   | NOUN "财政金融机构" =>
-                      model_word fiscalInstitutions : ObjectId := ⟨"cn.constitution.art91.fiscalInstitutions"⟩ =>
+                      model fiscalInstitutions : ObjectId := ⟨"cn.constitution.art91.fiscalInstitutions"⟩ =>
                         { explanation := "财务审计对象之一。", value := .term fiscalInstitutions }
                 | CCONJ "和" =>
                     ClauseTree.word { explanation := "另一主体是企业事业组织。", value := .term audit.financial }
                 | NOUN "企业事业组织" .conj =>
-                    model_word enterprises : ObjectId := ⟨"cn.constitution.art91.enterprises"⟩ =>
+                    model enterprises : ObjectId := ⟨"cn.constitution.art91.enterprises"⟩ =>
                       { explanation := "财务审计另一主体。", value := .term enterprises }
               | PART "的",
                   { explanation := "财务收支共同适用于两主体。", value := .term audit.financial }
             | NOUN "财务收支" =>
-                model_word financial : ObjectId := ⟨"cn.constitution.art91.financial"⟩ =>
+                model financial : ObjectId := ⟨"cn.constitution.art91.financial"⟩ =>
                   { explanation := "有别于第一支财政收支。", value := .term financial }
         | PUNCT "，"
         | VERB "进行" =>
-            model_word conduct : ObjectId := ⟨"cn.constitution.art91.conduct"⟩ =>
+            model conduct : ObjectId := ⟨"cn.constitution.art91.conduct"⟩ =>
               { explanation := "审计机关进行所列审计。", value := .term conduct }
         | NOUN "审计监督" =>
-            model_word oversight : ObjectId := ⟨"cn.constitution.art91.oversight"⟩ =>
+            model oversight : ObjectId := ⟨"cn.constitution.art91.oversight"⟩ =>
               { explanation := "两个对象分支共用此行为。", value := .term oversight }
       , { formalization := fun node =>
-          model_phrase root_field rule :
+          model root_field rule :
             (ObjectId × OrgType × ObjectId × ObjectId × List (ObjectId × ObjectId × ObjectId)) :=
             (audit.cabinet, audit.agency, audit.establish, audit.oversight,
               [(audit.departments, audit.localGovernments, audit.fiscal),
                 (audit.fiscalInstitutions, audit.enterprises, audit.financial)]) =>
-          model_phrase scopeAt :=
+          model scopeAt :=
             (fun (kind : OrgType) (subject receipts : ObjectId) =>
               kind == audit.agency &&
                 rule.2.2.2.2.any (fun (first, second, category) =>
@@ -124,7 +124,7 @@ formalized_article article91
   | S independence source 91 "2"
     | NOUN "审计机关" =>
         use_term audit.auditAgencyTerm =>
-          model_word agency : OrgType := audit.agency =>
+          model agency : OrgType := audit.agency =>
             { explanation := "继续指该审计机关。", value := .term agency }
     -- AI 层级原文：动词短语｜在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉
     | VERB
@@ -138,13 +138,13 @@ formalized_article article91
           | NOUN
             | PROPN "国务院" =>
                 use_term identity.cabinetTerm =>
-                  model_word cabinet : ObjectId := identity.cabinet =>
+                  model cabinet : ObjectId := identity.cabinet =>
                     { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
             | NOUN "总理" =>
-                model_word premier : Personnel.Office := councilResponsibility.head =>
+                model premier : Personnel.Office := councilResponsibility.head =>
                   { explanation := "领导主体为国务院总理。", value := .term premier }
           | VERB "领导" =>
-              model_word lead : ObjectId := ⟨"cn.constitution.art91.lead"⟩ =>
+              model lead : ObjectId := ⟨"cn.constitution.art91.lead"⟩ =>
                 { explanation := "依法独立审计仍有总理领导关系。", value := .term lead }
           | ADP "下",
               { explanation := "前述领导是本关系的条件。", value := .term independence.lead }
@@ -155,33 +155,33 @@ formalized_article article91
               { explanation := "引出行使依据。", value := .term independence.statute }
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm =>
-                model_word statute : ObjectId := constitutionalSupremacy.nationalLaw =>
+                model statute : ObjectId := constitutionalSupremacy.nationalLaw =>
                   { explanation := "法律层级。", value := .term statute }
           | VERB "规定" =>
-              model_word prescribe : ObjectId := ⟨"cn.constitution.art91.prescribe"⟩ =>
+              model prescribe : ObjectId := ⟨"cn.constitution.art91.prescribe"⟩ =>
                 { explanation := "依照法律规定。", value := .term prescribe }
         | ADV "独立" .advmod =>
-            model_word independent : ObjectId := ⟨"cn.constitution.art91.independent"⟩ =>
+            model independent : ObjectId := ⟨"cn.constitution.art91.independent"⟩ =>
               { explanation := "独立限定行使审计监督权。", value := .term independent }
         | VERB "行使" =>
-            model_word exercise : ObjectId := ⟨"cn.constitution.art91.exercise"⟩ =>
+            model exercise : ObjectId := ⟨"cn.constitution.art91.exercise"⟩ =>
               { explanation := "依法行使权力。", value := .term exercise }
         -- AI 层级原文：名词短语｜审计监督权
         | NOUN
           | NOUN "审计监督" =>
-              model_word auditObject : ObjectId := audit.oversight =>
+              model auditObject : ObjectId := audit.oversight =>
                 { explanation := "同一审计监督行为。", value := .term auditObject }
           | NOUN "权" =>
-              model_word authority : NKind := .power =>
+              model authority : NKind := .power =>
                 { explanation := "审计监督权。", value := .term authority }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜不受其他行政机关、社会团体和个人的干涉
       | VERB .conj
         | ADV "不" .advmod =>
-            model_word prohibition : NKind := .prohibition =>
+            model prohibition : NKind := .prohibition =>
               { explanation := "禁止所列外部干涉。", value := .term prohibition }
         | VERB "受" =>
-            model_word affected : ObjectId := ⟨"cn.constitution.art91.affected"⟩ =>
+            model affected : ObjectId := ⟨"cn.constitution.art91.affected"⟩ =>
               { explanation := "审计机关不受干涉。", value := .term affected }
         -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人的干涉
         | NOUN
@@ -195,29 +195,29 @@ formalized_article article91
                     { explanation := "其他限定行政机关，不能覆盖总理领导。",
                       value := .term independence.administrativeOrgan }
                 | NOUN "行政机关" =>
-                    model_word administrativeOrgan : ObjectId := ⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ =>
+                    model administrativeOrgan : ObjectId := ⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ =>
                       { explanation := "其他行政机关是第一种外部主体。", value := .term administrativeOrgan }
               | PUNCT "、" =>
                   ClauseTree.word { explanation := "列举外部主体。", value := .term independence.outsiders }
               | NOUN "社会团体" .conj =>
-                  model_word association : ObjectId := ⟨"cn.constitution.art91.association"⟩ =>
+                  model association : ObjectId := ⟨"cn.constitution.art91.association"⟩ =>
                     { explanation := "第二种外部主体。", value := .term association }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "列举第三种外部主体。", value := .term independence.outsiders }
               | NOUN "个人" .conj =>
-                  model_word individual : ObjectId := ⟨"cn.constitution.art91.individual"⟩ =>
+                  model individual : ObjectId := ⟨"cn.constitution.art91.individual"⟩ =>
                     { explanation := "第三种外部主体。", value := .term individual }
             | PART "的",
                 { explanation := "将各主体与干涉行为联系。", value := .term independence.outsiders }
           | NOUN "干涉" =>
-              model_word interference : ObjectId := ⟨"cn.constitution.art91.interference"⟩ =>
+              model interference : ObjectId := ⟨"cn.constitution.art91.interference"⟩ =>
                 { explanation := "禁止的是干涉。", value := .term interference }
       , { formalization := fun node =>
-          model_phrase root_field rule :
+          model root_field rule :
              (OrgType × ObjectId × Personnel.Office × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
             (independence.agency, independence.cabinet, independence.premier, independence.statute,
               independence.independent, independence.auditObject, independence.prohibition, independence.interference) =>
-          model_phrase exerciseAt :=
+          model exerciseAt :=
             (fun (organ : CnLaw.Objects.ObjectRef) (kind : OrgType) (authority : ObjectId) (leadership : Personnel.Office)
                 (event : ObjectId)
                 (classified : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus)
@@ -227,7 +227,7 @@ formalized_article article91
                 .ofBool (organ != .organization independence.cabinet),
                 classified organ independence.cabinet kind,
                 evidence organ event authority leadership independence.statute]) =>
-          model_phrase interferenceBar :=
+          model interferenceBar :=
             (fun (subject behavior : ObjectId) =>
               independence.outsiders.contains subject &&
                 behavior == independence.interference) => node }

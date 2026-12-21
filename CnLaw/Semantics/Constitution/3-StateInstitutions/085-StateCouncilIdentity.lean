@@ -26,10 +26,10 @@ formalized_article article85
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : ObjectId := stateNature.subject.id =>
+            model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term country }
       | PROPN "国务院" export_term cabinetTerm =>
-          model_word cabinet : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
+          model cabinet : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
             { explanation := "沿用第六十二条的国务院机关身份。", value := .term cabinet }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关
@@ -37,10 +37,10 @@ formalized_article article85
       -- AI 层级原文：动词短语｜即中央人民政府
       | VERB
         | ADV "即" =>
-            model_word identityKind : NKind := .definition =>
+            model identityKind : NKind := .definition =>
               { explanation := "后接同一机关的法定名称。", value := .term identityKind }
         | PROPN "中央人民政府" export_term centralGovernmentTerm =>
-            model_word centralGovernment : ObjectId := identity.cabinet =>
+            model centralGovernment : ObjectId := identity.cabinet =>
               { explanation := "国务院与中央人民政府同一。", value := .term centralGovernment }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜是最高国家权力机关的执行机关
@@ -52,15 +52,15 @@ formalized_article article85
           -- AI 层级原文：名词短语·修饰｜最高国家权力机关的
           | NOUN .adjunction
             | ADJ "最高" .amod =>
-                model_word rank : ObjectId := highest.rank =>
+                model rank : ObjectId := highest.rank =>
                   { explanation := "引用第五十七条的最高地位。", value := .term rank }
             | NOUN "国家权力机关" =>
-                model_word principal : CnLaw.Objects.ObjectRef := highest.status.subject =>
+                model principal : CnLaw.Objects.ObjectRef := highest.status.subject =>
                   { explanation := "第五十七条认定的全国人大。", value := .term principal }
             | PART "的",
                 { explanation := "限定执行关系的相对机关。", value := .term identity.principal }
           | NOUN "执行机关" =>
-              model_word executive : ObjectId := ⟨"cn.constitution.art85.executive"⟩ =>
+              model executive : ObjectId := ⟨"cn.constitution.art85.executive"⟩ =>
                 { explanation := "指出国务院是该机关的执行机关。", value := .term executive }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜是最高国家行政机关
@@ -70,19 +70,19 @@ formalized_article article85
         -- AI 层级原文：名词短语｜最高国家行政机关
         | NOUN
           | ADJ "最高" .amod =>
-              model_word administrativeRank : ObjectId := ⟨"cn.constitution.art85.administrativeRank"⟩ =>
+              model administrativeRank : ObjectId := ⟨"cn.constitution.art85.administrativeRank"⟩ =>
                 { explanation := "这里的最高属于行政层级。", value := .term administrativeRank }
           | NOUN "国家行政机关" =>
-              model_word administration : OrgType := ⟨"prc.state-administrative-organ"⟩ =>
+              model administration : OrgType := ⟨"prc.state-administrative-organ"⟩ =>
                 { explanation := "行政机关类别，与国务院的具体机关身份分别表示。", value := .term administration }
       , { formalization := fun node =>
-          model_phrase root_field status :
+          model root_field status :
             (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × OrgType × ObjectId) :=
             (identity.cabinet, identity.centralGovernment, identity.principal, identity.executive,
               identity.administration, identity.administrativeRank) =>
-          model_phrase hasStatus :=
+          model hasStatus :=
             (fun (organ : CnLaw.Objects.ObjectRef) => if organ == .organization identity.cabinet then some status else none) =>
-          model_phrase executesFor :=
+          model executesFor :=
             (fun (organ principal : CnLaw.Objects.ObjectRef) =>
               organ == .organization identity.cabinet && principal == identity.principal) => node }
     | PUNCT "。"

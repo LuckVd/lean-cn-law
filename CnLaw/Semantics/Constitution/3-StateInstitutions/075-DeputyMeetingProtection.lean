@@ -29,11 +29,11 @@ formalized_article article75
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word holderCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+              model holderCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term holderCongress }
         | NOUN "代表" =>
             use_term composition.deputyTerm =>
-              model_word holderDeputy : ObjectId := composition.deputy =>
+              model holderDeputy : ObjectId := composition.deputy =>
                 { explanation := "沿用第五十九条的全国人大代表。", value := .term holderDeputy }
       -- AI 层级原文：名词短语｜在全国人民代表大会各种会议上的发言和表决
       | NOUN
@@ -45,14 +45,14 @@ formalized_article article75
           | NOUN
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word meetingBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                  model meetingBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。", value := .term meetingBody }
             | DET "各种" =>
-                model_word allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+                model allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "覆盖全国人大的各类会议。", value := .term allMeetings }
             | NOUN "会议" =>
                 use_term annual.meetingTerm =>
-                  model_word meeting : ObjectId := annual.meeting =>
+                  model meeting : ObjectId := annual.meeting =>
                     { explanation := "对应本案发生的全国人大会议。", value := .term meeting }
           | ADP "上",
               { explanation := "行为须发生在对应会议上。", value := .term proceedings.meeting }
@@ -61,18 +61,18 @@ formalized_article article75
         -- AI 层级原文：动词短语｜发言和表决
         | VERB collect_selected conduct
           | VERB "发言" =>
-              model_word speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
+              model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
                 { explanation := "会议发言属于列明保障行为。", value := .term speak }
           | CCONJ "和" =>
               ClauseTree.word { explanation := "并列发言和表决。", value := .term proceedings.conduct }
           | VERB "表决" .conj =>
-              model_word vote : ObjectId := ⟨"cn.constitution.art75.vote"⟩ =>
+              model vote : ObjectId := ⟨"cn.constitution.art75.vote"⟩ =>
                 { explanation := "会议表决属于列明保障行为。", value := .term vote }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜不受法律追究
     | VERB
       | ADV "不" =>
-          model_word exemptionKind : NKind := .exemption =>
+          model exemptionKind : NKind := .exemption =>
             { explanation := "本条效果是免于法律追究。", value := .term exemptionKind }
       | VERB "受",
           { explanation := "法律追究由该项保障排除。", value := .term proceedings.exemptionKind }
@@ -80,15 +80,15 @@ formalized_article article75
       | VERB
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm =>
-              model_word legalBasis : ObjectId := constitutionalSupremacy.nationalLaw =>
+              model legalBasis : ObjectId := constitutionalSupremacy.nationalLaw =>
                 { explanation := "沿用第五条的法律类别。", value := .term legalBasis }
         | VERB "追究" =>
-            model_word pursue : ObjectId := ⟨"cn.constitution.art75.pursue"⟩ =>
+            model pursue : ObjectId := ⟨"cn.constitution.art75.pursue"⟩ =>
               { explanation := "指向对本次会议行为的法律追究。", value := .term pursue }
       , { formalization := fun node =>
-          model_phrase root_field effect : (NKind × ObjectId × ObjectId) :=
+          model root_field effect : (NKind × ObjectId × ObjectId) :=
             (proceedings.exemptionKind, proceedings.legalBasis, proceedings.pursue) =>
-          model_phrase protectionAt :=
+          model protectionAt :=
             (fun (holder meeting event action : ObjectId)
                 (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (meetingOf : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)

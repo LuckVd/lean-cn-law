@@ -26,29 +26,29 @@ formalized_article article82
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word viceState : ObjectId := stateNature.subject.id =>
+            model viceState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term viceState }
       | NOUN "副主席" =>
-          model_word vice : Personnel.Office := election.electVicePresident =>
+          model vice : Personnel.Office := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。", value := .term vice }
     -- AI 层级原文：动词短语｜协助主席工作
     | VERB
       | VERB "协助" =>
-          model_word assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
+          model assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
             { explanation := "副主席具有协助主席工作的职责。", value := .term assist }
       -- AI 层级原文：动词短语｜主席工作
       | VERB .ccomp
         | NOUN "主席" =>
-            model_word principal : Personnel.Office := election.electPresident =>
+            model principal : Personnel.Office := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term principal }
         | VERB "工作" =>
-            model_word work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
+            model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
               { explanation := "协助指向主席的工作。", value := .term work }
       , { formalization := fun node =>
-          model_phrase root_field duty :
+          model root_field duty :
             (NKind × Personnel.Office × Personnel.Office × ObjectId × ObjectId) :=
             (.duty, assistance.vice, assistance.principal, assistance.assist, assistance.work) =>
-          model_phrase assistanceAt :=
+          model assistanceAt :=
             (fun (holder principal : Personnel.Office) (person occasion : ObjectId)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               (FactStatus.ofBool (holder == assistance.vice && principal == assistance.principal)).and
@@ -60,10 +60,10 @@ formalized_article article82
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word viceState : ObjectId := stateNature.subject.id =>
+            model viceState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term viceState }
       | NOUN "副主席" =>
-          model_word vice : Personnel.Office := election.electVicePresident =>
+          model vice : Personnel.Office := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。", value := .term vice }
     -- AI 层级原文：动词短语｜受主席的委托，可以代行主席的部分职权
     | VERB
@@ -76,43 +76,43 @@ formalized_article article82
           -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN .adjunction
             | NOUN "主席" =>
-                model_word principal : Personnel.Office := election.electPresident =>
+                model principal : Personnel.Office := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term principal }
             | PART "的",
                 { explanation := "限定委托者为主席。", value := .term delegation.principal }
           | NOUN "委托" =>
-              model_word entrust : ObjectId := ⟨"cn.constitution.art82.entrust"⟩ =>
+              model entrust : ObjectId := ⟨"cn.constitution.art82.entrust"⟩ =>
                 { explanation := "须有针对本次代行的委托。", value := .term entrust }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜可以代行主席的部分职权
       | VERB .conj
         | AUX "可以" =>
-            model_word permissionKind : NKind := .permission =>
+            model permissionKind : NKind := .permission =>
               { explanation := "经委托才有本项代行许可。", value := .term permissionKind }
         | VERB "代行" =>
-            model_word perform : ObjectId := ⟨"cn.constitution.art82.perform"⟩ =>
+            model perform : ObjectId := ⟨"cn.constitution.art82.perform"⟩ =>
               { explanation := "代行不同于协助或承继职位。", value := .term perform }
         -- AI 层级原文：名词短语｜主席的部分职权
         | NOUN
           -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN .adjunction
             | NOUN "主席" =>
-                model_word powerOwner : Personnel.Office := election.electPresident =>
+                model powerOwner : Personnel.Office := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term powerOwner }
             | PART "的",
                 { explanation := "限定为主席的职权。", value := .term delegation.powerOwner }
           | DET "部分" =>
-              model_word partialExtent : ObjectId := ⟨"cn.constitution.art82.partial"⟩ =>
+              model partialExtent : ObjectId := ⟨"cn.constitution.art82.partial"⟩ =>
                 { explanation := "只允许代行委托覆盖的部分职权。", value := .term partialExtent }
           | NOUN "职权" =>
-              model_word power : ObjectId := ⟨"cn.constitution.art82.power"⟩ =>
+              model power : ObjectId := ⟨"cn.constitution.art82.power"⟩ =>
                 { explanation := "须核具体职权在此次委托范围内。", value := .term power }
       , { formalization := fun node =>
-          model_phrase root_field permission :
+          model root_field permission :
             (NKind × Personnel.Office × Personnel.Office × ObjectId × ObjectId × ObjectId) :=
             (delegation.permissionKind, delegation.vice, delegation.principal, delegation.entrust,
               delegation.perform, delegation.partialExtent) =>
-          model_phrase delegationAt :=
+          model delegationAt :=
             (fun (holder principal : Personnel.Office) (person event r delegatedPower : ObjectId)
                 (entrusted : Personnel.Office → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (within : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>

@@ -25,12 +25,12 @@ formalized_article article88
   -- AI 层级原文：句子｜总理领导国务院的工作。
   | S leadership source "1"
     | NOUN "总理" =>
-        model_word premier : Personnel.Office := councilResponsibility.head =>
+        model premier : Personnel.Office := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
     -- AI 层级原文：动词短语｜领导国务院的工作
     | VERB
       | VERB "领导" =>
-          model_word lead : ObjectId := ⟨"cn.constitution.art88.lead"⟩ =>
+          model lead : ObjectId := ⟨"cn.constitution.art88.lead"⟩ =>
             { explanation := "由总理领导国务院工作。", value := .term lead }
       -- AI 层级原文：名词短语｜国务院的工作
       | NOUN
@@ -38,15 +38,15 @@ formalized_article article88
         | NOUN .adjunction
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model_word cabinet : ObjectId := identity.cabinet =>
+                model cabinet : ObjectId := identity.cabinet =>
                   { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
           | PART "的",
               { explanation := "工作属于国务院。", value := .term leadership.cabinet }
         | NOUN "工作" =>
-            model_word work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
+            model work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
               { explanation := "总理领导国务院的工作。", value := .term work }
       , { formalization := fun node =>
-          model_phrase root_field rule : (Personnel.Office × ObjectId × ObjectId × ObjectId) :=
+          model root_field rule : (Personnel.Office × ObjectId × ObjectId × ObjectId) :=
             (leadership.premier, leadership.lead, leadership.cabinet, leadership.work) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜副总理、国务委员协助总理工作。
@@ -54,30 +54,30 @@ formalized_article article88
     -- AI 层级原文：名词短语｜副总理、国务委员
     | NOUN collect_selected assistants
       | NOUN "副总理" =>
-          model_word vice : Personnel.Office := composition.viceSeat.1 =>
+          model vice : Personnel.Office := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
       | PUNCT "、" =>
           ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term assistants }
       | NOUN "国务委员" .conj =>
-          model_word councillor : Personnel.Office := composition.councillorSeat.1 =>
+          model councillor : Personnel.Office := composition.councillorSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
     -- AI 层级原文：动词短语｜协助总理工作
     | VERB
       | VERB "协助" =>
-          model_word assist : ObjectId := ⟨"cn.constitution.art88.assist"⟩ =>
+          model assist : ObjectId := ⟨"cn.constitution.art88.assist"⟩ =>
             { explanation := "所列职务协助总理。", value := .term assist }
       -- AI 层级原文：动词短语｜总理工作
       | VERB
         | NOUN "总理" =>
-            model_word recipient : Personnel.Office := leadership.premier =>
+            model recipient : Personnel.Office := leadership.premier =>
               { explanation := "与国务院组成中的对应职务一致。", value := .term recipient }
         | VERB "工作" =>
-            model_word work : ObjectId := leadership.work =>
+            model work : ObjectId := leadership.work =>
               { explanation := "协助总理的工作。", value := .term work }
       , { formalization := fun node =>
-          model_phrase root_field rule : (List Personnel.Office × ObjectId × Personnel.Office × ObjectId) :=
+          model root_field rule : (List Personnel.Office × ObjectId × Personnel.Office × ObjectId) :=
             (assistance.assistants, assistance.assist, assistance.recipient, assistance.work) =>
-          model_phrase appliesTo :=
+          model appliesTo :=
             (fun (actor recipient : Personnel.Office) =>
               assistance.assistants.contains actor && recipient == assistance.recipient) => node }
     | PUNCT "。"
@@ -86,60 +86,60 @@ formalized_article article88
     -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
     | NOUN collect_selected members
       | NOUN "总理" =>
-          model_word premier : Personnel.Office := councilResponsibility.head =>
+          model premier : Personnel.Office := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
       | PUNCT "、" =>
           ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "副总理" .conj =>
-          model_word vice : Personnel.Office := composition.viceSeat.1 =>
+          model vice : Personnel.Office := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
       | PUNCT "、" =>
           ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "国务委员" .conj =>
-          model_word councillor : Personnel.Office := composition.councillorSeat.1 =>
+          model councillor : Personnel.Office := composition.councillorSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
       | PUNCT "、" =>
           ClauseTree.word { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "秘书长" .conj =>
-          model_word secretary : Personnel.Office := composition.secretarySeat.1 =>
+          model secretary : Personnel.Office := composition.secretarySeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term secretary }
     -- AI 层级原文：动词短语｜组成国务院常务会议
     | VERB
       | VERB "组成" =>
-          model_word compose : ObjectId := composition.compose =>
+          model compose : ObjectId := composition.compose =>
             { explanation := "用于本条常务会议成员范围。", value := .term compose }
       -- AI 层级原文：名词短语｜国务院常务会议
       | NOUN
         | PROPN "国务院" =>
             use_term identity.cabinetTerm =>
-              model_word cabinet : ObjectId := identity.cabinet =>
+              model cabinet : ObjectId := identity.cabinet =>
                 { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
         | NOUN "常务会议" export_term standingMeetingTerm =>
-            model_word meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
+            model meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
               { explanation := "国务院常务会议类别。", value := .term meeting }
       , { formalization := fun node =>
-          model_phrase root_field rule : (List Personnel.Office × ObjectId × ObjectId × ObjectId) :=
+          model root_field rule : (List Personnel.Office × ObjectId × ObjectId × ObjectId) :=
             (standingMeeting.members, standingMeeting.compose, standingMeeting.cabinet, standingMeeting.meeting) =>
-          model_phrase memberOf :=
+          model memberOf :=
             (fun (organ : ObjectId) (office : Personnel.Office) =>
               organ == standingMeeting.cabinet && standingMeeting.members.contains office) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜总理召集和主持国务院常务会议和国务院全体会议。
   | S proceedings source "3"
     | NOUN "总理" =>
-        model_word premier : Personnel.Office := councilResponsibility.head =>
+        model premier : Personnel.Office := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
     -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
     | VERB
       -- AI 层级原文：动词短语｜召集和主持
       | VERB collect_selected actions
         | VERB "召集" =>
-            model_word convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
+            model convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
               { explanation := "总理召集两类会议。", value := .term convene }
         | CCONJ "和" =>
             ClauseTree.word { explanation := "两种行动各自适用。", value := .term proceedings.actions }
         | VERB "主持" .conj =>
-            model_word chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
+            model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
               { explanation := "总理主持两类会议。", value := .term chair }
       -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
       | NOUN collect_selected meetings
@@ -147,11 +147,11 @@ formalized_article article88
         | NOUN
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model_word standingCouncil : ObjectId := identity.cabinet =>
+                model standingCouncil : ObjectId := identity.cabinet =>
                   { explanation := "指第八十五条规定的国务院。", value := .term standingCouncil }
           | NOUN "常务会议" =>
               use_term standingMeeting.standingMeetingTerm =>
-                model_word standing : ObjectId := standingMeeting.meeting =>
+                model standing : ObjectId := standingMeeting.meeting =>
                   { explanation := "指本条常务会议。", value := .term standing }
         | CCONJ "和" =>
             ClauseTree.word { explanation := "两类会议都是召集及主持的对象。", value := .term proceedings.meetings }
@@ -159,15 +159,15 @@ formalized_article article88
         | NOUN .conj
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model_word plenaryCouncil : ObjectId := identity.cabinet =>
+                model plenaryCouncil : ObjectId := identity.cabinet =>
                   { explanation := "指第八十五条规定的国务院。", value := .term plenaryCouncil }
           | NOUN "全体会议" =>
-              model_word plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
+              model plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
                 { explanation := "国务院全体会议。", value := .term plenary }
       , { formalization := fun node =>
-          model_phrase root_field rule : (Personnel.Office × List ObjectId × List (ObjectId × ObjectId)) :=
+          model root_field rule : (Personnel.Office × List ObjectId × List (ObjectId × ObjectId)) :=
             (proceedings.premier, proceedings.actions, proceedings.meetings) =>
-          model_phrase authorizes :=
+          model authorizes :=
             (fun (organ : ObjectId) (office : Personnel.Office) (act meeting : ObjectId) =>
               office == proceedings.premier && proceedings.actions.contains act &&
                 proceedings.meetings.contains (organ, meeting)) => node }

@@ -27,11 +27,11 @@ formalized_article article77
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word statusCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+            model statusCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term statusCongress }
       | NOUN "代表" =>
           use_term composition.deputyTerm =>
-            model_word statusDeputy : ObjectId := composition.deputy =>
+            model statusDeputy : ObjectId := composition.deputy =>
               { explanation := "沿用第五十九条的全国人大代表。", value := .term statusDeputy }
     -- AI 层级原文：动词短语｜受原选举单位的监督
     | VERB
@@ -43,17 +43,17 @@ formalized_article article77
         | NOUN .adjunction
           | NOUN "原选举单位" =>
               use_term publicContact.electingUnitTerm =>
-                model_word originalUnit : ObjectId := publicContact.electingUnit =>
+                model originalUnit : ObjectId := publicContact.electingUnit =>
                   { explanation := "复用代表联系的原选举单位。", value := .term originalUnit }
           | PART "的",
               { explanation := "监督来自该代表的原选举单位。", value := .term supervision.originalUnit }
         | VERB "监督" =>
-            model_word inspect : ObjectId := ⟨"cn.constitution.art77.inspect"⟩ =>
+            model inspect : ObjectId := ⟨"cn.constitution.art77.inspect"⟩ =>
               { explanation := "监督为关系，须核本代表和原单位。", value := .term inspect }
       , { formalization := fun node =>
-          model_phrase root_field relation : (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
+          model root_field relation : (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (.duty, supervision.statusCongress, supervision.statusDeputy, supervision.originalUnit, supervision.inspect) =>
-          model_phrase appliesAt :=
+          model appliesAt :=
             (fun (person mandate : ObjectId) (supervisor : CnLaw.Objects.ObjectRef)
                 (holding : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (returned : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus) =>
@@ -63,13 +63,13 @@ formalized_article article77
   | S recallPower source 77 "1"
     | NOUN "原选举单位" =>
         use_term publicContact.electingUnitTerm =>
-          model_word elector : ObjectId := publicContact.electingUnit =>
+          model elector : ObjectId := publicContact.electingUnit =>
             { explanation := "同一选举单位关系。", value := .term elector }
     | VERB
       | VERB "有",
           { explanation := "引出有条件的法定权限。", value := .term recallPower.powerKind }
       | NOUN "权" =>
-          model_word powerKind : NKind := .power =>
+          model powerKind : NKind := .power =>
             { explanation := "法定罢免职权。", value := .term powerKind }
       | ADP .adjunction
         | ADP "依照",
@@ -78,37 +78,37 @@ formalized_article article77
           | VERB .adjunction
             | NOUN "法律" =>
                 use_term constitutionalSupremacy.nationalLawTerm =>
-                  model_word statute : ObjectId := constitutionalSupremacy.nationalLaw =>
+                  model statute : ObjectId := constitutionalSupremacy.nationalLaw =>
                     { explanation := "沿用第五条的法律类别。", value := .term statute }
             | VERB "规定" =>
-                model_word prescribe : ObjectId := ⟨"cn.constitution.art77.prescribe"⟩ =>
+                model prescribe : ObjectId := ⟨"cn.constitution.art77.prescribe"⟩ =>
                   { explanation := "罢免程序由法律规定。", value := .term prescribe }
             | PART "的",
                 { explanation := "限定程序的规范来源。", value := .term recallPower.prescribe }
           | NOUN "程序" =>
-              model_word procedure : ObjectId := ⟨"cn.constitution.art77.procedure"⟩ =>
+              model procedure : ObjectId := ⟨"cn.constitution.art77.procedure"⟩ =>
                 { explanation := "针对本罢免事件核验程序。", value := .term procedure }
       | VERB "罢免" =>
-          model_word remove : ObjectId := ⟨"cn.constitution.art77.remove"⟩ =>
+          model remove : ObjectId := ⟨"cn.constitution.art77.remove"⟩ =>
             { explanation := "罢免行为独立于监督。", value := .term remove }
       | NOUN
         | VERB .adjunction
           | NOUN "本单位" =>
-              model_word thisUnit : ObjectId := recallPower.elector =>
+              model thisUnit : ObjectId := recallPower.elector =>
                 { explanation := "回指提出罢免的原选举单位。", value := .term thisUnit }
           | VERB "选出" =>
-              model_word elect : ObjectId := ⟨"cn.constitution.art77.elect"⟩ =>
+              model elect : ObjectId := ⟨"cn.constitution.art77.elect"⟩ =>
                 { explanation := "须为该单位选出的代表。", value := .term elect }
           | PART "的",
               { explanation := "限定罢免所针对的代表。", value := .term recallPower.elect }
         | NOUN "代表" =>
             use_term composition.deputyTerm =>
-              model_word deputy : ObjectId := composition.deputy =>
+              model deputy : ObjectId := composition.deputy =>
                 { explanation := "同一代表身份。", value := .term deputy }
       , { formalization := fun node =>
-          model_phrase root_field authority : (NKind × ObjectId × ObjectId × ObjectId) :=
+          model root_field authority : (NKind × ObjectId × ObjectId × ObjectId) :=
             (recallPower.powerKind, recallPower.remove, recallPower.statute, recallPower.procedure) =>
-          model_phrase authorizedAt :=
+          model authorizedAt :=
             (fun (person mandate event : ObjectId) (unit : CnLaw.Objects.ObjectRef)
                 (holding : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (returned : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)

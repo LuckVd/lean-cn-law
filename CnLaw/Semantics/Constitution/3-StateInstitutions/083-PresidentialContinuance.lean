@@ -27,26 +27,26 @@ formalized_article article83
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word incumbentsState : ObjectId := stateNature.subject.id =>
+            model incumbentsState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term incumbentsState }
       -- AI 层级原文：名词短语｜主席、副主席
       | NOUN collect_selected incumbents
         | NOUN "主席" =>
-            model_word incumbentsPresident : Personnel.Office := election.electPresident =>
+            model incumbentsPresident : Personnel.Office := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsPresident }
         | PUNCT "、" =>
             ClauseTree.word { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
         | NOUN "副主席" .conj =>
-            model_word incumbentsVice : Personnel.Office := election.electVicePresident =>
+            model incumbentsVice : Personnel.Office := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsVice }
     -- AI 层级原文：动词短语｜行使职权到下届全国人民代表大会选出的主席、副主席就职为止
     | VERB
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm =>
-            model_word exercise : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
+            model exercise : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
               { explanation := "表示继续行使本职权能。", value := .term exercise }
       | NOUN "职权" =>
-          model_word powers : ObjectId := ⟨"cn.constitution.art83.powers"⟩ =>
+          model powers : ObjectId := ⟨"cn.constitution.art83.powers"⟩ =>
             { explanation := "指当前职务的权能。", value := .term powers }
       -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出的主席、副主席就职为止
       | ADP .adjunction
@@ -61,35 +61,35 @@ formalized_article article83
               -- AI 层级原文：名词短语｜下届全国人民代表大会
               | NOUN
                 | DET "下届" =>
-                    model_word nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>
+                    model nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>
                       { explanation := "选举机关须为下届全国人大。", value := .term nextTerm }
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
-                      model_word elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                      model elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                         { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
               | VERB "选出" =>
-                  model_word elected : Personnel.Action := .elect =>
+                  model elected : Personnel.Action := .elect =>
                     { explanation := "须核下一届大会选出同一位继任者。", value := .term elected }
               | PART "的",
                   { explanation := "限定就职的继任者。", value := .term continuance.elected }
             -- AI 层级原文：名词短语｜主席、副主席
             | NOUN collect_selected successors
               | NOUN "主席" =>
-                  model_word successorsPresident : Personnel.Office := election.electPresident =>
+                  model successorsPresident : Personnel.Office := election.electPresident =>
                     { explanation := "沿用第七十九条的国家职务。", value := .term successorsPresident }
               | PUNCT "、" =>
                   ClauseTree.word { explanation := "主席、副主席并列。", value := .term continuance.successors }
               | NOUN "副主席" .conj =>
-                  model_word successorsVice : Personnel.Office := election.electVicePresident =>
+                  model successorsVice : Personnel.Office := election.electVicePresident =>
                     { explanation := "沿用第七十九条的国家职务。", value := .term successorsVice }
           | VERB "就职" =>
-              model_word inaugurate : ObjectId := ⟨"cn.constitution.art83.inaugurate"⟩ =>
+              model inaugurate : ObjectId := ⟨"cn.constitution.art83.inaugurate"⟩ =>
                 { explanation := "实际就职为该职务此前继续行权的终点。", value := .term inaugurate }
         | ADP "为止",
             { explanation := "终点以实际就职为准。", value := .term continuance.inaugurate }
       , { formalization := fun node =>
-          model_phrase root_field offices : (List Personnel.Office) := continuance.incumbents =>
-          model_phrase continuityAt :=
+          model root_field offices : (List Personnel.Office) := continuance.incumbents =>
+          model continuityAt :=
             (fun (office : Personnel.Office) (outgoing transition : ObjectId) (asOf : Int)
                 (holding : ObjectId → Personnel.Office → Int → FactStatus)
                 (candidates : List ObjectId) (complete : FactStatus)

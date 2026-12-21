@@ -29,68 +29,68 @@ formalized_article article70
                 else .negated)) })
     | PROPN "全国人民代表大会" =>
         use_term powerOrgans.npcTerm =>
-          model_word issuer : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+          model issuer : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
             { explanation := "沿用第二条的全国人民代表大会。", value := .term issuer }
     -- AI 层级原文：动词短语｜设立民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
     | VERB
       | VERB "设立" =>
-          model_word establish : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
+          model establish : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
             { explanation := "授权全国人民代表大会设立。", value := .term establish }
       -- AI 层级原文：名词短语｜民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
       | NOUN
         -- AI 层级原文：名词短语｜民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会
         | NOUN collect_selected named
           | PROPN "民族委员会" =>
-              model_word ethnic : ObjectId := ⟨"cn-npc-ethnic-committee"⟩ =>
+              model ethnic : ObjectId := ⟨"cn-npc-ethnic-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term ethnic }
           | PUNCT "、"
           | PROPN "法律委员会" .conj through .amended2004 =>
-              model_word historicLaw : ObjectId := ⟨"cn-npc-constitution-law-committee"⟩ =>
+              model historicLaw : ObjectId := ⟨"cn-npc-constitution-law-committee"⟩ =>
                 { explanation := "2018年更名之前的委员会名称。", value := .term historicLaw }
           | PROPN "宪法和法律委员会" .conj retained_from .amended2018 =>
-              model_word currentLaw : ObjectId := ⟨"cn-npc-constitution-law-committee"⟩ =>
+              model currentLaw : ObjectId := ⟨"cn-npc-constitution-law-committee"⟩ =>
                 { explanation := "修正案改名，具体职责另由法律与相关决定规定。", value := .term currentLaw }
           | PUNCT "、"
           | PROPN "财政经济委员会" .conj =>
-              model_word finance : ObjectId := ⟨"cn-npc-finance-economy-committee"⟩ =>
+              model finance : ObjectId := ⟨"cn-npc-finance-economy-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term finance }
           | PUNCT "、"
           | PROPN "教育科学文化卫生委员会" .conj =>
-              model_word education : ObjectId := ⟨"cn-npc-education-science-culture-health-committee"⟩ =>
+              model education : ObjectId := ⟨"cn-npc-education-science-culture-health-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term education }
           | PUNCT "、"
           | PROPN "外事委员会" .conj =>
-              model_word foreignAffairs : ObjectId := ⟨"cn-npc-foreign-affairs-committee"⟩ =>
+              model foreignAffairs : ObjectId := ⟨"cn-npc-foreign-affairs-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term foreignAffairs }
           | PUNCT "、"
           | PROPN "华侨委员会" .conj =>
-              model_word overseasChinese : ObjectId := ⟨"cn-npc-overseas-chinese-committee"⟩ =>
+              model overseasChinese : ObjectId := ⟨"cn-npc-overseas-chinese-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term overseasChinese }
         | CCONJ "和" =>
-            model_word joinsOpenClasses : Bool := true =>
+            model joinsOpenClasses : Bool := true =>
               { explanation := "将依需要设立的委员会包括在设立范围内。", value := .term joinsOpenClasses }
         -- AI 层级原文：名词短语｜其他需要设立的专门委员会
         | NOUN .conj
           | DET "其他" =>
-              model_word outsideList : (List ObjectId → ObjectId → Bool) :=
+              model outsideList : (List ObjectId → ObjectId → Bool) :=
                 (fun listed candidate => !listed.contains candidate) =>
                 { explanation := "明列委员会以外的开放范围。", value := .term outsideList }
           -- AI 层级原文：动词短语·修饰｜需要设立的
           | VERB .adjunction
             | VERB "需要" =>
-                model_word necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
+                model necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
                   { explanation := "未列名的委员会须有设立需要。", value := .term necessary }
             | VERB "设立" =>
-                model_word requestedAction : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
+                model requestedAction : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
                   { explanation := "复指本句设立行为。", value := .term requestedAction }
             | PART "的" =>
-                model_word qualifier : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
+                model qualifier : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                   { explanation := "把设立需要限定到其他专门委员会。", value := .term qualifier }
           | NOUN "专门委员会" export_term specialCommitteeTerm =>
-              model_word category : OrgType := ⟨"prc.npc.special_committee"⟩ =>
+              model category : OrgType := ⟨"prc.npc.special_committee"⟩ =>
                 { explanation := "开放范围仍限于专门委员会。", value := .term category }
       , { description := "在当版的专门委员会名单上行使设立权。"
-          formalization := fun node => model_phrase mode : NKind := .power => node }
+          formalization := fun node => model mode : NKind := .power => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。
   | S recessLeadership source 70 "1"
@@ -104,10 +104,10 @@ formalized_article article70
         | VERB .adjunction
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word sessionOf : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                model sessionOf : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term sessionOf }
           | VERB "闭会" =>
-              model_word recess : ObjectId := ⟨"cn.constitution.art70.recess"⟩ =>
+              model recess : ObjectId := ⟨"cn.constitution.art70.recess"⟩ =>
                 { explanation := "条件取决于全国人大闭会。", value := .term recess }
         | NOUN "期间",
             { explanation := "明确限制为本次闭会期间。", value := .term recessLeadership.recess }
@@ -115,16 +115,16 @@ formalized_article article70
     -- AI 层级原文：名词短语｜各专门委员会
     | NOUN
       | DET "各" =>
-          model_word scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。", value := .term scope }
       | NOUN "专门委员会" =>
           use_term establishment.specialCommitteeTerm =>
-            model_word unit : OrgType := ⟨"prc.npc.special_committee"⟩ =>
+            model unit : OrgType := ⟨"prc.npc.special_committee"⟩ =>
               { explanation := "须核是否为专门委员会。", value := .term unit }
     -- AI 层级原文：动词短语｜受全国人民代表大会常务委员会的领导
     | VERB
       | VERB "受" =>
-          model_word under : ObjectId := ⟨"cn.constitution.art70.under"⟩ =>
+          model under : ObjectId := ⟨"cn.constitution.art70.under"⟩ =>
             { explanation := "引出专门委员会所受的领导关系。", value := .term under }
       -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的领导
       | NOUN
@@ -132,19 +132,19 @@ formalized_article article70
         | PROPN .adjunction
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model_word leader : CnLaw.Objects.ObjectRef := standing.committee =>
+                model leader : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term leader }
           | PART "的",
               { explanation := "限定领导机关为全国人大常委会。", value := .term recessLeadership.leader }
         | NOUN "领导" =>
-            model_word direct : ObjectId := ⟨"cn.constitution.art70.leadership"⟩ =>
+            model direct : ObjectId := ⟨"cn.constitution.art70.leadership"⟩ =>
               { explanation := "本句规定常委会在全国人大闭会期间的领导关系。", value := .term direct }
       , { formalization := fun node =>
-          model_phrase root_field rule :
+          model root_field rule :
             (CnLaw.LegalModel.ScopeQuantifier × OrgType × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
             (recessLeadership.scope, recessLeadership.unit, recessLeadership.leader, recessLeadership.under,
               recessLeadership.direct, recessLeadership.sessionOf, recessLeadership.recess) =>
-          model_phrase leadershipAt :=
+          model leadershipAt :=
             (fun (unit : CnLaw.Objects.ObjectRef) (leader : CnLaw.Objects.ObjectRef) (period : ObjectId)
                 (membership : CnLaw.Objects.ObjectRef → OrgType → FactStatus)
                 (session : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
@@ -157,11 +157,11 @@ formalized_article article70
     -- AI 层级原文：名词短语｜各专门委员会
     | NOUN
       | DET "各" =>
-          model_word scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。", value := .term scope }
       | NOUN "专门委员会" =>
           use_term establishment.specialCommitteeTerm =>
-            model_word unit : OrgType := ⟨"prc.npc.special_committee"⟩ =>
+            model unit : OrgType := ⟨"prc.npc.special_committee"⟩ =>
               { explanation := "承接前款专门委员会类别。", value := .term unit }
     -- AI 层级原文：动词短语｜在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案
     | VERB
@@ -175,16 +175,16 @@ formalized_article article70
           | NOUN collect_selected leaders
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word congressLeader : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+                  model congressLeader : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。", value := .term congressLeader }
             | CCONJ "和" =>
                 ClauseTree.word { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
             | PROPN "全国人民代表大会常务委员会" .conj =>
                 use_term standing.npcscTerm =>
-                  model_word standingLeader : CnLaw.Objects.ObjectRef := standing.committee =>
+                  model standingLeader : CnLaw.Objects.ObjectRef := standing.committee =>
                     { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingLeader }
           | NOUN "领导" =>
-              model_word leadership : ObjectId := recessLeadership.direct =>
+              model leadership : ObjectId := recessLeadership.direct =>
                 { explanation := "本款同时列全国人大和常委会。", value := .term leadership }
         | ADP "下",
             { explanation := "限定三个动作在领导关系下开展。", value := .term billWork.leadership }
@@ -194,33 +194,33 @@ formalized_article article70
         -- AI 层级原文：动词短语｜研究、审议和拟订
         | VERB collect_selected operations
           | VERB "研究" =>
-              model_word study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
+              model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term study }
           | PUNCT "、" =>
               ClauseTree.word { explanation := "分隔研究与审议。", value := .term billWork.operations }
           | VERB "审议" .conj =>
-              model_word consider : ObjectId := ⟨"cn.constitution.art70.consider"⟩ =>
+              model consider : ObjectId := ⟨"cn.constitution.art70.consider"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term consider }
           | CCONJ "和" =>
               ClauseTree.word { explanation := "连结拟订与其前的并列动作。", value := .term billWork.operations }
           | VERB "拟订" .conj =>
-              model_word draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
+              model draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term draft }
         -- AI 层级原文：名词短语｜有关议案
         | NOUN
           | ADJ "有关" .amod =>
-              model_word relevant : ObjectId := ⟨"cn.constitution.art70.relatedBill"⟩ =>
+              model relevant : ObjectId := ⟨"cn.constitution.art70.relatedBill"⟩ =>
                 { explanation := "议案须与专门委员会工作有关。", value := .term relevant }
           | NOUN "议案" =>
-              model_word bill : ObjectId := ⟨"cn.constitution.art70.bill"⟩ =>
+              model bill : ObjectId := ⟨"cn.constitution.art70.bill"⟩ =>
                 { explanation := "为三个动作共同指向的议案。", value := .term bill }
       , { formalization := fun node =>
-          model_phrase root_field rule :
+          model root_field rule :
             (NKind × CnLaw.LegalModel.ScopeQuantifier × OrgType × List CnLaw.Objects.ObjectRef × ObjectId ×
               List ObjectId × ObjectId × ObjectId) :=
             (.duty, billWork.scope, billWork.unit, billWork.leaders, billWork.leadership,
               billWork.operations, billWork.bill, billWork.relevant) =>
-          model_phrase billAt :=
+          model billAt :=
             (fun (unit : CnLaw.Objects.ObjectRef) (matter action : ObjectId)
                 (membership : CnLaw.Objects.ObjectRef → OrgType → FactStatus)
                 (directed : CnLaw.Objects.ObjectRef → List CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)

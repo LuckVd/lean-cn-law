@@ -32,13 +32,13 @@ formalized_article article84
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word vacantOfficeState : ObjectId := stateNature.subject.id =>
+                model vacantOfficeState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficeState }
           | NOUN "主席" =>
-              model_word vacantOffice : Personnel.Office := election.electPresident =>
+              model vacantOffice : Personnel.Office := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。", value := .term vacantOffice }
         | VERB "缺位" =>
-            model_word vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
+            model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
               { explanation := "本句核对相应职务缺位。", value := .term vacancy }
         | PART "的",
             { explanation := "引出适用条件。", value := .term succession.vacancy }
@@ -52,27 +52,27 @@ formalized_article article84
         | ADP "由",
             { explanation := "引出本句承担者。", value := .term succession.successor }
         | NOUN "副主席" =>
-            model_word successor : Personnel.Office := election.electVicePresident =>
+            model successor : Personnel.Office := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term successor }
       | VERB "继任" =>
-          model_word succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
+          model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
             { explanation := "副主席依缺位规则继任主席。", value := .term succeed }
       -- AI 层级原文：名词短语｜主席的职位
       | NOUN
         -- AI 层级原文：名词短语·修饰｜主席的
         | NOUN .adjunction
           | NOUN "主席" =>
-              model_word target : Personnel.Office := election.electPresident =>
+              model target : Personnel.Office := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。", value := .term target }
           | PART "的",
               { explanation := "继任对象是主席职位。", value := .term succession.target }
         | NOUN "职位" =>
-            model_word position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
+            model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
               { explanation := "职位与具体持有人分开。", value := .term position }
       , { formalization := fun node =>
-          model_phrase root_field rule : (Personnel.Office × ObjectId × Personnel.Office) :=
+          model root_field rule : (Personnel.Office × ObjectId × Personnel.Office) :=
             (succession.successor, succession.succeed, succession.target) =>
-          model_phrase successionAt :=
+          model successionAt :=
             (fun (holder : Personnel.Office) (vacancyCase : ObjectId)
                 (vacant : ObjectId → Personnel.Office → FactStatus) =>
               FactStatus.all [.ofBool (holder == succession.successor),
@@ -89,13 +89,13 @@ formalized_article article84
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word vacantOfficeState : ObjectId := stateNature.subject.id =>
+                model vacantOfficeState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficeState }
           | NOUN "副主席" =>
-              model_word vacantOffice : Personnel.Office := election.electVicePresident =>
+              model vacantOffice : Personnel.Office := election.electVicePresident =>
                 { explanation := "沿用第七十九条的国家职务。", value := .term vacantOffice }
         | VERB "缺位" =>
-            model_word vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
+            model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
               { explanation := "本句核对相应职务缺位。", value := .term vacancy }
         | PART "的",
             { explanation := "引出适用条件。", value := .term electVice.vacancy }
@@ -110,15 +110,15 @@ formalized_article article84
             { explanation := "引出本句承担者。", value := .term electVice.elector }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+              model elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
       | VERB "补选" =>
-          model_word byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
+          model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
             { explanation := "本款为副主席缺位的补选。", value := .term byElection }
       , { formalization := fun node =>
-          model_phrase root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
+          model root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
             (electVice.elector, electVice.byElection, electVice.vacantOffice) =>
-          model_phrase electionRequiredAt :=
+          model electionRequiredAt :=
             (fun (actor : CnLaw.Objects.ObjectRef) (vacancyCase : ObjectId)
                 (vacant : ObjectId → Personnel.Office → FactStatus) =>
               FactStatus.all [.ofBool (actor == electVice.elector),
@@ -135,24 +135,24 @@ formalized_article article84
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word vacantOfficesState : ObjectId := stateNature.subject.id =>
+                model vacantOfficesState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficesState }
           -- AI 层级原文：名词短语｜主席、副主席
           | NOUN collect_selected vacantOffices
             | NOUN "主席" =>
-                model_word vacantOfficesPresident : Personnel.Office := election.electPresident =>
+                model vacantOfficesPresident : Personnel.Office := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesPresident }
             | PUNCT "、" =>
                 ClauseTree.word { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
             | NOUN "副主席" .conj =>
-                model_word vacantOfficesVice : Personnel.Office := election.electVicePresident =>
+                model vacantOfficesVice : Personnel.Office := election.electVicePresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesVice }
         -- AI 层级原文：动词短语｜都缺位的
         | VERB
           | ADV "都",
               { explanation := "两职均须缺位。", value := .term jointVacancy.vacantOffices }
           | VERB "缺位" =>
-              model_word vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
+              model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
                 { explanation := "同一事件中两职均缺位。", value := .term vacancy }
           | PART "的",
               { explanation := "引出共同缺位条件。", value := .term jointVacancy.vacancy }
@@ -167,10 +167,10 @@ formalized_article article84
             { explanation := "引出共同缺位时的补选机关。", value := .term jointVacancy.elector }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+              model elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
       | VERB "补选" =>
-          model_word byElection : ObjectId := electVice.byElection =>
+          model byElection : ObjectId := electVice.byElection =>
             { explanation := "本款补选两职。", value := .term byElection }
     | PUNCT "；"
     -- AI 层级原文：动词短语｜在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位
@@ -182,7 +182,7 @@ formalized_article article84
         | VERB "补选",
             { explanation := "回指本次两职补选。", value := .term jointVacancy.byElection }
         | ADP "以前" =>
-            model_word pending : ObjectId := ⟨"cn.constitution.art84.pending"⟩ =>
+            model pending : ObjectId := ⟨"cn.constitution.art84.pending"⟩ =>
               { explanation := "仅限本次补选以前。", value := .term pending }
       | PUNCT "，"
       -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会委员长
@@ -193,38 +193,38 @@ formalized_article article84
         | NOUN
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
+                model committee : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term committee }
           | NOUN "委员长" =>
               use_term offices.chairTerm =>
-                model_word chair : ObjectId := offices.chair =>
+                model chair : ObjectId := offices.chair =>
                   { explanation := "复用第六十五条明确的委员长职务。", value := .term chair }
       | ADV "暂时" =>
-          model_word temporary : ObjectId := ⟨"cn.constitution.art84.temporary"⟩ =>
+          model temporary : ObjectId := ⟨"cn.constitution.art84.temporary"⟩ =>
             { explanation := "只规定过渡代理。", value := .term temporary }
       | VERB "代理" =>
-          model_word act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>
+          model act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>
             { explanation := "暂时代理主席职位，并不继任。", value := .term act }
       -- AI 层级原文：名词短语｜主席职位
       | NOUN
         | NOUN "主席" =>
-            model_word actingOffice : Personnel.Office := election.electPresident =>
+            model actingOffice : Personnel.Office := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term actingOffice }
         | NOUN "职位" =>
-            model_word position : ObjectId := succession.position =>
+            model position : ObjectId := succession.position =>
               { explanation := "代理主席职位。", value := .term position }
       , { formalization := fun node =>
-          model_phrase root_field rule :
+          model root_field rule :
             (List Personnel.Office × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
             (jointVacancy.vacantOffices, jointVacancy.elector, jointVacancy.byElection,
               jointVacancy.committee, jointVacancy.chair, jointVacancy.actingOffice) =>
-          model_phrase bothVacant :=
+          model bothVacant :=
             (fun (vacancyCase : ObjectId) (vacant : ObjectId → Personnel.Office → FactStatus) =>
               FactStatus.all (jointVacancy.vacantOffices.map (vacant vacancyCase))) =>
-          model_phrase electionRequiredAt :=
+          model electionRequiredAt :=
             (fun (vacancyCase : ObjectId) (actor : CnLaw.Objects.ObjectRef) (vacant : ObjectId → Personnel.Office → FactStatus) =>
               (FactStatus.ofBool (actor == jointVacancy.elector)).and (bothVacant vacancyCase vacant)) =>
-          model_phrase actingAt :=
+          model actingAt :=
             (fun (vacancyCase : ObjectId) (organ : CnLaw.Objects.ObjectRef) (role : ObjectId) (office : Personnel.Office)
                 (vacant : ObjectId → Personnel.Office → FactStatus)
                 (pending : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
