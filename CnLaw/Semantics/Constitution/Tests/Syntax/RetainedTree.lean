@@ -278,7 +278,7 @@ formalized_article projections retained_from .enacted1982 where
         model_word view : TemporalOrganization := ⟨⟨"fixture.organization"⟩⟩ =>
           { explanation := "测试组织", value := .term view }
     | NOUN "标识" =>
-        model_word root_field direct : OrgId := identifier.view.id =>
+        model_word root_field direct : CnLaw.Objects.ObjectId := identifier.view.id =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 #guard identifier.model.expected.direct == identifier.view.id
@@ -292,7 +292,7 @@ formalized_article badProjection retained_from .enacted1982 where
         model_word view : TemporalOrganization := ⟨invalidIdentifier.direct⟩ =>
           { explanation := "循环引用", value := .term view }
     | NOUN "标识" =>
-        model_word root_field direct : OrgId := invalidIdentifier.view.id =>
+        model_word root_field direct : CnLaw.Objects.ObjectId := invalidIdentifier.view.id =>
           { explanation := "直接投影", value := .term direct }
     | PUNCT "。"
 end ProjectedWordChecks

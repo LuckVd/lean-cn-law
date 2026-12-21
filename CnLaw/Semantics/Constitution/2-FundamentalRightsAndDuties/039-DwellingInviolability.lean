@@ -29,7 +29,7 @@ formalized_article article39
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : OrgId := defineCitizenship.citizenshipState =>
+                model_word country : ObjectId := defineCitizenship.citizenshipState =>
                   { explanation := "沿用第三十三条所指的国籍国家。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
@@ -71,7 +71,7 @@ formalized_article article39
             model_phrase protectedAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant person home scope classify nationality resides =>
                 protection.activeStatus (scope, (scope, classify person defineCitizenship.person,
@@ -149,7 +149,7 @@ formalized_article article39
             model_phrase prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=

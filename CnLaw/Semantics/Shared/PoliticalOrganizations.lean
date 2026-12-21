@@ -14,6 +14,6 @@ abbrev CPC : TemporalOrganization := partyLeadership.party
 @[legal_auxiliary "旧接口兼容；不另行声明组织标识",
   deprecated "Use the organization identifier from the Constitution Article 1 source node."
     (since := "2026-12-18")]
-abbrev cpcOrgId : OrgId := partyLeadership.party.id
+abbrev cpcOrgId : CnLaw.Objects.ObjectId := partyLeadership.party.id
 
 end CnLaw.Semantics.Shared.PoliticalOrganizations

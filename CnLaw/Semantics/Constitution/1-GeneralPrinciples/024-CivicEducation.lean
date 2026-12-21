@@ -18,7 +18,7 @@ formalized_article article24
   -- AI 层级原文：句子｜国家通过普及理想教育、道德教育、文化教育、纪律和法制教育，通过在城乡不同范围的群众中制定和执行各种守则、公约，加强社会主义精神文明的建设。
   | S buildCivicCulture source 24 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。",
             value := .term state }
     -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
@@ -188,7 +188,7 @@ formalized_article article24
                 buildCivicCulture.programs.map fun (topic, _) =>
                   (topic, scope.and (evidence topic))) =>
             model_phrase educationMeasuresFor :
-              (FactStatus → OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus)) :=
               (fun scope who evidence =>
                 let inScope := if who == buildCivicCulture.state then scope else .negated
@@ -201,7 +201,7 @@ formalized_article article24
                 buildCivicCulture.spiritualCivilization, buildCivicCulture.socialistCharacter,
                 buildCivicCulture.spiritual) =>
             model_phrase pathwaysFor :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus) × List (ObjectId × ObjectId × FactStatus)) :=
@@ -223,13 +223,13 @@ formalized_article article24
            let values := advocacy.map Prod.fst
            let virtue := virtueScope civicVirtue virtues
            let education := [(publicEducation, publicTopics), (materialistEducation, doctrines.map Prod.snd)]
-           let policies := fun (actor : OrgId) =>
+           let policies := fun (actor : ObjectId) =>
              if actor == state then
                values.toList.map (fun value => (NKind.purpose, value)) ++
                  [(NKind.purpose, virtue.subject), (NKind.duty, publicEducation),
                   (NKind.duty, materialistEducation), (opposition, corruptThought)]
              else []
-           let assess := fun (actor : OrgId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
+           let assess := fun (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
              if actor != state then [] else
              advocacy.toList.map (fun (target, assess) => (NKind.purpose, target, assess evidence)) ++
              virtue.property.map (fun (act, target) => (NKind.purpose, target, evidence promoteVirtue target act)) ++
@@ -239,7 +239,7 @@ formalized_article article24
                (opposition, item.property, evidence item.subject item.property corrupt))
            return (state, values, opposition, policies, education, assess) })
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "本句中的倡导、教育与反对等均为国家政策层面的事项。",
             value := .term state }
     -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想

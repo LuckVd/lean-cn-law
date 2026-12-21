@@ -5,15 +5,17 @@ import Lean
 
 namespace CnLaw.Organization
 open CnLaw.LegalModel
+open CnLaw.Objects (ObjectId)
 
 /-- 组织的稳定身份；各法源通过时间化记录描述它，不另建身份。 -/
 structure TemporalOrganization where
-  id : OrgId
+  id : ObjectId
   deriving DecidableEq
 
-/-- Preserve the published organization key at the boundary to neutral object relations. -/
-def TemporalOrganization.objectId (organization : TemporalOrganization) : CnLaw.Objects.ObjectId :=
-  ⟨organization.id.key⟩
+/-- Compatibility accessor for callers using the neutral object identity. -/
+@[deprecated TemporalOrganization.id (since := "2026-12-21")]
+abbrev TemporalOrganization.objectId (organization : TemporalOrganization) : ObjectId :=
+  organization.id
 
 /-- AI: Register the exact discovery spelling once, at the shared identity.
 It is not evidence about the legal history of the organization's name. -/
@@ -38,8 +40,8 @@ initialize indexedOrganizationName : ParametricAttribute String ←
 /-- 取得特定法源及属性类型下的查询视图；时间粒度由该记录决定。 -/
 def TemporalOrganization.withEvidence (organization : TemporalOrganization)
     (readings : List (CnLaw.Interpretation.Reading Source))
-    (relations : List (TemporalFactRelation Instant OrgId Key Value Source)) :
-    TemporalObject Instant OrgId Key Value Source :=
+    (relations : List (TemporalFactRelation Instant ObjectId Key Value Source)) :
+    TemporalObject Instant ObjectId Key Value Source :=
   ⟨organization.id, readings, relations⟩
 
 /-- Stable category key, with source-bound meanings that can vary over time. -/
@@ -47,11 +49,11 @@ abbrev OrganizationCategory := TemporalConcept OrgType
 
 /-- Positive or negative classification of the same organization at a time. -/
 abbrev OrganizationCategoryRecord (Instant : Type) :=
-  TemporalFactRelation Instant OrgId OrgType Bool CnLaw.LawSource.SourceText
+  TemporalFactRelation Instant ObjectId OrgType Bool CnLaw.LawSource.SourceText
 
 /-- A criterion is not a category label. Its source must explicitly use the selected meaning. -/
 structure OrganizationCategoryCriterion (Instant : Type) (category : OrgType) (meaning : ConceptReading) where
-  model : LegalModel (Instant → OrgId → Prop)
+  model : LegalModel (Instant → ObjectId → Prop)
   basis : model.reading.source = meaning.source ∨
     ∃ support ∈ model.reading.supporting, support.source = meaning.source
 
@@ -83,7 +85,7 @@ def TemporalOrganization.categoryStatusAt (organization : TemporalOrganization)
 /-- AI: Read a positive organization category attributed in a source-bound model.
 Missing or out-of-force evidence remains undetermined. -/
 def TemporalOrganization.recordedCategoryAt (organization : TemporalOrganization)
-    (subject : OrgId) (category : OrganizationCategory) (period : PropertyPeriod Instant)
+    (subject : ObjectId) (category : OrganizationCategory) (period : PropertyPeriod Instant)
     (sourceValid : CnLaw.LawSource.SourceText → Instant → Bool) (instant : Instant) : FactStatus :=
   organization.categoryStatusAt
     (category.readings.map fun reading => ⟨subject, category.id, true, period, .recorded reading.source⟩)

@@ -25,7 +25,7 @@ open CnLaw.Organization
 /-- 这里只核验所引条款的权限范围。其中选举与罢免条款未列提名条件；其他法源中的程序要求另查。
 人事权限记录包含有权机关、动作、职位及可能的提名来源。none 是本条没有明列提名条件，不意味着所有程序均可省略。 -/
 structure Power where
-  actor : OrgId
+  actor : CnLaw.Objects.ObjectId
   action : Action
   office : Office
   nomination : Option Nominator

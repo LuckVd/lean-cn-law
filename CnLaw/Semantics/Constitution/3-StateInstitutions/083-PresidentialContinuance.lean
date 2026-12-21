@@ -27,7 +27,7 @@ formalized_article article83
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word incumbentsState : OrgId := stateNature.subject.id =>
+            model_word incumbentsState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term incumbentsState }
       -- AI 层级原文：名词短语｜主席、副主席
       | NOUN collect_selected incumbents
@@ -65,7 +65,7 @@ formalized_article article83
                       { explanation := "选举机关须为下届全国人大。", value := .term nextTerm }
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
-                      model_word elector : OrgRef := powerOrgans.npc =>
+                      model_word elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                         { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
               | VERB "选出" =>
                   model_word elected : Personnel.Action := .elect =>
@@ -93,7 +93,7 @@ formalized_article article83
             (fun (office : Personnel.Office) (outgoing transition : ObjectId) (asOf : Int)
                 (holding : ObjectId → Personnel.Office → Int → FactStatus)
                 (candidates : List ObjectId) (complete : FactStatus)
-                (chosen : OrgRef → ObjectId → ObjectId → ObjectId → Personnel.Office → Personnel.Action → FactStatus)
+                (chosen : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → Personnel.Office → Personnel.Action → FactStatus)
                 (entered : ObjectId → ObjectId → Personnel.Office → Int → ObjectId → FactStatus) =>
               let qualifying := FactStatus.any (candidates.map fun person =>
                 (chosen continuance.elector continuance.nextTerm transition person office continuance.elected).and

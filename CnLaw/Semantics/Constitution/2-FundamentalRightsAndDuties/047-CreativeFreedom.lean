@@ -36,7 +36,7 @@ formalized_article article47
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "按我国公民身份核对。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -101,7 +101,7 @@ formalized_article article47
               effect := (culturalFreedoms.freedom, culturalFreedoms.activities) } =>
           model_phrase freedomAt :=
             (fun (person event : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                 (participation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let applies := freedomRule.activeStatus (scope, identity person country)
               freedomRule.effect.2.map fun activity =>
@@ -110,7 +110,7 @@ formalized_article article47
   -- AI 层级原文：句子｜国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。
   | S encourageCreativeWork source 47 "1"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term state }
     -- AI 层级原文：介词短语·修饰｜对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作
     | ADP .adjunction
@@ -213,7 +213,7 @@ formalized_article article47
             model_word assistance : ObjectId := ⟨"cn.constitution.art47.assistance"⟩ =>
               { explanation := "给予帮助，不推定某一金额或拨付。", value := .term assistance }
       , { formalization := fun node =>
-          model_phrase root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model_phrase root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor, status, engaged, benefit) =>
                 let area := FactStatus.any (encourageCreativeWork.fields.map engaged)
 
@@ -226,18 +226,18 @@ formalized_article article47
               effect := (encourageCreativeWork.support, encourageCreativeWork.work,
                 encourageCreativeWork.measures) } =>
           model_phrase supportFor :
-            ({Key : Type} → Key → FactStatus → (OrgId → FactStatus) →
+            ({Key : Type} → Key → FactStatus → (ObjectId → FactStatus) →
               (Key → ObjectId → FactStatus) →
               (Key → ObjectId → FactStatus) →
               (Key → ObjectId → ObjectId → FactStatus) → FactStatus) :=
             (fun key scope actor status area benefit =>
               supportRule.activeStatus (scope, actor, status key, area key, benefit key)) =>
           model_phrase supportAt :=
-            (fun (person project : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
+            (fun (person project : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (author : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (participates : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (useful : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (performed : ObjectId → ObjectId → OrgId → ObjectId → FactStatus) =>
+                (performed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let due := supportFor (person, project) scope actor
                 (fun (p, w) => author p w work)
                 (fun (p, w) => participates p w engaged)

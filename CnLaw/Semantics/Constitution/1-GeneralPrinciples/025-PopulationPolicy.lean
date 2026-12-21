@@ -18,7 +18,7 @@ formalized_article article25
   -- AI 层级原文：句子｜国家推行计划生育，使人口的增长同经济和社会发展计划相适应。
   | S populationPolicy source 25 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "政策的国家主体，不能据此指定具体执法机关。", value := .term state }
     -- AI 层级原文：动词短语｜推行计划生育，使人口的增长同经济和社会发展计划相适应
     | VERB
@@ -102,7 +102,7 @@ formalized_article article25
               ⟨populationPolicy.goal, (populationPolicy.policy,
                 populationPolicy.populationGrowth, populationPolicy.developmentPlan)⟩ =>
             model_phrase assessPopulationPolicy :
-              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → OrgId → (ObjectId → FactStatus) →
+              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → ObjectId → (ObjectId → FactStatus) →
                (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
                Option (FactStatus × FactStatus)) :=
               (fun tree actor present implementation relation => do
@@ -125,7 +125,7 @@ formalized_article article25
                     (present growthKey, present planKey,
                      relation populationPolicy.compatibility growthKey planKey)))) =>
             model_phrase assessAlignmentWithEvidence :
-              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → OrgId →
+              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → ObjectId →
                (ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
                (ObjectId → ObjectId → ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) →
                Option (FactStatus × FactStatus)) :=

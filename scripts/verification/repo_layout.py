@@ -33,6 +33,7 @@ LAKE_LIB_DIRS: frozenset[str] = frozenset({
 # Canonical top-level directories (all non-Lake directories must be lowercase).
 CANONICAL_TOP_LEVEL_DIRS: frozenset[str] = LAKE_LIB_DIRS | frozenset({
     ".agents",
+    ".githooks",
     ".github",
     ".vscode",
     "corpus",

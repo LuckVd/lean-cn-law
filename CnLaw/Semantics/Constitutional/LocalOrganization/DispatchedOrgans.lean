@@ -63,9 +63,12 @@ inductive Edition where | amended2022 deriving DecidableEq, Repr
   | some (_,requiresNoDistricts) =>
     let actorMatches := match rule.approver with
       | .organization id => facts.approvalIdentity.map (fun actual => FactStatus.ofBool (actual == id)) |>.getD .undetermined
-      | .organizationType kind =>
+      | .category system categoryId =>
         match facts.approvalIdentity, facts.approvalCategory with
-        | some _, some actual => FactStatus.ofBool (actual == kind)
+        | some _, some actual =>
+          if system == CnLaw.Objects.ObjectRef.legacyOrganizationSystem then
+            FactStatus.ofBool (actual.key == categoryId.key)
+          else .undetermined
         | _, _ => .undetermined
       | .unidentified => .undetermined
     let areaMatches := if rule.approverAreas.isEmpty then .established

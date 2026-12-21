@@ -22,7 +22,7 @@ formalized_article article68
     | NOUN
       | PROPN "全国人民代表大会常务委员会" .compound =>
           use_term standing.npcscTerm =>
-            model_word employer : OrgRef := standing.committee =>
+            model_word employer : CnLaw.Objects.ObjectRef := standing.committee =>
               { explanation := "沿用第五十七条的全国人大常委会。", value := .term employer }
       | NOUN "委员长" =>
           use_term offices.chairTerm =>
@@ -41,7 +41,7 @@ formalized_article article68
           | PROPN .adjunction
             | PROPN "全国人民代表大会常务委员会" =>
                 use_term standing.npcscTerm =>
-                  model_word workOwner : OrgRef := standing.committee =>
+                  model_word workOwner : CnLaw.Objects.ObjectRef := standing.committee =>
                     { explanation := "沿用第五十七条的全国人大常委会。", value := .term workOwner }
             | PART "的",
                 { explanation := "把工作归于全国人大常委会。", value := .term leadership.workOwner }
@@ -58,21 +58,21 @@ formalized_article article68
         | NOUN
           | PROPN "全国人民代表大会常务委员会" .compound =>
               use_term standing.npcscTerm =>
-                model_word meetingOwner : OrgRef := standing.committee =>
+                model_word meetingOwner : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term meetingOwner }
           | NOUN "会议" =>
               model_word meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩ =>
                 { explanation := "召集的对象是常委会会议。", value := .term meeting }
       , { formalization := fun node =>
           model_phrase root_field mandates :
-            (List ((OrgRef × ObjectId) × ObjectId × OrgRef × ObjectId)) :=
+            (List ((CnLaw.Objects.ObjectRef × ObjectId) × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
             [(⟨leadership.employer, leadership.chair⟩, leadership.preside,
                 leadership.workOwner, leadership.work),
               (⟨leadership.employer, leadership.chair⟩, leadership.convene,
                 leadership.meetingOwner, leadership.meeting)] =>
           model_phrase actionAt :=
-            (fun (actor : OrgRef × ObjectId) (event action : ObjectId) (owner : OrgRef) (target : ObjectId)
-                (observed : (OrgRef × ObjectId) → ObjectId → ObjectId → OrgRef → ObjectId → FactStatus) =>
+            (fun (actor : CnLaw.Objects.ObjectRef × ObjectId) (event action : ObjectId) (owner : CnLaw.Objects.ObjectRef) (target : ObjectId)
+                (observed : (CnLaw.Objects.ObjectRef × ObjectId) → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus) =>
               (FactStatus.ofBool (mandates.contains (actor, action, owner, target))).and
                 (observed actor event action owner target)) => node }
     | PUNCT "。"
@@ -106,12 +106,12 @@ formalized_article article68
               { explanation := "限定协助委员长工作的内容。", value := .term work }
       , { formalization := fun node =>
           model_phrase root_field obligation :
-            (NKind × OrgRef × List ObjectId × ObjectId × ObjectId × ObjectId) :=
+            (NKind × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId × ObjectId) :=
             (.duty, leadership.employer, assistance.helpers, assistance.assist,
               assistance.recipient, assistance.work) =>
           model_phrase assistanceAt :=
-            (fun (body : OrgRef) (helper recipient event : ObjectId)
-                (observed : OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (helper recipient event : ObjectId)
+                (observed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               (FactStatus.ofBool
                 (body == obligation.2.1 && obligation.2.2.1.contains helper &&
                   recipient == obligation.2.2.2.2.1)).and
@@ -159,7 +159,7 @@ formalized_article article68
           | PROPN .adjunction
             | PROPN "全国人民代表大会常务委员会" =>
                 use_term standing.npcscTerm =>
-                  model_word workOwner : OrgRef := standing.committee =>
+                  model_word workOwner : CnLaw.Objects.ObjectRef := standing.committee =>
                     { explanation := "沿用第五十七条的全国人大常委会。", value := .term workOwner }
             | PART "的",
                 { explanation := "将事务限定为常委会工作。", value := .term chairsMeeting.workOwner }
@@ -176,12 +176,12 @@ formalized_article article68
                   { explanation := "与第一款常委会工作的对象一致。", value := .term work }
       , { formalization := fun node =>
           model_phrase root_field composition : (ObjectId × List ObjectId × OrgType) := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
-          model_phrase root_field jurisdiction : (OrgType × ObjectId × OrgRef × ObjectId × ObjectId × ObjectId) :=
+          model_phrase root_field jurisdiction : (OrgType × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (chairsMeeting.body, chairsMeeting.handle, chairsMeeting.workOwner, chairsMeeting.work,
               chairsMeeting.importance, chairsMeeting.routine) =>
           model_phrase matterAt :=
-            (fun (forum : OrgType) (owner : OrgRef) (matter : ObjectId)
-                (classified : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (forum : OrgType) (owner : CnLaw.Objects.ObjectRef) (matter : ObjectId)
+                (classified : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (forumKind, _, workOwner, work, importance, routine) := jurisdiction
               (FactStatus.ofBool (forum == forumKind && owner == workOwner)).and
                 ((classified owner matter work importance).and (classified owner matter work routine))) => node }

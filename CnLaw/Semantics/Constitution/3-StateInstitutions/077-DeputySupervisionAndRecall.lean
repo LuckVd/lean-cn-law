@@ -27,7 +27,7 @@ formalized_article article77
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word statusCongress : OrgRef := powerOrgans.npc =>
+            model_word statusCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term statusCongress }
       | NOUN "代表" =>
           use_term composition.deputyTerm =>
@@ -51,12 +51,12 @@ formalized_article article77
             model_word inspect : ObjectId := ⟨"cn.constitution.art77.inspect"⟩ =>
               { explanation := "监督为关系，须核本代表和原单位。", value := .term inspect }
       , { formalization := fun node =>
-          model_phrase root_field relation : (NKind × OrgRef × ObjectId × ObjectId × ObjectId) :=
+          model_phrase root_field relation : (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
             (.duty, supervision.statusCongress, supervision.statusDeputy, supervision.originalUnit, supervision.inspect) =>
           model_phrase appliesAt :=
-            (fun (person mandate : ObjectId) (supervisor : OrgRef)
-                (holding : ObjectId → ObjectId → OrgRef → ObjectId → FactStatus)
-                (returned : ObjectId → ObjectId → OrgRef → ObjectId → FactStatus) =>
+            (fun (person mandate : ObjectId) (supervisor : CnLaw.Objects.ObjectRef)
+                (holding : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (returned : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus) =>
               (holding person mandate supervision.statusCongress supervision.statusDeputy).and
                 (returned person mandate supervisor supervision.originalUnit)) => node }
     | PUNCT "。"
@@ -109,10 +109,10 @@ formalized_article article77
           model_phrase root_field authority : (NKind × ObjectId × ObjectId × ObjectId) :=
             (recallPower.powerKind, recallPower.remove, recallPower.statute, recallPower.procedure) =>
           model_phrase authorizedAt :=
-            (fun (person mandate event : ObjectId) (unit : OrgRef)
-                (holding : ObjectId → ObjectId → OrgRef → ObjectId → FactStatus)
-                (returned : ObjectId → ObjectId → OrgRef → ObjectId → FactStatus)
-                (followed : ObjectId → ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (person mandate event : ObjectId) (unit : CnLaw.Objects.ObjectRef)
+                (holding : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (returned : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (followed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [holding person mandate powerOrgans.npc recallPower.deputy,
                 returned person mandate unit recallPower.thisUnit,
                 followed person mandate unit event recallPower.statute recallPower.procedure]) => node }
@@ -139,8 +139,8 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def member : ObjectId := ⟨"member"⟩
 private def seat : ObjectId := ⟨"seat"⟩
 private def ballot : ObjectId := ⟨"ballot"⟩
-private def unit : OrgRef := .organization ⟨"electing-unit"⟩
-private def otherUnit : OrgRef := .organization ⟨"other-unit"⟩
+private def unit : CnLaw.Objects.ObjectRef := .organization ⟨"electing-unit"⟩
+private def otherUnit : CnLaw.Objects.ObjectRef := .organization ⟨"other-unit"⟩
 #guard states.all fun result =>
   let holding := fun p m body _ => FactStatus.ofBool (p == member && m == seat && body == powerOrgans.npc)
   let returned := fun p m u _ => FactStatus.ofBool ((p,m,u) == (member,seat,unit))

@@ -23,7 +23,7 @@ formalized_article article19
   -- AI 层级原文：句子｜国家发展社会主义的教育事业，提高全国人民的科学文化水平。
   | S developEducation source 19 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "两项职责共用主体，不指派某个具体机关。", value := .term state }
     -- AI 层级原文：动词短语｜发展社会主义的教育事业，提高全国人民的科学文化水平
     | VERB
@@ -86,12 +86,12 @@ formalized_article article19
       , { formalization := fun node =>
             model_phrase root_field modality : NKind := .duty =>
             model_phrase root_field duties :
-              (OrgId → List (NKind × ObjectId × ObjectId)) :=
+              (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == developEducation.state then
                 [(developEducation.modality, developEducation.expansion, developEducation.education),
                  (developEducation.modality, developEducation.advanceLiteracy, developEducation.literacy)] else []) =>
             model_phrase dutiesWithFacets :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
               (fun who evidence => (duties who).map fun (_, act, object) =>
                 let aspects := if act == developEducation.expansion then
                   [developEducation.socialistEducationCharacter, developEducation.educationDomain]
@@ -103,7 +103,7 @@ formalized_article article19
   -- AI 层级原文：句子｜国家举办各种学校，普及初等义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育。
   | S educationalStages source 19 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "各教育阶段措施的共同主体。", value := .term state }
     -- AI 层级原文：动词短语｜举办各种学校，普及初等义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育
     | VERB
@@ -201,7 +201,7 @@ formalized_article article19
                  educationalStages.further.map (fun (_, target) => (educationalStages.expandFurtherEducation, target)))
                 educationalStages.expandPreschool educationalStages.preschool) =>
             model_phrase stageEvidence :
-              (FactStatus → OrgId → (ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
               (fun inScope who observe feature =>
                 let scope := if who == educationalStages.state then inScope else .negated
@@ -218,7 +218,7 @@ formalized_article article19
   -- AI 层级原文：句子｜国家发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才。
   | S widerEducation source 19 "3"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "四项政策的共同主体，不据此指定个案学校。", value := .term state }
     -- AI 层级原文：动词短语｜发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才
     | VERB
@@ -273,7 +273,7 @@ formalized_article article19
             -- AI 层级原文：名词短语｜国家工作人员
             | NOUN .conj export_term stateWorkerTerm
               | NOUN "国家" =>
-                  model_word staffState : OrgId := stateNature.subject.id =>
+                  model_word staffState : ObjectId := stateNature.subject.id =>
                     { explanation := "说明从属的国家工作，并非任意工作人员。", value := .term staffState }
               | NOUN "工作" =>
                   model_word publicWork : ObjectId := ⟨"cn.constitution.art19.publicWork"⟩ =>
@@ -354,7 +354,7 @@ formalized_article article19
                  widerEducation.subjects.map fun topic =>
                     (topic, scope.and participants))) =>
             model_phrase scopeByObject :
-              (FactStatus → OrgId → (ObjectId → FactStatus) →
+              (FactStatus → ObjectId → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) :=
               (fun inScope who classify applies =>
@@ -374,7 +374,7 @@ formalized_article article19
   -- AI 层级原文：句子｜国家鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业。
   | S encourageSocialEducation source 19 "4"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "本条的鼓励主体，不指定准入机关。", value := .term state }
     -- AI 层级原文：动词短语｜鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
     | VERB
@@ -403,7 +403,7 @@ formalized_article article19
             -- AI 层级原文：名词短语·修饰｜国家
             | NOUN .adjunction
               | NOUN "国家" =>
-                  model_word institutionalState : OrgId := stateNature.subject.id =>
+                  model_word institutionalState : ObjectId := stateNature.subject.id =>
                     { explanation := "限定企业事业组织的国家关系，不等同于国家机关。", value := .term institutionalState }
             -- AI 层级原文：名词短语｜企业事业组织
             | NOUN
@@ -480,8 +480,8 @@ formalized_article article19
                    encourageSocialEducation.accordingTo encourageSocialEducation.statute
                      encourageSocialEducation.schoolLegalBasis (fun _ => legal))) =>
             model_phrase encouragementFor :
-              (FactStatus → OrgId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → OrgId → FactStatus) →
+              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 FactStatus × NKind × ObjectId) :=
               (fun scope who organizer classify stateLink legal =>
@@ -503,7 +503,7 @@ formalized_article article19
   -- AI 层级原文：句子｜国家推广全国通用的普通话。
   | S promotePutonghua source 19 "5"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "推广普通话的规范主体。", value := .term state }
     -- AI 层级原文：动词短语｜推广全国通用的普通话
     | VERB
@@ -529,7 +529,7 @@ formalized_article article19
       , { formalization := fun node =>
             model_phrase root_field promotion : NKind := .duty =>
             model_phrase root_field policy :
-              (OrgId → Option (NKind × ObjectId × ObjectId)) :=
+              (ObjectId → Option (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == promotePutonghua.state then
                 some (promotePutonghua.promotion, promotePutonghua.promote, promotePutonghua.putonghua)
                 else none) =>
@@ -537,7 +537,7 @@ formalized_article article19
               (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
               ⟨promotePutonghua.putonghua, (promotePutonghua.commonUsage, promotePutonghua.countrywide)⟩ =>
             model_phrase evidenceForPromotion :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
               (fun who evidence => (policy who).map fun (kind, _, id) =>
                 (kind, evidence id promotePutonghua.commonUsage promotePutonghua.countrywide)) => node }
     | PUNCT "。"

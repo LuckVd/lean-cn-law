@@ -39,6 +39,7 @@ docs/ (人类文档：指南、映射、专题、研究、复核、运维、工�
 | `tests/` | lowercase | 非 Lake 库的 Lean 回归测试与测试样本（`semantics/`、`judgments/`、`fixtures/`） | `.lean` 及配套测试样本 | 人工编写；全仓仅保留小写 `tests/`（历史大写 `Tests/` 已并入，不得再建） |
 | `.vscode/` | 编辑器配置 | 可选的 Lean 工作区与扩展推荐 | 仅共享配置、说明和推荐清单 | 不放个人路径和凭据 |
 | `tools/` | 独立实验工具 | 句法试验、关系分析与本地预览 | 按工具分目录，入口及说明放在一起 | 不作为生产库导入或正式语义输入 |
+| `.githooks/` | Git 钩子 | 供贡献者启用的版本化 Git 钩子 | 可执行钩子脚本 | 只负责调用仓库既有检查；不放本机配置或凭据 |
 | `.github/` | 平台保留 | GitHub 平台识别的自动化工作流与社区健康元数据 | 仅 `CODEOWNERS`、`PULL_REQUEST_TEMPLATE.md`、`ISSUE_TEMPLATE/`、`workflows/`、`actions/` | 治理与 CI 团队维护；禁放业务或运维 `.md` |
 | `.agents/` | 平台保留 | 官方 Agent Skills 套件（`.agents/skills/`） | `SKILL.md` 及按需拆分子文档 | 治理团队维护；入口守 160 行预算 |
 | `reports/` | 过渡态（已冻结） | 历史审计报告、专家复核包与旧机器 JSON 索引的只读过渡区 | 仅限既有棘轮白名单路径 | **严禁新增文件**；分期拆迁至 `results/` 与 `docs/reports/` 后撤除 |

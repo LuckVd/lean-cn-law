@@ -675,7 +675,7 @@ def functionBinding8Review (model : CnLaw.LegalModel (List Function))
    eighthItemScopeBinding.expected .leadManageSupervision (fun _ _ => .undetermined) == .undetermined]
 
 /-- 同一第一项原文的职权与具体依据是独立方面；配套法内联来源实际核对。 -/
-def firstItemBasisBindingReview (model : CnLaw.LegalModel (OrgId → Function → FactStatus → FactStatus))
+def firstItemBasisBindingReview (model : CnLaw.LegalModel (CnLaw.Objects.ObjectId → Function → FactStatus → FactStatus))
     (constitution legislation : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
     let [support] := model.supporting | none
@@ -914,7 +914,7 @@ end
     CnLaw.Semantics.GrassrootsAutonomy.residentsProjection
     NormSemanticsPilot.snapshot_cn_02_016)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Legislation.Promulgation","key":["legislation_law","2023-03-13",28,0,"1","全国人民代表大会通过的法律由国家主席签署主席令予以公布。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Legislation.Promulgation","key":["legislation_law","2023-03-13",28,0,"1","全国人民代表大会通过的法律由国家主席签署主席令予以公布。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Objects.ObjectId)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions

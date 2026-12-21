@@ -30,7 +30,7 @@ formalized_article article38
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : OrgId := defineCitizenship.citizenshipState =>
+                model_word country : ObjectId := defineCitizenship.citizenshipState =>
                   { explanation := "公民身份所属国家。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
@@ -74,7 +74,7 @@ formalized_article article38
                 effect := (dignityInviolable.rightModality, dignityInviolable.dignity) } =>
             model_phrase protectedAt :
               ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
+                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant person scope classify nationality =>
                 protection.activeStatus (scope, (scope, classify person defineCitizenship.person,
                   nationality instant person dignityInviolable.country
@@ -156,7 +156,7 @@ formalized_article article38
             model_phrase prohibitAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant event target scope classify nationalityRecord actedAgainst =>
                 let citizenship := prohibitedDignityActs.targetCitizenship
@@ -170,7 +170,7 @@ formalized_article article38
             model_phrase byActAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
                 (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
               (fun time instant event target scope classify nationality evidence =>
                 prohibition.effect.2.map fun act =>

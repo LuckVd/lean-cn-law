@@ -32,7 +32,7 @@ formalized_article article84
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word vacantOfficeState : OrgId := stateNature.subject.id =>
+                model_word vacantOfficeState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficeState }
           | NOUN "主席" =>
               model_word vacantOffice : Personnel.Office := election.electPresident =>
@@ -89,7 +89,7 @@ formalized_article article84
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word vacantOfficeState : OrgId := stateNature.subject.id =>
+                model_word vacantOfficeState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficeState }
           | NOUN "副主席" =>
               model_word vacantOffice : Personnel.Office := election.electVicePresident =>
@@ -110,16 +110,16 @@ formalized_article article84
             { explanation := "引出本句承担者。", value := .term electVice.elector }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word elector : OrgRef := powerOrgans.npc =>
+              model_word elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
       | VERB "补选" =>
           model_word byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
             { explanation := "本款为副主席缺位的补选。", value := .term byElection }
       , { formalization := fun node =>
-          model_phrase root_field authority : (OrgRef × ObjectId × Personnel.Office) :=
+          model_phrase root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
             (electVice.elector, electVice.byElection, electVice.vacantOffice) =>
           model_phrase electionRequiredAt :=
-            (fun (actor : OrgRef) (vacancyCase : ObjectId)
+            (fun (actor : CnLaw.Objects.ObjectRef) (vacancyCase : ObjectId)
                 (vacant : ObjectId → Personnel.Office → FactStatus) =>
               FactStatus.all [.ofBool (actor == electVice.elector),
                 vacant vacancyCase electVice.vacantOffice,
@@ -135,7 +135,7 @@ formalized_article article84
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word vacantOfficesState : OrgId := stateNature.subject.id =>
+                model_word vacantOfficesState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficesState }
           -- AI 层级原文：名词短语｜主席、副主席
           | NOUN collect_selected vacantOffices
@@ -167,7 +167,7 @@ formalized_article article84
             { explanation := "引出共同缺位时的补选机关。", value := .term jointVacancy.elector }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word elector : OrgRef := powerOrgans.npc =>
+              model_word elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
       | VERB "补选" =>
           model_word byElection : ObjectId := electVice.byElection =>
@@ -193,7 +193,7 @@ formalized_article article84
         | NOUN
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model_word committee : OrgRef := standing.committee =>
+                model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term committee }
           | NOUN "委员长" =>
               use_term offices.chairTerm =>
@@ -215,19 +215,19 @@ formalized_article article84
               { explanation := "代理主席职位。", value := .term position }
       , { formalization := fun node =>
           model_phrase root_field rule :
-            (List Personnel.Office × OrgRef × ObjectId × OrgRef × ObjectId × Personnel.Office) :=
+            (List Personnel.Office × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
             (jointVacancy.vacantOffices, jointVacancy.elector, jointVacancy.byElection,
               jointVacancy.committee, jointVacancy.chair, jointVacancy.actingOffice) =>
           model_phrase bothVacant :=
             (fun (vacancyCase : ObjectId) (vacant : ObjectId → Personnel.Office → FactStatus) =>
               FactStatus.all (jointVacancy.vacantOffices.map (vacant vacancyCase))) =>
           model_phrase electionRequiredAt :=
-            (fun (vacancyCase : ObjectId) (actor : OrgRef) (vacant : ObjectId → Personnel.Office → FactStatus) =>
+            (fun (vacancyCase : ObjectId) (actor : CnLaw.Objects.ObjectRef) (vacant : ObjectId → Personnel.Office → FactStatus) =>
               (FactStatus.ofBool (actor == jointVacancy.elector)).and (bothVacant vacancyCase vacant)) =>
           model_phrase actingAt :=
-            (fun (vacancyCase : ObjectId) (organ : OrgRef) (role : ObjectId) (office : Personnel.Office)
+            (fun (vacancyCase : ObjectId) (organ : CnLaw.Objects.ObjectRef) (role : ObjectId) (office : Personnel.Office)
                 (vacant : ObjectId → Personnel.Office → FactStatus)
-                (pending : ObjectId → OrgRef → ObjectId → ObjectId → FactStatus) =>
+                (pending : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool
                 (organ == jointVacancy.committee && role == jointVacancy.chair && office == jointVacancy.actingOffice),
                 bothVacant vacancyCase vacant,

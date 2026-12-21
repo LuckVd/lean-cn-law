@@ -17,7 +17,7 @@ formalized_article article23
   -- AI 层级原文：句子｜国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。
   | S developTalent source 23 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。",
             value := .term state }
     -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用
@@ -58,14 +58,14 @@ formalized_article article23
         , { description := "培养须与其服务方向相合；不把这个条件移到扩大队伍或发挥作用。"
             formalization := fun node =>
               model_phrase root_field trainingFor :
-                (FactStatus → OrgId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
+                (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                   FactStatus × ObjectId) :=
                 (fun scope who category service =>
                   (if who == developTalent.state then
                     scope.and ((category developTalent.professionals).and (service developTalent.service))
                    else .negated, developTalent.train)) =>
               model_phrase trainingOn :
-                (FactStatus → OrgId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+                (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × ObjectId) :=
                 (fun scope who trainee classify serves =>
                   trainingFor scope who
@@ -175,12 +175,12 @@ formalized_article article23
                 return (developTalent.modernization, developTalent.role,
                   candidates.foldl (fun result actor => result.or (classify actor)) .negated)) =>
             model_phrase expansionOn :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who evidence =>
                 let (act, body, members) := developTalent.expansionRole
                 if who == developTalent.state then evidence act body members else .negated) =>
             model_phrase conditionsFor :
-              (OrgId → Option Lean.Name → (ObjectId → FactStatus) →
+              (ObjectId → Option Lean.Name → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → Except SyntaxSelectionError FactStatus) :=
               (fun who choice classify supports scope => do

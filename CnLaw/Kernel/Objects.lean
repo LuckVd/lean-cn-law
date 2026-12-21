@@ -1,5 +1,7 @@
 import CnLaw.Kernel.LegalModel
-import Lean.Data.Name
+import CnLaw.Kernel.ObjectId
+import Std.Data.HashMap
+import Std.Data.HashSet
 
 /-!
 # 法律对象、人员与性质
@@ -9,10 +11,16 @@ import Lean.Data.Name
 
 namespace CnLaw.OfficeHolding
 
-/-- 人员的稳定身份标识。不是组织标识，也不预设自然人身份材料。保留既有公开名称。 -/
-structure PersonId where
-  key : String
-  deriving DecidableEq, Repr
+/-- 旧任职接口的名称，使用统一的对象标识。人员身份由记录确定。 -/
+@[deprecated CnLaw.Objects.ObjectId (since := "2026-12-21")]
+abbrev PersonId := CnLaw.Objects.ObjectId
+
+namespace PersonId
+@[deprecated CnLaw.Objects.ObjectId.ofString (since := "2026-12-21")]
+abbrev mk := CnLaw.Objects.ObjectId.ofString
+@[deprecated CnLaw.Objects.ObjectId.key (since := "2026-12-21")]
+abbrev key (id : PersonId) : String := CnLaw.Objects.ObjectId.key id
+end PersonId
 
 end CnLaw.OfficeHolding
 
@@ -21,54 +29,8 @@ namespace CnLaw.Objects
 universe u v w
 
 /-- 与既有任职接口共用同一个人员身份类型。 -/
-abbrev PersonId := CnLaw.OfficeHolding.PersonId
-
-private def parseObjectPath (text : String) : Option Lean.Name :=
-  let segments := text.splitOn "."
-  if segments.all (fun segment => !segment.isEmpty) then
-    some (segments.foldl Lean.Name.str .anonymous)
-  else none
-
-private structure ObjectKey where
-  text : String
-  parsed : Option Lean.Name
-  consistent : parsed = parseObjectPath text
-  deriving Repr
-
-private instance : Coe String ObjectKey where
-  coe text := ⟨text, parseObjectPath text, rfl⟩
-
-/-- AI: A neutral object identity carries no classification premise. Create
-one with a dotted string literal, for example `⟨"property.degree"⟩`. -/
-structure ObjectId where
-  identity : ObjectKey
-  deriving Repr
-
-namespace ObjectId
-
-/-- The verbatim key used by existing equality proofs and public exports. -/
-def key (id : ObjectId) : String := id.identity.text
-
-private theorem keyInjective : Function.Injective key := by
-  rintro ⟨⟨text, parsed, consistent⟩⟩ ⟨⟨otherText, otherPath, otherConsistent⟩⟩ equal
-  change text = otherText at equal
-  subst otherText
-  have samePath : parsed = otherPath := consistent.trans otherConsistent.symm
-  cases samePath
-  rfl
-
-instance : DecidableEq ObjectId := fun left right =>
-  decidable_of_iff (left.key = right.key) ⟨fun equal => keyInjective equal, congrArg key⟩
-
-/-- The already-parsed identifier, if it has a nonempty name at every segment. -/
-def path? (id : ObjectId) : Option Lean.Name := id.identity.parsed
-
-def under (id ancestor : ObjectId) : Bool :=
-  match id.path?, ancestor.path? with
-  | some path, some head => head.isPrefixOf path
-  | _, _ => false
-
-end ObjectId
+@[deprecated CnLaw.Objects.ObjectId (since := "2026-12-21")]
+abbrev PersonId := CnLaw.Objects.ObjectId
 
 /-- 指定某个对象的分类和性质。分类不同于身份，性质的含义由调用方决定。 -/
 structure ObjectProfile (Identity : Type u) (Classification : Type v) (Property : Type w) where
@@ -132,6 +94,15 @@ def TemporalObjectRelation.matchesRoles [BEq Identity]
     (required : List (Role × Identity)) : Bool :=
   required.all fun (role, identity) => relation.participants role == some identity
 
+private def TemporalObjectRelation.attributeValuesFor [BEq Identity] [DecidableEq RelationId]
+    [DecidableEq Key] [DecidableEq Value]
+    (relations : List (TemporalObjectRelation Instant Role (Option Identity) RelationId Key Value Source))
+    (required : List (Role × Identity))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (instant : Instant) : List Value :=
+  ((relations.filter (·.matchesRoles required)).flatMap fun relation =>
+    (relation.history.attributesAt readingApplies key instant).map (·.value)).eraseDups
+
 /-- Compare all applicable observations for the requested roles. Conflicting
 values and missing evidence both leave the property unresolved. -/
 def TemporalObjectRelation.uniqueAttributeAtFor [BEq Identity] [DecidableEq RelationId]
@@ -140,11 +111,143 @@ def TemporalObjectRelation.uniqueAttributeAtFor [BEq Identity] [DecidableEq Rela
     (required : List (Role × Identity))
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (key : Key) (instant : Instant) : Option Value :=
-  let values := (relations.filter (·.matchesRoles required)).flatMap fun relation =>
-    (relation.history.attributesAt readingApplies key instant).map (·.value)
-  match values.eraseDups with
+  match TemporalObjectRelation.attributeValuesFor relations required readingApplies key instant with
   | [value] => some value
   | _ => none
+
+namespace RelationClaims
+
+/-- Dated evidence whose endpoints are identified by their roles. -/
+abbrev DatedClaim (Instant Source : Type) :=
+  TemporalObjectRelation Instant ObjectId (Option ObjectId) ObjectId ObjectId Bool Source
+
+def classificationKey : ObjectId := ⟨"relation.classification"⟩
+private def existenceKey : ObjectId := ⟨"relation.existence"⟩
+private def subcategoryKey : ObjectId := ⟨"relation.subcategory"⟩
+
+/-- The classification system used for general identity requirements. -/
+def identitySystem : ObjectId := ⟨"classification.identity"⟩
+
+/- Reusable category identifiers. Membership and hierarchy still require
+dated evidence from the selected system. -/
+namespace Category
+
+def person : ObjectId := ⟨"category.person"⟩
+def organization : ObjectId := ⟨"category.organization"⟩
+def socialClass : ObjectId := ⟨"category.social-class"⟩
+
+end Category
+
+private def systemRole : ObjectId := ⟨"role.classification-system"⟩
+private def subjectRole : ObjectId := ⟨"role.subject"⟩
+private def categoryRole : ObjectId := ⟨"role.category"⟩
+private def subcategoryRole : ObjectId := ⟨"role.subcategory"⟩
+private def supercategoryRole : ObjectId := ⟨"role.supercategory"⟩
+
+def classificationRoles (system object category : ObjectId) : List (ObjectId × ObjectId) :=
+  [(systemRole, system), (subjectRole, object), (categoryRole, category)]
+
+def existenceAt (claims : List (DatedClaim Instant Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (object : ObjectId) (instant : Instant) : Option Bool :=
+  TemporalObjectRelation.uniqueAttributeAtFor claims [(subjectRole, object)]
+    readingApplies existenceKey instant
+
+/-- Collect one answer per role pair. An explicit conflict is kept distinct
+from an absent pair while aggregating later evidence. -/
+private def answersByPair (claims : List (DatedClaim Instant Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key leftRole rightRole : ObjectId) (instant : Instant) :
+    Std.HashMap (ObjectId × ObjectId) (Option Bool) := Id.run do
+  let mut answers : Std.HashMap (ObjectId × ObjectId) (Option Bool) := {}
+  for claim in claims do
+    if let (some left, some right) := (claim.participants leftRole, claim.participants rightRole) then
+      for fact in claim.history.attributesAt readingApplies key instant do
+        let answer := match answers[(left, right)]? with
+          | none => some fact.value
+          | some (some former) => if former == fact.value then some former else none
+          | some none => none
+        answers := answers.insert (left, right) answer
+  return answers
+
+-- Each positively supported edge is enqueued at most once, when its source
+-- vertex is first visited. The bound includes the initial category seeds.
+private def reaches (edges : Std.HashMap ObjectId (List ObjectId)) (target : ObjectId) :
+    Nat → List ObjectId → Std.HashSet ObjectId → Bool
+  | 0, _, _ | _, [], _ => false
+  | fuel + 1, next :: rest, seen =>
+    if next == target then true
+    else if seen.contains next then reaches edges target fuel rest seen
+    else reaches edges target fuel (edges[next]?.getD [] ++ rest) (seen.insert next)
+
+/-- Classification needs evidence that the subject exists at the query
+instant. Direct facts and affirmative upward edges use the specified system. An explicit
+negative classification still conflicts with an inferred positive answer. -/
+def classificationAt (claims : List (DatedClaim Instant Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (system object category : ObjectId) (instant : Instant) : Option Bool :=
+  match existenceAt claims readingApplies object instant with
+  | none => none
+  | some false => some false
+  | some true =>
+    let values := TemporalObjectRelation.attributeValuesFor claims (classificationRoles system object category)
+      readingApplies classificationKey instant
+    match values with
+    | [true] => some true
+    | [false] | [] =>
+      let systemClaims := claims.filter (fun claim => claim.participants systemRole == some system)
+      let hierarchy := answersByPair systemClaims readingApplies subcategoryKey subcategoryRole supercategoryRole instant
+      if hierarchy.isEmpty then values.head? else
+        let direct := answersByPair (systemClaims.filter (fun claim => claim.participants subjectRole == some object))
+          readingApplies classificationKey subjectRole categoryRole instant
+        let seeds := direct.toList.filterMap fun ((_, kind), status) =>
+          if status == some true then some kind else none
+        let edges := hierarchy.toList.foldl
+          (fun (edges : Std.HashMap ObjectId (List ObjectId)) ((sub, sup), status) =>
+            if status == some true then edges.insert sub (sup :: edges[sub]?.getD []) else edges) {}
+        if reaches edges category (hierarchy.size + seeds.length) seeds {} then
+          if values.isEmpty then some true else none
+        else values.head?
+    | _ => none
+
+private def record (relation key : ObjectId) (roles : List (ObjectId × ObjectId))
+    (period : CnLaw.LegalModel.PropertyPeriod Instant) (basis : CnLaw.LegalModel.PropertyBasis Source)
+    (answer : Bool) : DatedClaim Instant Source :=
+  ⟨fun role => (roles.find? (·.1 == role)).map Prod.snd,
+    ⟨relation, [], [⟨relation, key, answer, period, basis⟩]⟩⟩
+
+/-- A lifecycle observation supplies its own source and time window. The
+source can record a natural event or a constitutive legal act. -/
+def existenceRecord (relation object : ObjectId)
+    (period : CnLaw.LegalModel.PropertyPeriod Instant) (basis : CnLaw.LegalModel.PropertyBasis Source)
+    (answer : Bool) : DatedClaim Instant Source :=
+  record relation existenceKey [(subjectRole, object)] period basis answer
+
+def classificationRecord (relation system object category : ObjectId)
+    (period : CnLaw.LegalModel.PropertyPeriod Instant) (basis : CnLaw.LegalModel.PropertyBasis Source)
+    (answer : Bool) : DatedClaim Instant Source :=
+  record relation classificationKey (classificationRoles system object category) period basis answer
+
+def subcategoryRecord (relation system sub super : ObjectId)
+    (period : CnLaw.LegalModel.PropertyPeriod Instant) (basis : CnLaw.LegalModel.PropertyBasis Source)
+    (answer : Bool) : DatedClaim Instant Source :=
+  record relation subcategoryKey
+    [(systemRole, system), (subcategoryRole, sub), (supercategoryRole, super)] period basis answer
+
+end RelationClaims
+
+/-- Resolve a reference at the requested instant and under the requested reading. -/
+def ObjectRef.matchesAt (ref : ObjectRef) (object : ObjectId)
+    (claims : List (RelationClaims.DatedClaim Instant Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (instant : Instant) : Option Bool :=
+  match ref with
+  | .object expected =>
+    if expected == object then RelationClaims.existenceAt claims readingApplies object instant
+    else some false
+  | .category system categoryId =>
+    RelationClaims.classificationAt claims readingApplies system object categoryId instant
+  | .unidentified => none
 
 /-- AI：一个可引用的行为事实。参与者按角色连接中立对象；缺少某个角色
 不证明没有该参与者。动作保留自己的标识，由查询选用的解释按实际时点判读。

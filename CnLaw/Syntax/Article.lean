@@ -805,7 +805,7 @@ def indexOrganization (node : ClauseTree Component)
 /-- An exported proper name supplies the organization value at the same node.
 It contributes metadata to that term, not a second organization term. -/
 def indexOwnedOrganization (node : ClauseTree Component)
-    (id : CnLaw.Organization.OrgId) (definition : Lean.Name) : ClauseTree Component :=
+    (id : CnLaw.Objects.ObjectId) (definition : Lean.Name) : ClauseTree Component :=
   annotate (fun category => { category with ownedOrganization := some (id.key, definition) }) node
 
 /-- AI: The typed object picks the lexical entry. Its three names are not inferred
@@ -3849,10 +3849,30 @@ def RetainedSource.forGrammar {Edition Value : Type} {Component : Type u}
         ClauseTree.grammar expected == ClauseTree.grammar tree)
       source.evaluate edition tree }
 
+private abbrev SelectedWindows :=
+  Array (Option (TSyntax `term) × Option (TSyntax `term))
+
+/-- A separately modeled word can declare its own presence window. The
+same role reader then distinguishes inactive, missing, and repeated words. -/
+private partial def selectedLeafWindows (line : TSyntax `articleIndentedLine)
+    (acc : NameMap SelectedWindows) (parents : SelectedWindows := #[]) :
+    MacroM (NameMap SelectedWindows) := do
+  if let `(articleIndentedLine| | $_tag:ident $_text:str $[. $_dep:ident]?
+      $window:articleNodeWindow => $render:term) := line then
+    let some word := conditionWordName? render | return acc
+    return acc.insert word.getId (parents.push (← nodeWindowBounds window))
+  if let `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_value:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) := line then
+    let parents ← match window with
+      | none => pure parents
+      | some window => pure (parents.push (← nodeWindowBounds window))
+    children.foldlM (fun acc child => selectedLeafWindows child acc parents) acc
+  else pure acc
+
 /-- A required node must be present. A collection discards only absent branches;
 a repeated slot or a role mismatch fails the entire evaluation. -/
 private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `ident) (words : Array NamedModelWord) (phrases : Array SelectedPhrase)
-    (result : TSyntax `term) : MacroM (TSyntax `term) := do
+    (result : TSyntax `term) (wordWindows : NameMap SelectedWindows := {}) :
+    MacroM (TSyntax `term) := do
   let tree ← MonadQuotation.addMacroScope `selectedTree
   let tree := mkIdent tree
   let index := mkIdent (← MonadQuotation.addMacroScope `selectedAnchors)
@@ -3861,6 +3881,17 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
     let bound := word.bound
     `(ClauseTree.localIndexedValueAt $index $anchor $bound)
   let edition := mkIdent (← MonadQuotation.addMacroScope `selectedEdition)
+  let isActive (windows : SelectedWindows) : MacroM (TSyntax `term) := do
+    let mut active ← `(true)
+    for (first, last) in windows do
+      let lo ← match first with
+        | some x => `(List.idxOf $x $editions)
+        | none => `(0)
+      let hi ← match last with
+        | some x => `(List.idxOf $x $editions)
+        | none => `(List.length $editions - 1)
+      active ← `($active && decide ($lo ≤ List.idxOf $edition $editions ∧ List.idxOf $edition $editions ≤ $hi))
+    return active
   let mut body := result
   let mut names := NameSet.empty
   let mut grouped := NameSet.empty
@@ -3869,15 +3900,7 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
     if names.contains id.getId || words.any (·.name.getId == id.getId) then
       Macro.throwErrorAt id "duplicate selected node name"
     names := names.insert id.getId
-    let mut active ← `(true)
-    for (first, last) in phrase.windows do
-      let lo ← match first with
-        | some x => `(List.idxOf $x $editions)
-        | none => `(0)
-      let hi ← match last with
-        | some x => `(List.idxOf $x $editions)
-        | none => `(List.length $editions - 1)
-      active ← `($active && decide ($lo ≤ List.idxOf $edition $editions ∧ List.idxOf $edition $editions ≤ $hi))
+    let active ← isActive phrase.windows
     if let some value := phrase.value then
       let outside := (words.map (·.name) ++ phrases.map (·.name)).filter fun key =>
         !names.contains key.getId && !phrase.members.contains key.getId
@@ -3939,9 +3962,16 @@ private def selectedEvaluator (editions : TSyntax `term) (syntaxAt : TSyntax `id
     if word.anchor.isNone then Macro.throwErrorAt word.name "selected words require a typed slot"
     let reader ← readLocal word
     let id := word.name
-    body ← `(do
-      let $id ← ($reader).join
-      ($body:term))
+    if let some windows := wordWindows.find? id.getId then
+      let active ← isActive windows
+      body ← `(do
+        let $id ← if $active then ($reader).join.map some
+          else if ($reader).any (·.isNone) then some none else none
+        ($body:term))
+    else
+      body ← `(do
+        let $id ← ($reader).join
+        ($body:term))
   `(fun $edition $tree => do
       guard ((($syntaxAt $edition).join).any fun expected =>
         expected.layout.requiredAnchors == ($tree).layout.requiredAnchors &&
@@ -4418,7 +4448,8 @@ macro_rules
             | Macro.throwErrorAt authoredItem "declare a source address before the sentence model"
           let interpretation ← match history with
             | `(({ conclusion := $conclusion:str, scopeNote := $scope:str, value := $model:term })) => do
-              let evaluate ← selectedEvaluator editions retainedSyntax words selected model
+              let wordWindows ← children.foldlM (fun acc child => selectedLeafWindows child acc) {}
+              let evaluate ← selectedEvaluator editions retainedSyntax words selected model wordWindows
               `(({ conclusion := $conclusion, scopeNote := $scope, evaluate := $evaluate } :
                 RetainedInterpretation _ _ _))
             | _ =>
@@ -4573,7 +4604,7 @@ macro_rules
         let model := mkIdentFrom word.name (word.bound.getId.str "organizationIdentity")
         let names := mkIdentFrom word.name (word.bound.getId.str "organizationNames")
         let type ← if org.categoryReadings.isSome then `(CnLaw.Organization.OrgType)
-          else `(CnLaw.Organization.OrgId)
+          else `(CnLaw.Objects.ObjectId)
         commands := commands.push (← `(@[legal_auxiliary "AI: organization key from the exported word"]
           def $(org.id) : $type := ⟨$(org.key)⟩))
         clauseCommands := clauseCommands.push (← `(@[legal_model]

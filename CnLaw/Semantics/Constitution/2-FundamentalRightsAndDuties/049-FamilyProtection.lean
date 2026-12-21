@@ -50,7 +50,7 @@ formalized_article article49
         -- AI 层级原文：名词短语·修饰｜国家的
         | NOUN .adjunction
           | NOUN "国家" =>
-              model_word state : OrgId := stateNature.subject.id =>
+              model_word state : ObjectId := stateNature.subject.id =>
                 { explanation := "保护职责归于国家。", value := .term state }
           | PART "的",
             { explanation := "限定保护的主体。", value := .term protectFamily.state }
@@ -58,13 +58,13 @@ formalized_article article49
             model_word protection : NKind := .duty =>
               { explanation := "国家承担保护职责。", value := .term protection }
       , { formalization := fun node =>
-          model_phrase root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+          model_phrase root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor) => scope.and (actor protectFamily.state)
               blocked := fun _ => .negated
               effect := (protectFamily.protection, protectFamily.protectedGroups) } =>
           model_phrase protectionAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
-                (observed : ObjectId → OrgId → ObjectId → FactStatus) =>
+            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                (observed : ObjectId → ObjectId → ObjectId → FactStatus) =>
               protectionRule.effect.2.map fun target =>
                 (target, protectionRule.activeStatus (scope, actor), observed event state target)) => node }
     | PUNCT "。"

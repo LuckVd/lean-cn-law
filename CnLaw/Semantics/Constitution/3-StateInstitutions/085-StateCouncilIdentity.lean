@@ -26,10 +26,10 @@ formalized_article article85
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term country }
       | PROPN "国务院" export_term cabinetTerm =>
-          model_word cabinet : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
+          model_word cabinet : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
             { explanation := "沿用第六十二条的国务院机关身份。", value := .term cabinet }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关
@@ -40,7 +40,7 @@ formalized_article article85
             model_word identityKind : NKind := .definition =>
               { explanation := "后接同一机关的法定名称。", value := .term identityKind }
         | PROPN "中央人民政府" export_term centralGovernmentTerm =>
-            model_word centralGovernment : OrgId := identity.cabinet =>
+            model_word centralGovernment : ObjectId := identity.cabinet =>
               { explanation := "国务院与中央人民政府同一。", value := .term centralGovernment }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜是最高国家权力机关的执行机关
@@ -55,7 +55,7 @@ formalized_article article85
                 model_word rank : ObjectId := highest.rank =>
                   { explanation := "引用第五十七条的最高地位。", value := .term rank }
             | NOUN "国家权力机关" =>
-                model_word principal : OrgRef := highest.status.subject =>
+                model_word principal : CnLaw.Objects.ObjectRef := highest.status.subject =>
                   { explanation := "第五十七条认定的全国人大。", value := .term principal }
             | PART "的",
                 { explanation := "限定执行关系的相对机关。", value := .term identity.principal }
@@ -77,13 +77,13 @@ formalized_article article85
                 { explanation := "行政机关类别，与国务院的具体机关身份分别表示。", value := .term administration }
       , { formalization := fun node =>
           model_phrase root_field status :
-            (OrgId × OrgId × OrgRef × ObjectId × OrgType × ObjectId) :=
+            (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × OrgType × ObjectId) :=
             (identity.cabinet, identity.centralGovernment, identity.principal, identity.executive,
               identity.administration, identity.administrativeRank) =>
           model_phrase hasStatus :=
-            (fun (organ : OrgRef) => if organ == .organization identity.cabinet then some status else none) =>
+            (fun (organ : CnLaw.Objects.ObjectRef) => if organ == .organization identity.cabinet then some status else none) =>
           model_phrase executesFor :=
-            (fun (organ principal : OrgRef) =>
+            (fun (organ principal : CnLaw.Objects.ObjectRef) =>
               organ == .organization identity.cabinet && principal == identity.principal) => node }
     | PUNCT "。"
 
@@ -105,7 +105,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_175.rules
 #guard reference.map (·.kind) == [.definition]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
-private def council : OrgRef := .organization ⟨"cn-state-council"⟩
+private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
 #guard identity.status ==
   (⟨"cn-state-council"⟩,⟨"cn-state-council"⟩,powerOrgans.npc,
     ⟨"cn.constitution.art85.executive"⟩,⟨"prc.state-administrative-organ"⟩,

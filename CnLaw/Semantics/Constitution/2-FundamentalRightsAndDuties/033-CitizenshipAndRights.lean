@@ -33,7 +33,7 @@ formalized_article article33
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word nationalityState : OrgId := stateNature.subject.id =>
+                model_word nationalityState : ObjectId := stateNature.subject.id =>
                   { explanation := "国籍判断的所属国家。", value := .term nationalityState }
           | NOUN "国籍" export_term nationalityTerm =>
               model_word nationality : ObjectId := ⟨"cn.constitution.nationality"⟩ =>
@@ -54,7 +54,7 @@ formalized_article article33
       | NOUN
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model_word citizenshipState : OrgId := stateNature.subject.id =>
+              model_word citizenshipState : ObjectId := stateNature.subject.id =>
                 { explanation := "公民身份所属国家。", value := .term citizenshipState }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
@@ -68,7 +68,7 @@ formalized_article article33
                 blocked := fun _ => .negated
                 effect := defineCitizenship.definitionKind } =>
             model_phrase root_field recognizeFrom :
-              (OrgId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun country category inScope evidence =>
                 if country == defineCitizenship.nationalityState && country == defineCitizenship.citizenshipState &&
                   category == defineCitizenship.citizenClass then
@@ -77,7 +77,7 @@ formalized_article article33
                 else .negated) =>
             model_phrase recognizeAt :
               ((Time : Type) → Time → ObjectId → FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (Time → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
+                (Time → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun _ instant who scope classify nationalityRecord =>
                 recognition.activeStatus (scope, classify who defineCitizenship.person,
                   nationalityRecord instant who defineCitizenship.nationalityState
@@ -90,7 +90,7 @@ formalized_article article33
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word citizenshipCountry : OrgId := defineCitizenship.citizenshipState =>
+            model_word citizenshipCountry : ObjectId := defineCitizenship.citizenshipState =>
               { explanation := "本国公民适用平等保障。", value := .term citizenshipCountry }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -136,7 +136,7 @@ formalized_article article33
                   (scope.and (legalContext context equalBeforeLaw.lawContext equalBeforeLaw.legalTreatment))
                   (classify who)) =>
             model_phrase equalityForCitizen :
-              (ObjectId → ObjectId → FactStatus → (OrgId → ObjectId → ObjectId → FactStatus) →
+              (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who context scope classify =>
                 equalityInLegalContext who context scope (classify equalBeforeLaw.citizenshipCountry)) => node }
@@ -145,7 +145,7 @@ formalized_article article33
   -- AI 层级原文：句子｜国家尊重和保障人权。
   | S respectHumanRights source 33 "3" retained_from .amended2004
     | NOUN "国家" =>
-        model_word responsibleState : OrgId := stateNature.subject.id =>
+        model_word responsibleState : ObjectId := stateNature.subject.id =>
           { explanation := "两项人权职责的共同主体，不指称特定救济机关。", value := .term responsibleState }
     -- AI 层级原文：动词短语｜尊重和保障人权
     | VERB
@@ -170,13 +170,13 @@ formalized_article article33
                 blocked := fun _ => .negated
                 effect := .duty } =>
             model_phrase root_field responsibility :
-              (OrgId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun who action inScope evidence =>
                 if who == respectHumanRights.responsibleState && respectHumanRights.actions.contains action
                 then inScope.and (evidence respectHumanRights.humanRight)
                 else .negated) =>
             model_phrase performanceFor :
-              (ObjectId → ObjectId → (OrgId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
+              (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × FactStatus)) :=
               (fun holder claim evidence =>
                 respectHumanRights.actions.map fun action =>

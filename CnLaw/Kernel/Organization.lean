@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.ObjectId
 import CnLaw.Kernel.TemporalValidity
 import CnLaw.Kernel.TextPosition
 
@@ -34,6 +35,7 @@ never hardcoded here.
 -/
 
 namespace CnLaw.Organization
+open CnLaw.Objects (ObjectId)
 
 open CnLaw.TemporalValidity
 
@@ -678,11 +680,17 @@ def territoryRefAnchored (territories : List TerritoryRecord)
 
 /-! ## 4. Temporal Organization Identity, Types, Lifecycle & Relations -/
 
-/-- Stable logical identity of an organization, independent of mutable name,
-statutory classification, subordination, or transferred functions. -/
-structure OrgId where
-  key : String
-  deriving DecidableEq, Repr, Inhabited
+/-- Compatibility name for an object identifier in an organization role.
+Changing a name, classification, or function does not change the identifier. -/
+@[deprecated CnLaw.Objects.ObjectId (since := "2026-12-21")]
+abbrev OrgId := CnLaw.Objects.ObjectId
+
+namespace OrgId
+@[deprecated CnLaw.Objects.ObjectId.ofString (since := "2026-12-21")]
+abbrev mk := CnLaw.Objects.ObjectId.ofString
+@[deprecated CnLaw.Objects.ObjectId.key (since := "2026-12-21")]
+abbrev key (id : OrgId) : String := CnLaw.Objects.ObjectId.key id
+end OrgId
 
 /-- Extensible classification tag for an organization's statutory status
 (defined by versioned semantic modules rather than a closed kernel enum). -/
@@ -690,13 +698,35 @@ structure OrgType where
   key : String
   deriving DecidableEq, Repr, Inhabited
 
-/-- An organization reference may identify an actual named institution or a
-statutory category. A category is never a concrete institutional identity. -/
-inductive OrgRef where
-  | organization (identity : OrgId)
-  | organizationType (category : OrgType)
-  | unidentified
-  deriving DecidableEq, Repr, Inhabited
+end CnLaw.Organization
+
+namespace CnLaw.Objects.ObjectRef
+
+/-- The historical unscoped organization-type vocabulary. Its key supplies
+no evidence of classification. -/
+def legacyOrganizationSystem : ObjectId := ⟨"classification.compatibility.organization-type"⟩
+
+@[match_pattern]
+abbrev organization := ObjectRef.object
+
+abbrev organizationType (category : CnLaw.Organization.OrgType) : ObjectRef :=
+  .category legacyOrganizationSystem (ObjectId.ofString category.key)
+
+end CnLaw.Objects.ObjectRef
+
+namespace CnLaw.Organization
+open CnLaw.Objects (ObjectId)
+open CnLaw.TemporalValidity
+
+@[deprecated CnLaw.Objects.ObjectRef (since := "2026-12-21")]
+abbrev OrgRef := CnLaw.Objects.ObjectRef
+
+namespace OrgRef
+@[deprecated CnLaw.Objects.ObjectRef.object (since := "2026-12-21"), match_pattern]
+abbrev organization := CnLaw.Objects.ObjectRef.object
+@[deprecated "Use ObjectRef.category with the source's classification system." (since := "2026-12-21")]
+abbrev organizationType := CnLaw.Objects.ObjectRef.organizationType
+end OrgRef
 
 /-- Lifecycle and institutional-reform events for an organization. -/
 inductive OrgEventKind where
@@ -712,15 +742,15 @@ inductive OrgEventKind where
 /-- One dated state slice `[begins, ending)` of an organization's name, statutory type,
 superior organ, jurisdictional territory, and recorded functions. -/
 structure OrgRecord where
-  org : OrgId
+  org : ObjectId
   name : String
   orgType : OrgType
-  superior : Option OrgId
+  superior : Option ObjectId
   territory : TerritoryId
   functions : List String
   begins : Day
   ending : Option (Day × OrgEventKind)
-  successor : Option OrgId := none
+  successor : Option ObjectId := none
   basisRef : String
   deriving DecidableEq, Repr
 
@@ -760,7 +790,7 @@ private def latestEndedOrg : List OrgRecord → Option (Day × OrgEventKind × O
 
 /-- Resolve the statutory identity and state of `org` on day `d`.
 Validates interval well-formedness and non-overlap across the full timeline of `org`. -/
-def resolveOrgAt (records : List OrgRecord) (org : OrgId) (d : Day) : OrgLookup :=
+def resolveOrgAt (records : List OrgRecord) (org : ObjectId) (d : Day) : OrgLookup :=
   let matching := records.filter (fun r => r.org == org)
   if matching.isEmpty then
     .unknown
@@ -791,11 +821,11 @@ inductive OrgRelationKind where
   | custom (label : String)
   deriving DecidableEq, Repr, Inhabited
 
-/-- A dated organizational relationship `[begins, ending)` between two `OrgId`s. -/
+/-- A dated organizational relationship `[begins, ending)` between two `ObjectId`s. -/
 structure OrgRelation where
-  subject : OrgId
+  subject : ObjectId
   relation : OrgRelationKind
-  object : OrgId
+  object : ObjectId
   begins : Day
   ending : Option Day
   basisRef : String
@@ -813,8 +843,8 @@ end OrgRelation
 
 /-- Whether `(subject, kind, object)` holds as an active relation on day `d`,
 validating that the matching relation timeline is well-formed and non-overlapping. -/
-def hasActiveRelationAt (rels : List OrgRelation) (subj : OrgId)
-    (kind : OrgRelationKind) (obj : OrgId) (d : Day) : Bool :=
+def hasActiveRelationAt (rels : List OrgRelation) (subj : ObjectId)
+    (kind : OrgRelationKind) (obj : ObjectId) (d : Day) : Bool :=
   let matching := rels.filter (fun r =>
     r.subject == subj && r.relation == kind && r.object == obj)
   matching.all OrgRelation.validInterval &&
@@ -844,8 +874,8 @@ on `matter` under `grantId` during `[begins, ending)`.
 Mere `OrgType` eligibility of an actor never implies authorization without a valid chain. -/
 structure DelegationLink where
   grantId : String
-  delegator : OrgId
-  delegatee : OrgId
+  delegator : ObjectId
+  delegatee : ObjectId
   matter : String
   begins : Day
   ending : Option Day
@@ -885,8 +915,8 @@ structure AuthorizedExceptionScope where
 structure AuthorityGrant where
   grantId : String
   source : AuthoritySource
-  grantor : Option OrgId
-  grantee : OrgId
+  grantor : Option ObjectId
+  grantee : ObjectId
   allowedGranteeTypes : List OrgType
   matters : List String
   territory : TerritoryRefMode
@@ -934,13 +964,13 @@ def DelegationLink.validStep (orgs : List OrgRecord) (grant : AuthorityGrant)
       grant.allowedGranteeTypes.isEmpty || grant.allowedGranteeTypes.contains rec.orgType
     | _ => false)
 
-private def dedupOrgIds : List OrgId → List OrgId
+private def dedupOrgIds : List ObjectId → List ObjectId
   | [] => []
   | x :: xs =>
     let rest := dedupOrgIds xs
     if rest.contains x then rest else x :: rest
 
-private def reachDelegatee : Nat → List DelegationLink → List OrgId → List OrgId → OrgId → Bool
+private def reachDelegatee : Nat → List DelegationLink → List ObjectId → List ObjectId → ObjectId → Bool
   | 0, _, _, _, _ => false
   | fuel + 1, validLinks, visited, frontier, target =>
     let rawNexts := (validLinks.filter (fun l => frontier.contains l.delegator)).map DelegationLink.delegatee
@@ -953,14 +983,14 @@ private def reachDelegatee : Nat → List DelegationLink → List OrgId → List
 /-- Whether there exists a valid non-empty delegation chain from `grant.grantee` to `actor`
 for `matter` on day `d` using only active, grant-scoped `DelegationLink` hops. -/
 def hasDelegationChain (links : List DelegationLink) (orgs : List OrgRecord)
-    (grant : AuthorityGrant) (actor : OrgId) (matter : String) (d : Day) : Bool :=
+    (grant : AuthorityGrant) (actor : ObjectId) (matter : String) (d : Day) : Bool :=
   let validLinks := links.filter (DelegationLink.validStep orgs grant matter d)
   reachDelegatee validLinks.length validLinks [grant.grantee] [grant.grantee] actor
 
 /-- Input describing a concrete attempt to exercise authority on calendar day `d`.
 All factual/legal predicates that may remain unverified are modeled with `FactStatus`. -/
 structure AuthorityRequest where
-  actor : OrgId
+  actor : ObjectId
   matter : String
   day : Day
   inTerritory : FactStatus
@@ -989,7 +1019,7 @@ inductive DenialReason where
 
 /-- Explicit epistemic or institutional reason why an authority exercise stays undetermined. -/
 inductive UndeterminedReason where
-  | orgTimelineUnknown (org : OrgId)
+  | orgTimelineUnknown (org : ObjectId)
   | territoryMembershipUndetermined
   | exerciseConditionUndetermined
   | exceptionStatusUndetermined
@@ -1008,7 +1038,7 @@ inductive AuthorityDecision where
 /-- Definite-blocker check for a recorded `grantor` on both `grantBegins` (issuance) and `day`
 (exercise): returns `some .conflict` or `some (.denied .grantorNotActive)` on definite failure,
 deferring `.unknown` until after all definite blockers are checked. -/
-private def checkGrantorDefinite (orgs : List OrgRecord) (grantor : Option OrgId)
+private def checkGrantorDefinite (orgs : List OrgRecord) (grantor : Option ObjectId)
     (grantBegins day : Day) : Option AuthorityDecision :=
   match grantor with
   | none => none
@@ -1022,7 +1052,7 @@ private def checkGrantorDefinite (orgs : List OrgRecord) (grantor : Option OrgId
 /-- Definite-blocker check for a distinct `actor` on `day` (checked BEFORE returning
 `undetermined` for an unknown `grantee` so strong Kleene dominance holds). -/
 private def checkActorDefinite (orgs : List OrgRecord) (grant : AuthorityGrant)
-    (actor : OrgId) (day : Day) : Option AuthorityDecision :=
+    (actor : ObjectId) (day : Day) : Option AuthorityDecision :=
   if actor == grant.grantee then none
   else match resolveOrgAt orgs actor day with
     | .conflict => some .conflict
@@ -1036,7 +1066,7 @@ private def checkActorDefinite (orgs : List OrgRecord) (grant : AuthorityGrant)
         none
 
 private theorem checkGrantorDefinite_not_authorized {orgs : List OrgRecord}
-    {grantor : Option OrgId} {b d : Day} {g : AuthorityGrant} {rec : OrgRecord} :
+    {grantor : Option ObjectId} {b d : Day} {g : AuthorityGrant} {rec : OrgRecord} :
     checkGrantorDefinite orgs grantor b d ≠ some (.authorized g rec) := by
   unfold checkGrantorDefinite
   cases grantor with
@@ -1045,7 +1075,7 @@ private theorem checkGrantorDefinite_not_authorized {orgs : List OrgRecord}
     cases h1 : resolveOrgAt orgs gId b <;> cases h2 : resolveOrgAt orgs gId d <;> simp [h1, h2]
 
 private theorem checkActorDefinite_not_authorized {orgs : List OrgRecord}
-    {grant : AuthorityGrant} {actor : OrgId} {d : Day} {g : AuthorityGrant} {rec : OrgRecord} :
+    {grant : AuthorityGrant} {actor : ObjectId} {d : Day} {g : AuthorityGrant} {rec : OrgRecord} :
     checkActorDefinite orgs grant actor d ≠ some (.authorized g rec) := by
   unfold checkActorDefinite
   cases h : (actor == grant.grantee) with
@@ -1188,8 +1218,8 @@ structure TempAdjustment where
   adjustmentId : String
   targetScope : ValidityScope
   kind : AdjustmentKind
-  grantor : OrgId
-  grantee : OrgId
+  grantor : ObjectId
+  grantee : ObjectId
   allowedGrantorTypes : List OrgType
   allowedGranteeTypes : List OrgType
   territory : TerritoryRefMode
@@ -1836,7 +1866,7 @@ theorem noRetiredCodeReuseSince_rejects_post_cutover_reuse
 
 /-- Soundness of `resolveOrgAt`: any `.active rec` result comes from `records`, matches `org`,
 has a valid half-open interval, and covers `d`. -/
-theorem resolveOrgAt_active_sound {records : List OrgRecord} {org : OrgId}
+theorem resolveOrgAt_active_sound {records : List OrgRecord} {org : ObjectId}
     {d : Day} {rec : OrgRecord}
     (h : resolveOrgAt records org d = .active rec) :
     rec ∈ records ∧ rec.org = org ∧ rec.validInterval = true ∧ rec.activeOn d = true := by
@@ -1866,7 +1896,7 @@ theorem resolveOrgAt_active_sound {records : List OrgRecord} {org : OrgId}
         · split at h <;> cases h
 
 /-- Malformed interval (`stop ≤ begins`) on an organization timeline always yields `.conflict`. -/
-theorem resolveOrgAt_malformed_conflict {records : List OrgRecord} {org : OrgId}
+theorem resolveOrgAt_malformed_conflict {records : List OrgRecord} {org : ObjectId}
     {d : Day} {r : OrgRecord}
     (hmem : r ∈ records) (horg : r.org = org) (hbad : r.validInterval = false) :
     resolveOrgAt records org d = .conflict := by
@@ -1897,7 +1927,7 @@ theorem resolveOrgAt_overlap_conflict (r₁ r₂ : OrgRecord) (d : Day)
 
 /-- Soundness of `hasActiveRelationAt`: returns `true` only when the matching relation
 timeline is well-formed and non-overlapping and a matching record covers `d`. -/
-theorem hasActiveRelationAt_sound {rels : List OrgRelation} {subj obj : OrgId}
+theorem hasActiveRelationAt_sound {rels : List OrgRelation} {subj obj : ObjectId}
     {kind : OrgRelationKind} {d : Day}
     (h : hasActiveRelationAt rels subj kind obj d = true) :
     ∃ r ∈ rels, r.subject = subj ∧ r.relation = kind ∧ r.object = obj ∧

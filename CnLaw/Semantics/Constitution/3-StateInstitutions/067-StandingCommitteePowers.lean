@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
@@ -18,145 +19,6 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-
-/-- The different actions conferred on the Standing Committee by the numbered items. -/
-inductive StandingCommitteeOperation where
-  | enactStatute
-  | amendStatute
-  | supplementEnactedLawPart
-  | amendEnactedLawPart
-  | reviewAdjustment
-  | approveAdjustment
-  | superviseInstitutionalWork
-  | annulStateCouncilInstrument
-  | annulLocalInstrument
-  | chooseCabinetNominee
-  | chooseMilitaryNominee
-  | decideForeignRepresentativeAppointment
-  | decideTreatyAction
-  | prescribeRankSystems
-  | prescribeAwards
-  | decideAwards
-  | decideSpecialPardon
-  | decideStateOfWar
-  | decideMobilization
-  | decideEmergencyStatus
-  | interpretConstitution
-  | superviseConstitutionImplementation
-  | interpretStatute
-  | appointAndRemoveSupervisionOfficials
-  | appointAndRemoveCourtOfficials
-  | appointAndRemoveProcuratorialOfficials
-  | approveProvincialProcuratorAppointmentOrRemoval
-  deriving DecidableEq, Repr
-
-/-- The procedural and material qualifiers that are kept with their source branch. -/
-inductive StandingCommitteeDetail where
-  | enactingBody
-  | congressInRecess
-  | boundedRecessPeriod
-  | outsideReservedLegislation
-  | partialLegislativeAction
-  | partialExtent
-  | basicPrinciples
-  | principlesOfSameLaw
-  | conflictWithBasicPrinciples
-  | nationalEconomy
-  | socialDevelopment
-  | economicAndSocialDevelopmentPlan
-  | stateBudget
-  | implementationOfPlanOrBudget
-  | courseOfImplementation
-  | makeAdjustment
-  | adjustmentProposal
-  | institutionalWork
-  | conflictingInstrument
-  | administrativeRegulation
-  | stateCouncilDecision
-  | stateCouncilOrder
-  | localStatePowerOrgan
-  | localRegulation
-  | localResolution
-  | nominationForThisAppointment
-  | personToBeChosen
-  | otherMilitaryMembers
-  | supervisionDeputyDirector
-  | supervisionMember
-  | supremeCourtDeputyPresident
-  | supremeCourtJudge
-  | supremeCourtJudicialCommittee
-  | supremeCourtJudicialCommitteeMember
-  | militaryCourt
-  | militaryCourtPresident
-  | supremeProcuratorateCommittee
-  | militaryProcuratorate
-  | provincialProcuratorate
-  | plenipotentiaryRepresentativeAbroad
-  | underlyingAppointmentAndRemoval
-  | foreignCounterparty
-  | concludedWithForeignState
-  | treaty
-  | importantAgreement
-  | agreement
-  | approvalOfAgreement
-  | abrogationOfAgreement
-  | militaryPersonnel
-  | diplomaticPersonnel
-  | rankSystem
-  | specialRankSystem
-  | awardBestowal
-  | nationalAward
-  | nationalMedal
-  | honoraryTitle
-  | specialPardon
-  | encounterTrigger
-  | stateAsAffectedParty
-  | byArmedAttack
-  | armedAttack
-  | mustPerformTreaty
-  | internationalTreatyContext
-  | preventAggression
-  | aggression
-  | collectivePreventionTreaty
-  | qualifyingCircumstance
-  | stateOfWar
-  | declarationOfStateOfWar
-  | nationalMobilization
-  | partialMobilization
-  | entireCountry
-  | individualProvincialRegions
-  | martialLaw
-  | entryIntoEmergency
-  | emergencyStatus
-  | grantByCongress
-  | province
-  | autonomousRegion
-  | directMunicipality
-  | exclusionStart
-  | mandatedEnactment
-  | otherLaws
-  | preposedLegislativeObject
-  | exceptionToPower
-  | prohibitedConflict
-  | sameBoundLaw
-  | requiredAdjustment
-  | additionalApprovalClause
-  | otherSpecialRanks
-  | ifCircumstance
-  | alternativeTriggers
-  | requiredTreatyPerformance
-  | collectiveInternationalPrevention
-  | alternativeExtent
-  | onlyDelegatedOtherPowers
-  deriving DecidableEq, Repr
-
-inductive StandingCommitteeDelegatedBasis where
-  | grantedByCongress
-  deriving DecidableEq, Repr
-
-abbrev StandingCommitteeDetails : Type :=
-  StandingCommitteeDetail ⊕ OrgRef ⊕ OrgId ⊕ Personnel.Office ⊕ ObjectId
-
 formalized_article article67
   retained_from .enacted1982
   source 67
@@ -164,13 +26,13 @@ formalized_article article67
   | S powers source "1"
     | PROPN "全国人民代表大会常务委员会" =>
         use_term standing.npcscTerm =>
-          model_word committee : OrgRef := standing.committee =>
+          model committee : CnLaw.Objects.ObjectRef := standing.committee =>
             { explanation := "第一层统领主体适用于所有编号项。", value := .term committee }
     -- AI 层级原文：动词短语｜行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；决定驻外全权代表的任免；决定同外国缔结的条约和重要协定的批准和废除；规定军人和外交人员的衔级制度和其他专门衔级制度；规定和决定授予国家的勋章和荣誉称号；决定特赦；在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；决定全国总动员或者局部动员；决定全国或者个别省、自治区、直辖市；全国人民代表大会授予的其他职权。
     | VERB
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm =>
-            model_word exerciseListed : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
+            model exerciseListed : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
               { explanation := "统领各项职权的行使。", value := .term exerciseListed }
       -- AI 层级原文：名词短语｜下列职权
       | NOUN
@@ -179,29 +41,29 @@ formalized_article article67
           | DET "下列" []
             , { explanation := "指向下文所列各项。" }
         | NOUN "职权" =>
-            model_word modality : NKind := .power =>
+            model modality : NKind := .power =>
               { explanation := "各项是依法授予的职权，不证明已经行使。", value := .term modality }
       | PUNCT "："
       -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；决定驻外全权代表的任免；决定同外国缔结的条约和重要协定的批准和废除；规定军人和外交人员的衔级制度和其他专门衔级制度；规定和决定授予国家的勋章和荣誉称号；决定特赦；在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；决定全国总动员或者局部动员；决定全国或者个别省、自治区、直辖市；全国人民代表大会授予的其他职权。
       | VERB collect_selected items :
-          (ClauseOperand StandingCommitteeOperation StandingCommitteeDetails StandingCommitteeDelegatedBasis)
+          (ClauseOperand StandingCommitteeOperation (StandingCommitteeDetail ⊕ ObjectRef ⊕ Personnel.Office ⊕ ObjectId) StandingCommitteeDelegatedBasis)
         -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；
         | VERB source 67 "1[1].1"
           | PUNCT "（一）"
           -- AI 层级原文：动词短语｜解释宪法
           | VERB
             | VERB "解释" =>
-                model_word interpretConstitutionBinding : StandingCommitteeOperation := .interpretConstitution =>
+                model interpretConstitutionBinding : StandingCommitteeOperation := .interpretConstitution =>
                   { explanation := "解释宪法是本项明确的一项权能，不等同于监督实施。", value := .term interpretConstitutionBinding }
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm =>
-                  model_word interpretedConstitution : ObjectId := constitutionalSupremacy.constitution =>
+                  model interpretedConstitution : ObjectId := constitutionalSupremacy.constitution =>
                     { explanation := "此处引用宪法。", value := .term interpretedConstitution }
           | PUNCT "，"
           -- AI 层级原文：动词短语｜监督宪法的实施
           | VERB .conj
             | VERB "监督" =>
-                model_word superviseImplementationBinding : StandingCommitteeOperation := .superviseConstitutionImplementation =>
+                model superviseImplementationBinding : StandingCommitteeOperation := .superviseConstitutionImplementation =>
                   { explanation := "监督的是宪法的实施，不是监督宪法本身。", value := .term superviseImplementationBinding }
             -- AI 层级原文：名词短语｜宪法的实施
             | NOUN
@@ -209,12 +71,12 @@ formalized_article article67
               | NOUN .adjunction
                 | NOUN "宪法" =>
                     use_term constitutionalSupremacy.constitutionTerm =>
-                      model_word supervisedConstitution : ObjectId := constitutionalSupremacy.constitution =>
+                      model supervisedConstitution : ObjectId := constitutionalSupremacy.constitution =>
                         { explanation := "此处引用宪法。", value := .term supervisedConstitution }
                 | PART "的" []
                   , { explanation := "连接宪法与其实施。" }
               | NOUN "实施" =>
-                  model_word implementation : ObjectId := ⟨"cn.constitution.art67.implementation"⟩ =>
+                  model implementation : ObjectId := ⟨"cn.constitution.art67.implementation"⟩ =>
                     { explanation := "监督对象是宪法的实施。", value := .term implementation }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；
@@ -225,12 +87,12 @@ formalized_article article67
             -- AI 层级原文：动词短语｜制定和修改
             | VERB
               | VERB "制定" =>
-                  model_word enactStatuteBinding : StandingCommitteeOperation := .enactStatute =>
+                  model enactStatuteBinding : StandingCommitteeOperation := .enactStatute =>
                     { explanation := "制定其他法律。", value := .term enactStatuteBinding }
               | CCONJ "和" []
                 , { explanation := "制定和修改共用后面的法律范围。" }
               | VERB "修改" .conj =>
-                  model_word amendStatuteBinding : StandingCommitteeOperation := .amendStatute =>
+                  model amendStatuteBinding : StandingCommitteeOperation := .amendStatute =>
                     { explanation := "修改其他法律。", value := .term amendStatuteBinding }
             -- AI 层级原文：名词短语｜除应当由全国人民代表大会制定的法律以外的其他法律
             | NOUN
@@ -239,12 +101,12 @@ formalized_article article67
                 -- AI 层级原文：介词短语·修饰｜除应当由全国人民代表大会制定的法律以外
                 | ADP .adjunction
                   | ADP "除" =>
-                      model_word exclusionStartBinding : StandingCommitteeDetail := .exclusionStart =>
+                      model exclusionStartBinding : StandingCommitteeDetail := .exclusionStart =>
                         { explanation := "引出保留给全国人大的立法范围。", value := .term exclusionStartBinding }
                   -- AI 层级原文：动词短语｜应当由全国人民代表大会制定
                   | VERB
                     | AUX "应当" =>
-                        model_word mandatedEnactmentBinding : StandingCommitteeDetail := .mandatedEnactment =>
+                        model mandatedEnactmentBinding : StandingCommitteeDetail := .mandatedEnactment =>
                           { explanation := "排除标准是法律要求由全国人大制定。", value := .term mandatedEnactmentBinding }
                     -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
                     | ADP .adjunction
@@ -252,28 +114,28 @@ formalized_article article67
                         , { explanation := "引出应当制定法律的机关。" }
                       | PROPN "全国人民代表大会" =>
                           use_term powerOrgans.npcTerm =>
-                            model_word congress1 : OrgRef := powerOrgans.npc =>
+                            model congress1 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                               { explanation := "此处对象是全国人大，而非常委会。", value := .term congress1 }
                     | VERB "制定" =>
-                        model_word enactingBodyBinding : StandingCommitteeDetail := .enactingBody =>
+                        model enactingBodyBinding : StandingCommitteeDetail := .enactingBody =>
                           { explanation := "本分支所修饰的是既有规范的制定行为。", value := .term enactingBodyBinding }
                   | PART "的" []
                     , { explanation := "把制定主体限定接到法律。" }
                   | NOUN "法律" =>
                       use_term constitutionalSupremacy.nationalLawTerm =>
-                        model_word nationalLaw2_1 : ObjectId := constitutionalSupremacy.nationalLaw =>
+                        model nationalLaw2_1 : ObjectId := constitutionalSupremacy.nationalLaw =>
                           { explanation := "此处引用法律，保留本项对范围的限定。", value := .term nationalLaw2_1 }
                   | NOUN "以外" =>
-                      model_word outsideReservedLegislationBinding : StandingCommitteeDetail := .outsideReservedLegislation =>
+                      model outsideReservedLegislationBinding : StandingCommitteeDetail := .outsideReservedLegislation =>
                         { explanation := "专由全国人大制定的法律排除于此授权。", value := .term outsideReservedLegislationBinding }
                 | PART "的" []
                   , { explanation := "把排除条件限定到其他法律。" }
               | DET "其他" =>
-                  model_word otherLawsBinding : StandingCommitteeDetail := .otherLaws =>
+                  model otherLawsBinding : StandingCommitteeDetail := .otherLaws =>
                     { explanation := "其他法律受前述排除范围限制。", value := .term otherLawsBinding }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
-                    model_word nationalLaw2_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
+                    model nationalLaw2_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
                       { explanation := "此处引用法律，保留本项对范围的限定。", value := .term nationalLaw2_2 }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；
@@ -287,19 +149,19 @@ formalized_article article67
                 , { explanation := "引出闭会时间范围。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress2 : OrgRef := powerOrgans.npc =>
+                    model congress2 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "此处对象是全国人大，而非常委会。", value := .term congress2 }
               | NOUN "闭会" =>
-                  model_word congressInRecessBinding : StandingCommitteeDetail := .congressInRecess =>
+                  model congressInRecessBinding : StandingCommitteeDetail := .congressInRecess =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。", value := .term congressInRecessBinding }
               | NOUN "期间" =>
-                  model_word boundedRecessPeriodBinding : StandingCommitteeDetail := .boundedRecessPeriod =>
+                  model boundedRecessPeriodBinding : StandingCommitteeDetail := .boundedRecessPeriod =>
                     { explanation := "本项条件限定于闭会期间。", value := .term boundedRecessPeriodBinding }
             | PUNCT "，"
             -- AI 层级原文：介词短语·修饰｜对全国人民代表大会制定的法律
             | ADP .adjunction
               | ADP "对" =>
-                  model_word preposedLegislativeObjectBinding : StandingCommitteeDetail := .preposedLegislativeObject =>
+                  model preposedLegislativeObjectBinding : StandingCommitteeDetail := .preposedLegislativeObject =>
                     { explanation := "指示前置法律对象而非时间条件。", value := .term preposedLegislativeObjectBinding }
               -- AI 层级原文：名词短语｜全国人民代表大会制定的法律
               | NOUN
@@ -309,45 +171,45 @@ formalized_article article67
                   | VERB
                     | PROPN "全国人民代表大会" =>
                         use_term powerOrgans.npcTerm =>
-                          model_word congress3 : OrgRef := powerOrgans.npc =>
+                          model congress3 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                             { explanation := "此处对象是全国人大，而非常委会。", value := .term congress3 }
                     | VERB "制定" =>
-                        model_word enactingBody2Binding : StandingCommitteeDetail := .enactingBody =>
+                        model enactingBody2Binding : StandingCommitteeDetail := .enactingBody =>
                           { explanation := "本分支所修饰的是既有规范的制定行为。", value := .term enactingBody2Binding }
                   | PART "的" []
                     , { explanation := "把制定主体接到法律。" }
                 | NOUN "法律" =>
                     use_term constitutionalSupremacy.nationalLawTerm =>
-                      model_word nationalLaw3_1 : ObjectId := constitutionalSupremacy.nationalLaw =>
+                      model nationalLaw3_1 : ObjectId := constitutionalSupremacy.nationalLaw =>
                         { explanation := "此处引用法律，保留本项对范围的限定。", value := .term nationalLaw3_1 }
             -- AI 层级原文：动词短语｜进行部分补充和修改
             | VERB
               | VERB "进行" =>
-                  model_word partialLegislativeActionBinding : StandingCommitteeDetail := .partialLegislativeAction =>
+                  model partialLegislativeActionBinding : StandingCommitteeDetail := .partialLegislativeAction =>
                     { explanation := "指向后载两种局部立法动作。", value := .term partialLegislativeActionBinding }
               -- AI 层级原文：名词短语｜部分补充和修改
               | NOUN
                 | ADJ "部分" =>
-                    model_word partialExtentBinding : StandingCommitteeDetail := .partialExtent =>
+                    model partialExtentBinding : StandingCommitteeDetail := .partialExtent =>
                       { explanation := "补充及修改只及法律的一部分。", value := .term partialExtentBinding }
                 -- AI 层级原文：动词短语｜补充和修改
                 | VERB
                   | VERB "补充" =>
-                      model_word supplementEnactedLawPartBinding : StandingCommitteeOperation := .supplementEnactedLawPart =>
+                      model supplementEnactedLawPartBinding : StandingCommitteeOperation := .supplementEnactedLawPart =>
                         { explanation := "仅补充全国人大制定的法律的一部分。", value := .term supplementEnactedLawPartBinding }
                   | CCONJ "和" []
                     , { explanation := "补充和修改共受部分与闭会限定。" }
                   | VERB "修改" .conj =>
-                      model_word amendEnactedLawPartBinding : StandingCommitteeOperation := .amendEnactedLawPart =>
+                      model amendEnactedLawPartBinding : StandingCommitteeOperation := .amendEnactedLawPart =>
                         { explanation := "仅修改全国人大制定的法律的一部分。", value := .term amendEnactedLawPartBinding }
             | PUNCT "，"
             -- AI 层级原文：动词短语｜但是不得同该法律的基本原则相抵触
             | VERB
               | CCONJ "但是" =>
-                  model_word exceptionToPowerBinding : StandingCommitteeDetail := .exceptionToPower =>
+                  model exceptionToPowerBinding : StandingCommitteeDetail := .exceptionToPower =>
                     { explanation := "引出对局部补充和修改的限制。", value := .term exceptionToPowerBinding }
               | AUX "不得" =>
-                  model_word prohibitedConflictBinding : StandingCommitteeDetail := .prohibitedConflict =>
+                  model prohibitedConflictBinding : StandingCommitteeDetail := .prohibitedConflict =>
                     { explanation := "抵触同一法律的基本原则的行为被禁止。", value := .term prohibitedConflictBinding }
               -- AI 层级原文：介词短语·修饰｜同该法律的基本原则
               | ADP .adjunction
@@ -358,22 +220,22 @@ formalized_article article67
                   -- AI 层级原文：名词短语·修饰｜该法律的
                   | NOUN .adjunction
                     | DET "该" =>
-                        model_word sameBoundLawBinding : StandingCommitteeDetail := .sameBoundLaw =>
+                        model sameBoundLawBinding : StandingCommitteeDetail := .sameBoundLaw =>
                           { explanation := "回指全国人大制定的前述法律。", value := .term sameBoundLawBinding }
                     | NOUN "法律" =>
                         use_term constitutionalSupremacy.nationalLawTerm =>
-                          model_word nationalLaw3_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
+                          model nationalLaw3_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
                             { explanation := "此处引用法律，保留本项对范围的限定。", value := .term nationalLaw3_2 }
                     | PART "的" []
                       , { explanation := "把该法限定到其基本原则。" }
                   | ADJ "基本" =>
-                      model_word basicPrinciplesBinding : StandingCommitteeDetail := .basicPrinciples =>
+                      model basicPrinciplesBinding : StandingCommitteeDetail := .basicPrinciples =>
                         { explanation := "相抵触所对照的是该法律的基本原则。", value := .term basicPrinciplesBinding }
                   | NOUN "原则" =>
-                      model_word principlesOfSameLawBinding : StandingCommitteeDetail := .principlesOfSameLaw =>
+                      model principlesOfSameLawBinding : StandingCommitteeDetail := .principlesOfSameLaw =>
                         { explanation := "指该法律本身的原则。", value := .term principlesOfSameLawBinding }
               | VERB "相抵触" =>
-                  model_word conflictWithBasicPrinciplesBinding : StandingCommitteeDetail := .conflictWithBasicPrinciples =>
+                  model conflictWithBasicPrinciplesBinding : StandingCommitteeDetail := .conflictWithBasicPrinciples =>
                     { explanation := "抵触该法基本原则的补充或修改被排除。", value := .term conflictWithBasicPrinciplesBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（四）解释法律；
@@ -382,11 +244,11 @@ formalized_article article67
           -- AI 层级原文：动词短语｜解释法律
           | VERB
             | VERB "解释" =>
-                model_word interpretStatuteBinding : StandingCommitteeOperation := .interpretStatute =>
+                model interpretStatuteBinding : StandingCommitteeOperation := .interpretStatute =>
                   { explanation := "解释法律另列于第四项，不能以宪法解释代替。", value := .term interpretStatuteBinding }
             | NOUN "法律" =>
                 use_term constitutionalSupremacy.nationalLawTerm =>
-                  model_word interpretedStatute : ObjectId := constitutionalSupremacy.nationalLaw =>
+                  model interpretedStatute : ObjectId := constitutionalSupremacy.nationalLaw =>
                     { explanation := "此处引用法律，保留本项对范围的限定。", value := .term interpretedStatute }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；
@@ -400,24 +262,24 @@ formalized_article article67
                 , { explanation := "引出闭会时间范围。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress4 : OrgRef := powerOrgans.npc =>
+                    model congress4 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "此处对象是全国人大，而非常委会。", value := .term congress4 }
               | NOUN "闭会" =>
-                  model_word congressInRecess2Binding : StandingCommitteeDetail := .congressInRecess =>
+                  model congressInRecess2Binding : StandingCommitteeDetail := .congressInRecess =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。", value := .term congressInRecess2Binding }
               | NOUN "期间" =>
-                  model_word boundedRecessPeriod2Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
+                  model boundedRecessPeriod2Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
                     { explanation := "本项条件限定于闭会期间。", value := .term boundedRecessPeriod2Binding }
             | PUNCT "，"
             -- AI 层级原文：动词短语｜审查和批准
             | VERB
               | VERB "审查" =>
-                  model_word reviewAdjustmentBinding : StandingCommitteeOperation := .reviewAdjustment =>
+                  model reviewAdjustmentBinding : StandingCommitteeOperation := .reviewAdjustment =>
                     { explanation := "审查执行中必须作的部分调整。", value := .term reviewAdjustmentBinding }
               | CCONJ "和" []
                 , { explanation := "审查和批准共用调整方案。" }
               | VERB "批准" .conj =>
-                  model_word approveAdjustmentBinding : StandingCommitteeOperation := .approveAdjustment =>
+                  model approveAdjustmentBinding : StandingCommitteeOperation := .approveAdjustment =>
                     { explanation := "批准执行中必须作的部分调整。", value := .term approveAdjustmentBinding }
             -- AI 层级原文：名词短语｜国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案
             | NOUN
@@ -428,19 +290,19 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜国民经济和社会发展计划
                   | NOUN
                     | NOUN "国民经济" =>
-                        model_word nationalEconomyBinding : StandingCommitteeDetail := .nationalEconomy =>
+                        model nationalEconomyBinding : StandingCommitteeDetail := .nationalEconomy =>
                           { explanation := "共同限定所涉计划。", value := .term nationalEconomyBinding }
                     | CCONJ "和" []
                       , { explanation := "国民经济和社会发展共同限定计划。" }
                     | NOUN "社会发展" .conj =>
-                        model_word socialDevelopmentBinding : StandingCommitteeDetail := .socialDevelopment =>
+                        model socialDevelopmentBinding : StandingCommitteeDetail := .socialDevelopment =>
                           { explanation := "与国民经济并列限定计划。", value := .term socialDevelopmentBinding }
                     | NOUN "计划" =>
-                        model_word economicAndSocialDevelopmentPlanBinding : StandingCommitteeDetail := .economicAndSocialDevelopmentPlan =>
+                        model economicAndSocialDevelopmentPlanBinding : StandingCommitteeDetail := .economicAndSocialDevelopmentPlan =>
                           { explanation := "调整的第一类依据是国民经济和社会发展计划。", value := .term economicAndSocialDevelopmentPlanBinding }
                   | PUNCT "、"
                   | NOUN "国家预算" =>
-                      model_word stateBudgetBinding : StandingCommitteeDetail := .stateBudget =>
+                      model stateBudgetBinding : StandingCommitteeDetail := .stateBudget =>
                         { explanation := "调整的第二类依据是国家预算。", value := .term stateBudgetBinding }
                 -- AI 层级原文：动词短语·修饰｜在执行过程中所必须作
                 | VERB .adjunction
@@ -451,28 +313,28 @@ formalized_article article67
                     -- AI 层级原文：名词短语·修饰｜执行过程中
                     | NOUN .adjunction
                       | NOUN "执行" =>
-                          model_word implementationOfPlanOrBudgetBinding : StandingCommitteeDetail := .implementationOfPlanOrBudget =>
+                          model implementationOfPlanOrBudgetBinding : StandingCommitteeDetail := .implementationOfPlanOrBudget =>
                             { explanation := "调整须与该计划或预算的实际执行有关。", value := .term implementationOfPlanOrBudgetBinding }
                       | NOUN "过程" =>
-                          model_word courseOfImplementationBinding : StandingCommitteeDetail := .courseOfImplementation =>
+                          model courseOfImplementationBinding : StandingCommitteeDetail := .courseOfImplementation =>
                             { explanation := "必须调整的需要出现在执行过程中。", value := .term courseOfImplementationBinding }
                       | ADP "中" []
                         , { explanation := "在执行过程中发生。" }
                   | PART "所" []
                     , { explanation := "引出所必须作的调整。" }
                   | AUX "必须" =>
-                      model_word requiredAdjustmentBinding : StandingCommitteeDetail := .requiredAdjustment =>
+                      model requiredAdjustmentBinding : StandingCommitteeDetail := .requiredAdjustment =>
                         { explanation := "部分调整必须在执行中确有必要。", value := .term requiredAdjustmentBinding }
                   | VERB "作" =>
-                      model_word makeAdjustmentBinding : StandingCommitteeDetail := .makeAdjustment =>
+                      model makeAdjustmentBinding : StandingCommitteeDetail := .makeAdjustment =>
                         { explanation := "所必须作的是后面的部分调整方案。", value := .term makeAdjustmentBinding }
                 | PART "的" []
                   , { explanation := "把必要性修饰接到调整方案。" }
               | ADJ "部分" =>
-                  model_word partialExtent2Binding : StandingCommitteeDetail := .partialExtent =>
+                  model partialExtent2Binding : StandingCommitteeDetail := .partialExtent =>
                     { explanation := "批准对象限于部分调整。", value := .term partialExtent2Binding }
               | NOUN "调整方案" =>
-                  model_word adjustmentProposalBinding : StandingCommitteeDetail := .adjustmentProposal =>
+                  model adjustmentProposalBinding : StandingCommitteeDetail := .adjustmentProposal =>
                     { explanation := "审查批准的直接对象是调整方案，不是原计划或整份预算。", value := .term adjustmentProposalBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；
@@ -481,7 +343,7 @@ formalized_article article67
           -- AI 层级原文：动词短语｜监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作
           | VERB
             | VERB "监督" =>
-                model_word superviseInstitutionalWorkBinding : StandingCommitteeOperation := .superviseInstitutionalWork =>
+                model superviseInstitutionalWorkBinding : StandingCommitteeOperation := .superviseInstitutionalWork =>
                   { explanation := "监督所列机关的工作。", value := .term superviseInstitutionalWorkBinding }
             -- AI 层级原文：名词短语｜国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作
             | NOUN
@@ -490,31 +352,31 @@ formalized_article article67
                 -- AI 层级原文：名词短语｜国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院
                 | NOUN
                   | PROPN "国务院" =>
-                      model_word premierInstitution : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
+                      model premierInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。", value := .term premierInstitution }
                   | PUNCT "、"
                   | PROPN "中央军事委员会" =>
-                      model_word militaryChairInstitution : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
+                      model militaryChairInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                         { explanation := "此处明指中央军事委员会这一机关。", value := .term militaryChairInstitution }
                   | PUNCT "、"
                   -- AI 层级原文：名词短语｜国家监察委员会、
                   | NOUN retained_from .amended2018
                     | PROPN "国家监察委员会" =>
-                        model_word directorInstitution : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution =>
+                        model directorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。", value := .term directorInstitution }
                     | PUNCT "、"
                   | PROPN "最高人民法院" =>
-                      model_word courtInstitution : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution =>
+                      model courtInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                         { explanation := "此处明指最高人民法院这一机关。", value := .term courtInstitution }
                   | CCONJ "和" []
                     , { explanation := "继续列举职务监督所涉及的机关。" }
                   | PROPN "最高人民检察院" .conj =>
-                      model_word procuratorInstitution : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution =>
+                      model procuratorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                         { explanation := "此处明指最高人民检察院这一机关。", value := .term procuratorInstitution }
                 | PART "的" []
                   , { explanation := "所列机关共同限定工作。" }
               | NOUN "工作" =>
-                  model_word institutionalWorkBinding : StandingCommitteeDetail := .institutionalWork =>
+                  model institutionalWorkBinding : StandingCommitteeDetail := .institutionalWork =>
                     { explanation := "监督对象是明列机关的工作。", value := .term institutionalWorkBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；
@@ -523,7 +385,7 @@ formalized_article article67
           -- AI 层级原文：动词短语｜撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令
           | VERB
             | VERB "撤销" =>
-                model_word annulStateCouncilInstrumentBinding : StandingCommitteeOperation := .annulStateCouncilInstrument =>
+                model annulStateCouncilInstrumentBinding : StandingCommitteeOperation := .annulStateCouncilInstrument =>
                   { explanation := "撤销同上位法相抵触的国务院文件。", value := .term annulStateCouncilInstrumentBinding }
             -- AI 层级原文：名词短语｜国务院制定的同宪法、法律相抵触的行政法规、决定和命令
             | NOUN
@@ -532,10 +394,10 @@ formalized_article article67
                 -- AI 层级原文：动词短语｜国务院制定
                 | VERB
                   | PROPN "国务院" =>
-                      model_word premierInstitution2 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
+                      model premierInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                         { explanation := "此处明指国务院这一机关。", value := .term premierInstitution2 }
                   | VERB "制定" =>
-                      model_word enactingBody3Binding : StandingCommitteeDetail := .enactingBody =>
+                      model enactingBody3Binding : StandingCommitteeDetail := .enactingBody =>
                         { explanation := "本分支所修饰的是既有规范的制定行为。", value := .term enactingBody3Binding }
                 | PART "的" []
                   , { explanation := "制定机关限定待撤销的文件。" }
@@ -551,31 +413,31 @@ formalized_article article67
                     | NOUN
                       | NOUN "宪法" =>
                           use_term constitutionalSupremacy.constitutionTerm =>
-                            model_word constitution7_1 : ObjectId := constitutionalSupremacy.constitution =>
+                            model constitution7_1 : ObjectId := constitutionalSupremacy.constitution =>
                               { explanation := "此处引用宪法。", value := .term constitution7_1 }
                       | PUNCT "、"
                       | NOUN "法律" =>
                           use_term constitutionalSupremacy.nationalLawTerm =>
-                            model_word nationalLaw7_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
+                            model nationalLaw7_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
                               { explanation := "此处引用法律，保留本项对范围的限定。", value := .term nationalLaw7_2 }
                   | VERB "相抵触" =>
-                      model_word conflictingInstrumentBinding : StandingCommitteeDetail := .conflictingInstrument =>
+                      model conflictingInstrumentBinding : StandingCommitteeDetail := .conflictingInstrument =>
                         { explanation := "以国务院文件与宪法或法律相抵触为对象条件。", value := .term conflictingInstrumentBinding }
                 | PART "的" []
                   , { explanation := "抵触条件限定所列文件。" }
               -- AI 层级原文：名词短语｜行政法规、决定和命令
               | NOUN
                 | NOUN "行政法规" =>
-                    model_word administrativeRegulationBinding : StandingCommitteeDetail := .administrativeRegulation =>
+                    model administrativeRegulationBinding : StandingCommitteeDetail := .administrativeRegulation =>
                       { explanation := "国务院所制定的行政法规。", value := .term administrativeRegulationBinding }
                 | PUNCT "、"
                 | NOUN "决定" =>
-                    model_word stateCouncilDecisionBinding : StandingCommitteeDetail := .stateCouncilDecision =>
+                    model stateCouncilDecisionBinding : StandingCommitteeDetail := .stateCouncilDecision =>
                       { explanation := "国务院所制定的决定。", value := .term stateCouncilDecisionBinding }
                 | CCONJ "和" []
                   , { explanation := "并列国务院的决定和命令。" }
                 | NOUN "命令" .conj =>
-                    model_word stateCouncilOrderBinding : StandingCommitteeDetail := .stateCouncilOrder =>
+                    model stateCouncilOrderBinding : StandingCommitteeDetail := .stateCouncilOrder =>
                       { explanation := "国务院所制定的命令。", value := .term stateCouncilOrderBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；
@@ -584,7 +446,7 @@ formalized_article article67
           -- AI 层级原文：动词短语｜撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
           | VERB
             | VERB "撤销" =>
-                model_word annulLocalInstrumentBinding : StandingCommitteeOperation := .annulLocalInstrument =>
+                model annulLocalInstrumentBinding : StandingCommitteeOperation := .annulLocalInstrument =>
                   { explanation := "撤销同上位法相抵触的地方文件。", value := .term annulLocalInstrumentBinding }
             -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议
             | NOUN
@@ -595,21 +457,21 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜省、自治区、直辖市国家权力机关
                   | NOUN
                     | NOUN "省" =>
-                        model_word provinceBinding : StandingCommitteeDetail := .province =>
+                        model provinceBinding : StandingCommitteeDetail := .province =>
                           { explanation := "地区范围之一为省。", value := .term provinceBinding }
                     | PUNCT "、"
                     | NOUN "自治区" =>
-                        model_word autonomousRegionBinding : StandingCommitteeDetail := .autonomousRegion =>
+                        model autonomousRegionBinding : StandingCommitteeDetail := .autonomousRegion =>
                           { explanation := "地区范围之一为自治区。", value := .term autonomousRegionBinding }
                     | PUNCT "、"
                     | NOUN "直辖市" =>
-                        model_word directMunicipalityBinding : StandingCommitteeDetail := .directMunicipality =>
+                        model directMunicipalityBinding : StandingCommitteeDetail := .directMunicipality =>
                           { explanation := "地区范围之一为直辖市。", value := .term directMunicipalityBinding }
                     | NOUN "国家权力机关" =>
-                        model_word localStatePowerOrganBinding : StandingCommitteeDetail := .localStatePowerOrgan =>
+                        model localStatePowerOrganBinding : StandingCommitteeDetail := .localStatePowerOrgan =>
                           { explanation := "限于省级明列地区的国家权力机关。", value := .term localStatePowerOrganBinding }
                   | VERB "制定" =>
-                      model_word enactingBody4Binding : StandingCommitteeDetail := .enactingBody =>
+                      model enactingBody4Binding : StandingCommitteeDetail := .enactingBody =>
                         { explanation := "本分支所修饰的是既有规范的制定行为。", value := .term enactingBody4Binding }
                 | PART "的" []
                   , { explanation := "制定者限定后面的地方文件。" }
@@ -625,32 +487,32 @@ formalized_article article67
                     | NOUN
                       | NOUN "宪法" =>
                           use_term constitutionalSupremacy.constitutionTerm =>
-                            model_word constitution8_1 : ObjectId := constitutionalSupremacy.constitution =>
+                            model constitution8_1 : ObjectId := constitutionalSupremacy.constitution =>
                               { explanation := "此处引用宪法。", value := .term constitution8_1 }
                       | PUNCT "、"
                       | NOUN "法律" =>
                           use_term constitutionalSupremacy.nationalLawTerm =>
-                            model_word nationalLaw8_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
+                            model nationalLaw8_2 : ObjectId := constitutionalSupremacy.nationalLaw =>
                               { explanation := "此处引用法律，保留本项对范围的限定。", value := .term nationalLaw8_2 }
                       | CCONJ "和" []
                         , { explanation := "行政法规与宪法和法律并列。" }
                       | NOUN "行政法规" .conj =>
-                          model_word administrativeRegulation2Binding : StandingCommitteeDetail := .administrativeRegulation =>
+                          model administrativeRegulation2Binding : StandingCommitteeDetail := .administrativeRegulation =>
                             { explanation := "地方文件的对照规范包括行政法规。", value := .term administrativeRegulation2Binding }
                   | VERB "相抵触" =>
-                      model_word conflictingInstrument2Binding : StandingCommitteeDetail := .conflictingInstrument =>
+                      model conflictingInstrument2Binding : StandingCommitteeDetail := .conflictingInstrument =>
                         { explanation := "以地方文件同宪法、法律或行政法规相抵触为对象条件。", value := .term conflictingInstrument2Binding }
                 | PART "的" []
                   , { explanation := "抵触条件限定地方文件。" }
               -- AI 层级原文：名词短语｜地方性法规和决议
               | NOUN
                 | NOUN "地方性法规" =>
-                    model_word localRegulationBinding : StandingCommitteeDetail := .localRegulation =>
+                    model localRegulationBinding : StandingCommitteeDetail := .localRegulation =>
                       { explanation := "第一类撤销对象为地方性法规。", value := .term localRegulationBinding }
                 | CCONJ "和" []
                   , { explanation := "地方性法规与决议并列。" }
                 | NOUN "决议" .conj =>
-                    model_word localResolutionBinding : StandingCommitteeDetail := .localResolution =>
+                    model localResolutionBinding : StandingCommitteeDetail := .localResolution =>
                       { explanation := "第二类撤销对象为决议。", value := .term localResolutionBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；
@@ -664,13 +526,13 @@ formalized_article article67
                 , { explanation := "引出闭会条件。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress5 : OrgRef := powerOrgans.npc =>
+                    model congress5 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "此处对象是全国人大，而非常委会。", value := .term congress5 }
               | NOUN "闭会" =>
-                  model_word congressInRecess3Binding : StandingCommitteeDetail := .congressInRecess =>
+                  model congressInRecess3Binding : StandingCommitteeDetail := .congressInRecess =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。", value := .term congressInRecess3Binding }
               | NOUN "期间" =>
-                  model_word boundedRecessPeriod3Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
+                  model boundedRecessPeriod3Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
                     { explanation := "本项条件限定于闭会期间。", value := .term boundedRecessPeriod3Binding }
             | PUNCT "，"
             -- AI 层级原文：介词短语·修饰｜根据国务院总理的提名
@@ -684,43 +546,43 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜国务院总理
                   | NOUN
                     | PROPN "国务院" =>
-                        model_word premierInstitution3 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
+                        model premierInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                           { explanation := "此处明指国务院这一机关。", value := .term premierInstitution3 }
                     | NOUN "总理" =>
-                        model_word premierOffice : Personnel.Office := .premier =>
+                        model premierOffice : Personnel.Office := .premier =>
                           { explanation := "提名人是国务院总理。", value := .term premierOffice }
                   | PART "的" []
                     , { explanation := "总理限定提名的来源。" }
                 | NOUN "提名" =>
-                    model_word nominationForThisAppointmentBinding : StandingCommitteeDetail := .nominationForThisAppointment =>
+                    model nominationForThisAppointmentBinding : StandingCommitteeDetail := .nominationForThisAppointment =>
                       { explanation := "证据须是本次总理提名。", value := .term nominationForThisAppointmentBinding }
             | PUNCT "，"
             | VERB "决定" =>
-                model_word chooseCabinetNomineeBinding : StandingCommitteeOperation := .chooseCabinetNominee =>
+                model chooseCabinetNomineeBinding : StandingCommitteeOperation := .chooseCabinetNominee =>
                   { explanation := "在闭会及总理提名条件下决定本项职位人选。", value := .term chooseCabinetNomineeBinding }
             -- AI 层级原文：名词短语｜部长、委员会主任、审计长、秘书长的人选
             | NOUN
               -- AI 层级原文：名词短语·修饰｜部长、委员会主任、审计长、秘书长的
               | NOUN .adjunction
                 | NOUN "部长" =>
-                    model_word ministerOffice : Personnel.Office := .minister =>
+                    model ministerOffice : Personnel.Office := .minister =>
                       { explanation := "明列人选之一。", value := .term ministerOffice }
                 | PUNCT "、"
                 | NOUN "委员会主任" =>
-                    model_word commissionDirectorOffice : Personnel.Office := .commissionDirector =>
+                    model commissionDirectorOffice : Personnel.Office := .commissionDirector =>
                       { explanation := "明列人选之一。", value := .term commissionDirectorOffice }
                 | PUNCT "、"
                 | NOUN "审计长" =>
-                    model_word auditorGeneralOffice : Personnel.Office := .auditorGeneral =>
+                    model auditorGeneralOffice : Personnel.Office := .auditorGeneral =>
                       { explanation := "明列人选之一。", value := .term auditorGeneralOffice }
                 | PUNCT "、"
                 | NOUN "秘书长" =>
-                    model_word secretaryGeneralOffice : Personnel.Office := .secretaryGeneral =>
+                    model secretaryGeneralOffice : Personnel.Office := .secretaryGeneral =>
                       { explanation := "明列人选之一。", value := .term secretaryGeneralOffice }
                 | PART "的" []
                   , { explanation := "共同限定人选的职位。" }
               | NOUN "人选" =>
-                  model_word personToBeChosenBinding : StandingCommitteeDetail := .personToBeChosen =>
+                  model personToBeChosenBinding : StandingCommitteeDetail := .personToBeChosen =>
                     { explanation := "只决定所列职位的人选。", value := .term personToBeChosenBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；
@@ -734,13 +596,13 @@ formalized_article article67
                 , { explanation := "引出闭会条件。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress6 : OrgRef := powerOrgans.npc =>
+                    model congress6 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "此处对象是全国人大，而非常委会。", value := .term congress6 }
               | NOUN "闭会" =>
-                  model_word congressInRecess4Binding : StandingCommitteeDetail := .congressInRecess =>
+                  model congressInRecess4Binding : StandingCommitteeDetail := .congressInRecess =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。", value := .term congressInRecess4Binding }
               | NOUN "期间" =>
-                  model_word boundedRecessPeriod4Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
+                  model boundedRecessPeriod4Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
                     { explanation := "本项条件限定于闭会期间。", value := .term boundedRecessPeriod4Binding }
             | PUNCT "，"
             -- AI 层级原文：介词短语·修饰｜根据中央军事委员会主席的提名
@@ -754,37 +616,37 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜中央军事委员会主席
                   | NOUN
                     | PROPN "中央军事委员会" =>
-                        model_word militaryChairInstitution2 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
+                        model militaryChairInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                           { explanation := "此处明指中央军事委员会这一机关。", value := .term militaryChairInstitution2 }
                     | NOUN "主席" =>
-                        model_word militaryChairOffice : Personnel.Office := .militaryChair =>
+                        model militaryChairOffice : Personnel.Office := .militaryChair =>
                           { explanation := "提名人是中央军事委员会主席。", value := .term militaryChairOffice }
                   | PART "的" []
                     , { explanation := "军委主席限定提名来源。" }
                 | NOUN "提名" =>
-                    model_word nominationForThisAppointment2Binding : StandingCommitteeDetail := .nominationForThisAppointment =>
+                    model nominationForThisAppointment2Binding : StandingCommitteeDetail := .nominationForThisAppointment =>
                       { explanation := "证据须是本次军委主席提名。", value := .term nominationForThisAppointment2Binding }
             | PUNCT "，"
             | VERB "决定" =>
-                model_word chooseMilitaryNomineeBinding : StandingCommitteeOperation := .chooseMilitaryNominee =>
+                model chooseMilitaryNomineeBinding : StandingCommitteeOperation := .chooseMilitaryNominee =>
                   { explanation := "在闭会及军委主席提名条件下决定其他组成人员人选。", value := .term chooseMilitaryNomineeBinding }
             -- AI 层级原文：名词短语｜中央军事委员会其他组成人员的人选
             | NOUN
               -- AI 层级原文：名词短语·修饰｜中央军事委员会其他组成人员的
               | NOUN .adjunction
                 | PROPN "中央军事委员会" =>
-                    model_word militaryChairInstitution3 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
+                    model militaryChairInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                       { explanation := "此处明指中央军事委员会这一机关。", value := .term militaryChairInstitution3 }
                 | DET "其他" =>
-                    model_word otherMilitaryMembersBinding : StandingCommitteeDetail := .otherMilitaryMembers =>
+                    model otherMilitaryMembersBinding : StandingCommitteeDetail := .otherMilitaryMembers =>
                       { explanation := "排除中央军事委员会主席。", value := .term otherMilitaryMembersBinding }
                 | NOUN "组成人员" =>
-                    model_word otherMilitaryMembers2Binding : StandingCommitteeDetail := .otherMilitaryMembers =>
+                    model otherMilitaryMembers2Binding : StandingCommitteeDetail := .otherMilitaryMembers =>
                       { explanation := "人选限军委其他组成人员。", value := .term otherMilitaryMembers2Binding }
                 | PART "的" []
                   , { explanation := "其他组成人员限定人选职位。" }
               | NOUN "人选" =>
-                  model_word personToBeChosen2Binding : StandingCommitteeDetail := .personToBeChosen =>
+                  model personToBeChosen2Binding : StandingCommitteeDetail := .personToBeChosen =>
                     { explanation := "只决定军委其他组成人员的人选。", value := .term personToBeChosen2Binding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；
@@ -804,35 +666,35 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜国家监察委员会主任
                   | NOUN
                     | PROPN "国家监察委员会" =>
-                        model_word directorInstitution2 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution =>
+                        model directorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。", value := .term directorInstitution2 }
                     | NOUN "主任" =>
-                        model_word supervisionSubmitter : Personnel.Office := .supervisionDirector =>
+                        model supervisionSubmitter : Personnel.Office := .supervisionDirector =>
                           { explanation := "提请主体是国家监察委员会主任。", value := .term supervisionSubmitter }
                   | PART "的" []
                     , { explanation := "主任限定提请来源。" }
                 | NOUN "提请" =>
-                    model_word supervisionSubmission : ObjectId := ⟨"cn.constitution.art67.supervisionSubmission"⟩ =>
+                    model supervisionSubmission : ObjectId := ⟨"cn.constitution.art67.supervisionSubmission"⟩ =>
                       { explanation := "监察委主任的提请须针对这次任免。", value := .term supervisionSubmission }
             | PUNCT "，"
             | VERB "任免" =>
-                model_word directSupervisionAppointmentBinding : StandingCommitteeOperation := .appointAndRemoveSupervisionOfficials =>
+                model directSupervisionAppointmentBinding : StandingCommitteeOperation := .appointAndRemoveSupervisionOfficials =>
                   { explanation := "该项由常委会直接任免所列两种职务，不是全国人大选举监察委主任。", value := .term directSupervisionAppointmentBinding }
             -- AI 层级原文：名词短语｜国家监察委员会副主任、委员
             | NOUN
               -- AI 层级原文：名词短语·修饰｜国家监察委员会
               | NOUN .adjunction
                 | PROPN "国家监察委员会" =>
-                    model_word directorInstitution3 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution =>
+                    model directorInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                       { explanation := "此处明指国家监察委员会这一机关。", value := .term directorInstitution3 }
               -- AI 层级原文：名词短语｜副主任、委员
               | NOUN
                 | NOUN "副主任" =>
-                    model_word supervisionDeputyDirectorBinding : StandingCommitteeDetail := .supervisionDeputyDirector =>
+                    model supervisionDeputyDirectorBinding : StandingCommitteeDetail := .supervisionDeputyDirector =>
                       { explanation := "国家监察委员会的副主任。", value := .term supervisionDeputyDirectorBinding }
                 | PUNCT "、"
                 | NOUN "委员" =>
-                    model_word supervisionMemberBinding : StandingCommitteeDetail := .supervisionMember =>
+                    model supervisionMemberBinding : StandingCommitteeDetail := .supervisionMember =>
                       { explanation := "国家监察委员会的委员。", value := .term supervisionMemberBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；
@@ -853,52 +715,52 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜最高人民法院院长
                   | NOUN
                     | PROPN "最高人民法院" =>
-                        model_word courtInstitution2 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution =>
+                        model courtInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                           { explanation := "此处明指最高人民法院这一机关。", value := .term courtInstitution2 }
                     | NOUN "院长" =>
-                        model_word courtSubmitter : Personnel.Office := .courtPresident =>
+                        model courtSubmitter : Personnel.Office := .courtPresident =>
                           { explanation := "提请主体是最高人民法院院长。", value := .term courtSubmitter }
                   | PART "的" []
                     , { explanation := "院长限定提请来源。" }
                 | NOUN "提请" =>
-                    model_word courtSubmission : ObjectId := ⟨"cn.constitution.art67.courtSubmission"⟩ =>
+                    model courtSubmission : ObjectId := ⟨"cn.constitution.art67.courtSubmission"⟩ =>
                       { explanation := "法院院长的提请只约束本次法院人事事项。", value := .term courtSubmission }
             | PUNCT "，"
             | VERB "任免" =>
-                model_word directCourtAppointmentBinding : StandingCommitteeOperation := .appointAndRemoveCourtOfficials =>
+                model directCourtAppointmentBinding : StandingCommitteeOperation := .appointAndRemoveCourtOfficials =>
                   { explanation := "该项是直接任免，不是批准或选举。", value := .term directCourtAppointmentBinding }
             -- AI 层级原文：名词短语｜最高人民法院副院长、审判员、审判委员会委员和军事法院院长
             | NOUN
               -- AI 层级原文：名词短语｜最高人民法院副院长
               | NOUN
                 | PROPN "最高人民法院" =>
-                    model_word courtInstitution3 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution =>
+                    model courtInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                       { explanation := "此处明指最高人民法院这一机关。", value := .term courtInstitution3 }
                 | NOUN "副院长" =>
-                    model_word supremeCourtDeputyPresidentBinding : StandingCommitteeDetail := .supremeCourtDeputyPresident =>
+                    model supremeCourtDeputyPresidentBinding : StandingCommitteeDetail := .supremeCourtDeputyPresident =>
                       { explanation := "最高人民法院副院长。", value := .term supremeCourtDeputyPresidentBinding }
               | PUNCT "、"
               | NOUN "审判员" =>
-                  model_word supremeCourtJudgeBinding : StandingCommitteeDetail := .supremeCourtJudge =>
+                  model supremeCourtJudgeBinding : StandingCommitteeDetail := .supremeCourtJudge =>
                     { explanation := "最高人民法院审判员。", value := .term supremeCourtJudgeBinding }
               | PUNCT "、"
               -- AI 层级原文：名词短语｜审判委员会委员
               | NOUN
                 | NOUN "审判委员会" =>
-                    model_word supremeCourtJudicialCommitteeBinding : StandingCommitteeDetail := .supremeCourtJudicialCommittee =>
+                    model supremeCourtJudicialCommitteeBinding : StandingCommitteeDetail := .supremeCourtJudicialCommittee =>
                       { explanation := "限定随后所列委员的委员会。", value := .term supremeCourtJudicialCommitteeBinding }
                 | NOUN "委员" =>
-                    model_word supremeCourtJudicialCommitteeMemberBinding : StandingCommitteeDetail := .supremeCourtJudicialCommitteeMember =>
+                    model supremeCourtJudicialCommitteeMemberBinding : StandingCommitteeDetail := .supremeCourtJudicialCommitteeMember =>
                       { explanation := "最高人民法院审判委员会委员。", value := .term supremeCourtJudicialCommitteeMemberBinding }
               | CCONJ "和" []
                 , { explanation := "军事法院院长与前列最高人民法院职位同属这一任免分句。" }
               -- AI 层级原文：名词短语｜军事法院院长
               | NOUN .conj
                 | PROPN "军事法院" =>
-                    model_word militaryCourtBinding : StandingCommitteeDetail := .militaryCourt =>
+                    model militaryCourtBinding : StandingCommitteeDetail := .militaryCourt =>
                       { explanation := "后项院长所在的军事法院。", value := .term militaryCourtBinding }
                 | NOUN "院长" =>
-                    model_word militaryCourtPresidentBinding : StandingCommitteeDetail := .militaryCourtPresident =>
+                    model militaryCourtPresidentBinding : StandingCommitteeDetail := .militaryCourtPresident =>
                       { explanation := "军事法院院长。", value := .term militaryCourtPresidentBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；
@@ -919,61 +781,61 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜最高人民检察院检察长
                   | NOUN
                     | PROPN "最高人民检察院" =>
-                        model_word procuratorInstitution2 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution =>
+                        model procuratorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                           { explanation := "此处明指最高人民检察院这一机关。", value := .term procuratorInstitution2 }
                     | NOUN "检察长" =>
-                        model_word procuratorSubmitter : Personnel.Office := .procuratorGeneral =>
+                        model procuratorSubmitter : Personnel.Office := .procuratorGeneral =>
                           { explanation := "第一分句明示最高人民检察院检察长，不是检察院或省级检察长。", value := .term procuratorSubmitter }
                   | PART "的" []
                     , { explanation := "检察长限定提请的来源。" }
                 | NOUN "提请" =>
-                    model_word procuratorSubmission : ObjectId := ⟨"cn.constitution.art67.procuratorSubmission"⟩ =>
+                    model procuratorSubmission : ObjectId := ⟨"cn.constitution.art67.procuratorSubmission"⟩ =>
                       { explanation := "第一分句的特定提请须针对本次所列职务的直接任免。", value := .term procuratorSubmission }
             | PUNCT "，"
             | VERB "任免" =>
-                model_word directProcuratorAppointmentBinding : StandingCommitteeOperation := .appointAndRemoveProcuratorialOfficials =>
+                model directProcuratorAppointmentBinding : StandingCommitteeOperation := .appointAndRemoveProcuratorialOfficials =>
                   { explanation := "第一分句的直接任免不同于第二分句的批准。", value := .term directProcuratorAppointmentBinding }
             -- AI 层级原文：名词短语｜最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长
             | NOUN
               -- AI 层级原文：名词短语｜最高人民检察院副检察长
               | NOUN
                 | PROPN "最高人民检察院" =>
-                    model_word procuratorInstitution3 : OrgId := CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution =>
+                    model procuratorInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                       { explanation := "此处明指最高人民检察院这一机关。", value := .term procuratorInstitution3 }
                 | NOUN "副检察长" =>
-                    model_word procuratorDeputy : ObjectId := ⟨"cn.constitution.art67.procuratorDeputy"⟩ =>
+                    model procuratorDeputy : ObjectId := ⟨"cn.constitution.art67.procuratorDeputy"⟩ =>
                       { explanation := "最高人民检察院副检察长。", value := .term procuratorDeputy }
               | PUNCT "、"
               | NOUN "检察员" =>
-                  model_word procurator : ObjectId := ⟨"cn.constitution.art67.procurator"⟩ =>
+                  model procurator : ObjectId := ⟨"cn.constitution.art67.procurator"⟩ =>
                     { explanation := "本项明列检察员。", value := .term procurator }
               | PUNCT "、"
               -- AI 层级原文：名词短语｜检察委员会委员
               | NOUN
                 | NOUN "检察委员会" =>
-                    model_word supremeProcuratorateCommitteeBinding : StandingCommitteeDetail := .supremeProcuratorateCommittee =>
+                    model supremeProcuratorateCommitteeBinding : StandingCommitteeDetail := .supremeProcuratorateCommittee =>
                       { explanation := "限定随后所列委员的委员会。", value := .term supremeProcuratorateCommitteeBinding }
                 | NOUN "委员" =>
-                    model_word procuratorialCommittee : ObjectId := ⟨"cn.constitution.art67.procuratorialCommittee"⟩ =>
+                    model procuratorialCommittee : ObjectId := ⟨"cn.constitution.art67.procuratorialCommittee"⟩ =>
                       { explanation := "最高人民检察院检察委员会委员。", value := .term procuratorialCommittee }
               | CCONJ "和" []
                 , { explanation := "军事检察院检察长与前列职位同属直接任免路线。" }
               -- AI 层级原文：名词短语｜军事检察院检察长
               | NOUN .conj
                 | PROPN "军事检察院" =>
-                    model_word militaryProcuratorateBinding : StandingCommitteeDetail := .militaryProcuratorate =>
+                    model militaryProcuratorateBinding : StandingCommitteeDetail := .militaryProcuratorate =>
                       { explanation := "限定随后所列检察长的机关。", value := .term militaryProcuratorateBinding }
                 | NOUN "检察长" =>
-                    model_word militaryProcuratorHead : ObjectId := ⟨"cn.constitution.art67.militaryProcuratorHead"⟩ =>
+                    model militaryProcuratorHead : ObjectId := ⟨"cn.constitution.art67.militaryProcuratorHead"⟩ =>
                       { explanation := "军事检察院检察长，不是省级检察长。", value := .term militaryProcuratorHead }
           | PUNCT "，"
           -- AI 层级原文：动词短语｜并且批准省、自治区、直辖市的人民检察院检察长的任免
           | VERB .conj
             | CCONJ "并且" =>
-                model_word additionalApprovalClauseBinding : StandingCommitteeDetail := .additionalApprovalClause =>
+                model additionalApprovalClauseBinding : StandingCommitteeDetail := .additionalApprovalClause =>
                   { explanation := "承接另一条批准路线，不把前句的提请移给本句。", value := .term additionalApprovalClauseBinding }
             | VERB "批准" =>
-                model_word approveProvincialAppointmentBinding : StandingCommitteeOperation := .approveProvincialProcuratorAppointmentOrRemoval =>
+                model approveProvincialAppointmentBinding : StandingCommitteeOperation := .approveProvincialProcuratorAppointmentOrRemoval =>
                   { explanation := "第二分句行使批准权，不替代地方的具体任免。", value := .term approveProvincialAppointmentBinding }
             -- AI 层级原文：名词短语｜省、自治区、直辖市的人民检察院检察长的任免
             | NOUN
@@ -984,28 +846,28 @@ formalized_article article67
                   -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
                   | NOUN .adjunction
                     | NOUN "省" =>
-                        model_word province2Binding : StandingCommitteeDetail := .province =>
+                        model province2Binding : StandingCommitteeDetail := .province =>
                           { explanation := "地区范围之一为省。", value := .term province2Binding }
                     | PUNCT "、"
                     | NOUN "自治区" =>
-                        model_word autonomousRegion2Binding : StandingCommitteeDetail := .autonomousRegion =>
+                        model autonomousRegion2Binding : StandingCommitteeDetail := .autonomousRegion =>
                           { explanation := "地区范围之一为自治区。", value := .term autonomousRegion2Binding }
                     | PUNCT "、"
                     | NOUN "直辖市" =>
-                        model_word directMunicipality2Binding : StandingCommitteeDetail := .directMunicipality =>
+                        model directMunicipality2Binding : StandingCommitteeDetail := .directMunicipality =>
                           { explanation := "地区范围之一为直辖市。", value := .term directMunicipality2Binding }
                     | PART "的" []
                       , { explanation := "三个省级地区共同限定其人民检察院。" }
                   | NOUN "人民检察院" =>
-                      model_word provincialProcuratorateBinding : StandingCommitteeDetail := .provincialProcuratorate =>
+                      model provincialProcuratorateBinding : StandingCommitteeDetail := .provincialProcuratorate =>
                         { explanation := "省、自治区、直辖市的人民检察院。", value := .term provincialProcuratorateBinding }
                   | NOUN "检察长" =>
-                      model_word provincialProcuratorOffice : ObjectId := ⟨"cn.constitution.art67.provincialProcuratorOffice"⟩ =>
+                      model provincialProcuratorOffice : ObjectId := ⟨"cn.constitution.art67.provincialProcuratorOffice"⟩ =>
                         { explanation := "省、自治区、直辖市的人民检察院检察长，不能与军事检察院检察长互用。", value := .term provincialProcuratorOffice }
                 | PART "的" []
                   , { explanation := "地方检察长限定批准所涉的任免。" }
               | NOUN "任免" =>
-                  model_word underlyingProvincialAppointment : ObjectId := ⟨"cn.constitution.art67.underlyingProvincialAppointment"⟩ =>
+                  model underlyingProvincialAppointment : ObjectId := ⟨"cn.constitution.art67.underlyingProvincialAppointment"⟩ =>
                     { explanation := "本次被批准的省级检察长任免事项；不得以别案、别职或中央直接任免代入。", value := .term underlyingProvincialAppointment }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜决定驻外全权代表的任免；
@@ -1016,19 +878,19 @@ formalized_article article67
           -- AI 层级原文：动词短语｜决定驻外全权代表的任免
           | VERB
             | VERB "决定" =>
-                model_word decideForeignRepresentativeAppointmentBinding : StandingCommitteeOperation := .decideForeignRepresentativeAppointment =>
+                model decideForeignRepresentativeAppointmentBinding : StandingCommitteeOperation := .decideForeignRepresentativeAppointment =>
                   { explanation := "决定驻外全权代表的任免。", value := .term decideForeignRepresentativeAppointmentBinding }
             -- AI 层级原文：名词短语｜驻外全权代表的任免
             | NOUN
               -- AI 层级原文：名词短语·修饰｜驻外全权代表的
               | NOUN .adjunction
                 | NOUN "驻外全权代表" =>
-                    model_word plenipotentiaryRepresentativeAbroadBinding : StandingCommitteeDetail := .plenipotentiaryRepresentativeAbroad =>
+                    model plenipotentiaryRepresentativeAbroadBinding : StandingCommitteeDetail := .plenipotentiaryRepresentativeAbroad =>
                       { explanation := "明列的驻外全权代表。", value := .term plenipotentiaryRepresentativeAbroadBinding }
                 | PART "的" []
                   , { explanation := "代表限定所决定的任免对象。" }
               | NOUN "任免" =>
-                  model_word underlyingAppointmentAndRemovalBinding : StandingCommitteeDetail := .underlyingAppointmentAndRemoval =>
+                  model underlyingAppointmentAndRemovalBinding : StandingCommitteeDetail := .underlyingAppointmentAndRemoval =>
                     { explanation := "作为决定对象的任免。", value := .term underlyingAppointmentAndRemovalBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜决定同外国缔结的条约和重要协定的批准和废除；
@@ -1039,7 +901,7 @@ formalized_article article67
           -- AI 层级原文：动词短语｜决定同外国缔结的条约和重要协定的批准和废除
           | VERB
             | VERB "决定" =>
-                model_word decideTreatyActionBinding : StandingCommitteeOperation := .decideTreatyAction =>
+                model decideTreatyActionBinding : StandingCommitteeOperation := .decideTreatyAction =>
                   { explanation := "决定同外国缔结的条约和重要协定的批准和废除。", value := .term decideTreatyActionBinding }
             -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定的批准和废除
             | NOUN
@@ -1056,39 +918,39 @@ formalized_article article67
                         | ADP "同" []
                           , { explanation := "引出缔结相对方。" }
                         | NOUN "外国" =>
-                            model_word foreignCounterpartyBinding : StandingCommitteeDetail := .foreignCounterparty =>
+                            model foreignCounterpartyBinding : StandingCommitteeDetail := .foreignCounterparty =>
                               { explanation := "缔约相对方是外国。", value := .term foreignCounterpartyBinding }
                       | VERB "缔结" =>
-                          model_word concludedWithForeignStateBinding : StandingCommitteeDetail := .concludedWithForeignState =>
+                          model concludedWithForeignStateBinding : StandingCommitteeDetail := .concludedWithForeignState =>
                             { explanation := "共同限定条约和重要协定。", value := .term concludedWithForeignStateBinding }
                     | PART "的" []
                       , { explanation := "缔结条件限定条约和重要协定。" }
                   -- AI 层级原文：名词短语｜条约和重要协定
                   | NOUN
                     | NOUN "条约" =>
-                        model_word treatyBinding : StandingCommitteeDetail := .treaty =>
+                        model treatyBinding : StandingCommitteeDetail := .treaty =>
                           { explanation := "第一类缔约文书。", value := .term treatyBinding }
                     | CCONJ "和" []
                       , { explanation := "同一决定范围下的两种文书。" }
                     -- AI 层级原文：名词短语｜重要协定
                     | NOUN .conj
                       | ADJ "重要" =>
-                          model_word importantAgreementBinding : StandingCommitteeDetail := .importantAgreement =>
+                          model importantAgreementBinding : StandingCommitteeDetail := .importantAgreement =>
                             { explanation := "重要只修饰协定。", value := .term importantAgreementBinding }
                       | NOUN "协定" =>
-                          model_word agreementBinding : StandingCommitteeDetail := .agreement =>
+                          model agreementBinding : StandingCommitteeDetail := .agreement =>
                             { explanation := "第二类缔约文书是重要协定。", value := .term agreementBinding }
                 | PART "的" []
                   , { explanation := "所列文书共同限定批准和废除。" }
               -- AI 层级原文：名词短语｜批准和废除
               | NOUN
                 | NOUN "批准" =>
-                    model_word approvalOfAgreementBinding : StandingCommitteeDetail := .approvalOfAgreement =>
+                    model approvalOfAgreementBinding : StandingCommitteeDetail := .approvalOfAgreement =>
                       { explanation := "决定事项之一是批准。", value := .term approvalOfAgreementBinding }
                 | CCONJ "和" []
                   , { explanation := "两项处理方式并列。" }
                 | NOUN "废除" .conj =>
-                    model_word abrogationOfAgreementBinding : StandingCommitteeDetail := .abrogationOfAgreement =>
+                    model abrogationOfAgreementBinding : StandingCommitteeDetail := .abrogationOfAgreement =>
                       { explanation := "决定事项之一是废除。", value := .term abrogationOfAgreementBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜规定军人和外交人员的衔级制度和其他专门衔级制度；
@@ -1099,7 +961,7 @@ formalized_article article67
           -- AI 层级原文：动词短语｜规定军人和外交人员的衔级制度和其他专门衔级制度
           | VERB
             | VERB "规定" =>
-                model_word prescribeRankSystemsBinding : StandingCommitteeOperation := .prescribeRankSystems =>
+                model prescribeRankSystemsBinding : StandingCommitteeOperation := .prescribeRankSystems =>
                   { explanation := "规定明列或其他专门衔级制度。", value := .term prescribeRankSystemsBinding }
             -- AI 层级原文：名词短语｜军人和外交人员的衔级制度和其他专门衔级制度
             | NOUN
@@ -1110,30 +972,30 @@ formalized_article article67
                   -- AI 层级原文：名词短语｜军人和外交人员
                   | NOUN
                     | NOUN "军人" =>
-                        model_word militaryPersonnelBinding : StandingCommitteeDetail := .militaryPersonnel =>
+                        model militaryPersonnelBinding : StandingCommitteeDetail := .militaryPersonnel =>
                           { explanation := "衔级制度的第一类适用人员。", value := .term militaryPersonnelBinding }
                     | CCONJ "和" []
                       , { explanation := "两类人员共同限定其衔级制度。" }
                     | NOUN "外交人员" .conj =>
-                        model_word diplomaticPersonnelBinding : StandingCommitteeDetail := .diplomaticPersonnel =>
+                        model diplomaticPersonnelBinding : StandingCommitteeDetail := .diplomaticPersonnel =>
                           { explanation := "衔级制度的第二类适用人员。", value := .term diplomaticPersonnelBinding }
                   | PART "的" []
                     , { explanation := "人员限定衔级制度。" }
                 | NOUN "衔级制度" =>
-                    model_word rankSystemBinding : StandingCommitteeDetail := .rankSystem =>
+                    model rankSystemBinding : StandingCommitteeDetail := .rankSystem =>
                       { explanation := "为军人和外交人员规定的衔级制度。", value := .term rankSystemBinding }
               | CCONJ "和" []
                 , { explanation := "连接明列衔级制度和其他专门制度。" }
               -- AI 层级原文：名词短语｜其他专门衔级制度
               | NOUN .conj
                 | DET "其他" =>
-                    model_word otherSpecialRanksBinding : StandingCommitteeDetail := .otherSpecialRanks =>
+                    model otherSpecialRanksBinding : StandingCommitteeDetail := .otherSpecialRanks =>
                       { explanation := "加入其他专门衔级制度。", value := .term otherSpecialRanksBinding }
                 | ADJ "专门" =>
-                    model_word specialRankSystemBinding : StandingCommitteeDetail := .specialRankSystem =>
+                    model specialRankSystemBinding : StandingCommitteeDetail := .specialRankSystem =>
                       { explanation := "限定其他专门衔级制度。", value := .term specialRankSystemBinding }
                 | NOUN "衔级制度" =>
-                    model_word specialRankSystem2Binding : StandingCommitteeDetail := .specialRankSystem =>
+                    model specialRankSystem2Binding : StandingCommitteeDetail := .specialRankSystem =>
                       { explanation := "保留其他专门衔级制度。", value := .term specialRankSystem2Binding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜规定和决定授予国家的勋章和荣誉称号；
@@ -1146,36 +1008,36 @@ formalized_article article67
             -- AI 层级原文：动词短语｜规定和决定
             | VERB
               | VERB "规定" =>
-                  model_word prescribeAwardsBinding : StandingCommitteeOperation := .prescribeAwards =>
+                  model prescribeAwardsBinding : StandingCommitteeOperation := .prescribeAwards =>
                     { explanation := "规定国家勋章和荣誉称号的授予。", value := .term prescribeAwardsBinding }
               | CCONJ "和" []
                 , { explanation := "规定与决定共享授予对象。" }
               | VERB "决定" .conj =>
-                  model_word decideAwardsBinding : StandingCommitteeOperation := .decideAwards =>
+                  model decideAwardsBinding : StandingCommitteeOperation := .decideAwards =>
                     { explanation := "决定授予国家勋章和荣誉称号。", value := .term decideAwardsBinding }
             -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
             | VERB
               | VERB "授予" =>
-                  model_word awardBestowalBinding : StandingCommitteeDetail := .awardBestowal =>
+                  model awardBestowalBinding : StandingCommitteeDetail := .awardBestowal =>
                     { explanation := "规定与决定均以授予为对象。", value := .term awardBestowalBinding }
               -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜国家的
                 | NOUN .adjunction
                   | NOUN "国家" =>
-                      model_word nationalAwardBinding : StandingCommitteeDetail := .nationalAward =>
+                      model nationalAwardBinding : StandingCommitteeDetail := .nationalAward =>
                         { explanation := "限定国家级勋章和荣誉称号。", value := .term nationalAwardBinding }
                   | PART "的" []
                     , { explanation := "国家限定勋章及荣誉称号。" }
                 -- AI 层级原文：名词短语｜勋章和荣誉称号
                 | NOUN
                   | NOUN "勋章" =>
-                      model_word nationalMedalBinding : StandingCommitteeDetail := .nationalMedal =>
+                      model nationalMedalBinding : StandingCommitteeDetail := .nationalMedal =>
                         { explanation := "授予对象之一。", value := .term nationalMedalBinding }
                   | CCONJ "和" []
                     , { explanation := "连接两类国家荣誉。" }
                   | NOUN "荣誉称号" .conj =>
-                      model_word honoraryTitleBinding : StandingCommitteeDetail := .honoraryTitle =>
+                      model honoraryTitleBinding : StandingCommitteeDetail := .honoraryTitle =>
                         { explanation := "授予对象之一。", value := .term honoraryTitleBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜决定特赦；
@@ -1186,10 +1048,10 @@ formalized_article article67
           -- AI 层级原文：动词短语｜决定特赦
           | VERB
             | VERB "决定" =>
-                model_word decideSpecialPardonBinding : StandingCommitteeOperation := .decideSpecialPardon =>
+                model decideSpecialPardonBinding : StandingCommitteeOperation := .decideSpecialPardon =>
                   { explanation := "决定特赦。", value := .term decideSpecialPardonBinding }
             | NOUN "特赦" =>
-                model_word specialPardonBinding : StandingCommitteeDetail := .specialPardon =>
+                model specialPardonBinding : StandingCommitteeDetail := .specialPardon =>
                   { explanation := "该项明列决定特赦。", value := .term specialPardonBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；
@@ -1205,22 +1067,22 @@ formalized_article article67
                 , { explanation := "引出必要的闭会条件。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress7 : OrgRef := powerOrgans.npc =>
+                    model congress7 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "此处对象是全国人大，而非常委会。", value := .term congress7 }
               | NOUN "闭会" =>
-                  model_word congressInRecess5Binding : StandingCommitteeDetail := .congressInRecess =>
+                  model congressInRecess5Binding : StandingCommitteeDetail := .congressInRecess =>
                     { explanation := "全国人大闭会须针对实际行权时点核定。", value := .term congressInRecess5Binding }
               | NOUN "期间" =>
-                  model_word boundedRecessPeriod5Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
+                  model boundedRecessPeriod5Binding : StandingCommitteeDetail := .boundedRecessPeriod =>
                     { explanation := "本项条件限定于闭会期间。", value := .term boundedRecessPeriod5Binding }
             | PUNCT "，"
             -- AI 层级原文：动词短语·修饰｜如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况
             | VERB .adjunction
               | ADV "如果" =>
-                  model_word ifCircumstanceBinding : StandingCommitteeDetail := .ifCircumstance =>
+                  model ifCircumstanceBinding : StandingCommitteeDetail := .ifCircumstance =>
                     { explanation := "引出第二层实体条件。", value := .term ifCircumstanceBinding }
               | VERB "遇到" =>
-                  model_word encounterTriggerBinding : StandingCommitteeDetail := .encounterTrigger =>
+                  model encounterTriggerBinding : StandingCommitteeDetail := .encounterTrigger =>
                     { explanation := "须出现后列两个触发情形之一。", value := .term encounterTriggerBinding }
               -- AI 层级原文：名词短语｜国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况
               | NOUN
@@ -1231,66 +1093,66 @@ formalized_article article67
                     -- AI 层级原文：动词短语｜国家遭受武装侵犯
                     | VERB
                       | NOUN "国家" =>
-                          model_word stateAsAffectedPartyBinding : StandingCommitteeDetail := .stateAsAffectedParty =>
+                          model stateAsAffectedPartyBinding : StandingCommitteeDetail := .stateAsAffectedParty =>
                             { explanation := "受侵犯的是国家。", value := .term stateAsAffectedPartyBinding }
                       | VERB "遭受" =>
-                          model_word byArmedAttackBinding : StandingCommitteeDetail := .byArmedAttack =>
+                          model byArmedAttackBinding : StandingCommitteeDetail := .byArmedAttack =>
                             { explanation := "国家遭受的情形须为武装侵犯。", value := .term byArmedAttackBinding }
                       | NOUN "武装侵犯" =>
-                          model_word armedAttackBinding : StandingCommitteeDetail := .armedAttack =>
+                          model armedAttackBinding : StandingCommitteeDetail := .armedAttack =>
                             { explanation := "第一个触发情形。", value := .term armedAttackBinding }
                     | CCONJ "或者" =>
-                        model_word alternativeTriggersBinding : StandingCommitteeDetail := .alternativeTriggers =>
+                        model alternativeTriggersBinding : StandingCommitteeDetail := .alternativeTriggers =>
                           { explanation := "武装侵犯与履约必要性为可替代的两支。", value := .term alternativeTriggersBinding }
                     -- AI 层级原文：动词短语｜必须履行国际间共同防止侵略的条约
                     | VERB .conj
                       | AUX "必须" =>
-                          model_word requiredTreatyPerformanceBinding : StandingCommitteeDetail := .requiredTreatyPerformance =>
+                          model requiredTreatyPerformanceBinding : StandingCommitteeDetail := .requiredTreatyPerformance =>
                             { explanation := "条约必须履行才构成这一支。", value := .term requiredTreatyPerformanceBinding }
                       | VERB "履行" =>
-                          model_word mustPerformTreatyBinding : StandingCommitteeDetail := .mustPerformTreaty =>
+                          model mustPerformTreatyBinding : StandingCommitteeDetail := .mustPerformTreaty =>
                             { explanation := "须有履行相应条约的义务。", value := .term mustPerformTreatyBinding }
                       -- AI 层级原文：名词短语｜国际间共同防止侵略的条约
                       | NOUN
                         -- AI 层级原文：名词短语·修饰｜国际间共同防止侵略的
                         | NOUN .adjunction
                           | NOUN "国际间" =>
-                              model_word internationalTreatyContextBinding : StandingCommitteeDetail := .internationalTreatyContext =>
+                              model internationalTreatyContextBinding : StandingCommitteeDetail := .internationalTreatyContext =>
                                 { explanation := "限定条约属于国际间共同防止侵略的安排。", value := .term internationalTreatyContextBinding }
                           | ADV "共同" =>
-                              model_word collectiveInternationalPreventionBinding : StandingCommitteeDetail := .collectiveInternationalPrevention =>
+                              model collectiveInternationalPreventionBinding : StandingCommitteeDetail := .collectiveInternationalPrevention =>
                                 { explanation := "限定条约义务的共同防止侵略背景。", value := .term collectiveInternationalPreventionBinding }
                           | VERB "防止" =>
-                              model_word preventAggressionBinding : StandingCommitteeDetail := .preventAggression =>
+                              model preventAggressionBinding : StandingCommitteeDetail := .preventAggression =>
                                 { explanation := "条约目的为防止侵略。", value := .term preventAggressionBinding }
                           | NOUN "侵略" =>
-                              model_word aggressionBinding : StandingCommitteeDetail := .aggression =>
+                              model aggressionBinding : StandingCommitteeDetail := .aggression =>
                                 { explanation := "共同防止的对象是侵略。", value := .term aggressionBinding }
                           | PART "的" []
                             , { explanation := "条约目的限定到条约。" }
                         | NOUN "条约" =>
-                            model_word collectivePreventionTreatyBinding : StandingCommitteeDetail := .collectivePreventionTreaty =>
+                            model collectivePreventionTreatyBinding : StandingCommitteeDetail := .collectivePreventionTreaty =>
                               { explanation := "只有本项指明的条约履行义务属于第二个触发情形。", value := .term collectivePreventionTreatyBinding }
                   | PART "的" []
                     , { explanation := "两种触发条件限定这里的情况。" }
                 | NOUN "情况" =>
-                    model_word qualifyingCircumstanceBinding : StandingCommitteeDetail := .qualifyingCircumstance =>
+                    model qualifyingCircumstanceBinding : StandingCommitteeDetail := .qualifyingCircumstance =>
                       { explanation := "只接受详列的任一触发情形。", value := .term qualifyingCircumstanceBinding }
             | PUNCT "，"
             | VERB "决定" =>
-                model_word decideStateOfWarBinding : StandingCommitteeOperation := .decideStateOfWar =>
+                model decideStateOfWarBinding : StandingCommitteeOperation := .decideStateOfWar =>
                   { explanation := "仅在本项两层条件成立时决定战争状态的宣布。", value := .term decideStateOfWarBinding }
             -- AI 层级原文：名词短语｜战争状态的宣布
             | NOUN
               -- AI 层级原文：名词短语·修饰｜战争状态的
               | NOUN .adjunction
                 | NOUN "战争状态" =>
-                    model_word stateOfWarBinding : StandingCommitteeDetail := .stateOfWar =>
+                    model stateOfWarBinding : StandingCommitteeDetail := .stateOfWar =>
                       { explanation := "决定对象是战争状态的宣布。", value := .term stateOfWarBinding }
                 | PART "的" []
                   , { explanation := "战争状态限定宣布的对象。" }
               | NOUN "宣布" =>
-                  model_word declarationOfStateOfWarBinding : StandingCommitteeDetail := .declarationOfStateOfWar =>
+                  model declarationOfStateOfWarBinding : StandingCommitteeDetail := .declarationOfStateOfWar =>
                     { explanation := "宣布本身和决定权限是不同事实。", value := .term declarationOfStateOfWarBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜决定全国总动员或者局部动员；
@@ -1301,28 +1163,28 @@ formalized_article article67
           -- AI 层级原文：动词短语｜决定全国总动员或者局部动员
           | VERB
             | VERB "决定" =>
-                model_word decideMobilizationBinding : StandingCommitteeOperation := .decideMobilization =>
+                model decideMobilizationBinding : StandingCommitteeOperation := .decideMobilization =>
                   { explanation := "分别保留全国总动员和局部动员。", value := .term decideMobilizationBinding }
             -- AI 层级原文：名词短语｜全国总动员或者局部动员
             | NOUN
               -- AI 层级原文：名词短语｜全国总动员
               | NOUN
                 | ADJ "全国" =>
-                    model_word nationalMobilizationBinding : StandingCommitteeDetail := .nationalMobilization =>
+                    model nationalMobilizationBinding : StandingCommitteeDetail := .nationalMobilization =>
                       { explanation := "限定第一分支为全国。", value := .term nationalMobilizationBinding }
                 | NOUN "总动员" =>
-                    model_word nationalMobilization2Binding : StandingCommitteeDetail := .nationalMobilization =>
+                    model nationalMobilization2Binding : StandingCommitteeDetail := .nationalMobilization =>
                       { explanation := "该分支以全国总动员为对象。", value := .term nationalMobilization2Binding }
               | CCONJ "或者" =>
-                  model_word alternativeExtentBinding : StandingCommitteeDetail := .alternativeExtent =>
+                  model alternativeExtentBinding : StandingCommitteeDetail := .alternativeExtent =>
                     { explanation := "全国总动员和局部动员为两个范围。", value := .term alternativeExtentBinding }
               -- AI 层级原文：名词短语｜局部动员
               | NOUN
                 | ADJ "局部" =>
-                    model_word partialMobilizationBinding : StandingCommitteeDetail := .partialMobilization =>
+                    model partialMobilizationBinding : StandingCommitteeDetail := .partialMobilization =>
                       { explanation := "限定第二分支为局部。", value := .term partialMobilizationBinding }
                 | NOUN "动员" =>
-                    model_word partialMobilization2Binding : StandingCommitteeDetail := .partialMobilization =>
+                    model partialMobilization2Binding : StandingCommitteeDetail := .partialMobilization =>
                       { explanation := "该分支以局部动员为对象。", value := .term partialMobilization2Binding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜决定全国或者个别省、自治区、直辖市；
@@ -1333,42 +1195,42 @@ formalized_article article67
           -- AI 层级原文：动词短语｜决定全国或者个别省、自治区、直辖市
           | VERB
             | VERB "决定" =>
-                model_word decideEmergencyStatusBinding : StandingCommitteeOperation := .decideEmergencyStatus =>
+                model decideEmergencyStatusBinding : StandingCommitteeOperation := .decideEmergencyStatus =>
                   { explanation := "依本版对象区分戒严与进入紧急状态。", value := .term decideEmergencyStatusBinding }
             -- AI 层级原文：名词短语｜全国或者个别省、自治区、直辖市
             | NOUN
               | NOUN "全国" =>
-                  model_word entireCountryBinding : StandingCommitteeDetail := .entireCountry =>
+                  model entireCountryBinding : StandingCommitteeDetail := .entireCountry =>
                     { explanation := "全域分支是全国。", value := .term entireCountryBinding }
               | CCONJ "或者" =>
-                  model_word alternativeExtent2Binding : StandingCommitteeDetail := .alternativeExtent =>
+                  model alternativeExtent2Binding : StandingCommitteeDetail := .alternativeExtent =>
                     { explanation := "分别保留全国与个别省级地区。", value := .term alternativeExtent2Binding }
               -- AI 层级原文：名词短语｜个别省、自治区、直辖市
               | NOUN
                 | ADJ "个别" =>
-                    model_word individualProvincialRegionsBinding : StandingCommitteeDetail := .individualProvincialRegions =>
+                    model individualProvincialRegionsBinding : StandingCommitteeDetail := .individualProvincialRegions =>
                       { explanation := "在省、自治区、直辖市三类中仅限个别。", value := .term individualProvincialRegionsBinding }
                 | NOUN "省" =>
-                    model_word province3Binding : StandingCommitteeDetail := .province =>
+                    model province3Binding : StandingCommitteeDetail := .province =>
                       { explanation := "地区范围之一为省。", value := .term province3Binding }
                 | PUNCT "、"
                 | NOUN "自治区" =>
-                    model_word autonomousRegion3Binding : StandingCommitteeDetail := .autonomousRegion =>
+                    model autonomousRegion3Binding : StandingCommitteeDetail := .autonomousRegion =>
                       { explanation := "地区范围之一为自治区。", value := .term autonomousRegion3Binding }
                 | PUNCT "、"
                 | NOUN "直辖市" =>
-                    model_word directMunicipality3Binding : StandingCommitteeDetail := .directMunicipality =>
+                    model directMunicipality3Binding : StandingCommitteeDetail := .directMunicipality =>
                       { explanation := "地区范围之一为直辖市。", value := .term directMunicipality3Binding }
             | PART "的" through .amended1999 =>
               ClauseTree.word { explanation := "地区范围限定旧版的戒严。", value := .fromSyntax }
             | NOUN "戒严" through .amended1999 =>
-                model_word martialLawBinding : StandingCommitteeDetail := .martialLaw =>
+                model martialLawBinding : StandingCommitteeDetail := .martialLaw =>
                   { explanation := "旧版决定对象是戒严。", value := .term martialLawBinding }
             | VERB "进入" retained_from .amended2004 =>
-                model_word entryIntoEmergencyBinding : StandingCommitteeDetail := .entryIntoEmergency =>
+                model entryIntoEmergencyBinding : StandingCommitteeDetail := .entryIntoEmergency =>
                   { explanation := "修订后决定对象是进入紧急状态。", value := .term entryIntoEmergencyBinding }
             | NOUN "紧急状态" retained_from .amended2004 =>
-                model_word emergencyStatusBinding : StandingCommitteeDetail := .emergencyStatus =>
+                model emergencyStatusBinding : StandingCommitteeDetail := .emergencyStatus =>
                   { explanation := "2004 年起采用的法定状态。", value := .term emergencyStatusBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜全国人民代表大会授予的其他职权。
@@ -1384,18 +1246,18 @@ formalized_article article67
               | VERB
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
-                      model_word congress8 : OrgRef := powerOrgans.npc =>
+                      model congress8 : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                         { explanation := "此处对象是全国人大，而非常委会。", value := .term congress8 }
                 | VERB "授予" =>
-                    model_word grantByCongressBinding : StandingCommitteeDetail := .grantByCongress =>
+                    model grantByCongressBinding : StandingCommitteeDetail := .grantByCongress =>
                       { explanation := "其他职权须有全国人大的授予。", value := .term grantByCongressBinding }
               | PART "的" []
                 , { explanation := "授予来源限定其他职权。" }
             | DET "其他" =>
-                model_word onlyDelegatedOtherPowersBinding : StandingCommitteeDetail := .onlyDelegatedOtherPowers =>
+                model onlyDelegatedOtherPowersBinding : StandingCommitteeDetail := .onlyDelegatedOtherPowers =>
                   { explanation := "仅附着于全国人大确已授予的其他职权。", value := .term onlyDelegatedOtherPowersBinding }
             | NOUN "职权" =>
-                model_word delegatedPowerBinding : StandingCommitteeDelegatedBasis := .grantedByCongress =>
+                model delegatedPowerBinding : StandingCommitteeDelegatedBasis := .grantedByCongress =>
                   { explanation := "常委会其余职权须由全国人大授予。", value := .term delegatedPowerBinding }
           | PUNCT "。"
 
@@ -1409,6 +1271,11 @@ import Lean.Data.Json
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StandingCommitteePowers
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
+
+private def detailType {Mode Action Detail Open : Type}
+    (_ : Edition → Option (LegalModel (NumberedAuthority Mode Action Detail Open))) : Type := Detail
+
+private abbrev StandingCommitteeDetails := detailType powers.modelAt
 
 private abbrev Authority := NumberedAuthority NKind StandingCommitteeOperation
   StandingCommitteeDetails StandingCommitteeDelegatedBasis
@@ -1460,17 +1327,17 @@ private def qualifiers (tree : RoseTree (SelectedNode StandingCommitteeDetails))
       | _ => none
 
 private def institutions (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
-    List OrgId :=
+    List ObjectId :=
   tree.values.filterMap fun node =>
     node.binding.bind fun
-      | .inr (.inr (.inl value)) => some value
+      | .inr (.inl (.organization value)) => some value
       | _ => none
 
 private def officeHolders (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
     List Personnel.Office :=
   tree.values.filterMap fun node =>
     node.binding.bind fun
-      | .inr (.inr (.inr (.inl value))) => some value
+      | .inr (.inr (.inl value)) => some value
       | _ => none
 
 private def jurisdictionAgrees (e : Edition) (model : Authority) : Bool :=

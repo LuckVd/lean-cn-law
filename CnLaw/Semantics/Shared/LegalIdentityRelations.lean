@@ -13,13 +13,13 @@ abbrev TemporalPersonStatus := TemporalConcept PersonStatusKind
 /-- 身份证据关联人与身份类别，不单独证明其与群体的参与关系。 -/
 @[deprecated "Use TemporalRelation for the selected identity evidence." (since := "2026-12-21")]
 abbrev PersonStatusRecord (Instant : Type) :=
-  TemporalRelation Instant PersonId Unit PersonStatusKind
+  TemporalRelation Instant ObjectId Unit PersonStatusKind
 
 @[deprecated "Use identityFactStatus on the selected TemporalRelation." (since := "2026-12-21")]
 def TemporalPersonStatus.statusAt (status : TemporalPersonStatus)
     (records : List (PersonStatusRecord Instant))
     (readingApplies : ConceptReading → Instant → Bool)
-    (person : PersonId) (instant : Instant) : FactStatus :=
+    (person : ObjectId) (instant : Instant) : FactStatus :=
   identityFactStatus (TemporalRelation.uniqueTruthAt records readingApplies person () status.id instant)
 
 attribute [deprecated "Use an ObjectId in dated identity evidence." (since := "2026-12-21")] PersonStatusKind

@@ -34,7 +34,7 @@ formalized_article article53
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定本句的公民身份。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -72,7 +72,7 @@ formalized_article article53
           -- AI 层级原文：名词短语｜国家秘密
           | NOUN export_term stateSecretTerm
             | NOUN "国家" .nmod =>
-                model_word state : ObjectId := ⟨stateNature.subject.id.key⟩ =>
+                model_word state : ObjectId := stateNature.subject.id =>
                   { explanation := "国家秘密的范围，不能替换为通信秘密。", value := .term state }
             | NOUN "秘密" =>
                 model_word secret : ObjectId := ⟨"cn.constitution.art53.secret"⟩ =>
@@ -145,7 +145,7 @@ formalized_article article53
                 else [(act, some first, second)]) } =>
           model_phrase dutiesAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (basis observed : ObjectId → ObjectId → ObjectId → Option ObjectId → ObjectId → FactStatus) =>
               let due := duties.activeStatus (scope, identity event person country citizen)
               duties.effect.2.map fun (act, qualifier, target) =>
@@ -203,7 +203,7 @@ private def statuses53 : List FactStatus := [.established,.negated,.undetermined
 private def evidence53 (e p : ObjectId) (key : ObjectId × Option ObjectId × ObjectId)
     (s : FactStatus) (event actor act : ObjectId) (modifier : Option ObjectId) (target : ObjectId) :=
   if event == e && actor == p && (act, modifier, target) == key then s else .undetermined
-private def membership53 (s : FactStatus) (e p : ObjectId) (org : OrgId) (group : ObjectId) :=
+private def membership53 (s : FactStatus) (e p org group : ObjectId) :=
   if e == event53 && p == person53 && org == GeneralPrinciple.stateNature.subject.id &&
       group == PrivateProperty.protectListedOwnership.citizen then s else .undetermined
 

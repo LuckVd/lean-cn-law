@@ -38,7 +38,7 @@ formalized_article article88
         | NOUN .adjunction
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model_word cabinet : OrgId := identity.cabinet =>
+                model_word cabinet : ObjectId := identity.cabinet =>
                   { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
           | PART "的",
               { explanation := "工作属于国务院。", value := .term leadership.cabinet }
@@ -46,7 +46,7 @@ formalized_article article88
             model_word work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
               { explanation := "总理领导国务院的工作。", value := .term work }
       , { formalization := fun node =>
-          model_phrase root_field rule : (Personnel.Office × ObjectId × OrgId × ObjectId) :=
+          model_phrase root_field rule : (Personnel.Office × ObjectId × ObjectId × ObjectId) :=
             (leadership.premier, leadership.lead, leadership.cabinet, leadership.work) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜副总理、国务委员协助总理工作。
@@ -112,16 +112,16 @@ formalized_article article88
       | NOUN
         | PROPN "国务院" =>
             use_term identity.cabinetTerm =>
-              model_word cabinet : OrgId := identity.cabinet =>
+              model_word cabinet : ObjectId := identity.cabinet =>
                 { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
         | NOUN "常务会议" export_term standingMeetingTerm =>
             model_word meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
               { explanation := "国务院常务会议类别。", value := .term meeting }
       , { formalization := fun node =>
-          model_phrase root_field rule : (List Personnel.Office × ObjectId × OrgId × ObjectId) :=
+          model_phrase root_field rule : (List Personnel.Office × ObjectId × ObjectId × ObjectId) :=
             (standingMeeting.members, standingMeeting.compose, standingMeeting.cabinet, standingMeeting.meeting) =>
           model_phrase memberOf :=
-            (fun (organ : OrgId) (office : Personnel.Office) =>
+            (fun (organ : ObjectId) (office : Personnel.Office) =>
               organ == standingMeeting.cabinet && standingMeeting.members.contains office) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜总理召集和主持国务院常务会议和国务院全体会议。
@@ -147,7 +147,7 @@ formalized_article article88
         | NOUN
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model_word standingCouncil : OrgId := identity.cabinet =>
+                model_word standingCouncil : ObjectId := identity.cabinet =>
                   { explanation := "指第八十五条规定的国务院。", value := .term standingCouncil }
           | NOUN "常务会议" =>
               use_term standingMeeting.standingMeetingTerm =>
@@ -159,16 +159,16 @@ formalized_article article88
         | NOUN .conj
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model_word plenaryCouncil : OrgId := identity.cabinet =>
+                model_word plenaryCouncil : ObjectId := identity.cabinet =>
                   { explanation := "指第八十五条规定的国务院。", value := .term plenaryCouncil }
           | NOUN "全体会议" =>
               model_word plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
                 { explanation := "国务院全体会议。", value := .term plenary }
       , { formalization := fun node =>
-          model_phrase root_field rule : (Personnel.Office × List ObjectId × List (OrgId × ObjectId)) :=
+          model_phrase root_field rule : (Personnel.Office × List ObjectId × List (ObjectId × ObjectId)) :=
             (proceedings.premier, proceedings.actions, proceedings.meetings) =>
           model_phrase authorizes :=
-            (fun (organ : OrgId) (office : Personnel.Office) (act meeting : ObjectId) =>
+            (fun (organ : ObjectId) (office : Personnel.Office) (act meeting : ObjectId) =>
               office == proceedings.premier && proceedings.actions.contains act &&
                 proceedings.meetings.contains (organ, meeting)) => node }
     | PUNCT "。"

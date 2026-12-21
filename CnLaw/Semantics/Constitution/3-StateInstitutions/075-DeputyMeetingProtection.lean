@@ -29,7 +29,7 @@ formalized_article article75
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word holderCongress : OrgRef := powerOrgans.npc =>
+              model_word holderCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term holderCongress }
         | NOUN "代表" =>
             use_term composition.deputyTerm =>
@@ -45,7 +45,7 @@ formalized_article article75
           | NOUN
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word meetingBody : OrgRef := powerOrgans.npc =>
+                  model_word meetingBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。", value := .term meetingBody }
             | DET "各种" =>
                 model_word allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -90,8 +90,8 @@ formalized_article article75
             (proceedings.exemptionKind, proceedings.legalBasis, proceedings.pursue) =>
           model_phrase protectionAt :=
             (fun (holder meeting event action : ObjectId)
-                (holds : ObjectId → OrgRef → ObjectId → FactStatus)
-                (meetingOf : ObjectId → OrgRef → ObjectId → FactStatus)
+                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (meetingOf : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (during : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool
                 (proceedings.allMeetings == .universal && proceedings.conduct.contains action),

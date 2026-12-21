@@ -26,7 +26,7 @@ formalized_article article82
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word viceState : OrgId := stateNature.subject.id =>
+            model_word viceState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term viceState }
       | NOUN "副主席" =>
           model_word vice : Personnel.Office := election.electVicePresident =>
@@ -60,7 +60,7 @@ formalized_article article82
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word viceState : OrgId := stateNature.subject.id =>
+            model_word viceState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term viceState }
       | NOUN "副主席" =>
           model_word vice : Personnel.Office := election.electVicePresident =>

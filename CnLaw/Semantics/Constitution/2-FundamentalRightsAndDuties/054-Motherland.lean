@@ -28,7 +28,7 @@ formalized_article article54
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定两分句共用的公民主体。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -140,7 +140,7 @@ formalized_article article54
       , { formalization := fun node =>
           model_phrase assessAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let facts := (scope, identity event person country citizen)
               [positive, negative].flatMap fun rule =>

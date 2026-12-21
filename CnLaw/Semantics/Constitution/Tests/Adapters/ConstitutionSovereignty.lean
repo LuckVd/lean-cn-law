@@ -29,7 +29,7 @@ def holder : Aspect first ObjectId where
     { relation := .purpose, actor := "中华人民共和国",
       decode := fun text => mapping.decode ("中华人民共和国的" ++ text) }
 
-def organs : Aspect second OrgRef where
+def organs : Aspect second ObjectRef where
   select m :=
     if m.actor == first.expected.holder && m.statePower.key == "cn.constitution.statePower" &&
         powerOrgans.levelQuantifier == .universal &&
@@ -37,20 +37,20 @@ def organs : Aspect second OrgRef where
         m.exercise.target == m.statePower && m.exercise.channels == [m.npc, m.localCongress] &&
         powerOrgans.identificationOf == (.definition, stateNature.subject.id, m.statePower, [m.npc, m.localCongress])
     then m.exercise.channels else []
-  mapping := { entries := [("全国人民代表大会",[.organization npcOrgId]),
-    ("地方各级人民代表大会",[.organizationType localCongressType])] }
+  mapping := { entries := [("全国人民代表大会",[.object npcOrgId]),
+    ("地方各级人民代表大会",[.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩])] }
   compare mapping :=
     { relation := .authority, focus := .subject "行使国家权力", auditModelOmissions := true,
       decode := decodeCoveredClauses "和" mapping.decode }
 
-def exercise : Aspect second (OrgRef × ObjectId) where
+def exercise : Aspect second (ObjectRef × ObjectId) where
   select m := (organs.select m).filterMap fun ref => do
     let link ← m.exercise.via? ref
     guard (link.participants true == first.expected.holder && link.participants false == m.statePower)
     return (ref, link.property)
   mapping := { entries := [(String.join (powerOrgans.components.dropLast.map (·.text)),
-                 [(.organization npcOrgId, ⟨"cn.constitution.art2.exerciseStatePower"⟩),
-                  (.organizationType localCongressType, ⟨"cn.constitution.art2.exerciseStatePower"⟩)])]
+                 [(.object npcOrgId, ⟨"cn.constitution.art2.exerciseStatePower"⟩),
+                  (.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩, ⟨"cn.constitution.art2.exerciseStatePower"⟩)])]
                termsPresent := by simp; decide }
   compare _ :=
     { relation := .authority, focus := .subject "行使国家权力", auditModelOmissions := true,

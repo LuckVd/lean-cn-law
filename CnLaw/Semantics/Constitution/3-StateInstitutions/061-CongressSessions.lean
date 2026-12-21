@@ -30,7 +30,7 @@ formalized_article article61
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : OrgRef := powerOrgans.npc =>
+            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "本条所称全国人民代表大会。", value := .term congress }
       | NOUN "会议" export_term meetingTerm =>
           model_word meeting : ObjectId := ⟨"cn.constitution.art61.meeting"⟩ =>
@@ -59,14 +59,14 @@ formalized_article article61
           { explanation := "指明召集机关。", value := .term annual.committee }
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word committee : OrgRef := standing.committee =>
+              model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "常委会承担召集或必要性认定。", value := .term committee }
       | VERB "召集" export_term conveneTerm =>
           model_word convene : ObjectId := ⟨"cn.constitution.art61.convene"⟩ =>
             { explanation := "与举行会议分开。", value := .term convene }
       , { formalization := fun node =>
           model_phrase root_field arrangement :
-            (OrgRef × ObjectId × ObjectId × CnLaw.Semantics.ComparisonConditions.Unit × Nat × OrgRef × ObjectId) :=
+            (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Semantics.ComparisonConditions.Unit × Nat × CnLaw.Objects.ObjectRef × ObjectId) :=
             (annual.congress, annual.meeting, annual.hold, annual.period, annual.count, annual.committee, annual.convene) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。
@@ -79,7 +79,7 @@ formalized_article article61
       | VERB
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word committee : OrgRef := standing.committee =>
+              model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "常委会承担召集或必要性认定。", value := .term committee }
         -- AI 层级原文：动词短语｜认为必要
         | VERB
@@ -113,7 +113,7 @@ formalized_article article61
           | NOUN
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word congress : OrgRef := powerOrgans.npc =>
+                  model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "本条所称全国人民代表大会。", value := .term congress }
             | NOUN "代表" =>
                 use_term composition.deputyTerm =>
@@ -139,7 +139,7 @@ formalized_article article61
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word body : OrgRef := powerOrgans.npc =>
+              model_word body : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "被召集会议所属机关。", value := .term body }
         | NOUN "会议" =>
             use_term annual.meetingTerm =>
@@ -147,14 +147,14 @@ formalized_article article61
                 { explanation := "全国人大会议，个案按会议标识查证。", value := .term meeting }
       , { formalization := fun node =>
           model_phrase root_field authority :
-            (NKind × OrgRef × ObjectId × ObjectId × ObjectId × OrgRef × ObjectId × ObjectId × RatioThreshold) :=
+            (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × RatioThreshold) :=
             (extraordinary.permissionMode, extraordinary.committee, extraordinary.necessity,
               extraordinary.convene, extraordinary.special, extraordinary.body, extraordinary.meeting,
               extraordinary.proposal, ⟨extraordinary.ratio.1, extraordinary.ratio.2, extraordinary.inclusive⟩) =>
           model_phrase mayConveneAt :=
             (fun (event : ObjectId)
-                (necessary : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (proposed : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
+                (necessary : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+                (proposed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
               let (mode, chair, need, action, special, body, target, proposal, threshold) := authority
               let byCommittee := necessary event chair need action special target
               let byDeputies := match proposed event body deputy proposal target with
@@ -174,7 +174,7 @@ formalized_article article61
         | VERB
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word congress : OrgRef := powerOrgans.npc =>
+                model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "本条所称全国人民代表大会。", value := .term congress }
           | VERB "举行" =>
               model_word hold : ObjectId := annual.hold =>
@@ -207,13 +207,13 @@ formalized_article article61
                 { explanation := "全国人大会议，个案按会议标识查证。", value := .term chairedMeeting }
       , { formalization := fun node =>
           model_phrase root_field procedure :
-            (OrgRef × ObjectId × ObjectId × OrgType × ObjectId × ObjectId × ObjectId) :=
+            (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × OrgType × ObjectId × ObjectId × ObjectId) :=
             (chairing.congress, chairing.hold, chairing.elect, chairing.presidium,
               chairing.chair, chairing.meeting, chairing.chairedMeeting) =>
           model_phrase mayChairAt :=
             (fun (event candidate : ObjectId)
-                (inSession : ObjectId → OrgRef → ObjectId → ObjectId → FactStatus)
-                (elected : ObjectId → ObjectId → OrgRef → ObjectId → OrgType → ObjectId → ObjectId → FactStatus) =>
+                (inSession : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
+                (elected : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → OrgType → ObjectId → ObjectId → FactStatus) =>
               let (body, hold, elect, group, chair, held, target) := procedure
               (inSession event body hold held).and (elected event candidate body elect group chair target)) => node }
     | PUNCT "。"
@@ -264,12 +264,12 @@ private def expectedOr61 (a b : FactStatus) :=
   if a == .established || b == .established then FactStatus.established
   else if a == .negated && b == .negated then .negated else .undetermined
 private def necessity61 (key : ObjectId) (known : FactStatus)
-    (event : ObjectId) (actor : OrgRef) (need action special target : ObjectId) :=
+    (event : ObjectId) (actor : CnLaw.Objects.ObjectRef) (need action special target : ObjectId) :=
   if event == key && actor == .organization npcscOrgId && need == ⟨"cn.constitution.art61.necessity"⟩ &&
     action == ⟨"cn.constitution.art61.convene"⟩ && special == ⟨"cn.constitution.art61.special"⟩ &&
     target == target61 then known else .undetermined
 private def proposal61 (key : ObjectId) (record : Option (Nat × Nat))
-    (event : ObjectId) (body : OrgRef) (role proposal target : ObjectId) :=
+    (event : ObjectId) (body : CnLaw.Objects.ObjectRef) (role proposal target : ObjectId) :=
   if event == key && body == .organization npcOrgId && role == composition.deputy &&
     proposal == ⟨"cn.constitution.art61.proposal"⟩ && target == target61 then record else none
 

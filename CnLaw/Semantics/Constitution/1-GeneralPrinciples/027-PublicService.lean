@@ -29,7 +29,7 @@ formalized_article article27
       -- AI 层级原文：名词短语｜国家机关
       | NOUN
         | NOUN "国家" =>
-            model_word organsState : OrgId := complianceDuty.organState =>
+            model_word organsState : ObjectId := complianceDuty.organState =>
               { explanation := "限定国家机关的归属。", value := .term organsState }
         | NOUN "机关" =>
             model_word stateOrgan : ObjectId := complianceDuty.stateOrgans =>
@@ -158,7 +158,7 @@ formalized_article article27
                   (fun subject => (.duty, subject, applies)) ++
                 [(accountableAdministration.opposition, accountableAdministration.bureaucracy, applies)]) =>
             model_phrase implementationEvidence :
-              (FactStatus → ObjectId → (ObjectId → OrgId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × ObjectId × FactStatus)) :=
@@ -193,7 +193,7 @@ formalized_article article27
         -- AI 层级原文：名词短语｜国家机关
         | NOUN
           | NOUN "国家" =>
-              model_word organState : OrgId := complianceDuty.organState =>
+              model_word organState : ObjectId := complianceDuty.organState =>
                 { explanation := "机关的国家归属与工作人员的任职关系分开。", value := .term organState }
           | NOUN "机关" =>
               model_word stateOrgan : ObjectId := complianceDuty.stateOrgans =>
@@ -204,7 +204,7 @@ formalized_article article27
         -- AI 层级原文：名词短语｜国家工作人员
         | NOUN .conj
           | NOUN "国家" =>
-              model_word staffState : OrgId := widerEducation.staffState =>
+              model_word staffState : ObjectId := widerEducation.staffState =>
                 { explanation := "限定第二类人员。", value := .term staffState }
           | NOUN "工作" =>
               model_word staffWork : ObjectId := widerEducation.publicWork =>
@@ -373,7 +373,7 @@ formalized_article article27
     -- AI 层级原文：名词短语｜国家工作人员
     | NOUN
       | NOUN "国家" =>
-          model_word staffState : OrgId := widerEducation.staffState =>
+          model_word staffState : ObjectId := widerEducation.staffState =>
             { explanation := "限定国家工作人员身份，不直接指定某一职务。", value := .term staffState }
       | NOUN "工作" =>
           model_word staffWork : ObjectId := widerEducation.publicWork =>
@@ -446,7 +446,7 @@ formalized_article article27
                 let publicOath := (act constitutionalOath.swearOath).and (act constitutionalOath.publicly)
                 (duty, procedure, duty.and (procedure.and publicOath))) =>
             model_phrase assessOccurrence :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →

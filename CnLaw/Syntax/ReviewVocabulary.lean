@@ -42,7 +42,7 @@ def actorScopeWord {Instant Event : Type}
       LegalIdentityRelations.DatedActorObservation Instant Event CnLaw.LawSource.SourceText → Prop)
     (domain :
       LegalIdentityRelations.DatedActorObservation Instant Event CnLaw.LawSource.SourceText → Prop)
-    (text meaning : String) (branch : (CnLaw.Organization.OrgId ⊕ CnLaw.Objects.PersonId) → Prop)
+    (text meaning : String) (category : CnLaw.Objects.ObjectId)
     (alternatives : CnLaw.Syntax.NodeCompetition.Alternatives
       (String × ActorScopeReading))
     (facets : List CnLaw.LegalModel.ReviewScopeFacet) :
@@ -58,7 +58,7 @@ def actorScopeWord {Instant Event : Type}
         methods := if narrow then [.literal, .systematic] else reading.methods
         assumptions := ["竞合候选，未由有权解释确认；仅审查变化的这一维度。"] }
       entry.1 [.literal, .systematic] basis
-      (fun facts => branch facts.actor ∧ (facts.condition scope).establishedP)
+      (fun facts => (facts.condition scope category).establishedP)
       domain
   CnLaw.Syntax.ClauseTree.retainedCandidates
     (CnLaw.Syntax.ClauseTree.word

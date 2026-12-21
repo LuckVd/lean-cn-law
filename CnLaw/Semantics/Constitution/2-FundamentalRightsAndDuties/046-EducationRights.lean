@@ -25,7 +25,7 @@ formalized_article article46
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "按中华人民共和国公民身份核对。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -79,7 +79,7 @@ formalized_article article46
                 evidence person receivingEducation.subject receivingEducation.property) =>
             model_phrase educationAt :=
               (fun (event person : ObjectId) (scope : FactStatus)
-                  (identity : ObjectId → OrgId → ObjectId → FactStatus)
+                  (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                   (evidence : ObjectId → ObjectId → NKind → ObjectId → FactStatus) =>
                 let applicable := educationRule.activeStatus (scope, identity person country)
                 educationRule.effect.1.map fun kind =>
@@ -88,7 +88,7 @@ formalized_article article46
   -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
   | S cultivateFullDevelopment source 46 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "是本款的义务主体，不直接指定某一学校或机关。",
             value := .term state }
     -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
@@ -152,7 +152,7 @@ formalized_article article46
                   value := .term development }
       , { formalization := fun node =>
             model_phrase root_field cultivationRule :
-              (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus) × (ObjectId → FactStatus))
+              (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))
                 (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor, evidence) =>
                   let covered := FactStatus.any (cultivateFullDevelopment.groups.map evidence)
@@ -171,10 +171,10 @@ formalized_article article46
                   (evidence candidate)) =>
             model_phrase cultivationAt :=
               (fun (event person candidate : ObjectId) (scope : FactStatus)
-                  (actor : OrgId → FactStatus)
+                  (actor : ObjectId → FactStatus)
                   (member : ObjectId → ObjectId → ObjectId → FactStatus)
                   (additional : ObjectId → ObjectId → FactStatus)
-                  (performed : ObjectId → OrgId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                  (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 let applicable := cultivationRule.activeStatus (scope, actor, member event person)
                 let included := coversDimension candidate (additional aspects)
                 let (_, aim, manner, _) := cultivationRule.effect

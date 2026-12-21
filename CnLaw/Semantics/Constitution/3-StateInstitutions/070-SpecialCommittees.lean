@@ -21,15 +21,15 @@ formalized_article article70
       ({ conclusion := "按当版设立所列专门委员会；其他委员会须有设立需要。",
          scopeNote := "按版本选择名单。具体组织及需要均由事实核验。",
          value := some (issuer, NKind.power, establish, named,
-           fun (actor : OrgRef) (committee : OrgId) (matter : ObjectId)
-               (needed : OrgId → ObjectId → OrgType → (ObjectId × ObjectId) → FactStatus) =>
+           fun (actor : CnLaw.Objects.ObjectRef) (committee : ObjectId) (matter : ObjectId)
+               (needed : ObjectId → ObjectId → OrgType → (ObjectId × ObjectId) → FactStatus) =>
              (FactStatus.ofBool (actor == issuer)).and
                (if named.contains committee then .established
                 else if joinsOpenClasses && outsideList named committee then needed committee matter category (qualifier requestedAction necessary)
                 else .negated)) })
     | PROPN "全国人民代表大会" =>
         use_term powerOrgans.npcTerm =>
-          model_word issuer : OrgRef := powerOrgans.npc =>
+          model_word issuer : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
             { explanation := "沿用第二条的全国人民代表大会。", value := .term issuer }
     -- AI 层级原文：动词短语｜设立民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
     | VERB
@@ -41,30 +41,30 @@ formalized_article article70
         -- AI 层级原文：名词短语｜民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会
         | NOUN collect_selected named
           | PROPN "民族委员会" =>
-              model_word ethnic : OrgId := ⟨"cn-npc-ethnic-committee"⟩ =>
+              model_word ethnic : ObjectId := ⟨"cn-npc-ethnic-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term ethnic }
           | PUNCT "、"
           | PROPN "法律委员会" .conj through .amended2004 =>
-              model_word historicLaw : OrgId := ⟨"cn-npc-constitution-law-committee"⟩ =>
+              model_word historicLaw : ObjectId := ⟨"cn-npc-constitution-law-committee"⟩ =>
                 { explanation := "2018年更名之前的委员会名称。", value := .term historicLaw }
           | PROPN "宪法和法律委员会" .conj retained_from .amended2018 =>
-              model_word currentLaw : OrgId := ⟨"cn-npc-constitution-law-committee"⟩ =>
+              model_word currentLaw : ObjectId := ⟨"cn-npc-constitution-law-committee"⟩ =>
                 { explanation := "修正案改名，具体职责另由法律与相关决定规定。", value := .term currentLaw }
           | PUNCT "、"
           | PROPN "财政经济委员会" .conj =>
-              model_word finance : OrgId := ⟨"cn-npc-finance-economy-committee"⟩ =>
+              model_word finance : ObjectId := ⟨"cn-npc-finance-economy-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term finance }
           | PUNCT "、"
           | PROPN "教育科学文化卫生委员会" .conj =>
-              model_word education : OrgId := ⟨"cn-npc-education-science-culture-health-committee"⟩ =>
+              model_word education : ObjectId := ⟨"cn-npc-education-science-culture-health-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term education }
           | PUNCT "、"
           | PROPN "外事委员会" .conj =>
-              model_word foreignAffairs : OrgId := ⟨"cn-npc-foreign-affairs-committee"⟩ =>
+              model_word foreignAffairs : ObjectId := ⟨"cn-npc-foreign-affairs-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term foreignAffairs }
           | PUNCT "、"
           | PROPN "华侨委员会" .conj =>
-              model_word overseasChinese : OrgId := ⟨"cn-npc-overseas-chinese-committee"⟩ =>
+              model_word overseasChinese : ObjectId := ⟨"cn-npc-overseas-chinese-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term overseasChinese }
         | CCONJ "和" =>
             model_word joinsOpenClasses : Bool := true =>
@@ -72,7 +72,7 @@ formalized_article article70
         -- AI 层级原文：名词短语｜其他需要设立的专门委员会
         | NOUN .conj
           | DET "其他" =>
-              model_word outsideList : (List OrgId → OrgId → Bool) :=
+              model_word outsideList : (List ObjectId → ObjectId → Bool) :=
                 (fun listed candidate => !listed.contains candidate) =>
                 { explanation := "明列委员会以外的开放范围。", value := .term outsideList }
           -- AI 层级原文：动词短语·修饰｜需要设立的
@@ -104,7 +104,7 @@ formalized_article article70
         | VERB .adjunction
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word sessionOf : OrgRef := powerOrgans.npc =>
+                model_word sessionOf : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term sessionOf }
           | VERB "闭会" =>
               model_word recess : ObjectId := ⟨"cn.constitution.art70.recess"⟩ =>
@@ -132,7 +132,7 @@ formalized_article article70
         | PROPN .adjunction
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model_word leader : OrgRef := standing.committee =>
+                model_word leader : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term leader }
           | PART "的",
               { explanation := "限定领导机关为全国人大常委会。", value := .term recessLeadership.leader }
@@ -141,13 +141,13 @@ formalized_article article70
               { explanation := "本句规定常委会在全国人大闭会期间的领导关系。", value := .term direct }
       , { formalization := fun node =>
           model_phrase root_field rule :
-            (CnLaw.LegalModel.ScopeQuantifier × OrgType × OrgRef × ObjectId × ObjectId × OrgRef × ObjectId) :=
+            (CnLaw.LegalModel.ScopeQuantifier × OrgType × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
             (recessLeadership.scope, recessLeadership.unit, recessLeadership.leader, recessLeadership.under,
               recessLeadership.direct, recessLeadership.sessionOf, recessLeadership.recess) =>
           model_phrase leadershipAt :=
-            (fun (unit : OrgRef) (leader : OrgRef) (period : ObjectId)
-                (membership : OrgRef → OrgType → FactStatus)
-                (session : OrgRef → ObjectId → ObjectId → FactStatus) =>
+            (fun (unit : CnLaw.Objects.ObjectRef) (leader : CnLaw.Objects.ObjectRef) (period : ObjectId)
+                (membership : CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (session : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               let (_, category, director, _, _, sessionBody, closed) := rule
               (FactStatus.ofBool (leader == director)).and
                 ((membership unit category).and (session sessionBody period closed))) => node }
@@ -175,13 +175,13 @@ formalized_article article70
           | NOUN collect_selected leaders
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word congressLeader : OrgRef := powerOrgans.npc =>
+                  model_word congressLeader : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。", value := .term congressLeader }
             | CCONJ "和" =>
                 ClauseTree.word { explanation := "两机关同属本款领导关系。", value := .term billWork.leaders }
             | PROPN "全国人民代表大会常务委员会" .conj =>
                 use_term standing.npcscTerm =>
-                  model_word standingLeader : OrgRef := standing.committee =>
+                  model_word standingLeader : CnLaw.Objects.ObjectRef := standing.committee =>
                     { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingLeader }
           | NOUN "领导" =>
               model_word leadership : ObjectId := recessLeadership.direct =>
@@ -216,15 +216,15 @@ formalized_article article70
                 { explanation := "为三个动作共同指向的议案。", value := .term bill }
       , { formalization := fun node =>
           model_phrase root_field rule :
-            (NKind × CnLaw.LegalModel.ScopeQuantifier × OrgType × List OrgRef × ObjectId ×
+            (NKind × CnLaw.LegalModel.ScopeQuantifier × OrgType × List CnLaw.Objects.ObjectRef × ObjectId ×
               List ObjectId × ObjectId × ObjectId) :=
             (.duty, billWork.scope, billWork.unit, billWork.leaders, billWork.leadership,
               billWork.operations, billWork.bill, billWork.relevant) =>
           model_phrase billAt :=
-            (fun (unit : OrgRef) (matter action : ObjectId)
-                (membership : OrgRef → OrgType → FactStatus)
-                (directed : OrgRef → List OrgRef → ObjectId → ObjectId → FactStatus)
-                (scope : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (unit : CnLaw.Objects.ObjectRef) (matter action : ObjectId)
+                (membership : CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (directed : CnLaw.Objects.ObjectRef → List CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
+                (scope : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (_, _, category, leaders, leadership, operations, bill, relevant) := rule
               let directedHere := directed unit leaders matter leadership
               (FactStatus.ofBool (operations.contains action)).and
@@ -255,7 +255,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_152.rules ++ CnLawN
   else true
 
 private def time : ObjectId := ⟨"time"⟩
-private def unit : OrgRef := .organization ⟨"cn-npc-ethnic-committee"⟩
+private def unit : CnLaw.Objects.ObjectRef := .organization ⟨"cn-npc-ethnic-committee"⟩
 private def states : List FactStatus := [.established, .negated, .undetermined]
 private def editions : List CnLaw.Semantics.Constitution.Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]

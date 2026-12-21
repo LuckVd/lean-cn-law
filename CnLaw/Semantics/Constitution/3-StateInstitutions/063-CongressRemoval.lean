@@ -24,7 +24,7 @@ formalized_article article63
   | S removals source "1"
     | PROPN "全国人民代表大会" =>
         use_term powerOrgans.npcTerm =>
-          model_word congress : OrgRef := powerOrgans.npc =>
+          model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
             { explanation := "罢免权的机关。", value := .term congress }
     -- AI 层级原文：动词短语｜有权罢免下列人员：（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）国家监察委员会主任；最高人民法院院长；最高人民检察院检察长。
     | VERB
@@ -39,7 +39,7 @@ formalized_article article63
         | DET "下列",
           { explanation := "指向冒号后的各法定编号项，按本版名单确定范围。", value := .term removals.holders }
         | NOUN "人员" =>
-            model_word holders : ListedOfficeHolders OrgId Personnel.Office :=
+            model_word holders : ListedOfficeHolders ObjectId Personnel.Office :=
               ListedOfficeHolders.exact =>
               { explanation := "所列人员须是相应机关的职务担任者；职务名本身不证明个人任职。",
                 value := .term holders }
@@ -53,16 +53,16 @@ formalized_article article63
           | NOUN
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
-                  model_word countryOfPresidency : (OrgId ⊕ Personnel.Office) := (.inl stateNature.subject.id) =>
+                  model_word countryOfPresidency : (ObjectId ⊕ Personnel.Office) := (.inl stateNature.subject.id) =>
                     { explanation := "主席和副主席所指国家。", value := .term countryOfPresidency }
             -- AI 层级原文：名词短语｜主席、副主席
             | NOUN
               | NOUN "主席" =>
-                  model_word presidentOffice : (OrgId ⊕ Personnel.Office) := (.inr .president) =>
+                  model_word presidentOffice : (ObjectId ⊕ Personnel.Office) := (.inr .president) =>
                     { explanation := "罢免权所列职位。", value := .term presidentOffice }
               | PUNCT "、"
               | NOUN "副主席" =>
-                  model_word vicePresidentOffice : (OrgId ⊕ Personnel.Office) := (.inr .vicePresident) =>
+                  model_word vicePresidentOffice : (ObjectId ⊕ Personnel.Office) := (.inr .vicePresident) =>
                     { explanation := "罢免权所列职位。", value := .term vicePresidentOffice }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；
@@ -71,36 +71,36 @@ formalized_article article63
           -- AI 层级原文：名词短语｜国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
           | NOUN
             | PROPN "国务院" =>
-                model_word cabinet : (OrgId ⊕ Personnel.Office) := (.inl powers.premierInstitution) =>
+                model_word cabinet : (ObjectId ⊕ Personnel.Office) := (.inl powers.premierInstitution) =>
                   { explanation := "本项职务所属国务院。", value := .term cabinet }
             -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
             | NOUN
               | NOUN "总理" =>
-                  model_word premierOffice : (OrgId ⊕ Personnel.Office) := (.inr .premier) =>
+                  model_word premierOffice : (ObjectId ⊕ Personnel.Office) := (.inr .premier) =>
                     { explanation := "罢免权所列职位。", value := .term premierOffice }
               | PUNCT "、"
               | NOUN "副总理" =>
-                  model_word vicePremierOffice : (OrgId ⊕ Personnel.Office) := (.inr .vicePremier) =>
+                  model_word vicePremierOffice : (ObjectId ⊕ Personnel.Office) := (.inr .vicePremier) =>
                     { explanation := "罢免权所列职位。", value := .term vicePremierOffice }
               | PUNCT "、"
               | NOUN "国务委员" =>
-                  model_word stateCouncillorOffice : (OrgId ⊕ Personnel.Office) := (.inr .stateCouncillor) =>
+                  model_word stateCouncillorOffice : (ObjectId ⊕ Personnel.Office) := (.inr .stateCouncillor) =>
                     { explanation := "罢免权所列职位。", value := .term stateCouncillorOffice }
               | PUNCT "、"
               | NOUN "各部部长" =>
-                  model_word ministerOffice : (OrgId ⊕ Personnel.Office) := (.inr .minister) =>
+                  model_word ministerOffice : (ObjectId ⊕ Personnel.Office) := (.inr .minister) =>
                     { explanation := "罢免权所列职位。", value := .term ministerOffice }
               | PUNCT "、"
               | NOUN "各委员会主任" =>
-                  model_word commissionDirectorOffice : (OrgId ⊕ Personnel.Office) := (.inr .commissionDirector) =>
+                  model_word commissionDirectorOffice : (ObjectId ⊕ Personnel.Office) := (.inr .commissionDirector) =>
                     { explanation := "罢免权所列职位。", value := .term commissionDirectorOffice }
               | PUNCT "、"
               | NOUN "审计长" =>
-                  model_word auditorGeneralOffice : (OrgId ⊕ Personnel.Office) := (.inr .auditorGeneral) =>
+                  model_word auditorGeneralOffice : (ObjectId ⊕ Personnel.Office) := (.inr .auditorGeneral) =>
                     { explanation := "罢免权所列职位。", value := .term auditorGeneralOffice }
               | PUNCT "、"
               | NOUN "秘书长" =>
-                  model_word secretaryGeneralOffice : (OrgId ⊕ Personnel.Office) := (.inr .secretaryGeneral) =>
+                  model_word secretaryGeneralOffice : (ObjectId ⊕ Personnel.Office) := (.inr .secretaryGeneral) =>
                     { explanation := "罢免权所列职位。", value := .term secretaryGeneralOffice }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜（三）中央军事委员会主席和中央军事委员会其他组成人员；
@@ -111,19 +111,19 @@ formalized_article article63
             -- AI 层级原文：名词短语｜中央军事委员会主席
             | NOUN
               | PROPN "中央军事委员会" =>
-                  model_word militaryChairBody : (OrgId ⊕ Personnel.Office) := (.inl powers.militaryChairInstitution) =>
+                  model_word militaryChairBody : (ObjectId ⊕ Personnel.Office) := (.inl powers.militaryChairInstitution) =>
                     { explanation := "军委主席所属机关。", value := .term militaryChairBody }
               | NOUN "主席" =>
-                  model_word militaryChairOffice : (OrgId ⊕ Personnel.Office) := (.inr .militaryChair) =>
+                  model_word militaryChairOffice : (ObjectId ⊕ Personnel.Office) := (.inr .militaryChair) =>
                     { explanation := "罢免权所列职位。", value := .term militaryChairOffice }
             | CCONJ "和" []
             -- AI 层级原文：名词短语｜中央军事委员会其他组成人员
             | NOUN .conj
               | PROPN "中央军事委员会" =>
-                  model_word militaryMembersBody : (OrgId ⊕ Personnel.Office) := (.inl powers.militaryChairInstitution) =>
+                  model_word militaryMembersBody : (ObjectId ⊕ Personnel.Office) := (.inl powers.militaryChairInstitution) =>
                     { explanation := "其他组成人员所属机关。", value := .term militaryMembersBody }
               | NOUN "其他组成人员" =>
-                  model_word militaryMemberOffice : (OrgId ⊕ Personnel.Office) := (.inr .militaryMember) =>
+                  model_word militaryMemberOffice : (ObjectId ⊕ Personnel.Office) := (.inr .militaryMember) =>
                     { explanation := "罢免权所列职位。", value := .term militaryMemberOffice }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜（四）国家监察委员会主任；
@@ -132,10 +132,10 @@ formalized_article article63
           -- AI 层级原文：名词短语｜国家监察委员会主任
           | NOUN
             | PROPN "国家监察委员会" =>
-                model_word supervisionBody : (OrgId ⊕ Personnel.Office) := (.inl powers.directorInstitution) =>
+                model_word supervisionBody : (ObjectId ⊕ Personnel.Office) := (.inl powers.directorInstitution) =>
                   { explanation := "监察委主任所属机关。", value := .term supervisionBody }
             | NOUN "主任" =>
-                model_word supervisionDirectorOffice : (OrgId ⊕ Personnel.Office) := (.inr .supervisionDirector) =>
+                model_word supervisionDirectorOffice : (ObjectId ⊕ Personnel.Office) := (.inr .supervisionDirector) =>
                   { explanation := "罢免权所列职位。", value := .term supervisionDirectorOffice }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜最高人民法院院长；
@@ -146,10 +146,10 @@ formalized_article article63
           -- AI 层级原文：名词短语｜最高人民法院院长
           | NOUN
             | PROPN "最高人民法院" =>
-                model_word courtBody : (OrgId ⊕ Personnel.Office) := (.inl powers.courtInstitution) =>
+                model_word courtBody : (ObjectId ⊕ Personnel.Office) := (.inl powers.courtInstitution) =>
                   { explanation := "法院院长所属机关。", value := .term courtBody }
             | NOUN "院长" =>
-                model_word courtPresidentOffice : (OrgId ⊕ Personnel.Office) := (.inr .courtPresident) =>
+                model_word courtPresidentOffice : (ObjectId ⊕ Personnel.Office) := (.inr .courtPresident) =>
                   { explanation := "罢免权所列职位。", value := .term courtPresidentOffice }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜最高人民检察院检察长。
@@ -160,10 +160,10 @@ formalized_article article63
           -- AI 层级原文：名词短语｜最高人民检察院检察长
           | NOUN
             | PROPN "最高人民检察院" =>
-                model_word procuratorateBody : (OrgId ⊕ Personnel.Office) := (.inl powers.procuratorInstitution) =>
+                model_word procuratorateBody : (ObjectId ⊕ Personnel.Office) := (.inl powers.procuratorInstitution) =>
                   { explanation := "检察长所属机关。", value := .term procuratorateBody }
             | NOUN "检察长" =>
-                model_word procuratorGeneralOffice : (OrgId ⊕ Personnel.Office) := (.inr .procuratorGeneral) =>
+                model_word procuratorGeneralOffice : (ObjectId ⊕ Personnel.Office) := (.inr .procuratorGeneral) =>
                   { explanation := "罢免权所列职位。", value := .term procuratorGeneralOffice }
           | PUNCT "。"
 

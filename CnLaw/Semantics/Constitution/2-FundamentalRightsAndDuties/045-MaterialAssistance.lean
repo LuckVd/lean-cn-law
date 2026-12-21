@@ -30,7 +30,7 @@ formalized_article article45
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "按我国公民身份取证。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -96,7 +96,7 @@ formalized_article article45
               -- AI 层级原文：名词短语｜国家和社会
               | NOUN
                 | NOUN "国家" =>
-                    model_word providerState : OrgId := stateNature.subject.id =>
+                    model_word providerState : ObjectId := stateNature.subject.id =>
                       { explanation := "国家作为所列责任或保障来源之一。", value := .term providerState }
                 | CCONJ "和",
                   { explanation := "国家和社会都是帮助来源。", value := .term materialAssistance.receive }
@@ -120,7 +120,7 @@ formalized_article article45
             model_word legalRight : ObjectId := ⟨"cn.constitution.art45.legalRight"⟩ =>
               { explanation := "以法定情形和公民身份为前提。", value := .term legalRight }
       , { formalization := fun node =>
-          model_phrase root_field rightToAssistance : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × OrgId × ObjectId) FactStatus) :=
+          model_phrase root_field rightToAssistance : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
             { applies := fun (scope, facts) =>
                 let qualifying := materialAssistance.either (facts materialAssistance.oldAge)
                   (materialAssistance.either (facts materialAssistance.illness) (facts materialAssistance.lost))
@@ -130,10 +130,10 @@ formalized_article article45
                 materialAssistance.providerState, materialAssistance.providerSociety) } =>
           model_phrase assistanceAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
-                (citizenship : ObjectId → OrgId → ObjectId → FactStatus)
+                (citizenship : ObjectId → ObjectId → ObjectId → FactStatus)
                 (condition : ObjectId → ObjectId → ObjectId → FactStatus)
                 (loss : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (received : ObjectId → ObjectId → Sum OrgId ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (received : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let applicable := rightToAssistance.activeStatus (scope, fun k =>
                 if k == citizen then citizenship person country k
                 else if k == lost then loss event person k labor ability
@@ -145,7 +145,7 @@ formalized_article article45
   -- AI 层级原文：句子｜国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。
   | S developAssistanceSystems source 45 "1"
     | NOUN "国家" =>
-        model_word government : OrgId := stateNature.subject.id =>
+        model_word government : ObjectId := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term government }
     -- AI 层级原文：动词短语｜发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业
     | VERB
@@ -209,14 +209,14 @@ formalized_article article45
                   { explanation := "医疗卫生事业整体承接第二十一条。", value := .term medical }
             , { formalization := fun node => use_term promotePublicHealth.healthServicesTerm => node }
       , { formalization := fun node =>
-          model_phrase root_field developmentRule : (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+          model_phrase root_field developmentRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor) => scope.and (actor developAssistanceSystems.government)
               blocked := fun _ => .negated
               effect := (developAssistanceSystems.development, developAssistanceSystems.supportedRight,
                 developAssistanceSystems.systems) } =>
           model_phrase systemsAt :=
-            (fun (event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
-                (developed : ObjectId → OrgId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let due := developmentRule.activeStatus (scope, actor)
               let (_, aid, targets) := developmentRule.effect
               targets.map fun system =>
@@ -227,7 +227,7 @@ formalized_article article45
     -- AI 层级原文：名词短语｜国家和社会
     | NOUN
       | NOUN "国家" =>
-          model_word supporterState : OrgId := stateNature.subject.id =>
+          model_word supporterState : ObjectId := stateNature.subject.id =>
             { explanation := "国家作为所列责任或保障来源之一。", value := .term supporterState }
       | CCONJ "和",
         { explanation := "两方共同对应三项职责。", value := .term servicesForMilitaryFamilies.serviceProviders }
@@ -272,7 +272,7 @@ formalized_article article45
             model_word serviceFamily : ObjectId := ⟨"cn.constitution.art45.serviceFamily"⟩ =>
               { explanation := "与前一项的烈士家属区分，不假定互斥。", value := .term serviceFamily }
         , { formalization := fun node =>
-            model_phrase root_field serviceProviders : (NKind × OrgId × ObjectId) :=
+            model_phrase root_field serviceProviders : (NKind × ObjectId × ObjectId) :=
               (.duty, servicesForMilitaryFamilies.supporterState, servicesForMilitaryFamilies.supporterSociety) =>
             model_phrase root_field services : List (ObjectId × ObjectId × Option ObjectId) :=
               [(servicesForMilitaryFamilies.support, servicesForMilitaryFamilies.disabledServiceMember,
@@ -285,7 +285,7 @@ formalized_article article45
             model_phrase servicesAt :=
               (fun (event person : ObjectId) (scope : FactStatus)
                   (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (performed : ObjectId → ObjectId → Sum OrgId ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
+                  (performed : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
                 let (_, government, society) := serviceProviders
                 services.map fun (act, group, target) =>
                   let actual := fun provider => performed event person provider act group target
@@ -296,7 +296,7 @@ formalized_article article45
     -- AI 层级原文：名词短语｜国家和社会
     | NOUN
       | NOUN "国家" =>
-          model_word supporterState : OrgId := stateNature.subject.id =>
+          model_word supporterState : ObjectId := stateNature.subject.id =>
             { explanation := "国家作为所列责任或保障来源之一。", value := .term supporterState }
       | CCONJ "和",
         { explanation := "两方均承担帮助职责。", value := .term disabilitySupport.assistance }
@@ -366,7 +366,7 @@ formalized_article article45
               model_word education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。", value := .term education }
       , { formalization := fun node =>
-          model_phrase root_field arrangementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × OrgId × ObjectId × List ObjectId) FactStatus) :=
+          model_phrase root_field arrangementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, evidence) =>
                 let disability := (evidence disabilitySupport.visualDisability).or
                   ((evidence disabilitySupport.hearingDisability).or ((evidence disabilitySupport.speechDisability).or
@@ -379,7 +379,7 @@ formalized_article article45
             (fun (event person : ObjectId) (scope : FactStatus)
                 (citizenship : ObjectId → ObjectId → FactStatus)
                 (disability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (helped : ObjectId → ObjectId → Sum OrgId ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (helped : ObjectId → ObjectId → Sum ObjectId ObjectId → ObjectId → ObjectId → FactStatus) =>
               let due := arrangementRule.activeStatus (scope, fun k =>
                 if k == beneficiary then citizenship person k else disability event person has k)
               let (_, government, society, targets) := arrangementRule.effect

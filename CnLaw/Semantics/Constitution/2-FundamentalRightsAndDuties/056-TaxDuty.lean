@@ -26,7 +26,7 @@ formalized_article article56
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定公民身份。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -67,7 +67,7 @@ formalized_article article56
               effect := (taxation.obligation, taxation.law, taxation.payTax) } =>
           model_phrase taxAt :=
             (fun (person tax period provision : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (authority : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (applicable paid : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (kind, basis, action) := taxRule.effect

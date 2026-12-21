@@ -22,7 +22,7 @@ formalized_article article21
   -- AI 层级原文：句子｜国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。
   | S promotePublicHealth source 21 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。",
             value := .term state }
     -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康
@@ -68,7 +68,7 @@ formalized_article article21
           -- AI 层级原文：名词短语｜我国传统医药
           | NOUN .conj export_term domesticTraditionalMedicineTerm
             | PRON "我国" =>
-                model_word domesticTradition : OrgId := stateNature.subject.id =>
+                model_word domesticTradition : ObjectId := stateNature.subject.id =>
                   { explanation := "只修饰本国传统医药，不修饰现代医药。", value := .term domesticTradition }
             | ADJ "传统" =>
                 model_word traditional : ObjectId := ⟨"cn.constitution.art21.traditionalMedicineAspect"⟩ =>
@@ -114,7 +114,7 @@ formalized_article article21
               -- AI 层级原文：名词短语·修饰｜国家
               | NOUN .adjunction
                 | NOUN "国家" =>
-                    model_word nationalProvider : OrgId := stateNature.subject.id =>
+                    model_word nationalProvider : ObjectId := stateNature.subject.id =>
                       { explanation := "同时限定企业组织和事业组织，不引申为政府机关。", value := .term nationalProvider }
               -- AI 层级原文：名词短语｜企业事业组织
               | NOUN
@@ -195,11 +195,11 @@ formalized_article article21
                   promotePublicHealth.measures.map fun which =>
                     (support.effect, which, support.activeStatus qualifies)) =>
               model_phrase measuresOn :
-                (OrgId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → ObjectId → OrgId → FactStatus) →
+                (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
+                  (ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                   (ObjectId → ObjectId → ObjectId → FactStatus) →
-                  (OrgId → ObjectId → ObjectId → ObjectId → FactStatus) →
+                  (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                   List (NKind × ObjectId × FactStatus)) :=
                 (fun issuer scope provider asset classify linked hosts usage observe =>
                   if issuer != promotePublicHealth.state then [] else
@@ -252,7 +252,7 @@ formalized_article article21
           formalization := fun node =>
             model_phrase root_field modality : NKind := .duty =>
             model_phrase root_field duties :
-              (OrgId → List (ObjectId × ObjectId)) :=
+              (ObjectId → List (ObjectId × ObjectId)) :=
               (fun actor => if actor == promotePublicHealth.state then
                 [(promotePublicHealth.developServices, promotePublicHealth.healthServices),
                  (promotePublicHealth.developMedicines, promotePublicHealth.modernMedicine),
@@ -260,8 +260,8 @@ formalized_article article21
                  (promotePublicHealth.runHealthActivities, promotePublicHealth.healthActivities),
                  (promotePublicHealth.protectHealth, promotePublicHealth.publicHealth)] else []) =>
             model_phrase healthEvidence :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → OrgId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
               (fun who observe origin => (duties who).map fun (act, target) =>
                 let check := observe act target
                 let status := if target == promotePublicHealth.healthServices then
@@ -278,7 +278,7 @@ formalized_article article21
   -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。
   | S promoteSports source 21 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "体育三项职责共同的法定主体。", value := .term state }
     -- AI 层级原文：动词短语｜发展体育事业，开展群众性的体育活动，增强人民体质
     | VERB
@@ -336,18 +336,18 @@ formalized_article article21
       , { formalization := fun node =>
             model_phrase root_field modality : NKind := .duty =>
             model_phrase root_field duties :
-              (OrgId → List (ObjectId × ObjectId)) :=
+              (ObjectId → List (ObjectId × ObjectId)) :=
               (fun actor => if actor == promoteSports.state then
                 [(promoteSports.developSports, promoteSports.sportServices),
                  (promoteSports.runSports, promoteSports.sportsActivities),
                  (promoteSports.strengthenPhysique, promoteSports.physique)] else []) =>
             model_phrase publicSportsScope :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → Option (NKind × FactStatus)) :=
               (fun actor evidence => if actor == promoteSports.state then
                 some (promoteSports.modality, evidence promoteSports.runSports promoteSports.sportsActivities
                   promoteSports.massParticipation) else none) =>
             model_phrase sportsEvidence :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
               (fun who observe => (duties who).map fun (act, target) =>
                 let check := observe act target
                 let status := if target == promoteSports.sportServices then check promoteSports.sportsDomain

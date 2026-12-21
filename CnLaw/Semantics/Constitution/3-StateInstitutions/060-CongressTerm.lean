@@ -33,7 +33,7 @@ formalized_article article60
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : OrgRef := powerOrgans.npc =>
+            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "本条任期及换届所涉的全国人大。", value := .term congress }
       | DET "每届" =>
           model_word eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -53,7 +53,7 @@ formalized_article article60
               { explanation := "按公历年计。", value := .term year }
       , { formalization := fun node =>
           model_phrase root_field duration :
-            (OrgRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId × Nat × CnLaw.Semantics.ComparisonConditions.Unit) :=
+            (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId × Nat × CnLaw.Semantics.ComparisonConditions.Unit) :=
             (termLength.congress, termLength.eachTerm, termLength.tenure, termLength.years, termLength.year) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。
@@ -70,7 +70,7 @@ formalized_article article60
             | NOUN
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress : OrgRef := powerOrgans.npc =>
+                    model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "本条任期及换届所涉的全国人大。", value := .term congress }
               | NOUN "任期" =>
                   use_term termLength.tenureTerm =>
@@ -93,7 +93,7 @@ formalized_article article60
     | PUNCT "，"
     | PROPN "全国人民代表大会常务委员会" =>
         use_term standing.npcscTerm =>
-          model_word committee : OrgRef := standing.committee =>
+          model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
             { explanation := "不将常委会替换为大会或其他机关。", value := .term committee }
     -- AI 层级原文：动词短语｜必须完成下届全国人民代表大会代表的选举
     | VERB
@@ -116,7 +116,7 @@ formalized_article article60
             | NOUN
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word nextCongress : OrgRef := powerOrgans.npc =>
+                    model_word nextCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "下届的全国人大。", value := .term nextCongress }
               | NOUN "代表" =>
                   use_term composition.deputyTerm =>
@@ -130,12 +130,12 @@ formalized_article article60
                 { explanation := "第五十九条的全国人大代表选举。", value := .term election }
       , { formalization := fun node =>
           model_phrase root_field deadline :
-            (OrgRef × NKind × ObjectId × ObjectId × OrgRef × ObjectId × ObjectId × Nat) :=
+            (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
             (ordinary.committee, ordinary.obligation, ordinary.complete, ordinary.nextTerm,
               ordinary.nextCongress, ordinary.deputy, ordinary.election, ordinary.months) =>
           model_phrase timely :=
-            (fun (event : ObjectId) (termEnd : ObjectId → OrgRef → ObjectId → ObjectId → Option Ymd)
-                (record : ObjectId → OrgRef → ObjectId → ObjectId → OrgRef → ObjectId → ObjectId → Option Ymd) => do
+            (fun (event : ObjectId) (termEnd : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Ymd)
+                (record : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Ymd) => do
               let (actor, _, act, next, body, role, target, lead) := deadline
               let date ← record event actor act next body role target
               let expires ← termEnd event congress tenure expiry
@@ -180,7 +180,7 @@ formalized_article article60
           { explanation := "由常委会表决。", value := .term exceptional.committee }
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word committee : OrgRef := standing.committee =>
+              model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "不将常委会替换为大会或其他机关。", value := .term committee }
       -- AI 层级原文：介词短语·修饰｜以全体组成人员的三分之二以上的多数
       | ADP .adjunction
@@ -255,7 +255,7 @@ formalized_article article60
                       { explanation := "指向本届全国人大。", value := .term current }
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
-                      model_word congress : OrgRef := powerOrgans.npc =>
+                      model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                         { explanation := "本条任期及换届所涉的全国人大。", value := .term congress }
               | PART "的",
                 { explanation := "限定任期所属。", value := .term exceptional.current }
@@ -265,16 +265,16 @@ formalized_article article60
                     { explanation := "本届任期，不推断延长的具体长度。", value := .term tenure }
       , { formalization := fun node =>
           model_phrase root_field authorization :
-            (NKind × OrgRef × VoteRule × (ObjectId × ObjectId) ×
-              (ObjectId × ObjectId × OrgRef × ObjectId)) :=
+            (NKind × CnLaw.Objects.ObjectRef × VoteRule × (ObjectId × ObjectId) ×
+              (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
             (exceptional.allowance, exceptional.committee, exceptional.threshold,
               (exceptional.deferElection, exceptional.deferred),
               (exceptional.extend, exceptional.current, exceptional.congress, exceptional.tenure)) =>
           model_phrase permissionAt :=
             (fun (event : ObjectId)
                 (blocked : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (ballot : ObjectId → OrgRef → ObjectId → ObjectId → (ObjectId × ObjectId) →
-                  (ObjectId × ObjectId × OrgRef × ObjectId) → Option Tally) =>
+                (ballot : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ObjectId × ObjectId) →
+                  (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) → Option Tally) =>
               let (mode, actor, rule, delay, extension) := authorization
               let obstacle := blocked event emergency prevent election
               let vote : FactStatus :=
@@ -341,7 +341,7 @@ formalized_article article60
             | NOUN
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word nextCongress : OrgRef := powerOrgans.npc =>
+                    model_word nextCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "下届的全国人大。", value := .term nextCongress }
               | NOUN "代表" =>
                   use_term composition.deputyTerm =>
@@ -355,13 +355,13 @@ formalized_article article60
                 { explanation := "第五十九条的全国人大代表选举。", value := .term election }
       , { formalization := fun node =>
           model_phrase root_field deadline :
-            (OrgRef × NKind × ObjectId × ObjectId × OrgRef × ObjectId × ObjectId × Nat) :=
+            (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
             (ordinary.committee, recovery.obligation, recovery.complete, recovery.nextTerm,
               recovery.nextCongress, recovery.deputy, recovery.election, recovery.years) =>
           model_phrase timely :=
             (fun (event : ObjectId)
                 (endDate : ObjectId → ObjectId → ObjectId → Option Ymd)
-                (record : ObjectId → OrgRef → ObjectId → ObjectId → OrgRef → ObjectId → ObjectId → Option Ymd) => do
+                (record : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Ymd) => do
               let (actor, _, act, next, body, role, target, limit) := deadline
               let last ← endDate event emergency ended
               let date ← record event actor act next body role target
@@ -425,11 +425,11 @@ private def national60 := i_130.rules ++ i_131.rules
 private def event60 : ObjectId := ⟨"election-cycle"⟩
 private def meeting60 : ObjectId := ⟨"third-session"⟩
 private def completion60 (key : ObjectId) (date : Ymd)
-    (ev : ObjectId) (actor : OrgRef) (act next : ObjectId) (office : OrgRef) (role subject : ObjectId) :=
+    (ev : ObjectId) (actor : CnLaw.Objects.ObjectRef) (act next : ObjectId) (office : CnLaw.Objects.ObjectRef) (role subject : ObjectId) :=
   if ev == key && actor == .organization npcscOrgId && act == ⟨"cn.constitution.art60.complete"⟩ &&
       next == ⟨"cn.constitution.art60.nextTerm"⟩ && office == .organization npcOrgId &&
       role == composition.deputy && subject == presiding.election then some date else none
-private def expiry60 (date : Ymd) (ev : ObjectId) (body : OrgRef) (tenure endpoint : ObjectId) :=
+private def expiry60 (date : Ymd) (ev : ObjectId) (body : CnLaw.Objects.ObjectRef) (tenure endpoint : ObjectId) :=
   if ev == event60 && body == .organization npcOrgId && tenure == termLength.tenure &&
       endpoint == ⟨"cn.constitution.art60.expiry"⟩ then some date else none
 private def end60 (date : Ymd) (ev issue endpoint : ObjectId) :=
@@ -456,8 +456,8 @@ private def blocked60 (key : ObjectId) (s : FactStatus) (ev issue condition targ
       condition == ⟨"cn.constitution.art60.prevent"⟩ && target == presiding.election then s
   else .undetermined
 private def ballot60 (key : ObjectId) (actor : OrgId) (t : Tally)
-    (ev : ObjectId) (who : OrgRef) (members vote : ObjectId)
-    (delay : ObjectId × ObjectId) (extension : ObjectId × ObjectId × OrgRef × ObjectId) :=
+    (ev : ObjectId) (who : CnLaw.Objects.ObjectRef) (members vote : ObjectId)
+    (delay : ObjectId × ObjectId) (extension : ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
   if ev == key && who == .organization actor && members == ⟨"cn.constitution.art60.members"⟩ &&
       vote == ⟨"cn.constitution.art60.approve"⟩ &&
       delay == (⟨"cn.constitution.art60.deferElection"⟩,presiding.election) &&

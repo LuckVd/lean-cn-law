@@ -19,7 +19,7 @@ formalized_article article50
   | S protectOverseas source 50 "1"
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
-          model_word country : OrgId := stateNature.subject.id =>
+          model_word country : ObjectId := stateNature.subject.id =>
             { explanation := "两个保护分句共用的国家主体。", value := .term country }
     -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益
     | VERB
@@ -115,10 +115,10 @@ formalized_article article50
                   protectOverseas.lawful, protectOverseas.domesticObjects) } => node }
       , { formalization := fun node =>
           model_phrase protectionAt :=
-            (fun (event person : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
+            (fun (event person : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                 (member : ObjectId → ObjectId → ObjectId → FactStatus)
                 (qualified : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (observed : ObjectId → OrgId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               [abroadRule, domesticRule].flatMap fun rule =>
                 let (_, holders, criterion, targets) := rule.effect
                 holders.flatMap fun group => targets.map fun target =>

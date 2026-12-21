@@ -25,7 +25,7 @@ formalized_article article35
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定公民身份所属国家。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -99,13 +99,13 @@ formalized_article article35
                   rule.activeStatus (inScope, evidence politicalFreedoms.citizen)
                 else .negated) =>
             model_phrase freedomOf :
-              (ObjectId → ObjectId → FactStatus → (ObjectId → OrgId → ObjectId → FactStatus) →
+              (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 Option (NKind × ObjectId × FactStatus)) :=
               (fun holder activity scope identity => do
                 let (right, _) ← freedomsByActivity.find? (·.2 == activity)
                 return (.right, right, freedomFor right scope (identity holder politicalFreedoms.country))) =>
             model_phrase protectionInCase :
-              (ObjectId → ObjectId → ObjectId → FactStatus → (ObjectId → OrgId → ObjectId → FactStatus) →
+              (ObjectId → ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun holder activity event scope identity evidence =>
                 match freedomOf holder activity scope identity with

@@ -32,7 +32,7 @@ formalized_article article48
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "第一款所述范围，不把就业作为一般资格条件。", value := .term country }
       | NOUN "妇女" export_term womenTerm =>
           model_word root_field women : ObjectId := ⟨"cn.constitution.art48.women"⟩ =>
@@ -137,7 +137,7 @@ formalized_article article48
               effect := (equalLifeRights.entitlement, equalLifeRights.men, equalLifeRights.equality) } =>
           model_phrase equalityAt :=
             (fun (person event domain : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                 (additional : ObjectId → ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let due := equalityRule.activeStatus (scope, identity person country, domain,
@@ -148,7 +148,7 @@ formalized_article article48
   -- AI 层级原文：句子｜国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。
   | S stateEqualityMeasures source 48 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term state }
     -- AI 层级原文：动词短语｜保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部
     | VERB
@@ -178,14 +178,14 @@ formalized_article article48
                 model_word womenInterests : ObjectId := ⟨"cn.constitution.art48.womenInterests"⟩ =>
                   { explanation := "利益不能被权利范围吞并。", value := .term womenInterests }
         , { formalization := fun node =>
-            model_phrase root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
+            model_phrase root_field protectionRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.protection, stateEqualityMeasures.protectedWomen,
                   stateEqualityMeasures.objects) } =>
             model_phrase protectionAt :=
-              (fun (event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
-                  (observed : ObjectId → OrgId → ObjectId → ObjectId → FactStatus) =>
+              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                  (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 let due := protectionRule.activeStatus (scope, actor)
                 let (_, group, targets) := protectionRule.effect
                 targets.map fun target => (target, due, observed event state group target)) => node }
@@ -224,14 +224,14 @@ formalized_article article48
                   model_word pay : ObjectId := employmentMeasures.remuneration =>
                     { explanation := "报酬与同一对照范围对应。", value := .term pay }
         , { formalization := fun node =>
-            model_phrase root_field equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
+            model_phrase root_field equalPayRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus × FactStatus × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × ObjectId) FactStatus) :=
               { applies := fun (scope, actor, woman, man, sameWork) =>
                   scope.and ((actor stateEqualityMeasures.state).and (woman.and (man.and
                     (sameWork stateEqualityMeasures.sameWork stateEqualityMeasures.work))))
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.implementPay, stateEqualityMeasures.samePay, stateEqualityMeasures.pay) } =>
             model_phrase assessPay :
-              ((Key : Type) → Key → FactStatus → (OrgId → FactStatus) →
+              ((Key : Type) → Key → FactStatus → (ObjectId → FactStatus) →
                 (Key → ObjectId → FactStatus) →
                 (Key → ObjectId → ObjectId → FactStatus) →
                 (Key → ObjectId → ObjectId → FactStatus) → (FactStatus × FactStatus)) :=
@@ -242,7 +242,7 @@ formalized_article article48
                 (applicable, applicable.and (paid key expected pay).not)) =>
             model_phrase comparisonAt :=
               (fun (Time : Type) (atTime : Time) (woman man workCase payCase : ObjectId)
-                  (scope : FactStatus) (actor : OrgId → FactStatus)
+                  (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (role : Time → ObjectId → ObjectId → FactStatus)
                   (sameJob sameWage : (Time × ObjectId × ObjectId × ObjectId × ObjectId) →
                       ObjectId → ObjectId → FactStatus) =>
@@ -275,14 +275,14 @@ formalized_article article48
               model_word cadres : ObjectId := ⟨"cn.constitution.art48.cadres"⟩ =>
                 { explanation := "培养和选拔共享妇女干部对象。", value := .term cadres }
         , { formalization := fun node =>
-            model_phrase root_field cadreRule : (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
+            model_phrase root_field cadreRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
               { applies := fun (scope, actor) => scope.and (actor stateEqualityMeasures.state)
                 blocked := fun _ => .negated
                 effect := (stateEqualityMeasures.protection, stateEqualityMeasures.cadreWomen, stateEqualityMeasures.cadres,
                   stateEqualityMeasures.actions) } =>
             model_phrase cadresAt :=
-              (fun (event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
-                  (observed : ObjectId → OrgId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                  (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 let due := cadreRule.activeStatus (scope, actor)
                 let (_, group, target, steps) := cadreRule.effect
                 steps.map fun action => (action, due, observed event state group target action)) => node }

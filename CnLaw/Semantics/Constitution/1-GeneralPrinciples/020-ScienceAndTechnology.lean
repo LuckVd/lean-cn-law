@@ -17,7 +17,7 @@ formalized_article article20
   -- AI 层级原文：句子｜国家发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造。
   | S scienceAndTechnology source 20 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。",
             value := .term state }
     -- AI 层级原文：动词短语｜发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造
@@ -115,7 +115,7 @@ formalized_article article20
           , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
       , { description := "发展事业、普及知识和奖励成果分开；一个目标的证据不替代另一个。"
           formalization := fun node =>
-            model_phrase root_field policyTargets : (OrgId → List (NKind × ObjectId × ObjectId)) :=
+            model_phrase root_field policyTargets : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == scienceAndTechnology.state then
                 scienceAndTechnology.fields.map (fun (_, target) =>
                   (.duty, scienceAndTechnology.developScience, target)) ++
@@ -123,7 +123,7 @@ formalized_article article20
                   (.duty, scienceAndTechnology.popularizeKnowledge, target))
                 else []) =>
             model_phrase root_field awardScope :
-              (FactStatus → OrgId → (ObjectId → FactStatus) → FactStatus × NKind) :=
+              (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus × NKind) :=
               (fun scope who classify =>
                 let award := scienceAndTechnology.awardPolicy
                 (award.activeStatus
@@ -133,7 +133,7 @@ formalized_article article20
                    else .negated),
                  award.effect)) =>
             model_phrase detailedPolicy :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun who observe =>
                 (policyTargets who).map fun (kind, act, object) =>
@@ -144,7 +144,7 @@ formalized_article article20
                   (kind, act, object, facets.foldl
                     (fun evidence facet => evidence.and (observe act object facet)) .established)) =>
             model_phrase awardForObject :
-              (FactStatus → OrgId → ObjectId →
+              (FactStatus → ObjectId → ObjectId →
                 (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × NKind) :=
               (fun scope who object category ground =>

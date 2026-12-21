@@ -31,7 +31,7 @@ formalized_article article40
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : OrgId := stateNature.subject.id =>
+                model_word country : ObjectId := stateNature.subject.id =>
                   { explanation := "限定为中华人民共和国公民。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
@@ -89,7 +89,7 @@ formalized_article article40
                 else .negated) =>
             model_phrase protectedAt :=
               (fun (Time : Type) (instant : Time) (person right : ObjectId) (scope : FactStatus)
-                  (classify : Time → ObjectId → OrgId → ObjectId → FactStatus) =>
+                  (classify : Time → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 protectionFor right scope (classify instant person protectCommunication.country)) => node }
     | PUNCT "。"
 
@@ -112,7 +112,7 @@ formalized_article article40
               -- AI 层级原文：名词短语｜国家安全
               | NOUN
                 | NOUN "国家" =>
-                    model_word securityCountry : OrgId := stateNature.subject.id =>
+                    model_word securityCountry : ObjectId := stateNature.subject.id =>
                       { explanation := "国家是安全的归属方，不是检查的实际实施机关。",
                         value := .term securityCountry }
                 | NOUN "安全" =>
@@ -300,7 +300,7 @@ formalized_article article40
                 effect := noCommunicationInterference.banModality } =>
             model_phrase prohibitionAt :=
               (fun (Time : Type) (instant : Time) (event actor holder message : ObjectId) (scope : FactStatus)
-                  (classify : Time → ObjectId → OrgId → ObjectId → FactStatus)
+                  (classify : Time → ObjectId → ObjectId → ObjectId → FactStatus)
                   (actorIs : Time → ObjectId → ObjectId → FactStatus)
                   (load : Time → ObjectId → ObjectId → ObjectId → ObjectId → _) =>
                 let citizen := classify instant holder protectCommunication.country noCommunicationInterference.citizen

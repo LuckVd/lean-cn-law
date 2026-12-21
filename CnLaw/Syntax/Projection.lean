@@ -10,33 +10,9 @@ open CnLaw.LegalModel
 
 /-! AI: These functions express common typed claims about a named group. They
 reuse the declared group identity and never infer actual members from its name. -/
-namespace GroupClaims
+namespace RelationClaims
 
 open CnLaw.Objects (ObjectId TemporalObjectRelation)
-
-variable {Group Kind Status : Type}
-
-def classification (group : (Time : Type) → TemporalConcept Group) (kind : Kind)
-    (Time : Type) (hasKindAt : Time → Group → Kind → Prop) (instant : Time) : Prop :=
-  hasKindAt instant (group Time).id kind
-
-def membership (group : (Time : Type) → TemporalConcept Group)
-    (Time Identity : Type) (belongsAt : Time → Identity → Group → Prop)
-    (instant : Time) (identity : Identity) : Prop :=
-  belongsAt instant identity (group Time).id
-
-def memberKind (group : (Time : Type) → TemporalConcept Group) (kind : Kind)
-    (Time Identity : Type) (hasKindAt : Time → Identity → Kind → Prop)
-    (belongsAt : Time → Identity → Group → Prop) (instant : Time) (identity : Identity) : Prop :=
-  membership group Time Identity belongsAt instant identity → hasKindAt instant identity kind
-
-def membershipFromStatus (group : (Time : Type) → TemporalConcept Group)
-    (kind : Kind) (status : Status)
-    (Time Identity : Type) (hasKindAt : Time → Identity → Kind → Prop)
-    (hasStatusAt : Time → Identity → Status → Prop) (belongsAt : Time → Identity → Group → Prop)
-    (instant : Time) (identity : Identity) : Prop :=
-  hasKindAt instant identity kind →
-    hasStatusAt instant identity status → membership group Time Identity belongsAt instant identity
 
 /-- A relation vocabulary and independent observations for one query instant. -/
 structure EvidenceAt (Instant : Type) where
@@ -59,18 +35,42 @@ answers remain distinguishable through `EvidenceAt.answer`. -/
 scoped notation:50 evidence " ⊩[" key "] " roles =>
   EvidenceAt.answer evidence key roles = some true
 
-/-- A membership reading using three distinct relations at the same instant. -/
-def membershipIfCategoryAndStatus
-    (group : (Time : Type) → TemporalConcept ObjectId)
-    (category status : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant)
-    (object : ObjectId) : Prop :=
-  (evidence ⊩[⟨"relation.classification"⟩]
-    [(⟨"role.subject"⟩, object), (⟨"role.category"⟩, category)]) →
-  (evidence ⊩[status] [(⟨"role.holder"⟩, object)]) →
-  (evidence ⊩[⟨"relation.membership"⟩]
-    [(⟨"role.member"⟩, object), (⟨"role.group"⟩, (group Instant).id)])
+/-- Read classification through the shared lifecycle and hierarchy query
+after resolving the relation definition at the query instant. -/
+def EvidenceAt.classificationAt (evidence : EvidenceAt Instant)
+    (system object category : ObjectId) : Option Bool := do
+  let [_] := (evidence.definitions.filter (·.id == CnLaw.Objects.RelationClaims.classificationKey)).flatMap
+    fun definition => definition.meaningsAt evidence.readingApplies evidence.instant | none
+  CnLaw.Objects.RelationClaims.classificationAt evidence.records evidence.readingApplies
+    system object category evidence.instant
 
-end GroupClaims
+/-- Classify the group's identity within the selected system. -/
+def classification (group : (Time : Type) → TemporalConcept ObjectId)
+    (system category : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant) : Prop :=
+  evidence.classificationAt system (group Instant).id category = some true
+
+/-- Read affirmative membership of this object in this group at the query instant. -/
+def membership (group : (Time : Type) → TemporalConcept ObjectId)
+    (Instant : Type) (evidence : EvidenceAt Instant) (object : ObjectId) : Prop :=
+  evidence ⊩[⟨"relation.membership"⟩]
+    [(⟨"role.member"⟩, object), (⟨"role.group"⟩, (group Instant).id)]
+
+/-- State a necessary category for affirmative membership. -/
+def memberKind (group : (Time : Type) → TemporalConcept ObjectId)
+    (system category : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant)
+    (object : ObjectId) : Prop :=
+  membership group Instant evidence object →
+  evidence.classificationAt system object category = some true
+
+/-- A membership reading using three distinct relations at the same instant. -/
+def memberIf (group : (Time : Type) → TemporalConcept ObjectId)
+    (system category status : ObjectId) (Instant : Type) (evidence : EvidenceAt Instant)
+    (object : ObjectId) : Prop :=
+  (evidence.classificationAt system object category = some true) →
+  (evidence ⊩[status] [(⟨"role.holder"⟩, object)]) →
+  membership group Instant evidence object
+
+end RelationClaims
 
 structure NodeProjection (Sentence : Type → Type) (Subject : Type) (Value : Type → Type) where
   anchor : Anchor
@@ -235,13 +235,14 @@ open CnLaw.Semantics.Shared.LegalIdentityRelations in
 The live query still validates legal sources and actual case facts separately. -/
 def Alternatives.withRecordedIdentity {Model Instant : Type}
     (readings : Alternatives Model) (scope : Model → ActorIdentityScope)
-    (domain : (CnLaw.Organization.OrgId ⊕ CnLaw.Objects.PersonId) → Instant → Prop) :
+    (category : CnLaw.Objects.ObjectId)
+    (domain : CnLaw.Objects.ObjectId → Instant → Prop) :
     Alternatives Model :=
   readings.withObservation fun model =>
     observingScope
-      (fun (facts : (CnLaw.Organization.OrgId ⊕ CnLaw.Objects.PersonId) ×
+      (fun (facts : CnLaw.Objects.ObjectId ×
             IdentityHistory Instant CnLaw.LawSource.SourceText) instant =>
-        (scope model).conditionAtInstant facts.2 (fun _ _ => false) instant facts.1)
+        (scope model).conditionAtInstant facts.2 (fun _ _ => false) instant facts.1 category)
       (fun facts instant => domain facts.1 instant)
 
 /-- Compare the actual date-dependent classification, not a second evaluator.

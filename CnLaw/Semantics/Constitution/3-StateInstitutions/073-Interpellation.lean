@@ -32,7 +32,7 @@ formalized_article article73
         | NOUN
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word deputyBody : OrgRef := powerOrgans.npc =>
+                model_word deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term deputyBody }
           | NOUN "代表" =>
               use_term composition.deputyTerm =>
@@ -48,7 +48,7 @@ formalized_article article73
             | VERB .adjunction
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word deputySession : OrgRef := powerOrgans.npc =>
+                    model_word deputySession : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "沿用第二条的全国人民代表大会。", value := .term deputySession }
               | VERB "开会" =>
                   model_word deputySitting : ObjectId := annual.hold =>
@@ -62,7 +62,7 @@ formalized_article article73
         | NOUN
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model_word memberBody : OrgRef := standing.committee =>
+                model_word memberBody : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term memberBody }
           | NOUN "组成人员" =>
               use_term proposal.committeeMemberTerm =>
@@ -78,7 +78,7 @@ formalized_article article73
             | VERB .adjunction
               | PROPN "常务委员会" =>
                   use_term standing.npcscTerm =>
-                    model_word memberSession : OrgRef := standing.committee =>
+                    model_word memberSession : CnLaw.Objects.ObjectRef := standing.committee =>
                       { explanation := "在本句回指全国人大常委会。", value := .term memberSession }
               | VERB "开会" =>
                   model_word memberSitting : ObjectId := annual.hold =>
@@ -124,14 +124,14 @@ formalized_article article73
           -- AI 层级原文：名词短语｜国务院或者国务院各部、各委员会
           | NOUN
             | PROPN "国务院" =>
-                model_word cabinet : OrgRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                model_word cabinet : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                   { explanation := "复用第六十二条的国务院机关身份。", value := .term cabinet }
             | CCONJ "或者",
                 { explanation := "列明国务院或其部门两类选择。", value := .term interpellation.cabinet }
             -- AI 层级原文：名词短语｜国务院各部、各委员会
             | NOUN .conj
               | PROPN "国务院" =>
-                  model_word departmentOwner : OrgRef := interpellation.cabinet =>
+                  model_word departmentOwner : CnLaw.Objects.ObjectRef := interpellation.cabinet =>
                     { explanation := "各部、各委员会隶属同一国务院。", value := .term departmentOwner }
               -- AI 层级原文：名词短语｜各部、各委员会
               | NOUN collect_selected departmentTypes
@@ -153,18 +153,18 @@ formalized_article article73
             (interpellation.authorization, interpellation.submit, interpellation.question,
               interpellation.statute, interpellation.procedure) =>
           model_phrase targetEligible :=
-            (fun (target : OrgRef)
-                (department : OrgRef → OrgRef → OrgType → FactStatus) =>
+            (fun (target : CnLaw.Objects.ObjectRef)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus) =>
               if target == interpellation.cabinet then .established else
                 FactStatus.any (interpellation.departmentTypes.map
                   (department target interpellation.departmentOwner))) =>
           model_phrase maySubmitAt :=
-            (fun (person meeting motion : ObjectId) (capacity : OrgRef × ObjectId)
-                (assembly target : OrgRef)
-                (holdsRole : ObjectId → OrgRef → ObjectId → FactStatus)
-                (sitting : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (department : OrgRef → OrgRef → OrgType → FactStatus)
-                (followed : ObjectId → OrgRef → OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (person meeting motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId)
+                (assembly target : CnLaw.Objects.ObjectRef)
+                (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (sitting : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (followed : ObjectId → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               match interpellation.routes.find? (fun (body, role, session, _) =>
                 (body, role) == capacity && session == assembly) with
               | none => FactStatus.negated
@@ -205,15 +205,15 @@ formalized_article article73
           model_phrase root_field obligation : (NKind × ObjectId × ObjectId × ObjectId) :=
             (reply.answerDuty, reply.question, reply.receive, reply.answer) =>
           model_phrase dutyAt :=
-            (fun (target respondent : OrgRef) (motion : ObjectId)
-                (department : OrgRef → OrgRef → OrgType → FactStatus)
-                (addressed : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (addressed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (target == respondent), interpellation.targetEligible target department,
                 addressed target motion obligation.2.1 obligation.2.2.1]) =>
           model_phrase performanceAt :=
-            (fun (target respondent : OrgRef) (motion : ObjectId)
-                (department : OrgRef → OrgRef → OrgType → FactStatus)
-                (addressed answered : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (target respondent : CnLaw.Objects.ObjectRef) (motion : ObjectId)
+                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → FactStatus)
+                (addressed answered : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
               (dutyAt target respondent motion department addressed).and
                 (answered respondent motion obligation.2.1 obligation.2.2.2)) => node }
     | PUNCT "。"
@@ -241,10 +241,10 @@ private def bill : ObjectId := ⟨"bill"⟩
 private def otherBill : ObjectId := ⟨"other-bill"⟩
 private def meeting : ObjectId := ⟨"meeting"⟩
 private def proposer : ObjectId := ⟨"member"⟩
-private def cabinet : OrgRef := .organization ⟨"cn-state-council"⟩
-private def ministry : OrgRef := .organization ⟨"ministry"⟩
-private def unrelated : OrgRef := .organization ⟨"not-a-department"⟩
-private def department (target owner : OrgRef) (kind : OrgType) :=
+private def cabinet : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
+private def ministry : CnLaw.Objects.ObjectRef := .organization ⟨"ministry"⟩
+private def unrelated : CnLaw.Objects.ObjectRef := .organization ⟨"not-a-department"⟩
+private def department (target owner : CnLaw.Objects.ObjectRef) (kind : OrgType) :=
   FactStatus.ofBool (target == ministry && owner == cabinet && kind == ⟨"prc.sc_ministry"⟩)
 #guard interpellation.routes.map (fun (org, role, body, _) => ((org, role), body)) == [
   ((powerOrgans.npc, composition.deputy), powerOrgans.npc),

@@ -29,6 +29,7 @@ import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.LegalModel.TemporalQuery
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.NumericBounds
+import CnLaw.Kernel.ObjectId
 import CnLaw.Kernel.Objects
 import CnLaw.Kernel.OfficeHolding
 import CnLaw.Kernel.OfficeHolding.Temporal
@@ -841,7 +842,9 @@ import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Semantics.Constitution.Shared.AdministrativeDivisionTypes
 import CnLaw.Semantics.Constitution.Shared.CongressPowerTypes
+import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers

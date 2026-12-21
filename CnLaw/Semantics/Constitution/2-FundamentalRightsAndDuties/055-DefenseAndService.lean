@@ -58,7 +58,7 @@ formalized_article article55
           | NOUN
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
-                  model_word country : OrgId := stateNature.subject.id =>
+                  model_word country : ObjectId := stateNature.subject.id =>
                     { explanation := "限定公民身份。", value := .term country }
             -- AI 层级原文：名词短语｜每一个公民
             | NOUN
@@ -90,7 +90,7 @@ formalized_article article55
                 defense.eachCitizen, defense.actions) } =>
           model_phrase defenseAt :=
             (fun (event person : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let (mode, quality, duty, quantifier, pairs) := defenseRule.effect
               let applies := defenseRule.activeStatus (scope, identity event person country citizen)
@@ -142,7 +142,7 @@ formalized_article article55
           | NOUN
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
-                  model_word country : OrgId := stateNature.subject.id =>
+                  model_word country : ObjectId := stateNature.subject.id =>
                     { explanation := "限定公民身份。", value := .term country }
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
@@ -168,7 +168,7 @@ formalized_article article55
                 legalService.law, legalService.actions) } =>
           model_phrase serviceAt :=
             (fun (event person provision : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (applicable observed : ObjectId → ObjectId → ObjectId → ObjectId →
                   ObjectId → ObjectId → FactStatus) =>
               let (mode, quality, duty, basis, pairs) := serviceRule.effect

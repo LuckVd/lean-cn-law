@@ -26,7 +26,7 @@ formalized_article article91
   | S audit source 91 "1"
     | PROPN "国务院" =>
         use_term identity.cabinetTerm =>
-          model_word cabinet : OrgId := identity.cabinet =>
+          model_word cabinet : ObjectId := identity.cabinet =>
             { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
     -- AI 层级原文：动词短语｜设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
     | VERB
@@ -55,7 +55,7 @@ formalized_article article91
                 | NOUN
                   | PROPN "国务院" =>
                       use_term identity.cabinetTerm =>
-                        model_word departmentOwner : OrgId := identity.cabinet =>
+                        model_word departmentOwner : ObjectId := identity.cabinet =>
                           { explanation := "指第八十五条规定的国务院。", value := .term departmentOwner }
                   | NOUN "各部门" =>
                       model_word departments : ObjectId := ⟨"cn.constitution.art91.departments"⟩ =>
@@ -110,7 +110,7 @@ formalized_article article91
               { explanation := "两个对象分支共用此行为。", value := .term oversight }
       , { formalization := fun node =>
           model_phrase root_field rule :
-            (OrgId × OrgType × ObjectId × ObjectId × List (ObjectId × ObjectId × ObjectId)) :=
+            (ObjectId × OrgType × ObjectId × ObjectId × List (ObjectId × ObjectId × ObjectId)) :=
             (audit.cabinet, audit.agency, audit.establish, audit.oversight,
               [(audit.departments, audit.localGovernments, audit.fiscal),
                 (audit.fiscalInstitutions, audit.enterprises, audit.financial)]) =>
@@ -138,7 +138,7 @@ formalized_article article91
           | NOUN
             | PROPN "国务院" =>
                 use_term identity.cabinetTerm =>
-                  model_word cabinet : OrgId := identity.cabinet =>
+                  model_word cabinet : ObjectId := identity.cabinet =>
                     { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
             | NOUN "总理" =>
                 model_word premier : Personnel.Office := councilResponsibility.head =>
@@ -214,14 +214,14 @@ formalized_article article91
                 { explanation := "禁止的是干涉。", value := .term interference }
       , { formalization := fun node =>
           model_phrase root_field rule :
-             (OrgType × OrgId × Personnel.Office × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
+             (OrgType × ObjectId × Personnel.Office × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
             (independence.agency, independence.cabinet, independence.premier, independence.statute,
               independence.independent, independence.auditObject, independence.prohibition, independence.interference) =>
           model_phrase exerciseAt :=
-            (fun (organ : OrgRef) (kind : OrgType) (authority : ObjectId) (leadership : Personnel.Office)
+            (fun (organ : CnLaw.Objects.ObjectRef) (kind : OrgType) (authority : ObjectId) (leadership : Personnel.Office)
                 (event : ObjectId)
-                (classified : OrgRef → OrgId → OrgType → FactStatus)
-                (evidence : OrgRef → ObjectId → ObjectId → Personnel.Office → ObjectId → FactStatus) =>
+                (classified : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus)
+                (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Personnel.Office → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool ((kind,authority,leadership) ==
                 (independence.agency,independence.auditObject,independence.premier)),
                 .ofBool (organ != .organization independence.cabinet),
@@ -253,7 +253,7 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
 private def auditType : OrgType := ⟨"prc.central_audit_organ"⟩
-private def organ : OrgRef := .organization ⟨"audit-office"⟩
+private def organ : CnLaw.Objects.ObjectRef := .organization ⟨"audit-office"⟩
 #guard audit.scopeAt auditType audit.departments audit.fiscal &&
   audit.scopeAt auditType audit.localGovernments audit.fiscal &&
   audit.scopeAt auditType audit.fiscalInstitutions audit.financial &&

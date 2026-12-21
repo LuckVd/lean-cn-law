@@ -6,9 +6,10 @@ It does not decide whether that office or person may perform an act. -/
 namespace CnLaw.OfficeHolding.Temporal
 
 open CnLaw.Organization
+open CnLaw.Objects (ObjectId)
 
 structure Holding (Instant : Type) where
-  person : PersonId
+  person : ObjectId
   office : OfficeId
   begins : Instant
   ending : Option Instant
@@ -49,7 +50,7 @@ def lookupAt [Ord Instant] (rows : List (Holding Instant)) (office : OfficeId)
 
 /-- A different confirmed current holder negates only this seat credential.
 Missing, invalid, conflicting or unconfirmed evidence leaves it undetermined. -/
-def credentialAt [Ord Instant] (rows : List (Holding Instant)) (person : PersonId)
+def credentialAt [Ord Instant] (rows : List (Holding Instant)) (person : ObjectId)
     (office : OfficeId) (instant : Instant) : FactStatus :=
   match lookupAt rows office instant with
   | .unique r =>
@@ -67,7 +68,7 @@ theorem credential_of_confirmed_holder [Ord Instant]
 
 theorem credential_of_conflict [Ord Instant]
     {rows conflicting : List (Holding Instant)} {office : OfficeId} {instant : Instant}
-    {person : PersonId} (lookup : lookupAt rows office instant = .conflict conflicting) :
+    {person : ObjectId} (lookup : lookupAt rows office instant = .conflict conflicting) :
     credentialAt rows person office instant = .undetermined := by
   simp [credentialAt, lookup]
 

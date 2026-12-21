@@ -19,7 +19,7 @@ namespace CnLaw.InterpretiveAuthority
 open CnLaw.Interpretation
 
 /-- 解释主体复用通用组织身份或类别引用。 -/
-abbrev IssuerRef := CnLaw.Organization.OrgRef
+abbrev IssuerRef := CnLaw.Objects.ObjectRef
 
 /-- 解释事项 -/
 inductive InterpretiveMatter where
@@ -59,7 +59,7 @@ structure ProcedureMarks where
   passedJudicialCommittee : Bool := false
   publishedAsOfficialGazette : Bool := false
   documentNumber : String := ""
-  documentNumberIssuer : Option CnLaw.Organization.OrgId := none
+  documentNumberIssuer : Option CnLaw.Objects.ObjectId := none
   numberMatchesForm : Bool := false
   formIsRecognized : Bool := false
   deriving DecidableEq, Repr, Inhabited

@@ -18,7 +18,7 @@ formalized_article article22
   -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
   | S developCulture source 22 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "发展事业、开展活动的共同国家主体，不直接指定执行机关。",
             value := .term state }
     -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
@@ -187,13 +187,13 @@ formalized_article article22
                 (fun (all : Bool) (_ : Unit) =>
                   developCulture.assessGoals all (fun _ _ => .undetermined))) :=
               { key := `onlyLiterature, model := false, evidence := .different () (by decide) } =>
-            model_phrase root_field duties : (OrgId → List (NKind × ObjectId × ObjectId)) :=
+            model_phrase root_field duties : (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun actor => if actor == developCulture.state then
                 (developCulture.services.map fun target => (developCulture.modality, developCulture.developServices, target)) ++
                   [(developCulture.modality, developCulture.conductCulture, developCulture.publicCulture)]
                 else []) =>
             model_phrase dutyCoverage :
-              (OrgId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × ObjectId × FactStatus)) :=
+              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun who evidence => (duties who).map fun (kind, action, object) =>
                 let facets := if object == developCulture.literatureArts then developCulture.literaryFields
                   else if object == developCulture.newsAndBroadcast then
@@ -215,7 +215,7 @@ formalized_article article22
                   throw .invalidCandidateTree
                 tree.selectSyntaxModel choice true [alternative]) =>
             model_phrase culturalGoalsFor :
-              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → Option Lean.Name → OrgId →
+              (ClauseTree CnLaw.LegalModel.ReviewTypeBinding → Option Lean.Name → ObjectId →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 Except SyntaxSelectionError (List (ObjectId × Option FactStatus))) :=
               (fun tree choice actor evidence => do
@@ -227,7 +227,7 @@ formalized_article article22
   -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
   | S protectHeritage source 22 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "遗产保护职责的国家主体。", value := .term state }
     -- AI 层级原文：动词短语｜保护名胜古迹、珍贵文物和其他重要历史文化遗产
     | VERB
@@ -285,7 +285,7 @@ formalized_article article22
                 blocked := fun _ => .negated
                 effect := protectHeritage.protectionKind } =>
             model_phrase root_field dutyFor :
-              (FactStatus → OrgId → (ObjectId → FactStatus) → FactStatus) :=
+              (FactStatus → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun scope actor evidence =>
                 protectHeritage.protection.activeStatus
                   (if actor == protectHeritage.state then scope else .negated,
@@ -293,7 +293,7 @@ formalized_article article22
                    (evidence protectHeritage.relic).and (evidence protectHeritage.precious),
                    (evidence protectHeritage.heritage).and (evidence protectHeritage.important))) =>
             model_phrase dutyForObject :
-              (FactStatus → OrgId → ObjectId → (ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun scope who object category facet =>
                 let characteristics := fun kind qualities => qualities.foldl

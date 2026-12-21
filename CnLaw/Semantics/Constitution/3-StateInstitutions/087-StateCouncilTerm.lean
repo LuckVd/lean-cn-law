@@ -28,7 +28,7 @@ formalized_article article87
     | NOUN
       | PROPN "国务院" =>
           use_term identity.cabinetTerm =>
-            model_word cabinet : OrgId := identity.cabinet =>
+            model_word cabinet : ObjectId := identity.cabinet =>
               { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
       -- AI 层级原文：名词短语｜每届任期
       | NOUN
@@ -49,7 +49,7 @@ formalized_article article87
         | NOUN
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word legislature : OrgRef := powerOrgans.npc =>
+                model_word legislature : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term legislature }
           -- AI 层级原文：名词短语｜每届任期
           | NOUN
@@ -65,8 +65,8 @@ formalized_article article87
             { explanation := "两机关每届任期相同。", value := .term equality }
       , { formalization := fun node =>
           model_phrase root_field rule :
-            ((OrgId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ×
-              (OrgRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
+            ((ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ×
+              (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
             ((duration.cabinet, duration.everyCabinetTerm, duration.cabinetTerm),
               (duration.legislature, duration.everyLegislativeTerm, duration.legislativeTerm)) =>
           model_phrase sameDuration := duration.equality => node }

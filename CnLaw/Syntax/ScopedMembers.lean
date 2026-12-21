@@ -85,7 +85,7 @@ as the actor, modality and action at their actual anchors. -/
 instance : NumberedSentence
     ((Anchor × OrgRef) × (Anchor × Mode) × (Anchor × Action) ×
       (Anchor × ListedOfficeHolders Owner Member) × Unit)
-    (Owner ⊕ Member) (OrgId × Mode × Action × List (List (Owner × Member))) where
+    (Owner ⊕ Member) (CnLaw.Objects.ObjectId × Mode × Action × List (List (Owner × Member))) where
   conclusion := "按统领句与各编号项的语法支配关系读取权限。"
   scopeNote := "保留各项的所属关系和顺序；不判断该行为是否已经发生。"
   evaluate
@@ -139,7 +139,7 @@ inductive GovernedItem (Action Detail Open : Type) where
   | openClause (basis : Open) (context : RoseTree (SelectedNode Detail))
 
 structure NumberedAuthority (Mode Action Detail Open : Type) where
-  actor : OrgId
+  actor : CnLaw.Objects.ObjectId
   exercise : CnLaw.Objects.ObjectId
   mode : Mode
   items : List (String × GovernedItem Action Detail Open)

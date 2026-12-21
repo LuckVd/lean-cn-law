@@ -41,6 +41,43 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
                 self.assertEqual(changed, [conformance.module_name_for_path(Path(paths[i])) for i in indices])
                 self.assertEqual(sorted(conformance.audit_shared_enumerations(set(changed))), expected)
 
+    def test_org_id_compatibility_is_limited_to_the_first_migration_of_existing_legacy_modules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.org",
+                     *args], cwd=root, text=True,
+                ).strip()
+
+            def write(relative, content):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content + "\n", encoding="utf-8")
+
+            git("init", "-q")
+            kernel = "CnLaw/Kernel/Organization.lean"
+            prefix = "CnLaw/Semantics/"
+            write(kernel, "structure OrgId where")
+            write(prefix + "Legacy.lean", "legacy")
+            write(prefix + "Migrating.lean", "legacy")
+            write(prefix + "WasFormalized.lean", "formalized_article")
+            git("add", ".")
+            git("commit", "-qm", "Fixture baseline")
+            old = git("rev-parse", "HEAD")
+            write(prefix + "Migrating.lean", "formalized_article")
+            write(prefix + "WasFormalized.lean", "legacy")
+            write(prefix + "New.lean", "legacy")
+            write(kernel, "abbrev OrgId := CnLaw.Objects.ObjectId")
+            modules = ["CnLaw.Semantics." + name for name in
+                       ("Legacy", "Migrating", "WasFormalized", "New")]
+            self.assertEqual(conformance.existing_org_id_consumers(old, modules, root),
+                             ["CnLaw.Semantics.Legacy"])
+            git("add", ".")
+            git("commit", "-qm", "Fixture migration")
+            self.assertEqual(conformance.existing_org_id_consumers("HEAD", modules, root), [])
+
     def test_large_catalog_uses_flat_input_in_order(self):
         names = [f"CnLaw.Semantics.Law.M{i}" for i in range(1600)]
         argument = conformance.module_argument(names)

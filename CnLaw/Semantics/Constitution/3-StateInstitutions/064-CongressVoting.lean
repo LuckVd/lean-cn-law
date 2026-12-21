@@ -48,7 +48,7 @@ formalized_article article64
         | NOUN
           | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word committee : OrgRef := standing.committee =>
+              model_word committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "实际提出修宪提议的机关。", value := .term committee }
           | CCONJ "或者" =>
             ClauseTree.word { explanation := "两条提议路径择一即可。", value := .term amendment.propose }
@@ -70,7 +70,7 @@ formalized_article article64
             | NOUN
               | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word deputyBody : OrgRef := powerOrgans.npc =>
+                  model_word deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "全国人大本身；不等同常委会。", value := .term deputyBody }
               | NOUN "代表" =>
                 use_term composition.deputyTerm =>
@@ -91,8 +91,8 @@ formalized_article article64
                 | none => .undetermined)) =>
           model_phrase proposalAt :=
             (fun (matter : ObjectId)
-                (byCommittee : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (byDeputies : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
+                (byCommittee : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
+                (byDeputies : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
               proposalFrom
                 (byCommittee matter amendment.committee amendment.propose amendment.revision amendment.constitution)
                 (byDeputies matter amendment.deputyBody amendment.proposingDeputy amendment.propose
@@ -108,7 +108,7 @@ formalized_article article64
           { explanation := "引出通过机关。", value := .term amendment.congress }
         | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : OrgRef := powerOrgans.npc =>
+            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "全国人大本身；不等同常委会。", value := .term congress }
       -- AI 层级原文：介词短语·修饰｜以全体代表的三分之二以上的多数
       | ADP .adjunction
@@ -154,8 +154,8 @@ formalized_article article64
           model_phrase meetsVote :=
             (fun (yes total : Nat) => total > 0 && yes ≤ total && voteThreshold.meets yes total) =>
           model_phrase voteAt :=
-            (fun (matter : ObjectId) (actor : OrgRef)
-                (tally : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
+            (fun (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef)
+                (tally : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
               if actor != amendment.congress then FactStatus.negated
               else match tally matter actor amendment.adopt amendment.revision amendment.voteDeputy amendment.allDeputies with
               | some (yes, total) =>
@@ -187,7 +187,7 @@ formalized_article article64
           { explanation := "引出通过机关。", value := .term ordinaryMotion.congress }
         | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : OrgRef := powerOrgans.npc =>
+            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "全国人大本身；不等同常委会。", value := .term congress }
       -- AI 层级原文：介词短语·修饰｜以全体代表的过半数
       | ADP .adjunction
@@ -219,8 +219,8 @@ formalized_article article64
           model_phrase meetsVote :=
             (fun (yes total : Nat) => total > 0 && yes ≤ total && threshold.meets yes total) =>
           model_phrase voteAt :=
-            (fun (matter : ObjectId) (actor : OrgRef) (category : ObjectId)
-                (tally : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
+            (fun (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef) (category : ObjectId)
+                (tally : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
               if actor != ordinaryMotion.congress then FactStatus.negated
               else if category != ordinaryMotion.nationalLaw && category != ordinaryMotion.otherBill then .undetermined
               else match tally matter actor ordinaryMotion.adopt category ordinaryMotion.voteDeputy ordinaryMotion.allDeputies with
@@ -258,21 +258,21 @@ private def sentences64 := article64.reviewProjection.sentences
 
 private def motion64 : ObjectId := ⟨"matter-a"⟩
 private def another64 : ObjectId := ⟨"matter-b"⟩
-private def legislature64 : OrgRef := .organization npcOrgId
-private def standing64 : OrgRef := .organization npcscOrgId
+private def legislature64 : CnLaw.Objects.ObjectRef := .organization npcOrgId
+private def standing64 : CnLaw.Objects.ObjectRef := .organization npcscOrgId
 private def committeeProof64 (key : ObjectId) (known : FactStatus)
-    (matter : ObjectId) (actor : OrgRef) (action target constitution : ObjectId) :=
+    (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef) (action target constitution : ObjectId) :=
   if matter == key && actor == standing64 && action == ⟨"cn.constitution.art64.proposeAmendment"⟩ &&
     target == ⟨"cn.constitution.art64.revision"⟩ && constitution == ⟨"cn.constitution.art5.constitution"⟩
   then known else .undetermined
 private def signatures64 (key : ObjectId) (record : Option (Nat × Nat))
-    (matter : ObjectId) (body : OrgRef) (role action target constitution : ObjectId) :=
+    (matter : ObjectId) (body : CnLaw.Objects.ObjectRef) (role action target constitution : ObjectId) :=
   if matter == key && body == legislature64 && role == ⟨"cn.constitution.art59.deputy"⟩ &&
     action == ⟨"cn.constitution.art64.proposeAmendment"⟩ &&
     target == ⟨"cn.constitution.art64.revision"⟩ && constitution == ⟨"cn.constitution.art5.constitution"⟩
   then record else none
 private def tallies64 (key category : ObjectId) (record : Option (Nat × Nat))
-    (matter : ObjectId) (body : OrgRef) (action actualCategory role : ObjectId) (denominator : ScopeQuantifier) :=
+    (matter : ObjectId) (body : CnLaw.Objects.ObjectRef) (action actualCategory role : ObjectId) (denominator : ScopeQuantifier) :=
   if matter == key && body == legislature64 && action == ⟨"cn.constitution.art64.adoptMotion"⟩ &&
       actualCategory == category && role == ⟨"cn.constitution.art59.deputy"⟩ && decide (denominator = .universal)
   then record else none

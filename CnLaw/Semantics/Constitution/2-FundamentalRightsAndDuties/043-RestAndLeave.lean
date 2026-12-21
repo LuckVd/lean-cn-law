@@ -25,7 +25,7 @@ formalized_article article43
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "劳动者所属范围，不附加国籍或职工身份条件。", value := .term country }
       | NOUN "劳动者" =>
           model_word root_field worker : ObjectId := developProductivity.workers =>
@@ -60,7 +60,7 @@ formalized_article article43
                 effect := (rightToRest.kind, rightToRest.rest) } =>
             model_phrase restAt :=
               (fun (person event : ObjectId) (scope : FactStatus)
-                  (membershipAt : ObjectId → OrgId → ObjectId → FactStatus)
+                  (membershipAt : ObjectId → ObjectId → ObjectId → FactStatus)
                   (enjoyed : ObjectId → ObjectId → ObjectId → FactStatus) =>
                 (entitlement.activeStatus (scope, membershipAt person country),
                  enjoyed person event entitlement.effect.2)) => node }
@@ -68,7 +68,7 @@ formalized_article article43
   -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
   | S supportRest source 43 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "两项制度措施的主体，未指定某一执行机关。", value := .term state }
     -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
     | VERB
@@ -105,15 +105,15 @@ formalized_article article43
                   value := .term facilities }
         , { formalization := fun node =>
               model_phrase root_field developFacilities :
-                (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus))
+                (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × ObjectId × List ObjectId) FactStatus) :=
                 { applies := fun (scope, actor) => scope.and (actor supportRest.state)
                   blocked := fun _ => .negated
                   effect := (supportRest.development, supportRest.beneficiary,
                     supportRest.facilities, supportRest.purposes) } =>
               model_phrase facilitiesAt :=
-                (fun (event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
-                    (developed : ObjectId → OrgId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                    (developed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                   let (_, workers, site, uses) := developFacilities.effect
                   let due := developFacilities.activeStatus (scope, actor)
                   uses.map fun purpose => (purpose, due, developed event state workers site purpose)) => node }
@@ -159,15 +159,15 @@ formalized_article article43
                       value := .term leaveSystem }
         , { formalization := fun node =>
               model_phrase root_field regulateTimeAndLeave :
-                (CnLaw.RulePair.Rule (FactStatus × (OrgId → FactStatus))
+                (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
                   (NKind × ObjectId × List ObjectId) FactStatus) :=
                 { applies := fun (scope, actor) => scope.and (actor supportRest.state)
                   blocked := fun _ => .negated
                   effect := (supportRest.regulation, supportRest.employee,
                     supportRest.subjects.map Prod.snd) } =>
               model_phrase rulesAt :=
-                (fun (event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
-                    (regulated : ObjectId → OrgId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                    (regulated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                   let due := regulateTimeAndLeave.activeStatus (scope, actor)
                   subjects.map fun (activity, target) =>
                     (target, due, regulated event state regulateTimeAndLeave.effect.2.1 activity target)) => node }

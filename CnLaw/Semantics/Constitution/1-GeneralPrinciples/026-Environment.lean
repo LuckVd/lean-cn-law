@@ -17,7 +17,7 @@ formalized_article article26
   -- AI 层级原文：句子｜国家保护和改善生活环境和生态环境，防治污染和其他公害。
   | S protectEnvironment source 26 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。",
             value := .term state }
     -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境，防治污染和其他公害
@@ -103,7 +103,7 @@ formalized_article article26
       , { description := "两组职责的动作和对象分别组合；不推断某项法定许可、处罚或治理结果。"
           formalization := fun node =>
             model_phrase root_field inquiries :
-              (FactStatus → OrgId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun scope actor classify act =>
                 let active := if actor == protectEnvironment.state then scope else .negated
@@ -112,7 +112,7 @@ formalized_article article26
                 relate protectEnvironment.actions (protectEnvironment.environments.map Prod.snd) ++
                 relate [protectEnvironment.prevent, protectEnvironment.remedy] protectEnvironment.hazards) =>
             model_phrase inquiryForObject :
-              (FactStatus → OrgId → ObjectId → (ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
@@ -130,7 +130,7 @@ formalized_article article26
   -- AI 层级原文：句子｜国家组织和鼓励植树造林，保护林木。
   | S forests source 26 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "组织、鼓励与保护的共同国家主体。", value := .term state }
     -- AI 层级原文：动词短语｜组织和鼓励植树造林，保护林木
     | VERB
@@ -193,7 +193,7 @@ formalized_article article26
       , { description := "保护林木不以前两项植树造林的证据为前提。"
           formalization := fun node =>
             model_phrase root_field duties :
-              (FactStatus → OrgId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
+              (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus) →
                 List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun scope actor classify act =>
                 let active := if actor == forests.state then scope else .negated

@@ -27,7 +27,7 @@ formalized_article article76
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word statusCongress : OrgRef := powerOrgans.npc =>
+            model_word statusCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term statusCongress }
       | NOUN "代表" =>
           use_term composition.deputyTerm =>
@@ -137,7 +137,7 @@ formalized_article article76
                 (publicDuty.assist, publicDuty.implementationBasis, some publicDuty.implementation, true)] =>
           model_phrase appliesAt :=
             (fun (person event action : ObjectId)
-                (holds : ObjectId → OrgRef → ObjectId → FactStatus)
+                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (participated : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               match duties.find? (fun rule => rule.1 == action) with
               | none => FactStatus.negated
@@ -149,7 +149,7 @@ formalized_article article76
                 else holder) =>
           model_phrase fulfillmentAt :=
             (fun (person event action : ObjectId)
-                (holds : ObjectId → OrgRef → ObjectId → FactStatus)
+                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (participated : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (proof : ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
               match duties.find? (fun rule => rule.1 == action) with
@@ -164,7 +164,7 @@ formalized_article article76
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word contactCongress : OrgRef := powerOrgans.npc =>
+            model_word contactCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term contactCongress }
       | NOUN "代表" =>
           use_term composition.deputyTerm =>
@@ -261,7 +261,7 @@ formalized_article article76
               [(publicContact.serve, [publicContact.beneficiaries], some publicContact.effort, publicContact.beneficiaries)]) =>
           model_phrase fulfillmentAt :=
             (fun (person event action target : ObjectId)
-                (holds : ObjectId → OrgRef → ObjectId → FactStatus)
+                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (proof : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
               match duties.find? (fun duty => duty.1 == action && duty.2.1.contains target) with
               | none => FactStatus.negated
@@ -290,7 +290,7 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 private def person : ObjectId := ⟨"person"⟩
 private def event : ObjectId := ⟨"event"⟩
-private def holds := fun (_ : ObjectId) (_ : OrgRef) (_ : ObjectId) => FactStatus.established
+private def holds := fun (_ : ObjectId) (_ : CnLaw.Objects.ObjectRef) (_ : ObjectId) => FactStatus.established
 #guard publicDuty.duties.map (fun (action, _, _, scope) => (action, scope)) ==
   [(⟨"cn.constitution.art76.observe"⟩, false), (⟨"cn.constitution.art53.keep"⟩, false),
     (⟨"cn.constitution.art76.assist"⟩, true)]

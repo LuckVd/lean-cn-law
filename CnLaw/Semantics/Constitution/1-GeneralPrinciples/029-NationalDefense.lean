@@ -25,7 +25,7 @@ formalized_article article29
       | NOUN .adjunction
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model_word root_field state : OrgId := stateNature.subject.id =>
+              model_word root_field state : ObjectId := stateNature.subject.id =>
                 { explanation := "复用第一条的国家组织身份。", value := .term state }
         | PART "的",
           { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
@@ -137,7 +137,7 @@ formalized_article article29
         -- AI 层级原文：名词短语｜国家建设事业
         | NOUN
           | NOUN "国家" =>
-              model_word nationalState : OrgId := stateNature.subject.id =>
+              model_word nationalState : ObjectId := stateNature.subject.id =>
                 { explanation := "限定建设事业属于国家范围。", value := .term nationalState }
           | NOUN "建设" =>
               model_word buildingAction : ObjectId := ⟨"cn.constitution.art29.nationBuildingAction"⟩ =>
@@ -184,7 +184,7 @@ formalized_article article29
             model_phrase missionEvidence :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → OrgId → FactStatus) →
+                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 List (ObjectId × ObjectId × FactStatus)) :=
               (fun actor performs qualifies national =>
                 (constitutionalMissions.scopeFor actor).map fun (_, act, target, facet) =>
@@ -200,7 +200,7 @@ formalized_article article29
   -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
   | S buildDefenseInstitutions source 29 "2"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "加强建设和增强国防力量的国家职责。", value := .term state }
     -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
     | VERB
@@ -262,12 +262,12 @@ formalized_article article29
                 { explanation := "第二项职责的国防力量，不和武装力量概念混同。", value := .term defenseCapacity }
       , { formalization := fun node =>
             model_phrase root_field modality : NKind := .duty =>
-            model_phrase root_field buildFor : (OrgId → List (ObjectId × ObjectId) × Option ObjectId) :=
+            model_phrase root_field buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=
               (fun actor => if actor == buildDefenseInstitutions.state then
                   (buildDefenseInstitutions.directions.map (fun aspect => (buildDefenseInstitutions.forces, aspect)),
                   some buildDefenseInstitutions.defenseCapacity) else ([], none)) =>
             model_phrase dutiesWithContext :
-              (OrgId → List (ObjectId × ObjectId × Option ObjectId)) :=
+              (ObjectId → List (ObjectId × ObjectId × Option ObjectId)) :=
               (fun actor => if actor == buildDefenseInstitutions.state then
                   buildDefenseInstitutions.directions.map (fun aspect =>
                     (buildDefenseInstitutions.strengthen, buildDefenseInstitutions.building, some aspect)) ++

@@ -24,7 +24,7 @@ formalized_article article44
   -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
   | S implementRetirement source 44 "1"
     | NOUN "国家" =>
-        model_word state : OrgId := stateNature.subject.id =>
+        model_word state : ObjectId := stateNature.subject.id =>
           { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。", value := .term state }
     -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
     | VERB
@@ -105,7 +105,7 @@ formalized_article article44
       , { formalization := fun node =>
             model_phrase root_field implement :
               (CnLaw.RulePair.Rule
-                (FactStatus × (OrgId → FactStatus) × (ObjectId → ObjectId → FactStatus) ×
+                (FactStatus × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus) ×
                   (ObjectId → ObjectId → FactStatus))
                 (NKind × ObjectId) FactStatus) :=
               { applies := fun (scope, actor, belongsAs, legal) =>
@@ -118,10 +118,10 @@ formalized_article article44
                 blocked := fun _ => .negated
                 effect := (implementRetirement.implementationModality, implementRetirement.retirementSystem) } =>
             model_phrase systemAt :=
-              (fun (person unit event : ObjectId) (scope : FactStatus) (actor : OrgId → FactStatus)
+              (fun (person unit event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
                   (appointment : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                   (basis : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (implemented : ObjectId → OrgId → ObjectId → FactStatus)
+                  (implemented : ObjectId → ObjectId → ObjectId → FactStatus)
                   (retired : ObjectId → ObjectId → ObjectId → FactStatus) =>
                 let system := implement.effect.2
                 let belongs := fun role kind => appointment event person unit role kind
@@ -162,7 +162,7 @@ formalized_article article44
         -- AI 层级原文：名词短语｜国家和社会
         | NOUN
           | NOUN "国家" =>
-              model_word state : OrgId := implementRetirement.state =>
+              model_word state : ObjectId := implementRetirement.state =>
                 { explanation := "保障的国家一方。", value := .term state }
           | CCONJ "和",
             { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
@@ -182,14 +182,14 @@ formalized_article article44
               (protectRetiredLife.receives protectRetiredLife.livelihood protectRetiredLife.support) =>
             model_phrase root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → ObjectId → FactStatus))
-                (NKind × ObjectId × OrgId × ObjectId) FactStatus) :=
+                (NKind × ObjectId × ObjectId × ObjectId) FactStatus) :=
               { applies := fun (scope, retired) => scope.and
                   (retired protectRetiredLife.retiredPerson protectRetiredLife.actualRetirement)
                 blocked := fun _ => .negated
                 effect := (protectionModality, protectedLife.subject,
                   protectRetiredLife.state, protectRetiredLife.society) } =>
             model_phrase measuresFor :
-              (ObjectId → (ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+              (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus × FactStatus) :=
               (fun retiree stateEvidence societyEvidence =>
                 (stateEvidence retiree protectRetiredLife.state protectedLife.subject protectedLife.property,
@@ -197,7 +197,7 @@ formalized_article article44
             model_phrase protectionAt :=
               (fun (person event : ObjectId) (scope : FactStatus)
                   (status : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (byState : ObjectId → ObjectId → OrgId → ObjectId → ObjectId → FactStatus)
+                  (byState : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                   (bySociety : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
                 (protection.activeStatus (scope, status event person),
                  measuresFor person (byState event) (bySociety event))) =>

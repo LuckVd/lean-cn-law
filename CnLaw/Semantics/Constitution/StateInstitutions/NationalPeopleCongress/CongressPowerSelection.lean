@@ -7,40 +7,61 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus
 
 /-! 第六十二条逐项读取正式句树的语义输入及其分句层级。 -/
 
+namespace CnLaw.Semantics.Constitution.StateInstitution
+
+open CnLaw CnLaw.Syntax
+
+@[legal_auxiliary "Project the action and detail types from the existing numbered authority."]
+private def legacyOperandTypes {Action Detail Open : Type}
+    (_ : Edition → Option (LegalModel (NumberedAuthority NKind Action Detail Open))) :
+    Type × Type := (Action, Detail)
+
+@[legal_auxiliary "Use the action type of the formal numbered authority."]
+private abbrev PowerAction := (legacyOperandTypes powers.modelAt).1
+
+@[legal_auxiliary "Use the detail type of the formal numbered authority."]
+private abbrev PowerDetail := (legacyOperandTypes powers.modelAt).2
+
+@[deprecated "Use the action type of powers.modelAt." (since := "2026-12-21")]
+abbrev CongressActions := PowerAction
+
+@[deprecated "Use the detail type of powers.modelAt." (since := "2026-12-21")]
+abbrev CongressDetails := PowerDetail
+
+end CnLaw.Semantics.Constitution.StateInstitution
+
 namespace CnLaw.Semantics.Constitution.CongressPowerSelection
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.CongressStatus (highest standing)
 open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.GeneralPrinciple (establishSpecialRegion powerOrgans)
-open CnLaw.Semantics.Constitution.StateInstitution (CongressActions CongressDetails)
+open CnLaw.Semantics.Constitution.StateInstitution (PowerAction PowerDetail)
 
 @[legal_auxiliary "为旧接口读取正式树已分类的对象与条件"]
 private inductive Operand where
   | lawClass (target : LegislativePowers.BasicLawClass)
   | office (value : Personnel.Office)
   | nominator (value : Personnel.Nominator)
-  | body (value : OrgId)
-  | organ (value : OrgRef)
+  | organ (value : ObjectRef)
   | subject (value : ListedPowers.Subject)
   | constraint (evaluate : FactStatus → FactStatus)
   | qualifier (value : ResidualQualifier)
   | region (value : LocalOrgans.Unit)
   | object (value : ObjectId)
 
-private def detail : CongressDetails → Operand
+private def detail : PowerDetail → Operand
   | .inl item => .lawClass item
   | .inr (.inl item) => .office item
   | .inr (.inr (.inl item)) => .nominator item
-  | .inr (.inr (.inr (.inl item))) => .body item
-  | .inr (.inr (.inr (.inr (.inl item)))) => .organ item
-  | .inr (.inr (.inr (.inr (.inr (.inl item))))) => .subject item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inl item)))))) => .constraint item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl item))))))) => .qualifier item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl item)))))))) => .region item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr item)))))))) => .object item
+  | .inr (.inr (.inr (.inl item))) => .organ item
+  | .inr (.inr (.inr (.inr (.inl item)))) => .subject item
+  | .inr (.inr (.inr (.inr (.inr (.inl item))))) => .constraint item
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inl item)))))) => .qualifier item
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl item))))))) => .region item
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr item))))))) => .object item
 
-private def details (tree : RoseTree (SelectedNode CongressDetails)) : RoseTree (SelectedNode Operand) :=
+private def details (tree : RoseTree (SelectedNode PowerDetail)) : RoseTree (SelectedNode Operand) :=
   tree.map fun node =>
     { spelling := node.spelling, binding := node.binding.map detail
       isModifier := node.isModifier, adjunctDistribution := node.adjunctDistribution
@@ -68,7 +89,7 @@ private inductive ItemEffect where
       (check : Option (FactStatus → FactStatus))
   | residual (basis : ListedPowers.ResidualPowerBasis)
 
-private def actionKind : CongressActions → GoverningAction
+private def actionKind : PowerAction → GoverningAction
   | .inl action => .legislation action
   | .inr (.inl action) => .personnel action
   | .inr (.inr action) => .listed action
@@ -80,7 +101,7 @@ private def nominatorText : Personnel.Nominator → String
   | .militaryChair => "中央军事委员会主席"
 
 @[legal_auxiliary "同一人事分句内检查动词、提名条件和实际支配的职务"]
-private def personnelClause (actor : OrgId) (action : Personnel.Action)
+private def personnelClause (actor : CnLaw.Objects.ObjectId) (action : Personnel.Action)
     (modifiers : List ItemTree) (target : ItemTree) :
     Option ItemEffect := do
   let conditions := modifiers.flatMap fields
@@ -97,15 +118,15 @@ private def personnelClause (actor : OrgId) (action : Personnel.Action)
   guard ((fields target).all fun (_, operand) => match operand with
     | .nominator _ => false
     | _ => true)
-  let officesTree : RoseTree (SelectedNode Personnel.RemovalOperand) := target.map fun node =>
+  let officesTree : RoseTree (SelectedNode (ObjectId ⊕ Personnel.Office)) := target.map fun node =>
     { spelling := node.spelling
       binding := match node.binding with
-        | some (.office office) => some (.position office)
-        | some (.body body) => some (.body body)
+        | some (.office office) => some (.inr office)
+        | some (.object identity) => some (.inl identity)
         | _ => none
       isModifier := node.isModifier
       sourceAddress := node.sourceAddress }
-  let offices ← Personnel.officesInScope officesTree
+  let offices ← Personnel.scopedOffices officesTree
   guard (!offices.isEmpty)
   return .personnel (offices.map fun office => ⟨actor, action, office, nomination⟩)
 
@@ -131,8 +152,8 @@ private def listedSubjects (target : ItemTree) : Option (List ListedPowers.Subje
   return (← target.fold (fun node => project node.binding)).2
 
 @[legal_auxiliary "读取各分句的实际动词和同句的适用条件"]
-private def clauseEffect (actor : OrgId)
-    (clause : GovernedClause CongressActions CongressDetails) : Option ItemEffect := do
+private def clauseEffect (actor : CnLaw.Objects.ObjectId)
+    (clause : GovernedClause PowerAction PowerDetail) : Option ItemEffect := do
   let before := clause.conditions.map details
   let target := details clause.target
   let targetFields := fields target
@@ -180,8 +201,8 @@ private def clauseEffect (actor : OrgId)
   | _ => none
 
 @[legal_auxiliary "保留每个法律项，不把项内分句合并为一个条件域"]
-private def itemEffect (actor : OrgId) (exercise : ObjectId) :
-    GovernedItem CongressActions CongressDetails ListedPowers.ResidualPowerBasis → Option ItemEffect
+private def itemEffect (actor : CnLaw.Objects.ObjectId) (exercise : ObjectId) :
+    GovernedItem PowerAction PowerDetail ListedPowers.ResidualPowerBasis → Option ItemEffect
   | .openClause basis context => do
     let operands := fields (details context)
     let qualifiers := operands.filterMap fun (_, value) => match value with
@@ -205,16 +226,16 @@ private def itemEffect (actor : OrgId) (exercise : ObjectId) :
     | [] => none
 
 private abbrev PowerModel :=
-  OrgId × NKind × LegislativePowers.Function × LegislativePowers.Function ×
+  CnLaw.Objects.ObjectId × NKind × LegislativePowers.Function × LegislativePowers.Function ×
       List (LegislativePowers.Function × LegislativePowers.BasicLawClass) ×
       List (List Personnel.Power) × List (List (ListedPowers.Action × ListedPowers.Subject)) ×
       ListedPowers.ResidualPowerBasis ×
-      (OrgId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus)
+      (CnLaw.Objects.ObjectId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus)
 
 /-- 从每版真实编号项和统领句导出兼容查询。 -/
 @[legal_auxiliary "依直接支配关系生成权能，不断言实际行权",
   deprecated "Read the numbered authority from powers.modelAt." (since := "2026-12-20")]
-def derive (scope : NumberedAuthority NKind CongressActions CongressDetails ListedPowers.ResidualPowerBasis) :
+def derive (scope : NumberedAuthority NKind PowerAction PowerDetail ListedPowers.ResidualPowerBasis) :
     Option PowerModel := do
   let ⟨identity, exercise, mode, items⟩ := scope
   guard (identity == powerOrgans.npcInstitution.id && mode == .power)

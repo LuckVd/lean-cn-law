@@ -27,7 +27,7 @@ formalized_article article72
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word deputyBody : OrgRef := powerOrgans.npc =>
+              model_word deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term deputyBody }
         | NOUN "代表" =>
             use_term composition.deputyTerm =>
@@ -39,7 +39,7 @@ formalized_article article72
       | NOUN .conj
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word memberBody : OrgRef := standing.committee =>
+              model_word memberBody : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "沿用第五十七条的全国人大常委会。", value := .term memberBody }
         | NOUN "组成人员" export_term committeeMemberTerm =>
             model_word member : ObjectId := ⟨"cn.constitution.art72.committeeMember"⟩ =>
@@ -73,7 +73,7 @@ formalized_article article72
                 { explanation := "具体案件在相应机关遵守的法定程序。", value := .term procedure }
       | ADV "分别" =>
           model_word respectively :
-            (List (OrgRef × ObjectId) → List OrgRef → List ((OrgRef × ObjectId) × OrgRef)) := List.zip =>
+            (List (CnLaw.Objects.ObjectRef × ObjectId) → List CnLaw.Objects.ObjectRef → List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) := List.zip =>
             { explanation := "按原文前后次序将提出身份与相应职权机关对应起来。", value := .term respectively }
       | VERB "提出" =>
           model_word submit : ObjectId := ⟨"cn.constitution.art72.submit"⟩ =>
@@ -91,13 +91,13 @@ formalized_article article72
             | NOUN collect_selected authorities
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model_word congress : OrgRef := powerOrgans.npc =>
+                    model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                       { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
               | CCONJ "和" =>
                   ClauseTree.word { explanation := "并列两个职权机关。", value := .term proposal.authorities }
               | PROPN "全国人民代表大会常务委员会" .conj =>
                   use_term standing.npcscTerm =>
-                    model_word standingCommittee : OrgRef := standing.committee =>
+                    model_word standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
                       { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
             | NOUN "职权" =>
                 model_word authority : ObjectId := ⟨"cn.constitution.art72.authority"⟩ =>
@@ -113,13 +113,13 @@ formalized_article article72
             model_word bill : ObjectId := billWork.bill =>
               { explanation := "与第七十条同为议案。", value := .term bill }
       , { formalization := fun node =>
-          model_phrase root_field routes : (List ((OrgRef × ObjectId) × OrgRef)) :=
+          model_phrase root_field routes : (List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) :=
             (proposal.respectively proposal.capacities proposal.authorities) =>
           model_phrase maySubmitAt :=
-            (fun (person motion : ObjectId) (capacity : OrgRef × ObjectId) (body : OrgRef)
-                (holdsRole : ObjectId → OrgRef → ObjectId → FactStatus)
-                (within : OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (procedure : ObjectId → OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+            (fun (person motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId) (body : CnLaw.Objects.ObjectRef)
+                (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (within : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+                (procedure : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (routes.contains (capacity, body)),
                 holdsRole person capacity.1 capacity.2,
                 within body motion proposal.bill proposal.authority proposal.scope,

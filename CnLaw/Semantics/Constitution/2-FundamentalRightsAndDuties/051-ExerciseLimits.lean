@@ -27,7 +27,7 @@ formalized_article article51
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定行使者的公民身份。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -80,7 +80,7 @@ formalized_article article51
               -- AI 层级原文：名词短语·修饰｜国家的
               | NOUN .adjunction
                 | NOUN "国家" =>
-                    model_word state : ObjectId := ⟨stateNature.subject.id.key⟩ =>
+                    model_word state : ObjectId := stateNature.subject.id =>
                       { explanation := "国家作为利益归属者，沿用国家主体标识。", value := .term state }
                 | PART "的",
                   { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.state }
@@ -151,7 +151,7 @@ formalized_article article51
               effect := (exerciseLimits.ban, exerciseLimits.harm, exerciseLimits.holders, exerciseLimits.personalTargets) } =>
           model_phrase limitAt :=
             (fun (event actor kind other : ObjectId) (scope : FactStatus)
-                (identity : ObjectId → ObjectId → OrgId → ObjectId → FactStatus)
+                (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (action : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -205,7 +205,7 @@ private def types51 := [freedom, OverseasChinese.protectOverseas.right]
 #guard kinds == types51 && personalTargets == types51 && freedom != entitlement
 #guard citizen == PrivateProperty.protectListedOwnership.citizen && otherCitizen == citizen
 #guard interest == OverseasChinese.protectOverseas.interest && lawful == OverseasChinese.protectOverseas.lawful
-private def citizen51 (e person : ObjectId) (org : OrgId) (category : ObjectId) :=
+private def citizen51 (e person org category : ObjectId) :=
   known51 (e == event51 && [actor51,victim51].contains person &&
     org == GeneralPrinciple.stateNature.subject.id && category == citizen)
 private def query51 (kind other owner target : ObjectId) (exercised valid injury : FactStatus) :=

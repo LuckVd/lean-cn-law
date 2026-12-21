@@ -25,7 +25,7 @@ formalized_article article74
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word deputyBody : OrgRef := powerOrgans.npc =>
+            model_word deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term deputyBody }
       | NOUN "代表" =>
           use_term composition.deputyTerm =>
@@ -45,7 +45,7 @@ formalized_article article74
           | NOUN .adjunction
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model_word sittingBody : OrgRef := powerOrgans.npc =>
+                  model_word sittingBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                     { explanation := "沿用第二条的全国人民代表大会。", value := .term sittingBody }
             | NOUN "会议" =>
                 use_term annual.meetingTerm =>
@@ -68,7 +68,7 @@ formalized_article article74
         | VERB .adjunction
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word recessBody : OrgRef := powerOrgans.npc =>
+                model_word recessBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term recessBody }
           | VERB "闭会" =>
               model_word recess : ObjectId := ⟨"cn.constitution.art74.recess"⟩ =>
@@ -84,7 +84,7 @@ formalized_article article74
       | VERB
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model_word standingCommittee : OrgRef := standing.committee =>
+              model_word standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
         | VERB "许可" =>
             model_word recessPermission : ObjectId := protection.sittingPermission =>
@@ -108,13 +108,13 @@ formalized_article article74
             model_word trial : ObjectId := ⟨"cn.constitution.art74.trial"⟩ =>
               { explanation := "第二种明确列举的措施。", value := .term trial }
       , { formalization := fun node =>
-          model_phrase root_field authorities : (OrgRef × OrgRef) :=
+          model_phrase root_field authorities : (CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef) :=
             (.organizationType protection.presidium, protection.standingCommittee) =>
           model_phrase protectionAt :=
             (fun (person period event measure : ObjectId)
-                (holdsRole : ObjectId → OrgRef → ObjectId → FactStatus)
-                (isRecess : OrgRef → ObjectId → ObjectId → FactStatus)
-                (permission : OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+                (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
+                (isRecess : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
+                (permission : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let status := match isRecess protection.recessBody period protection.recess with
                 | .negated =>
                   protection.withoutPermission
@@ -150,7 +150,7 @@ private def deputy : ObjectId := ⟨"deputy"⟩
 private def period : ObjectId := ⟨"period"⟩
 private def event : ObjectId := ⟨"event"⟩
 private def another : ObjectId := ⟨"another"⟩
-private def chamber : OrgRef := .organizationType ⟨"prc.npc.session_presidium"⟩
+private def chamber : CnLaw.Objects.ObjectRef := .organizationType ⟨"prc.npc.session_presidium"⟩
 #guard protection.authorities == (chamber, standing.committee)
 #guard protection.measures == [⟨"cn.constitution.art74.arrest"⟩, ⟨"cn.constitution.art74.trial"⟩]
 #guard protection.exemptionKind == .exemption

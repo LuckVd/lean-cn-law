@@ -28,7 +28,7 @@ formalized_article article34
       | NOUN
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model_word country : OrgId := defineCitizenship.citizenshipState =>
+              model_word country : ObjectId := defineCitizenship.citizenshipState =>
                 { explanation := "公民身份所属国家复用第三十三条。", value := .term country }
         -- AI 层级原文：动词短语·修饰｜年满十八周岁的
         | VERB .adjunction
@@ -268,7 +268,7 @@ formalized_article article34
                 else .negated) =>
             model_phrase qualificationAt :
               ((Time : Type) → Time → ObjectId → ObjectId → FactStatus →
-                (Time → ObjectId → OrgId → ObjectId → FactStatus) →
+                (Time → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (Time → ObjectId → ObjectId → ObjectId → Option Nat) →
                 (Time → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 FactStatus) :=

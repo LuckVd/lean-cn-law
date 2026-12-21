@@ -29,7 +29,7 @@ formalized_article article41
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "限定行使监督权的公民身份。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -91,7 +91,7 @@ formalized_article article41
               effect := (oversight.criticismRight, oversight.opinions) } =>
           model_phrase opinionsFor :=
             (fun (person target : ObjectId) (scope : FactStatus)
-                (citizen : ObjectId → OrgId → ObjectId → FactStatus) (kind : ObjectId → ObjectId → FactStatus) =>
+                (citizen : ObjectId → ObjectId → ObjectId → FactStatus) (kind : ObjectId → ObjectId → FactStatus) =>
               let status := criticismRule.activeStatus
                 (scope, citizen person oversight.country holder, kind target)
               criticismRule.effect.2.map fun action => (action, status)) => node }

@@ -569,9 +569,9 @@ def IdentityNames.ofList {α : Type} (model : CnLaw.LegalModel α) (names : List
   sourceSubject := sourceSubject
   composedNames := composedNames
 
-/-- 明列映射全部元素统一指向同一具体机关身份 `OrgId`。 -/
+/-- 明列映射全部元素统一指向同一具体机关身份 `CnLaw.Objects.ObjectId`。 -/
 def OrganizationReferences.uniformOrg {α : Type} {model : CnLaw.LegalModel (List α)}
-    (mapping : CnLaw.LegalModel.EnumerationMapping model) (org : OrgId) :
+    (mapping : CnLaw.LegalModel.EnumerationMapping model) (org : CnLaw.Objects.ObjectId) :
     OrganizationReferences mapping :=
   ⟨fun _ => some (.organization org)⟩
 
@@ -587,7 +587,7 @@ namespace CnLaw.LegalModel
 
 /-- 点号调用入口：`mapping.uniformOrgId orgId`。 -/
 def EnumerationMapping.uniformOrgId {α : Type} {model : LegalModel (List α)}
-    (mapping : EnumerationMapping model) (org : CnLaw.Organization.OrgId) :
+    (mapping : EnumerationMapping model) (org : CnLaw.Objects.ObjectId) :
     CnLaw.Organization.OrganizationReferences mapping :=
   CnLaw.Organization.OrganizationReferences.uniformOrg mapping org
 
@@ -599,7 +599,7 @@ def EnumerationMapping.uniformOrgType {α : Type} {model : LegalModel (List α)}
 
 /-- 点号调用入口：`mapping.orgRefs referentFn`。 -/
 def EnumerationMapping.orgRefs {α : Type} {model : LegalModel (List α)}
-    (mapping : EnumerationMapping model) (referent : α → Option CnLaw.Organization.OrgRef) :
+    (mapping : EnumerationMapping model) (referent : α → Option CnLaw.Objects.ObjectRef) :
     CnLaw.Organization.OrganizationReferences mapping :=
   ⟨referent⟩
 

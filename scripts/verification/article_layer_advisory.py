@@ -21,6 +21,23 @@ CONTENT_ROLES = {"NOUN", "PROPN", "VERB", "ADJ", "NUM"}
 STRUCTURAL_ROLES = {"ADP", "ADV", "AUX", "CCONJ", "SCONJ", "DET", "PART"}
 
 
+def run_article_layer_parser(manifest: Path, env, *, include_style=False):
+    driver = manifest.with_name("ArticleLayerDriver.lean")
+    driver.write_text("import CnLawNormVerify.ArticleLayers\n#articleLayers\n", encoding="utf-8")
+    compiled = subprocess.run(
+        ["lake", "build", "CnLawNormVerify.ArticleLayers"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env,
+    )
+    if compiled.returncode:
+        return compiled
+    return subprocess.run(
+        ["lake", "env", "lean", str(driver)],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        env={**env, "CNLAW_ARTICLE_LAYER_INPUT": str(manifest),
+             "CNLAW_ARTICLE_STYLE": "1" if include_style else "0"},
+    )
+
+
 def report_coverage_inventory(data: dict, *, strict: bool = False) -> None:
     """Inventory all authored articles without claiming semantic completeness."""
     count = unresolved = affected = inherited = 0
@@ -94,9 +111,10 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         manifest = Path(directory) / "files.txt"
         manifest.write_text("\n".join(candidates), encoding="utf-8")
-        data = subprocess.check_output(
-            ["lake", "env", "lean", str(ROOT / "scripts/verification/PrintArticleLayers.lean")],
-            cwd=ROOT, text=True, encoding="utf-8", env={**os.environ, "CNLAW_ARTICLE_LAYER_INPUT": str(manifest)})
+        parsed = run_article_layer_parser(manifest, os.environ)
+        if parsed.returncode:
+            raise SystemExit(parsed.stdout + parsed.stderr)
+        data = parsed.stdout
     if args.coverage_inventory:
         report_coverage_inventory(json.loads(data), strict=args.require_coverage)
         return

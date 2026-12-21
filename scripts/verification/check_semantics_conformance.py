@@ -294,6 +294,38 @@ def changed_modules(base):
     return sorted({module_name_for_path(Path(p)) for p in output.decode().split("\0") if p.endswith(".lean")})
 
 
+def existing_org_id_consumers(base, modules, root=ROOT):
+    """Keep the new OrgId alias warning advisory only for existing legacy Semantics."""
+    kernel = subprocess.run(
+        ["git", "show", f"{base}:CnLaw/Kernel/Organization.lean"],
+        cwd=root, capture_output=True, check=False,
+    )
+    # This is the transition from the former struct to the deprecated ObjectId
+    # alias. Once main has the alias, its existing deprecation remains strict.
+    if kernel.returncode or b"structure OrgId where" not in kernel.stdout.splitlines():
+        return []
+    existing = subprocess.check_output(
+        ["git", "ls-tree", "-rz", "--name-only", base, "--", "CnLaw/Semantics"], cwd=root,
+    )
+    formalized = subprocess.run(
+        ["git", "grep", "-lzF", "-e", "formalized_article", base, "--", "CnLaw/Semantics"],
+        cwd=root, capture_output=True, check=False,
+    )
+    if formalized.returncode not in (0, 1):
+        formalized.check_returncode()
+    old_paths = set(existing.decode().split("\0"))
+    old_formalized = {
+        field.partition(":")[2] for field in formalized.stdout.decode().split("\0") if field
+    }
+    consumers = []
+    for module in modules:
+        path = source_path_for_module(module)
+        if (path.as_posix() in old_paths and path.as_posix() not in old_formalized
+                and b"formalized_article" not in (root / path).read_bytes()):
+            consumers.append(module)
+    return consumers
+
+
 def scripts_lean_violations(base, root=ROOT, head="HEAD"):
     """Legacy Lean scripts can shrink; new Lean belongs to a library or test target."""
     changes = subprocess.check_output(
@@ -497,6 +529,7 @@ def main(argv: list[str] | None = None):
     # import the pre-existing owner. Only the diff and its shared enumeration owners are checked.
     structural_imports, structures, complete_sources = structural_snapshot_inputs()
     registered_catalog = registered_law_catalog_inputs()
+    legacy_org_ids = existing_org_id_consumers(args.base, modules) if args.base else []
     imports = audit_imports(modules, structural_imports, args.base, inventory=args.inventory)
     for batch in module_build_batches(imports):
         subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *batch],
@@ -512,7 +545,9 @@ def main(argv: list[str] | None = None):
                           + (' "." true true' if advisory_transition else ' "." true false' if args.inventory else ' "." false false')
                           + ' ' + structures + ' ' + complete_sources + (" true" if new_gate_advisory else "")
                           + f" (registeredCatalog := {registered_catalog})"
-                          + (" (antiBypassAdvisory := true)" if anti_bypass_advisory else "") + "\n",
+                          + (" (antiBypassAdvisory := true)" if anti_bypass_advisory else "")
+                          + (f" (existingOrgIdConsumers := {module_argument(legacy_org_ids)})"
+                             if legacy_org_ids else "") + "\n",
                           encoding="utf-8")
         if advisory_transition:
             proc = subprocess.run(

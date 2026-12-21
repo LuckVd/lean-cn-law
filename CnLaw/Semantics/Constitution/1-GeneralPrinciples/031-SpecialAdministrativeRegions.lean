@@ -21,7 +21,7 @@ formalized_article article31
   -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
   | S establishSpecialRegion source 31 "1"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
     -- AI 层级原文：动词短语｜在必要时得设立特别行政区
     | VERB
@@ -54,18 +54,18 @@ formalized_article article31
       , { formalization := fun node =>
             model_phrase root_field modality : NKind := establishSpecialRegion.power =>
             model_phrase root_field establishment :
-              (OrgId → LocalOrgans.Unit → (ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → LocalOrgans.Unit → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region evidence =>
                 if who == establishSpecialRegion.state && region == establishSpecialRegion.region
                 then establishSpecialRegion.necessity (evidence establishSpecialRegion.requirement) else .negated) =>
             model_phrase establishmentOn :
-              (OrgId → LocalOrgans.Unit → ObjectId → (ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) →
+              (ObjectId → LocalOrgans.Unit → ObjectId → (ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who category proposed qualify necessary =>
                 (qualify proposed category establishSpecialRegion.specialCategory).and
                   (establishment who category (fun need => necessary proposed establishSpecialRegion.establish need))) =>
         model_phrase establishedOn :
-            (ObjectId → (OrgId → ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) → FactStatus) :=
+            (ObjectId → (ObjectId → ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) → FactStatus) :=
           (fun regionId evidence =>
             evidence establishSpecialRegion.state establishSpecialRegion.establish
               establishSpecialRegion.region regionId) =>
@@ -119,11 +119,11 @@ formalized_article article31
       -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
       | ADP .adjunction
         | ADP "由" =>
-            model_word legislatedBy : (OrgRef → OrgRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
+            model_word legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model_word legislator : OrgRef := powerOrgans.npc =>
+              model_word legislator : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
       -- AI 层级原文：介词短语·修饰｜以法律
       | ADP .adjunction
@@ -143,7 +143,7 @@ formalized_article article31
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (npc, law, circumstances) => (npc.and law).and circumstances) =>
             model_phrase root_field legislativePath :
-              (OrgRef → LocalOrgans.Unit → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+              (CnLaw.Objects.ObjectRef → LocalOrgans.Unit → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region form evidence =>
                 if region == prescribeSpecialRegionSystem.region then
                   prescribeSpecialRegionSystem.path
@@ -152,7 +152,7 @@ formalized_article article31
                      prescribeSpecialRegionSystem.accordingTo evidence prescribeSpecialRegionSystem.circumstances)
                 else .negated) =>
             model_phrase legislationOn :
-              (OrgRef → LocalOrgans.Unit → ObjectId → ObjectId → ObjectId →
+              (CnLaw.Objects.ObjectRef → LocalOrgans.Unit → ObjectId → ObjectId → ObjectId →
                (ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) →
                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                FactStatus) :=
@@ -163,7 +163,7 @@ formalized_article article31
                 target.and (legislativePath who region form specific)) =>
         model_phrase prescribedOn :
             (ObjectId → ObjectId →
-              (OrgRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
+              (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
           (fun regionId proposal evidence =>
             evidence prescribeSpecialRegionSystem.legislator prescribeSpecialRegionSystem.prescribe
               prescribeSpecialRegionSystem.law regionId proposal) =>
@@ -177,6 +177,7 @@ formalized_article article31
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers

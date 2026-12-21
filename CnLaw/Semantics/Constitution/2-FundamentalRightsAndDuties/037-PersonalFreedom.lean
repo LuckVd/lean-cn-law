@@ -37,7 +37,7 @@ formalized_article article37
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model_word country : OrgId := defineCitizenship.citizenshipState =>
+                model_word country : ObjectId := defineCitizenship.citizenshipState =>
                   { explanation := "公民所属国家复用第三十三条。", value := .term country }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
@@ -78,7 +78,7 @@ formalized_article article37
               (PropertyAttribution ObjectId ObjectId) :=
               ⟨personalFreedomInviolable.personalFreedom, personalFreedomInviolable.personalSphere⟩ =>
             model_phrase protectedFor :
-              (ObjectId → FactStatus → (ObjectId → OrgId → ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun person scope identity =>
                 entitlement.activeStatus (scope, identity person personalFreedomInviolable.country
                   defineCitizenship.citizenClass)) => node }

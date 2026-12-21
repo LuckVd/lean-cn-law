@@ -14,7 +14,7 @@ open CnLawNormVerify.ArticleAlignment
 private def id3 (key : String) : ObjectId := ⟨"cn.constitution.art3." ++ key⟩
 
 -- Independent expected identities. Reading the actual nodes here would let a changed ID pass.
-private def npcOrgId : OrgId := ⟨"cn-npc"⟩
+private def npcOrgId : ObjectId := ⟨"cn-npc"⟩
 private def localCongressType : OrgType := ⟨"prc.local_people_congress"⟩
 private def stateAdministrativeType : OrgType := ⟨"prc.state_administrative_organ"⟩
 private def supervisionType : OrgType := ⟨"prc.supervision_organ"⟩
@@ -186,15 +186,15 @@ def centralism : Aspect first ObjectId where
     { relation := .purpose,actor := "中华人民共和国的国家机构",prerequisites := []
       decode := fun text => mapping.decode ("中华人民共和国的国家机构" ++ text) }
 
-def actors : Aspect second OrgRef where
+def actors : Aspect second ObjectRef where
   select fields :=
     if representatives && fields.quantifier == .universal &&
         representativeOrigin.normEffect.kind == .procedure then
       [representativeOrigin.npcOrgans, fields.localCongress]
     else []
   mapping :=
-    { entries := [("全国人民代表大会", [.organization npcOrgId]),
-        ("地方各级人民代表大会", [.organizationType localCongressType])] }
+    { entries := [("全国人民代表大会", [.object npcOrgId]),
+        ("地方各级人民代表大会", [.category ObjectRef.legacyOrganizationSystem ⟨localCongressType.key⟩])] }
   compare mapping :=
     { relation := .procedure,focus := .subject "由民主选举产生，对人民负责，受人民监督",prerequisites := []
       decode := decodeCoveredClauses "和" mapping.decode }

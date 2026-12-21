@@ -20,11 +20,11 @@ formalized_article article57
     | PROPN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "全国人大法定全称中的国名。", value := .term country }
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : OrgRef := powerOrgans.npc =>
+            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "第二条列明的全国人民代表大会。", value := .term congress }
     -- AI 层级原文：动词短语｜是最高国家权力机关
     | VERB
@@ -47,9 +47,9 @@ formalized_article article57
                 { explanation := "承接第二条行使国家权力的机关。", value := .term category }
       , { formalization := fun node =>
           model_phrase root_field status :
-            (PropertyAttribution OrgRef (NKind × ObjectId × ObjectId × ObjectId)) :=
+            (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × ObjectId)) :=
             ⟨highest.congress, highest.classification, highest.rank, highest.power, highest.category⟩ =>
-          model_phrase holds := (fun (actor : OrgRef) => actor == status.subject) => node }
+          model_phrase holds := (fun (actor : CnLaw.Objects.ObjectRef) => actor == status.subject) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜它的常设机关是全国人民代表大会常务委员会。
   | S standing source 57 "1"
@@ -58,7 +58,7 @@ formalized_article article57
       -- AI 层级原文：PRON·修饰｜它的
       | PRON .adjunction
         | PRON "它" =>
-            model_word principal : OrgRef := highest.status.subject =>
+            model_word principal : CnLaw.Objects.ObjectRef := highest.status.subject =>
               { explanation := "回指上句全国人大。", value := .term principal }
         | PART "的",
           { explanation := "限定常设机关所属的机关。", value := .term standing.principal }
@@ -79,12 +79,12 @@ formalized_article article57
           model_word committeeInstitution : TemporalOrganization := ⟨⟨"cn-npcsc"⟩⟩ =>
             { explanation := "沿用已有全国人大常委会标识。", value := .term committeeInstitution }
       , { formalization := fun node =>
-          model_phrase root_field committee : OrgRef := (.organization standing.committeeInstitution.id) =>
+          model_phrase root_field committee : CnLaw.Objects.ObjectRef := (.organization standing.committeeInstitution.id) =>
           model_phrase root_field relation :
-            (PropertyAttribution OrgRef (NKind × ObjectId × ObjectId × OrgRef)) :=
+            (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef)) :=
             ⟨standing.committee, standing.identification, standing.permanent, standing.organ,
               standing.principal⟩ =>
-          model_phrase standingOf := (fun (body owner : OrgRef) =>
+          model_phrase standingOf := (fun (body owner : CnLaw.Objects.ObjectRef) =>
             body == relation.subject && owner == relation.property.2.2.2) => node }
     | PUNCT "。"
 end CnLaw.Semantics.Constitution.CongressStatus

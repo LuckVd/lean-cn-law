@@ -25,13 +25,13 @@ formalized_article article71
     | NOUN collect_selected authorities
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word congress : OrgRef := powerOrgans.npc =>
+            model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
       | CCONJ "和" =>
           ClauseTree.word { explanation := "明列两个机关。", value := .term inquiry.authorities }
       | PROPN "全国人民代表大会常务委员会" .conj =>
           use_term standing.npcscTerm =>
-            model_word standingCommittee : OrgRef := standing.committee =>
+            model_word standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
               { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
     -- AI 层级原文：动词短语｜认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议
     | VERB
@@ -114,15 +114,15 @@ formalized_article article71
                 { explanation := "决议与组织调查是不同动作。", value := .term resolution }
       , { formalization := fun node =>
           model_phrase organizeAt :=
-            (fun (actor : OrgRef) (issue caseId : ObjectId)
-                (assessed : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus)
+            (fun (actor : CnLaw.Objects.ObjectRef) (issue caseId : ObjectId)
+                (assessed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
                 (specific : ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (inquiry.authorities.contains actor),
                 assessed actor caseId issue inquiry.organizationNecessity,
                 specific caseId issue inquiry.specific]) =>
           model_phrase resolutionAt :=
-            (fun (actor commission : OrgRef) (caseId report resolution : ObjectId)
-                (received : OrgRef → OrgRef → OrgType → ObjectId → ObjectId → ObjectId → FactStatus)
+            (fun (actor commission : CnLaw.Objects.ObjectRef) (caseId report resolution : ObjectId)
+                (received : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → OrgType → ObjectId → ObjectId → ObjectId → FactStatus)
                 (corresponds : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (inquiry.authorities.contains actor),
                 received actor commission inquiry.reportOwner caseId report inquiry.report,
@@ -209,11 +209,11 @@ formalized_article article71
               { explanation := "具体材料须按本次调查核验。", value := .term material }
       , { formalization := fun node =>
           model_phrase owesAt :=
-            (fun (supplier : ObjectId) (commission recipient : OrgRef) (caseId material : ObjectId)
+            (fun (supplier : ObjectId) (commission recipient : CnLaw.Objects.ObjectRef) (caseId material : ObjectId)
                 (category : ObjectId → ObjectId → FactStatus)
-                (active : OrgRef → OrgType → ObjectId → ObjectId → FactStatus)
-                (related : ObjectId → OrgRef → ObjectId → ObjectId → FactStatus)
-                (necessary : ObjectId → OrgRef → ObjectId → ObjectId → FactStatus) =>
+                (active : CnLaw.Objects.ObjectRef → OrgType → ObjectId → ObjectId → FactStatus)
+                (related : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
+                (necessary : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (recipient == commission),
                 FactStatus.any (materials.suppliers.map (category supplier)),
                 active commission materials.receiver caseId materials.investigate,
@@ -242,8 +242,8 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def issue : ObjectId := ⟨"issue"⟩
 private def inquiryId : ObjectId := ⟨"inquiry"⟩
 private def otherId : ObjectId := ⟨"other"⟩
-private def board : OrgRef := .organization ⟨"investigation-board"⟩
-private def anotherBoard : OrgRef := .organization ⟨"another-board"⟩
+private def board : CnLaw.Objects.ObjectRef := .organization ⟨"investigation-board"⟩
+private def anotherBoard : CnLaw.Objects.ObjectRef := .organization ⟨"another-board"⟩
 private def report : ObjectId := ⟨"report"⟩
 private def resolution : ObjectId := ⟨"resolution"⟩
 private def material : ObjectId := ⟨"record"⟩

@@ -30,7 +30,7 @@ formalized_article article36
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model_word country : OrgId := stateNature.subject.id =>
+            model_word country : ObjectId := stateNature.subject.id =>
               { explanation := "本国公民，不要求证明已经信仰宗教。", value := .term country }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -79,7 +79,7 @@ formalized_article article36
                  if field == religiousFreedom.religion then freedomFor religiousFreedom.belief scope (identity individual)
                  else .negated)) =>
             model_phrase freedomOfCitizen :
-              (FactStatus → ObjectId → ObjectId → (ObjectId → OrgId → ObjectId → FactStatus) → NKind × FactStatus) :=
+              (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → NKind × FactStatus) :=
               (fun scope person field identity =>
                 freedomStatus scope person field (fun who => identity who religiousFreedom.country)) => node }
     | PUNCT "。"
@@ -95,7 +95,7 @@ formalized_article article36
       -- AI 层级原文：名词短语｜国家机关
       | NOUN
         | NOUN "国家" =>
-            model_word organCountry : OrgId := complianceDuty.organState =>
+            model_word organCountry : ObjectId := complianceDuty.organState =>
               { explanation := "区分国家机关和国家本身。", value := .term organCountry }
         | NOUN "机关" =>
             model_word stateOrgan : ObjectId := complianceDuty.stateOrgans =>
@@ -276,7 +276,7 @@ formalized_article article36
   -- AI 层级原文：句子｜国家保护正常的宗教活动。
   | S protectNormalReligiousActivities source 36 "3"
     | NOUN "国家" =>
-        model_word root_field state : OrgId := stateNature.subject.id =>
+        model_word root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "保护义务的主体；本句不指定主管机关。",
             value := .term state }
     -- AI 层级原文：动词短语｜保护正常的宗教活动
@@ -310,14 +310,14 @@ formalized_article article36
                 blocked := fun _ => .negated
                 effect := .duty } =>
             model_phrase root_field protectionFor :
-              (OrgId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → FactStatus → (ObjectId → FactStatus) → FactStatus) :=
               (fun actor inScope e =>
                 if actor == protectNormalReligiousActivities.state then
                   protectNormalReligiousActivities.protection.activeStatus
                     (inScope, e protectNormalReligiousActivities.activity, e protectNormalReligiousActivities.normal)
                 else .negated) =>
             model_phrase protectionOn :
-              (OrgId → FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
+              (ObjectId → FactStatus → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun actor scope event classified applies =>
                 if actor != protectNormalReligiousActivities.state then .negated else
@@ -326,7 +326,7 @@ formalized_article article36
                      classified event protectNormalReligiousActivities.activity protectNormalReligiousActivities.religiousDomain,
                      applies event protectNormalReligiousActivities.normal)) =>
             model_phrase protectionPerformedOn :
-              (OrgId → ObjectId → (OrgId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun actor event performed =>
                 if actor != protectNormalReligiousActivities.state then .negated else
                   performed actor event protectNormalReligiousActivities.protect) => node }
@@ -402,7 +402,7 @@ formalized_article article36
               -- AI 层级原文：名词短语｜国家教育制度
               | NOUN
                 | NOUN "国家" =>
-                    model_word educationState : OrgId := stateNature.subject.id =>
+                    model_word educationState : ObjectId := stateNature.subject.id =>
                       { explanation := "限定被妨碍的教育制度的国家层面。", value := .term educationState }
                 | NOUN "教育" =>
                     model_word education : ObjectId := ⟨"cn.constitution.art36.educationalDomain"⟩ =>
@@ -455,7 +455,7 @@ formalized_article article36
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → OrgId → ObjectId → ObjectId → FactStatus) →
+                (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun scope actor event victim classified uses runs order education injury =>
                 abuseOn scope actor event victim classified uses runs

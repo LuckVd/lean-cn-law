@@ -13,6 +13,7 @@ import CnLaw.Kernel.LawSource
 namespace CnLaw.OfficeHolding
 
 open CnLaw.Organization
+open CnLaw.Objects (ObjectId)
 abbrev Day := CnLaw.TemporalValidity.Day
 
 structure OfficeId where
@@ -20,7 +21,7 @@ structure OfficeId where
   deriving DecidableEq, Repr
 
 structure Holding where
-  person : PersonId
+  person : ObjectId
   office : OfficeId
   begins : Day
   ending : Option Day
@@ -51,7 +52,7 @@ def lookup (rows : List Holding) (office : OfficeId) (day : Day) : Lookup :=
 /-- 仅核验“以该职位任职者身份实施本次行为”这一依据链。
 任职未证实、任职档案冲突或期间缺证时待定；本次授权须由调用法律另核。
 否定结果不排除可能存在的其他职务、代理或授权依据。 -/
-def assessAct (rows : List Holding) (person : PersonId) (office : OfficeId)
+def assessAct (rows : List Holding) (person : ObjectId) (office : OfficeId)
     (day : Day) (actAuthority : FactStatus) : FactStatus :=
   match lookup rows office day with
   | .unique r =>
@@ -105,7 +106,7 @@ theorem lookup_unique_sound (rows : List Holding) (office : OfficeId) (day : Day
   have member : r ∈ rows.filter (fun row => row.covers office day) := by rw [filtered]; simp
   exact List.mem_filter.mp member
 
-theorem missing_record_is_undetermined (person : PersonId) (office : OfficeId)
+theorem missing_record_is_undetermined (person : ObjectId) (office : OfficeId)
     (day : Day) (authority : FactStatus) : assessAct [] person office day authority = .undetermined := rfl
 
 theorem known_holder_preserves_authority (rows : List Holding) (office : OfficeId)
@@ -114,14 +115,14 @@ theorem known_holder_preserves_authority (rows : List Holding) (office : OfficeI
     assessAct rows r.person office day authority = authority := by
   simp [assessAct,h,confirmed]
 
-theorem unconfirmed_holder_is_undetermined (rows : List Holding) (person : PersonId)
+theorem unconfirmed_holder_is_undetermined (rows : List Holding) (person : ObjectId)
     (office : OfficeId) (day : Day) (r : Holding) (authority : FactStatus)
     (h : lookup rows office day = .unique r) (pending : r.confirmed ≠ .established) :
     assessAct rows person office day authority = .undetermined := by
   simp [assessAct,h,pending]
 
 theorem conflicting_holders_are_undetermined (rows conflicting : List Holding)
-    (person : PersonId) (office : OfficeId) (day : Day) (authority : FactStatus)
+    (person : ObjectId) (office : OfficeId) (day : Day) (authority : FactStatus)
     (h : lookup rows office day = .conflict conflicting) :
     assessAct rows person office day authority = .undetermined := by
   simp [assessAct,h]

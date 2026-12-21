@@ -23,12 +23,12 @@ private def basicLegislationEntries : List (String × List (Function × BasicLaw
      (.enactBasicLaw,.stateInstitutions),(.amendBasicLaw,.stateInstitutions),(.enactBasicLaw,.otherBasicLaw),(.amendBasicLaw,.otherBasicLaw)])]
 
 @[legal_auxiliary "核对第六十二条原有的独立规范短语"]
-private def congressIntroductionEntries : List (String × List OrgId) :=
+private def congressIntroductionEntries : List (String × List CnLaw.Objects.ObjectId) :=
   [("全国人民代表大会行使下列职权",[npcOrgId])]
 
 @[legal_auxiliary "第六十二条前段核验所用的行为、类别和共同主体"]
 private abbrev LegislativeCoverage :=
-  List Function × List Function × List (Function × BasicLawClass) × List OrgId
+  List Function × List Function × List (Function × BasicLawClass) × List CnLaw.Objects.ObjectId
 
 @[legal_auxiliary "以同一次读取取得正式条文树的明列立法和监督权能"]
 private def legislativeCoverage : LegislativeCoverage :=
@@ -108,7 +108,7 @@ private def congressPowerIntroductionReading : CnLaw.Interpretation.Reading CnLa
   conclusion := "各编号项共同的权能行使主体为全国人大。"
   scopeNote := "具体职权及条件来自各项，不由总句推出其他权限。"
 
-@[legal_model] def congressPowerIntroduction : CnLaw.LegalModel (List OrgId) :=
+@[legal_model] def congressPowerIntroduction : CnLaw.LegalModel (List CnLaw.Objects.ObjectId) :=
   CnLaw.LegalModel.mk congressPowerIntroductionReading (legislativeCoverage.2.2.2)
 
 @[legal_model] def congressPowerIntroductionMapping : EnumerationMapping congressPowerIntroduction :=

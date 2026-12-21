@@ -19,7 +19,7 @@ open CnLaw.Interpretation (Candidate)
 open CnLaw.Semantics.Shared.LegalIdentityRelations
 
 open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId PersonId PropertyAttribution PropertyCoordination)
+open CnLaw.Objects (ObjectId PropertyAttribution PropertyCoordination)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
@@ -95,7 +95,7 @@ formalized_article article3
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model npcOrgans : OrgRef := powerOrgans.npc =>
+            model npcOrgans : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
                 value := .term npcOrgans
                 scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
@@ -126,15 +126,15 @@ formalized_article article3
                   (ObjectId × CnLaw.LegalModel.ScopeQuantifier) :=
                   representativeOrigin.representativeLevelScope => node }
         | NOUN "人民代表大会" =>
-            model representativeLocalCongress : OrgRef := powerOrgans.localCongress =>
+            model representativeLocalCongress : CnLaw.Objects.ObjectRef := powerOrgans.localCongress =>
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。"
                 value := .term representativeLocalCongress }
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
             formalization := fun node => use_term powerOrgans.localCongressTerm =>
-              model root_field localCongress : OrgRef := representativeOrigin.representativeLocalCongress => node }
+              model root_field localCongress : CnLaw.Objects.ObjectRef := representativeOrigin.representativeLocalCongress => node }
       , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。"
           formalization := fun node =>
-            model representativeOrgans : (List OrgRef) :=
+            model representativeOrgans : (List CnLaw.Objects.ObjectRef) :=
               [representativeOrigin.npcOrgans, representativeOrigin.localCongress] => node }
     -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
     | VERB
@@ -199,7 +199,7 @@ formalized_article article3
           formalization := fun node =>
             model normEffect : RelationalNormEffect := ⟨.procedure, some representativeOrigin.quantifier⟩ =>
             model representativeRelations :
-              (List (CnLaw.Objects.ObjectRelation Bool (OrgRef ⊕ ObjectId) ObjectId)) :=
+              (List (CnLaw.Objects.ObjectRelation Bool (CnLaw.Objects.ObjectRef ⊕ ObjectId) ObjectId)) :=
               (if representativeOrigin.quantifier == .universal then
                 representativeOrigin.representativeOrgans.flatMap fun organ =>
                   [representativeOrigin.formationBy representativeOrigin.election representativeOrigin.elected,

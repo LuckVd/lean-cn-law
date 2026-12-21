@@ -16,7 +16,7 @@ def current := urbanLandHistory.ruleAt ⟨.amended2018, by decide⟩
 private def articles : List CompiledArticle := normverify_compiled_articles
 
 abbrev OwnershipQuery :=
-  FactStatus → (ObjectId → FactStatus) → FactStatus × Option OrgId
+  FactStatus → (ObjectId → FactStatus) → FactStatus × Option ObjectId
 
 -- The independent record describes ownership. The three-valued evidence
 -- policy is a separate check of the executable model, including missing facts.

@@ -19,7 +19,7 @@ open CnLaw.Interpretation (Candidate)
 open CnLaw.Semantics.Shared.LegalIdentityRelations
 
 open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId PersonId PropertyAttribution PropertyCoordination)
+open CnLaw.Objects (ObjectId PropertyAttribution PropertyCoordination)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
@@ -154,12 +154,12 @@ formalized_article article2
               { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。",
                 value := .term localCongressHead }
         , { formalization := fun node =>
-              model root_field localCongress : CnLaw.Organization.OrgRef :=
+              model root_field localCongress : CnLaw.Objects.ObjectRef :=
                 (.organizationType powerOrgans.localCongressHead) => node }
       , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
           formalization := fun node =>
-            model root_field npc : OrgRef := (.organization powerOrgans.npcInstitution.id) =>
-            model root_field exercise : (MediatedAction OrgRef) :=
+            model root_field npc : CnLaw.Objects.ObjectRef := (.organization powerOrgans.npcInstitution.id) =>
+            model root_field exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
               ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
                 [powerOrgans.npc, powerOrgans.localCongress]⟩ =>
             model organs := exercise.channels =>
@@ -236,7 +236,7 @@ formalized_article article2
           -- AI 层级原文：名词短语｜国家事务
           | NOUN
             | NOUN "国家" =>
-                model stateDomain : OrgId := stateNature.subject.id =>
+                model stateDomain : ObjectId := stateNature.subject.id =>
                   { explanation := "限定国家事务是国家层面的管理对象，不指行使者。", value := .term stateDomain }
             | NOUN "事务" =>
                 model root_field stateAffairs : CnLaw.Objects.ObjectId :=
@@ -738,7 +738,7 @@ private def sharedExerciseFields (r : Norm) : Bool := Id.run do
 -- silently change the set of organs when switching to the exercise relation.
 open CnLaw.Organization CnLaw.LegalModel
 
-example (ref : OrgRef) :
+example (ref : CnLaw.Objects.ObjectRef) :
     (organs.expected.exercise.via? ref).isSome = powerOrgans.identificationOf.2.2.2.contains ref :=
   organs.expected.exercise.sameScope ref
 
@@ -746,7 +746,7 @@ example (ref : OrgRef) :
 #guard powerOrgansHistory.supported.all fun edition =>
   (powerOrgansHistory.ruleAt? edition).any fun model =>
     let route := model.expected.exercise
-    let channels : List OrgRef := [.organization npcOrgId, .organizationType localCongressType]
+    let channels : List CnLaw.Objects.ObjectRef := [.organization npcOrgId, .organizationType localCongressType]
     route.channels == channels &&
     channels.all (fun ref => route.includes ref && (route.via? ref).any fun link =>
       link.participants true == principle.expected.holder &&
@@ -756,6 +756,30 @@ example (ref : OrgRef) :
     (route.via? (.organization stateCouncilOrgId)).isNone && (route.via? .unidentified).isNone
 
 #guard (powerOrgansHistory.ruleAt? .amended1980).isNone
+
+-- Resolve the actual channels of the source tree against synthetic dated evidence.
+open CnLaw.Objects CnLaw.Objects.RelationClaims in
+#guard
+  let localBody : ObjectId := ⟨"fixture.local-congress"⟩
+  let otherSystem : ObjectId := ⟨"fixture.other-system"⟩
+  let period : PropertyPeriod Nat := ⟨fun day => 1 ≤ day && day < 3⟩
+  let basis : PropertyBasis String := .recorded "synthetic channel evidence"
+  let categoryId : ObjectId := ⟨localCongressType.key⟩
+  let facts :=
+    [existenceRecord ⟨"fixture.local-life"⟩ localBody period basis true,
+     existenceRecord ⟨"fixture.national-life"⟩ npcOrgId period basis true,
+     classificationRecord ⟨"fixture.local-class"⟩
+       CnLaw.Objects.ObjectRef.legacyOrganizationSystem localBody categoryId period basis true,
+     classificationRecord ⟨"fixture.other-class"⟩ otherSystem
+       localBody categoryId period basis false]
+  let resolves (ref : CnLaw.Objects.ObjectRef) (object : ObjectId) (day : Nat) :=
+    ref.matchesAt object facts (fun _ _ => false) day
+  let route := organs.expected.exercise
+  route.channels.map (fun ref => resolves ref localBody 2) == [some false, some true] &&
+    route.channels.map (fun ref => resolves ref npcOrgId 2) == [some true, none] &&
+    resolves (.category otherSystem categoryId) localBody 2 == some false &&
+    resolves powerOrgans.localCongress localBody 0 == none &&
+    resolves powerOrgans.localCongress npcOrgId 2 == none
 
 -- Keep the edition and reading fixed. Reject a changed holder, a wrong organ
 -- and a relation that silently omits one of the named channels.
@@ -780,7 +804,7 @@ example {Event Model Channel : Type} [DecidableEq Channel]
   simp [MediatedAction.occurrence, h]
 
 -- The case still needs its own evidence even for a listed organ.
-private def allegedVote (ref : OrgRef) :=
+private def allegedVote (ref : CnLaw.Objects.ObjectRef) :=
   MediatedAction.occurrence organs (·.exercise) "vote-1" ref
 
 #guard match allegedVote (.organization npcOrgId) with

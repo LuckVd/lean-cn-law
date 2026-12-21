@@ -27,13 +27,13 @@ formalized_article article78
         | NOUN collect_selected bodies
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model_word congress : OrgRef := powerOrgans.npc =>
+                model_word congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
           | CCONJ "和" =>
               ClauseTree.word { explanation := "两个并列机关共用法律保留。", value := .term reservation.bodies }
           | PROPN "全国人民代表大会常务委员会" .conj =>
               use_term standing.npcscTerm =>
-                model_word standingCommittee : OrgRef := standing.committee =>
+                model_word standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
                   { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
         | PART "的",
             { explanation := "确定组织和工作程序所归属的机关。", value := .term reservation.bodies }
@@ -65,15 +65,15 @@ formalized_article article78
           model_word prescribe : ObjectId := ⟨"cn.constitution.art78.prescribe"⟩ =>
             { explanation := "组织和工作程序的法律保留。", value := .term prescribe }
       , { formalization := fun node =>
-          model_phrase root_field reserved : (List OrgRef × List ObjectId × ObjectId × ObjectId) :=
+          model_phrase root_field reserved : (List CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId) :=
             (reservation.bodies, reservation.subjects, reservation.statute, reservation.prescribe) =>
           model_phrase reservedFor :=
-            (fun (body : OrgRef) (subject : ObjectId) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (subject : ObjectId) =>
               FactStatus.ofBool (reserved.1.contains body && reserved.2.1.contains subject)) =>
           model_phrase legalBasisAt :=
-            (fun (body : OrgRef) (subject actualSource : ObjectId)
+            (fun (body : CnLaw.Objects.ObjectRef) (subject actualSource : ObjectId)
                 (sourceIs : ObjectId → ObjectId → FactStatus)
-                (governs : ObjectId → OrgRef → ObjectId → ObjectId → FactStatus) =>
+                (governs : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [reservedFor body subject, sourceIs actualSource reservation.statute,
                 governs actualSource body subject reservation.prescribe]) => node }
     | PUNCT "。"

@@ -28,7 +28,7 @@ formalized_article article90
     | NOUN
       | PROPN "国务院" =>
           use_term identity.cabinetTerm =>
-            model_word cabinet : OrgId := identity.cabinet =>
+            model_word cabinet : ObjectId := identity.cabinet =>
               { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
       -- AI 层级原文：名词短语｜各部部长、各委员会主任
       | NOUN collect_selected heads
@@ -180,7 +180,7 @@ formalized_article article90
             | NOUN .adjunction
               | PROPN "国务院" =>
                   use_term identity.cabinetTerm =>
-                    model_word cabinet : OrgId := identity.cabinet =>
+                    model_word cabinet : ObjectId := identity.cabinet =>
                       { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
               | PART "的",
                   { explanation := "后三类文书由国务院制定或发布。", value := .term publication.cabinet }
@@ -238,15 +238,15 @@ formalized_article article90
               { explanation := "部委发布的规章。", value := .term departmentalRule }
       , { formalization := fun node =>
           model_phrase root_field rule :
-            (List OrgType × OrgId × ObjectId × List ObjectId × ObjectId × List ObjectId) :=
+            (List OrgType × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) :=
             (publication.publishers, publication.cabinet, publication.statute,
               [publication.regulationBasis, publication.decisionBasis, publication.orderBasis],
               publication.scope, publication.instruments) =>
           model_phrase appliesAt :=
-            (fun (publisher : OrgRef) (kind : OrgType) (event form : ObjectId)
-                (belongs : OrgRef → OrgId → OrgType → FactStatus)
-                (within : OrgRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (basedOn : OrgRef → ObjectId → ObjectId → OrgId → List ObjectId → FactStatus) =>
+            (fun (publisher : CnLaw.Objects.ObjectRef) (kind : OrgType) (event form : ObjectId)
+                (belongs : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus)
+                (within : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
+                (basedOn : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (publication.publishers.contains kind && publication.instruments.contains form),
                 belongs publisher publication.cabinet kind,
                 within publisher event publication.scope form,
@@ -275,7 +275,7 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 private def ministry : OrgType := ⟨"prc.sc_ministry"⟩
 private def commission : OrgType := ⟨"prc.sc_commission"⟩
-private def body : OrgRef := .organization ⟨"a-ministry"⟩
+private def body : CnLaw.Objects.ObjectRef := .organization ⟨"a-ministry"⟩
 private def first : ObjectId := ⟨"publication-one"⟩
 private def other : ObjectId := ⟨"publication-two"⟩
 #guard departments.heads == [(ministry,.minister),(commission,.commissionDirector)]

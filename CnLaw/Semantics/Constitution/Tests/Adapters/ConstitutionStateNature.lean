@@ -56,12 +56,6 @@ private def partyRoles : Bool :=
     partyLeadership.featureDegree Day dateClock expected supported 20180311 ==
       some ⟨"cn.constitution.art1.highestDegree"⟩
 
-/-- Classification is by the two actor types. Eligibility of a particular
-organization or person belongs to the separate candidate readings. -/
-private theorem actorBranches (actor : CnLaw.Organization.OrgId ⊕ PersonId) :
-    prohibitUndermine.organizationBranch actor = actor.isLeft ∧
-    prohibitUndermine.personBranch actor = actor.isRight := ⟨rfl, rfl⟩
-
 /-- Either positive observation suffices. A negative answer needs two
 negative observations, leaving every other combination unresolved. -/
 private theorem subjectTruth (a b : Option Bool) :
@@ -80,6 +74,8 @@ private def prohibition (s : SentenceProjection) (kind : NKind) : Option Norm :=
   let m := ban.expected
   guard (m.subjectQuantifier == .universal && m.modality == kind &&
     m.action.id.key == "cn.constitution.art1.damage" && systemRoles &&
+    prohibitUndermine.organizationCategory == ⟨"category.organization"⟩ &&
+    prohibitUndermine.personCategory == ⟨"category.person"⟩ &&
     prohibitUndermine.systemHead.key == "cn.constitution.art1.systemCategory" &&
     (prohibitUndermine.applicableSystemReading prohibitUndermine.systemHead none).isSome)
   let [verb, stop] := s.tree.children | none

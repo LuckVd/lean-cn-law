@@ -122,6 +122,15 @@ private def styleFinding (f : FileMap) (kind : String) (s : Syntax) : Json :=
   Json.mkObj [("line", toJson position.line), ("kind", toJson kind),
     ("text", toJson (s.reprint.getD "").trimAscii.toString)]
 
+private partial def suppressedDeprecations (f : FileMap) (s : Syntax) : List Json :=
+  if [`Lean.Parser.Command.set_option, `Lean.Parser.Term.set_option,
+      `Lean.Parser.Tactic.set_option].contains s.getKind &&
+      [`linter.deprecated, `linter.deprecated.syntax, `linter.deprecated.module].contains s[1].getId &&
+      (s[3] matches .atom _ "false") then
+    [styleFinding f "disabled deprecation diagnostic" s]
+  else
+    s.getArgs.toList.flatMap (suppressedDeprecations f)
+
 private partial def usesLet (s : Syntax) : Bool :=
   s.isOfKind `Lean.Parser.Term.let || s.getArgs.any usesLet
 
@@ -153,6 +162,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
     if Parser.isTerminalCommand command then break
     state := next
     messages := log
+    if includeStyle then style := (suppressedDeprecations context.fileMap command).reverse ++ style
     let command := scopedCommandBody command
     if command.isOfKind `CnLaw.Syntax.formalizedArticleCmd then
       let lines := layers context.fileMap command
@@ -180,5 +190,3 @@ elab "#articleLayers" : command => do
   let results ← paths.mapM fun path => do
     return (path, ← articleLayers env path includeStyle)
   liftIO <| IO.println (Json.mkObj results).compress
-
-#articleLayers

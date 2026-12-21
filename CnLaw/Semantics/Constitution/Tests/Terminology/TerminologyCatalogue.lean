@@ -212,7 +212,7 @@ private def renamedSyntax := (Article.projectForReview renamedArticle
 example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
     (partyLeadership.feature Instant clock).participants
       (⟨"role.actor"⟩) =
-        some partyLeadership.party.objectId := rfl
+        some partyLeadership.party.id := rfl
 
 set_option linter.deprecated false in
 example : CnLaw.Semantics.Shared.StateOrganizations.PRC =
@@ -266,7 +266,8 @@ example : (stateNature.workers Int).id =
 
 -- AI: The short names in this sentence resolve to the original typed bindings.
 example : stateNature.workerClassKind =
-    GroupClaims.classification stateNature.workers (⟨"category.social-class"⟩ : CnLaw.Objects.ObjectId) := rfl
+    RelationClaims.classification stateNature.workers CnLaw.Objects.RelationClaims.identitySystem
+      CnLaw.Objects.RelationClaims.Category.socialClass := rfl
 example : stateNature.workerPersonKind.key = "category.person" := rfl
 #guard (firstClauseWords.filter fun w => w.text == "的").length == 3
 #guard ((firstClauseWords.filter fun w => w.text == "的").map (·.explanation)).eraseDups.length == 3
@@ -307,16 +308,13 @@ run_cmd do
   entry.term == stateNature.socialismTerm && entry.spelling == "社会主义" &&
     entry.lexicalDefinition.isNone
 
--- Compatibility remains callable, but no shared verb is recommended for new clauses.
-open Lean Elab Command CnLaw.Semantics.Shared.ActionVocabulary in
-run_cmd do
-  let env ← getEnv
-  let some (.inductInfo action) := env.find? ``Action |
-    throwError "missing shared compatibility action type"
-  for name in ``Action.lead :: (action.ctors ++ actionNames.map (·.english)) do
-    unless Lean.Linter.isDeprecated env name do
-      throwError "unmarked shared action: {name}"
+-- The Article 1 action stays local to its actual source even when the shared
+-- compatibility vocabulary is available to the other imported tests.
+#guard (Terminology.lookup terminology_index "破坏").any fun (entry, _) =>
+  entry.term == prohibitUndermine.damageTerm && entry.spelling == "破坏"
 
+#guard CnLaw.Semantics.Shared.ActionVocabulary.leadingWords [("lead", ["lead"])] "lead this unit" ==
+  some (["lead"], " this unit")
 
 open CnLaw.Objects (ObjectId)
 
@@ -528,7 +526,7 @@ example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
   let clock : CnLaw.TemporalValidity.EditionClock Bool :=
     ⟨fun after => if after then 20180311 else 20180310⟩
   let degree := partyLeadership.featureDegree Bool clock
-    [(⟨"role.actor"⟩, partyLeadership.party.objectId)] (fun _ _ => true)
+    [(⟨"role.actor"⟩, partyLeadership.party.id)] (fun _ _ => true)
   (degree false).isNone && degree true == some partyLeadership.degree
 
 #guard ((Terminology.lookup terminology_index "领导").map fun (entry, _) => entry.term).eraseDups.length == 2
@@ -588,32 +586,39 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.
 open CnLaw.Semantics.Shared.LegalIdentityRelations
 
 private abbrev ActorCase :=
-  (OrgId ⊕ PersonId) × IdentityHistory Bool CnLaw.LawSource.SourceText
+  ObjectId × IdentityHistory Bool CnLaw.LawSource.SourceText
 
-private def organization : OrgId := ⟨"synthetic-unregistered-organization"⟩
+private def organization : ObjectId := ⟨"synthetic-unregistered-organization"⟩
 
--- Keep the actor and the evidence identical for both actual article interpretations.
-private def witness : ActorCase :=
-  ⟨.inl organization, ⟨[], [⟨organization, (), stateNature.subject.id,
-    ⟨id⟩, .recorded prohibitUndermine.model.reading.source, false⟩]⟩⟩
+-- Both readings use the same actor, dated classification and registration facts.
+private def organizationHistory (registered : Bool) : IdentityHistory Bool CnLaw.LawSource.SourceText :=
+  let basis := CnLaw.LegalModel.PropertyBasis.recorded prohibitUndermine.model.reading.source
+  let record := CnLaw.Objects.RelationClaims.classificationRecord
+    (system := CnLaw.Objects.RelationClaims.identitySystem)
+  ⟨[], [⟨organization, (), stateNature.subject.id, ⟨id⟩, basis, registered⟩],
+    [CnLaw.Objects.RelationClaims.existenceRecord
+       ⟨"fixture.catalogue.actor-life"⟩ organization ⟨id⟩ basis true,
+     record ⟨"fixture.catalogue.organization-classification"⟩ organization
+        prohibitUndermine.organizationCategory ⟨id⟩ basis true,
+     record ⟨"fixture.catalogue.person-classification"⟩ organization
+        prohibitUndermine.personCategory ⟨id⟩ basis false]⟩
 
-private def observe (scope : ActorIdentityScope) (facts : ActorCase) (instant : Bool) :
-    Option Bool :=
-  match scope.conditionAtInstant facts.2 (fun _ _ => false) instant facts.1 with
+private def witness : ActorCase := ⟨organization, organizationHistory false⟩
+
+private def observe (category : ObjectId) (scope : ActorIdentityScope)
+    (facts : ActorCase) (instant : Bool) : Option Bool :=
+  match scope.conditionAtInstant facts.2 (fun _ _ => false) instant facts.1 category with
   | .established => some true
   | .excluded => some false
   | .requires _ => none
 
-private def inScope (facts : ActorCase) (instant : Bool) : Prop :=
-  facts.1.isLeft = true ∧ article1.retainedWindow.inForceAt ⟨fun _ => 20180312⟩ instant
+private def inScope (_ : ActorCase) (instant : Bool) : Prop :=
+  article1.retainedWindow.inForceAt ⟨fun _ => 20180312⟩ instant
 
 private def choices := prohibitUndermine.organizationInterpretations
 
--- With affirmative registration the two real observations both hold. A
--- certificate using the opposite answer cannot be proved for this same case.
-private def registeredWitness : ActorCase :=
-  ⟨.inl organization, ⟨[], [⟨organization, (), stateNature.subject.id,
-    ⟨id⟩, .recorded prohibitUndermine.model.reading.source, true⟩]⟩⟩
+-- Affirmative registration cannot witness an opposite answer.
+private def registeredWitness : ActorCase := ⟨organization, organizationHistory true⟩
 
 private def observed := choices.observedCandidates
 #guard observed.map (·.key) == choices.keys
@@ -626,16 +631,15 @@ example : ¬ observed[1].known registeredWitness true false := by
   exact Bool.noConfusion (observed[1].knownUnique _ _ _ _ accepted denied)
 
 private def child : ApplicableDifferenceAt inScope
-    (observe choices.first.2.scope) (observe choices.second.2.scope) witness true :=
-  ⟨⟨rfl, rfl⟩, ⟨true, false, rfl, rfl, by decide⟩⟩
+    (observe prohibitUndermine.organizationCategory choices.first.2.scope)
+    (observe prohibitUndermine.organizationCategory choices.second.2.scope) witness true :=
+  ⟨rfl, ⟨true, false, rfl, rfl, by decide⟩⟩
 
 private def parent (facts : ActorCase) (instant answer : Bool) : Option Bool :=
   prohibitUndermine.subjectDisjunction (some answer)
-    (if facts.1.isLeft then some false else
-      observe prohibitUndermine.personInterpretations.first.2.scope facts instant)
+    (observe prohibitUndermine.personCategory prohibitUndermine.personInterpretations.first.2.scope facts instant)
 
--- The actual parent disjunction preserves the distinction on this organization:
--- the other branch is off the Sum constructor, not an unknown result filled with false.
+-- The other branch has explicit negative classification evidence.
 example : (child.compareThrough (parentScope := inScope) parent child.applicable).evidence.kind =
     .distinguished := rfl
 
