@@ -13,7 +13,7 @@ import CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.Common
 - **已建模条款**：第十一章后半部 12 条（第 139 至 143 条、第 145 至 151 条）与第十二章附则全部 4 条（第 152 至 155 条），共 16 条。
   第 144 条已由主干既有模块 `CnLaw.Semantics.Administrative.DrugAdministration.MarketAccess` 覆盖，本模块严格隔离不重复登记。
 - **核心跨条不对称与精确边界证明**：
-  1. `art141_art142_bribery_ban_asymmetry`：向国家工作人员行贿（第 141 条第 2 款）不待“情节严重”直接终身禁业，而企业商业受贿（第 142 条第 1 款）情节严重方触发五年禁业，医疗机构人员受贿（第 142 条第 2 款）情节严重吊销执业证书；
+  1. `art141_commercial_and_official_bribery_full_spec` 与 `art141_art142_bribery_ban_asymmetry`：第 141 条第 1 款 30–300 万元罚款覆盖持有人/生产企业/经营企业、购销回扣中的医疗机构及向医疗机构人员行贿中的代理人，但情节严重双部门吊证仅限于持有人/生产企业/经营企业三类主体；第 2 款向国家工作人员行贿须同时满足三类主体且发生在药品研制、生产、经营活动中，不待“情节严重”即直接终身禁业，而企业商业受贿（第 142 条第 1 款）情节严重方触发五年禁业，医疗机构人员受贿（第 142 条第 2 款）情节严重吊销执业证书；
   2. `art148_art149_serious_discipline_asymmetry`：同为瞒报/谎报/缓报/漏报药品安全事件且“情节严重”，县级以上地方政府责任人员（第 148 条二阶处分）可选降级/撤职/开除，而药监部门责任人员（第 149 条三阶处分）须一律给予开除处分；
   3. `art151_goods_value_pricing_fallback`：货值金额优先按违法生产销售标价计算，无标价时精确回退同类药品市场价格；
   4. `art155_effective_date_exact_boundary`：2019-11-30 尚未施行与 2019-12-01 施行首日的精确公历边界。
@@ -82,11 +82,28 @@ theorem art140_hiring_fine_boundaries :
     (art140UnlawfulHiringPenalty.expected ⟨.established, some 20000001⟩).fineInRange = .negated := by
   decide
 
-/-- 第 141 条：商业贿赂 30–300 万元罚款、双部门吊销证照及向国家工作人员行贿终身禁业要件。 -/
+/-- 第 141 条：商业贿赂 30–300 万元罚款、双部门吊销证照及向国家工作人员行贿终身禁业要件。
+明确区分第 1 款罚款主体（持有人/生产企业/经营企业、购销回扣中的医疗机构、向医疗机构人员行贿中的代理人）、
+第 1 款情节严重双吊证专属主体（仅持有人/生产企业/经营企业），以及第 2 款终身禁业主体与活动范围
+（仅持有人/生产企业/经营企业在药品研制、生产、经营中向国家工作人员行贿）。 -/
 @[legal_model] structure Art141Facts where
-  commercialBriberyOrKickbackInProcurement : FactStatus
+  /-- 违法主体是否具有药品上市许可持有人、药品生产企业或药品经营企业身份（三类可吊证且受第 2 款规制之主体）。 -/
+  isMahManufacturerOrDistributor : FactStatus
+  /-- 违法主体是否具有医疗机构身份（第 1 款购销回扣受罚款，但仅具医疗机构身份时不适用第 1 款双吊证与第 2 款终身禁业）。 -/
+  isMedicalInstitution : FactStatus
+  /-- 违法主体是否具有上述三类企业的代理人身份（第 1 款向使用其药品的医疗机构人员行贿受罚款，但仅具代理人身份时不适用第 1 款双吊证与第 2 款终身禁业）。 -/
+  isEnterpriseAgent : FactStatus
+  /-- 是否在药品购销中给予、收受回扣或者其他不正当利益（第 1 款前段）。 -/
+  kickbackInDrugProcurementOrSales : FactStatus
+  /-- 是否给予使用其药品的医疗机构的负责人、药品采购人员、医师、药师等有关人员财物或者其他不正当利益（第 1 款后段）。 -/
+  bribedMedicalInstitutionStaff : FactStatus
+  /-- 是否属于第 1 款“情节严重”。 -/
   circumstancesSerious : FactStatus
+  /-- 市场监督管理部门拟处或已处罚款额（精确整数“分”）。 -/
   fineFen : Option Nat
+  /-- 行贿行为是否发生在药品研制、生产、经营活动中（第 2 款活动范围要件）。 -/
+  inDrugResearchMfgOrDistribution : FactStatus
+  /-- 是否向国家工作人员行贿（第 2 款行为要件）。 -/
   bribedStateFunctionary : FactStatus
   deriving DecidableEq, Repr
 
@@ -100,19 +117,78 @@ theorem art140_hiring_fine_boundaries :
   LegalModel.literal
     (.inEdition ⟨"cn_04_007", "2019-12-01"⟩ (.ordinary 141) "1"
       "药品上市许可持有人、药品生产企业、药品经营企业或者医疗机构在药品购销中给予、收受回扣或者其他不正当利益的，药品上市许可持有人、药品生产企业、药品经营企业或者代理人给予使用其药品的医疗机构的负责人、药品采购人员、医师、药师等有关人员财物或者其他不正当利益的，由市场监督管理部门没收违法所得，并处三十万元以上三百万元以下的罚款；情节严重的，吊销药品上市许可持有人、药品生产企业、药品经营企业营业执照，并由药品监督管理部门吊销药品批准证明文件、药品生产许可证、药品经营许可证。")
-    "购销回扣或向医疗机构人员行贿的，由市场监管部门没收违法所得并处30万至300万元罚款，情节严重的同步吊销营业执照及药品批准/生产/经营许可证；企业向国家工作人员行贿的，责任人员直接终身禁止从事药品生产经营活动（无需“情节严重”前置）。"
-    "对应第88条商业贿赂禁令；30万元 = 30_000_000 分，300万元 = 300_000_000 分。"
+    "第1款区分两类罚款主体-行为轨道（三类药企/持有人或医疗机构购销回扣；三类药企/持有人或代理人向医疗机构有关人员给付财物或不正当利益）并处30万至300万元罚款，但情节严重时的营业执照与药品批准/生产/经营许可证双吊证仅适用于持有人、生产企业、经营企业三类主体；第2款终身禁止从事药品生产经营活动限于该三类主体在药品研制、生产、经营中向国家工作人员行贿，无需“情节严重”前置。"
+    "对应第88条商业贿赂禁令；30万元 = 30_000_000 分，300万元 = 300_000_000 分。仅具医疗机构身份的单位在药品购销中收受回扣仍落入第1款罚款范围，但不得仅据本款判定双重吊证；非三类主体或在非药品研制/生产/经营活动中向国家工作人员行贿不得仅据第2款推出终身禁业。"
     (fun f =>
-      let fineOk := f.commercialBriberyOrKickbackInProcurement.and
+      let procurementKickbackViolation :=
+        (f.isMahManufacturerOrDistributor.or f.isMedicalInstitution).and
+          f.kickbackInDrugProcurementOrSales
+      let medicalStaffBriberyViolation :=
+        (f.isMahManufacturerOrDistributor.or f.isEnterpriseAgent).and
+          f.bribedMedicalInstitutionStaff
+      let para1FineSubjectViolation :=
+        procurementKickbackViolation.or medicalStaffBriberyViolation
+      let fineOk := para1FineSubjectViolation.and
         (inFineRangeFen f.fineFen 30000000 300000000)
-      let serRev := f.commercialBriberyOrKickbackInProcurement.and f.circumstancesSerious
-      ⟨fineOk, serRev, f.bribedStateFunctionary⟩)
+      let serRev := f.isMahManufacturerOrDistributor.and
+        ((f.kickbackInDrugProcurementOrSales.or f.bribedMedicalInstitutionStaff).and
+          f.circumstancesSerious)
+      let lifetimeBan := f.isMahManufacturerOrDistributor.and
+        (f.inDrugResearchMfgOrDistribution.and f.bribedStateFunctionary)
+      ⟨fineOk, serRev, lifetimeBan⟩)
     (supporting := [
       .related (.inEdition ⟨"cn_04_007", "2019-12-01"⟩ (.ordinary 141) "2"
         "药品上市许可持有人、药品生产企业、药品经营企业在药品研制、生产、经营中向国家工作人员行贿的，对法定代表人、主要负责人、直接负责的主管人员和其他责任人员终身禁止从事药品生产经营活动。")
-        "第2款明确向国家工作人员行贿直接触发责任人员终身禁业。"
+        "第2款明确限于三类主体在药品研制、生产、经营中向国家工作人员行贿，直接触发责任人员终身禁业。"
     ])
-    (externalFacts := ["是否实施购销回扣或向医疗机构人员行贿", "是否情节严重", "罚款额（分）", "是否向国家工作人员行贿"])
+    (externalFacts := [
+      "主体是否属药品上市许可持有人/药品生产企业/药品经营企业",
+      "主体是否属医疗机构",
+      "主体是否属上述三类企业的代理人",
+      "是否在药品购销中给予/收受回扣或其他不正当利益",
+      "是否向使用其药品的医疗机构负责人/采购人员/医师/药师等有关人员给付财物或不正当利益",
+      "是否情节严重",
+      "罚款额（分）",
+      "行贿行为是否发生在药品研制、生产、经营活动中",
+      "是否向国家工作人员行贿"
+    ])
+
+/-- 第 141 条全称三态充要刻画定理：对任意输入分别证明第 1 款 30–300 万元罚款、
+第 1 款限三类主体的情节严重双吊证，以及第 2 款限三类主体且限于药品研制/生产/经营活动之
+向国家工作人员行贿终身禁业的成立与否定充要条件。 -/
+theorem art141_commercial_and_official_bribery_full_spec (f : Art141Facts) :
+    ((art141CommercialAndOfficialBriberyPenalty.expected f).marketRegFineInRange = .established ↔
+      (((f.isMahManufacturerOrDistributor = .established ∨ f.isMedicalInstitution = .established) ∧
+        f.kickbackInDrugProcurementOrSales = .established) ∨
+       ((f.isMahManufacturerOrDistributor = .established ∨ f.isEnterpriseAgent = .established) ∧
+        f.bribedMedicalInstitutionStaff = .established)) ∧
+      (∃ v, f.fineFen = some v ∧ 30000000 ≤ v ∧ v ≤ 300000000)) ∧
+    ((art141CommercialAndOfficialBriberyPenalty.expected f).marketRegFineInRange = .negated ↔
+      ((((f.isMahManufacturerOrDistributor = .negated ∧ f.isMedicalInstitution = .negated) ∨
+         f.kickbackInDrugProcurementOrSales = .negated) ∧
+        ((f.isMahManufacturerOrDistributor = .negated ∧ f.isEnterpriseAgent = .negated) ∨
+         f.bribedMedicalInstitutionStaff = .negated)) ∨
+       (∃ v, f.fineFen = some v ∧ (v < 30000000 ∨ 300000000 < v)))) ∧
+    ((art141CommercialAndOfficialBriberyPenalty.expected f).seriousDualLicenseRevocationTriggered = .established ↔
+      f.isMahManufacturerOrDistributor = .established ∧
+      (f.kickbackInDrugProcurementOrSales = .established ∨ f.bribedMedicalInstitutionStaff = .established) ∧
+      f.circumstancesSerious = .established) ∧
+    ((art141CommercialAndOfficialBriberyPenalty.expected f).seriousDualLicenseRevocationTriggered = .negated ↔
+      f.isMahManufacturerOrDistributor = .negated ∨
+      (f.kickbackInDrugProcurementOrSales = .negated ∧ f.bribedMedicalInstitutionStaff = .negated) ∨
+      f.circumstancesSerious = .negated) ∧
+    ((art141CommercialAndOfficialBriberyPenalty.expected f).lifetimeIndustryBanTriggered = .established ↔
+      f.isMahManufacturerOrDistributor = .established ∧
+      f.inDrugResearchMfgOrDistribution = .established ∧
+      f.bribedStateFunctionary = .established) ∧
+    ((art141CommercialAndOfficialBriberyPenalty.expected f).lifetimeIndustryBanTriggered = .negated ↔
+      f.isMahManufacturerOrDistributor = .negated ∨
+      f.inDrugResearchMfgOrDistribution = .negated ∨
+      f.bribedStateFunctionary = .negated) := by
+  have hfine := inFineRangeFen_spec f.fineFen 30000000 300000000 (by decide)
+  simp [art141CommercialAndOfficialBriberyPenalty, LegalModel.literal,
+    fs_and_eq_established_iff, fs_and_eq_negated_iff,
+    fs_or_eq_established_iff, fs_or_eq_negated_iff, hfine.1, hfine.2]
 
 /-- 第 142 条：企业人员与医疗机构人员收受商业贿赂分流责任（5 年禁业 vs. 吊销执业证书）要件。 -/
 @[legal_model] structure Art142Facts where
@@ -149,13 +225,68 @@ theorem art142_bribe_taking_sanctions_iff (f : Art142Facts) :
       f.medicalInstStaffReceivedBribe = .established ∧ f.circumstancesSerious = .established) := by
   simp [art142IndividualBribeTakingPenalty, LegalModel.literal, fs_and_eq_established_iff]
 
-/-- 跨条不对称定理（第 141 条第 2 款 vs. 第 142 条）：
-向国家工作人员行贿即使未标明“情节严重”也立即触发终身禁业（第 141 条第 2 款），
-而企业人员商业受贿在非“情节严重”时不触发五年禁业（第 142 条第 1 款），
-医疗机构人员商业受贿在“情节严重”时触发吊销执业证书而非药品生产经营五年禁业（第 142 条第 2 款）。 -/
+/-- 跨条不对称与主体/活动范围区分见证定理（第 141 条第 1、2 款 vs. 第 142 条）：
+1. 经营企业在药品购销中收受回扣且情节严重、罚款 30 万元时，罚款合规且触发双重吊证（罚款少一分则否；情节严重改为否或待核时吊证相应为否或待核）；
+2. 仅具医疗机构身份的单位在同等购销回扣、情节严重、罚款 30 万元情形下，罚款金额仍在法定范围内，但双重吊证不触发（仅具代理人身份向医疗机构人员行贿亦同）；
+3. 经营企业在药品经营中向国家工作人员行贿即使“情节严重”为否亦直接触发终身禁业（而行贿状态为否/待核、主体仅为医疗机构或活动为非药品业务时均不触发第 2 款终身禁业），
+   对照企业人员商业受贿非“情节严重”时不触发五年禁业（第 142 条第 1 款）及医疗机构人员商业受贿“情节严重”时吊销执业证书而非药品生产经营五年禁业（第 142 条第 2 款）。 -/
 theorem art141_art142_bribery_ban_asymmetry :
-    (art141CommercialAndOfficialBriberyPenalty.expected
-      ⟨.negated, .negated, none, .established⟩).lifetimeIndustryBanTriggered = .established ∧
+    let distKickback : Art141Facts :=
+      { isMahManufacturerOrDistributor := .established
+        isMedicalInstitution := .negated
+        isEnterpriseAgent := .negated
+        kickbackInDrugProcurementOrSales := .established
+        bribedMedicalInstitutionStaff := .negated
+        circumstancesSerious := .established
+        fineFen := some 30000000
+        inDrugResearchMfgOrDistribution := .negated
+        bribedStateFunctionary := .negated }
+    let hospitalOnlyKickback : Art141Facts :=
+      { distKickback with
+        isMahManufacturerOrDistributor := .negated
+        isMedicalInstitution := .established }
+    let agentOnlyBribeStaff : Art141Facts :=
+      { isMahManufacturerOrDistributor := .negated
+        isMedicalInstitution := .negated
+        isEnterpriseAgent := .established
+        kickbackInDrugProcurementOrSales := .negated
+        bribedMedicalInstitutionStaff := .established
+        circumstancesSerious := .established
+        fineFen := some 30000000
+        inDrugResearchMfgOrDistribution := .negated
+        bribedStateFunctionary := .negated }
+    let distOfficialBribe : Art141Facts :=
+      { isMahManufacturerOrDistributor := .established
+        isMedicalInstitution := .negated
+        isEnterpriseAgent := .negated
+        kickbackInDrugProcurementOrSales := .negated
+        bribedMedicalInstitutionStaff := .negated
+        circumstancesSerious := .negated
+        fineFen := none
+        inDrugResearchMfgOrDistribution := .established
+        bribedStateFunctionary := .established }
+    let hospitalNonDrugOfficialBribe : Art141Facts :=
+      { distOfficialBribe with
+        isMahManufacturerOrDistributor := .negated
+        isMedicalInstitution := .established
+        inDrugResearchMfgOrDistribution := .negated }
+    let distNonDrugOfficialBribe : Art141Facts :=
+      { distOfficialBribe with
+        inDrugResearchMfgOrDistribution := .negated }
+    (art141CommercialAndOfficialBriberyPenalty.expected distKickback).marketRegFineInRange = .established ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected distKickback).seriousDualLicenseRevocationTriggered = .established ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected { distKickback with fineFen := some 29999999 }).marketRegFineInRange = .negated ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected { distKickback with circumstancesSerious := .negated }).seriousDualLicenseRevocationTriggered = .negated ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected { distKickback with circumstancesSerious := .undetermined }).seriousDualLicenseRevocationTriggered = .undetermined ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected hospitalOnlyKickback).marketRegFineInRange = .established ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected hospitalOnlyKickback).seriousDualLicenseRevocationTriggered = .negated ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected agentOnlyBribeStaff).marketRegFineInRange = .established ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected agentOnlyBribeStaff).seriousDualLicenseRevocationTriggered = .negated ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected distOfficialBribe).lifetimeIndustryBanTriggered = .established ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected { distOfficialBribe with bribedStateFunctionary := .negated }).lifetimeIndustryBanTriggered = .negated ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected { distOfficialBribe with bribedStateFunctionary := .undetermined }).lifetimeIndustryBanTriggered = .undetermined ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected hospitalNonDrugOfficialBribe).lifetimeIndustryBanTriggered = .negated ∧
+    (art141CommercialAndOfficialBriberyPenalty.expected distNonDrugOfficialBribe).lifetimeIndustryBanTriggered = .negated ∧
     (art142IndividualBribeTakingPenalty.expected
       ⟨.established, .negated, .negated⟩).enterpriseFiveYearIndustryBanTriggered = .negated ∧
     (art142IndividualBribeTakingPenalty.expected
@@ -553,12 +684,18 @@ theorem art139_to_art155_full_tristate_spec
     ((art140UnlawfulHiringPenalty.expected f140).fineInRange =
       f140.hiredPersonnelInViolationOfThisLaw.and (inFineRangeFen f140.fineFen 5000000 20000000)) ∧
     ((art141CommercialAndOfficialBriberyPenalty.expected f141).marketRegFineInRange =
-      f141.commercialBriberyOrKickbackInProcurement.and
+      (((f141.isMahManufacturerOrDistributor.or f141.isMedicalInstitution).and
+          f141.kickbackInDrugProcurementOrSales).or
+       ((f141.isMahManufacturerOrDistributor.or f141.isEnterpriseAgent).and
+          f141.bribedMedicalInstitutionStaff)).and
         (inFineRangeFen f141.fineFen 30000000 300000000)) ∧
     ((art141CommercialAndOfficialBriberyPenalty.expected f141).seriousDualLicenseRevocationTriggered =
-      f141.commercialBriberyOrKickbackInProcurement.and f141.circumstancesSerious) ∧
+      f141.isMahManufacturerOrDistributor.and
+        ((f141.kickbackInDrugProcurementOrSales.or f141.bribedMedicalInstitutionStaff).and
+          f141.circumstancesSerious)) ∧
     ((art141CommercialAndOfficialBriberyPenalty.expected f141).lifetimeIndustryBanTriggered =
-      f141.bribedStateFunctionary) ∧
+      f141.isMahManufacturerOrDistributor.and
+        (f141.inDrugResearchMfgOrDistribution.and f141.bribedStateFunctionary)) ∧
     ((art142IndividualBribeTakingPenalty.expected f142).enterpriseFiveYearIndustryBanTriggered = .established ↔
       f142.enterpriseStaffReceivedBribe = .established ∧ f142.circumstancesSerious = .established) ∧
     ((art142IndividualBribeTakingPenalty.expected f142).enterpriseFiveYearIndustryBanTriggered = .negated ↔

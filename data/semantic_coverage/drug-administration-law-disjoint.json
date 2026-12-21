@@ -775,6 +775,12 @@
   },
   {
     "law_id": "cn_04_007",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.OfficialLiabilityAndSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.OfficialLiabilityAndSupplementary.art141_commercial_and_official_bribery_full_spec"
+  },
+  {
+    "law_id": "cn_04_007",
     "article": "142",
     "module": "CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.OfficialLiabilityAndSupplementary",
     "theorem": "CnLaw.Semantics.Administrative.DrugAdministrationDisjoint.OfficialLiabilityAndSupplementary.art142_bribe_taking_sanctions_iff"
