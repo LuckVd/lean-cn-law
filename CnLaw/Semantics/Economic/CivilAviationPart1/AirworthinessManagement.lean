@@ -309,26 +309,35 @@ theorem art30_maintenance_organization_iff (eng rules cert : FactStatus) :
 
 /-! ## 第三十一条至第三十五条：适航证书、特许飞行、油料化学许可、适航维持与无人机适航 -/
 
-/-- 第三十一条第一至三款：中国籍适航/特许飞行、租用外国籍适航认可或取证、出口适航证书。
-返回（中国籍航空器飞行适航合规，租用外国籍航空器从事规定飞行合规，可申请出口适航证书）。 -/
+/-- 第三十一条输出：分别刻画中国籍飞行适航合规、租用外国籍规定飞行合规、
+第 3 款出口适航证书申请资格（仅取决于是否出口民用航空器）以及基于该资格实际提出申请的状态。 -/
+@[legal_model] structure Art31Outcome where
+  prcFlightAirworthy : FactStatus
+  foreignLeasedFlightAirworthy : FactStatus
+  exportCertApplicationEligible : FactStatus
+  exportCertApplicationSubmitted : FactStatus
+
+/-- 第三十一条第一至三款：中国籍适航/特许飞行、租用外国籍适航认可或取证、出口适航证书申请资格与实际申请。 -/
 @[legal_model] def art31AirworthinessCertificateModel :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
-      FactStatus → FactStatus → FactStatus → FactStatus × FactStatus × FactStatus) :=
+      FactStatus → FactStatus → FactStatus → Art31Outcome) :=
   LegalModel.literal
     (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 31, "1"⟩
       "具有中华人民共和国国籍的民用航空器，应当按照国务院民用航空主管部门的规定申请取得适航证书，方可飞行。尚未取得适航证书，为生产试飞等目的需要进行飞行的，按照国务院民用航空主管部门的规定申请取得特许飞行证书后，可以在许可范围内从事飞行活动。")
-    "中国籍民用航空器须持适航证书方可飞行，未取证但为生产试飞等目的可凭特许飞行证书在许可范围内飞行；租用外国籍航空器从事规定飞行须经原国籍适航证书审查认可或取得适航证书；出口航空器可申请出口适航证书。"
-    "特许飞行严格要求同时满足持特许飞行证书与在许可范围内飞行两项条件。"
+    "中国籍民用航空器须持适航证书方可飞行，未取证但为生产试飞等目的可凭特许飞行证书在许可范围内飞行；租用外国籍航空器从事规定飞行须经原国籍适航证书审查认可或取得适航证书；出口民用航空器即依法具备申请取得出口适航证书的资格（与是否已提交申请分离）。"
+    "特许飞行严格要求同时满足持特许飞行证书与在许可范围内飞行；第 3 款将‘可申请资格’与‘是否已实际提交申请’严格分离，未提交或提交状态待核均不减损出口方的申请资格。"
     (fun isPrcAircraft holdsAirworthinessCert holdsSpecialFlightPermit withinPermitScope
-         isLeasedForeignForRegulatedFlight foreignCertValidated isExportingAircraft exportAppReady =>
+         isLeasedForeignForRegulatedFlight foreignCertValidated isExportingAircraft exportAppSubmitted =>
       let prcFlightOk :=
         isPrcAircraft.not.or
           (holdsAirworthinessCert.or (holdsSpecialFlightPermit.and withinPermitScope))
       let foreignLeasedOk :=
         isLeasedForeignForRegulatedFlight.not.or
           (foreignCertValidated.or holdsAirworthinessCert)
-      let exportEligible := isExportingAircraft.and exportAppReady
-      (prcFlightOk, foreignLeasedOk, exportEligible))
+      { prcFlightAirworthy := prcFlightOk
+        foreignLeasedFlightAirworthy := foreignLeasedOk
+        exportCertApplicationEligible := isExportingAircraft
+        exportCertApplicationSubmitted := isExportingAircraft.and exportAppSubmitted })
     (supporting :=
       [.related (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 31, "2"⟩
         "租用具有外国国籍的民用航空器从事国务院民用航空主管部门规定的飞行活动，应当按照国务院民用航空主管部门的规定申请对原国籍登记国颁发的适航证书审查认可或者申请取得适航证书，方可飞行。")
@@ -336,24 +345,45 @@ theorem art30_maintenance_organization_iff (eng rules cert : FactStatus) :
        .related (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 31, "3"⟩
         "出口民用航空器，可以向国务院民用航空主管部门申请取得出口适航证书。")
         "第三款：出口民用航空器可申请出口适航证书。"])
-    (externalFacts := ["是否中国籍航空器、是否持适航证书、是否持特许飞行证书、是否在特许许可范围内、是否租用外国籍从事规定飞行、原国籍适航证书是否获审查认可、是否出口航空器、是否提交申请。"])
+    (externalFacts := ["是否中国籍航空器、是否持适航证书、是否持特许飞行证书、是否在特许许可范围内、是否租用外国籍从事规定飞行、原国籍适航证书是否获审查认可、是否出口民用航空器、是否已实际提交出口适航证书申请。"])
 
-/-- 第三十一条：三类适航飞行与出口适航证书全称充要条件。 -/
+/-- 第三十一条：三类适航飞行、出口适航证书申请资格与实际申请四输出全称充要条件。 -/
 theorem art31_airworthiness_certificate_iff (prc aw sp sc fl val exp req : FactStatus) :
-    ((art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req).1 = .established ↔
+    let r := art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req
+    (r.prcFlightAirworthy = .established ↔
       prc = .negated ∨ aw = .established ∨ (sp = .established ∧ sc = .established)) ∧
-    ((art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req).1 = .negated ↔
+    (r.prcFlightAirworthy = .negated ↔
       prc = .established ∧ aw = .negated ∧ (sp = .negated ∨ sc = .negated)) ∧
-    ((art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req).2.1 = .established ↔
+    (r.foreignLeasedFlightAirworthy = .established ↔
       fl = .negated ∨ val = .established ∨ aw = .established) ∧
-    ((art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req).2.1 = .negated ↔
+    (r.foreignLeasedFlightAirworthy = .negated ↔
       fl = .established ∧ val = .negated ∧ aw = .negated) ∧
-    ((art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req).2.2 = .established ↔
-      exp = .established ∧ req = .established) ∧
-    ((art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req).2.2 = .negated ↔
-      exp = .negated ∨ req = .negated) := by
+    (r.exportCertApplicationEligible = .established ↔ exp = .established) ∧
+    (r.exportCertApplicationEligible = .negated ↔ exp = .negated) ∧
+    (r.exportCertApplicationSubmitted = .established ↔ exp = .established ∧ req = .established) ∧
+    (r.exportCertApplicationSubmitted = .negated ↔ exp = .negated ∨ req = .negated) := by
   simp [art31AirworthinessCertificateModel, LegalModel.literal, and_est_iff, and_neg_iff,
     or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
+
+/-- 第三十一条第 3 款出口适航证书申请资格与提交行为无关性回归定理：
+出口事实既定时，无论已提交、未提交还是提交情况待核，申请资格均保持成立且不受提交状态改变。 -/
+theorem art31_export_eligibility_independent_of_submission :
+    (∀ prc aw sp sc fl val exp req₁ req₂,
+      (art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req₁).exportCertApplicationEligible =
+      (art31AirworthinessCertificateModel.expected prc aw sp sc fl val exp req₂).exportCertApplicationEligible) ∧
+    (let rSub := art31AirworthinessCertificateModel.expected
+       .established .established .negated .negated .negated .negated .established .established
+     let rUnsub := art31AirworthinessCertificateModel.expected
+       .established .established .negated .negated .negated .negated .established .negated
+     let rUnk := art31AirworthinessCertificateModel.expected
+       .established .established .negated .negated .negated .negated .established .undetermined
+     rSub.exportCertApplicationEligible = .established ∧
+     rSub.exportCertApplicationSubmitted = .established ∧
+     rUnsub.exportCertApplicationEligible = .established ∧
+     rUnsub.exportCertApplicationSubmitted = .negated ∧
+     rUnk.exportCertApplicationEligible = .established ∧
+     rUnk.exportCertApplicationSubmitted = .undetermined) := by
+  refine ⟨fun prc aw sp sc fl val exp req₁ req₂ => rfl, by decide⟩
 
 /-- 第三十二条：民用航空化学产品设计生产及油料供应测试许可合规判定。 -/
 @[legal_model] def art32AviationChemicalsAndFuelModel :

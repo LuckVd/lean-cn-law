@@ -68,36 +68,63 @@ theorem art98_public_air_transport_def_iff (prof ac : FactStatus)
   simp [art98PublicAirTransportDefModel, art98TransportObjectsModel, LegalModel.literal, anyOf,
     and_est_iff, and_neg_iff, or_est_iff, or_neg_iff]
 
-/-- 第九十九条第一至三款：第六章适用范围（涵盖免费运输、排除邮件运输、多式联运仅及航空运输部分）。
-返回（是否适用第六章规定）。 -/
+/-- 第九十九条第一至三款：第六章适用范围（单一航空运输及多式联运航空段均适用、排除多式联运非航空段、
+涵盖免费运输、绝对排除邮件运输）。
+参数依次为：运送对象、是否公共航空运输企业经营、是否使用民用航空器、是否免费运输、
+是否属于多式联运方式、在多式联运中是否属于航空运输部分。返回（是否适用第六章规定）。 -/
 @[legal_model] def art99Chapter6ScopeModel :
-    LegalModel (Art98TransportObject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (Art98TransportObject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.literal
     (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 99, "1"⟩
       "本章适用于公共航空运输企业使用民用航空器经营的旅客、行李或者货物的运输，包括免费运输。")
-    "第六章适用于公共航空运输企业使用民用航空器经营的旅客、行李或货物运输（不论是否免费），明确不适用于邮件运输；在多式联运中仅适用于其中的航空运输部分。"
-    "是否免费运输不改变本章适用性；邮件运输一律返回 `.negated`。"
-    (fun obj operatedByPublicAirCarrier usesCivilAircraft isFreeCarriage isAirLegOfMultimodal =>
+    "第六章适用于公共航空运输企业使用民用航空器经营的旅客、行李或货物运输（不论是否免费），明确不适用于邮件运输；单一航空运输直接适用本章，多式联运中仅其中的航空运输部分适用本章、非航空运输段不适用本章。"
+    "以 `isMultimodalTransport.not.or isAirTransportLeg` 显性区分单一航空运输（`isMultimodalTransport = .negated`）、多式联运航空段（双 `.established`）与多式联运非航空段（`.established` 与 `.negated`）；是否免费不改变适用性；邮件运输一律返回 `.negated`。"
+    (fun obj operatedByPublicAirCarrier usesCivilAircraft isFreeCarriage
+         isMultimodalTransport isAirTransportLeg =>
       let _ := isFreeCarriage
       match obj with
       | .mail => .negated
       | .passenger | .baggage | .cargo =>
-        operatedByPublicAirCarrier.and (usesCivilAircraft.and isAirLegOfMultimodal))
+        let airSegmentApplicable := isMultimodalTransport.not.or isAirTransportLeg
+        operatedByPublicAirCarrier.and (usesCivilAircraft.and airSegmentApplicable))
     (supporting :=
       [.related (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 99, "2"⟩ "本章不适用于使用民用航空器办理的邮件运输。")
         "第二款：本章明确排除邮件运输。",
        .related (SourceText.mk ⟨.registered "cn_05_024", "2026-07-01", .ordinary 99, "3"⟩ "对多式联运方式的运输，本章规定适用于其中的航空运输部分。")
         "第三款：多式联运仅航空运输部分适用本章。"])
-    (externalFacts := ["运送对象类别、是否公共航空运输企业经营、是否使用民用航空器、是否免费运输、是否属多式联运中的航空运输部分。"])
+    (externalFacts := ["运送对象类别、是否公共航空运输企业经营、是否使用民用航空器、是否免费运输、是否属多式联运方式、在多式联运中是否属航空运输部分。"])
 
-/-- 第九十九条：第六章适用范围（免费运输无关性、邮件绝对排除与多式联运航空段）全称充要条件。 -/
-theorem art99_chapter6_scope_iff (obj : Art98TransportObject) (car ac free airLeg : FactStatus) :
-    (art99Chapter6ScopeModel.expected obj car ac free airLeg = .established ↔
-      obj ≠ .mail ∧ car = .established ∧ ac = .established ∧ airLeg = .established) ∧
-    (art99Chapter6ScopeModel.expected obj car ac free airLeg = .negated ↔
-      obj = .mail ∨ car = .negated ∨ ac = .negated ∨ airLeg = .negated) := by
+/-- 第九十九条：第六章适用范围（单一航空运输、多式联运航空/非航空段、免费运输无关性与邮件绝对排除）全称充要条件。 -/
+theorem art99_chapter6_scope_iff (obj : Art98TransportObject)
+    (car ac free mm airLeg : FactStatus) :
+    (art99Chapter6ScopeModel.expected obj car ac free mm airLeg = .established ↔
+      obj ≠ .mail ∧ car = .established ∧ ac = .established ∧
+      (mm = .negated ∨ airLeg = .established)) ∧
+    (art99Chapter6ScopeModel.expected obj car ac free mm airLeg = .negated ↔
+      obj = .mail ∨ car = .negated ∨ ac = .negated ∨
+      (mm = .established ∧ airLeg = .negated)) := by
   cases obj <;>
-    simp [art99Chapter6ScopeModel, LegalModel.literal, and_est_iff, and_neg_iff]
+    simp [art99Chapter6ScopeModel, LegalModel.literal, and_est_iff, and_neg_iff,
+      or_est_iff, or_neg_iff, not_est_iff, not_neg_iff]
+
+/-- 第九十九条单一航空运输与多式联运分流、免费无关性及邮件排除回归定理。 -/
+theorem art99_single_mode_and_multimodal_regression :
+    (∀ obj car ac f₁ f₂ mm airLeg,
+      art99Chapter6ScopeModel.expected obj car ac f₁ mm airLeg =
+      art99Chapter6ScopeModel.expected obj car ac f₂ mm airLeg) ∧
+    (∀ car ac free mm airLeg,
+      art99Chapter6ScopeModel.expected .mail car ac free mm airLeg = .negated) ∧
+    -- 单一航空运输（普通付费与免费客运，非多式联运，不论末项为否或待核均适用第六章）
+    art99Chapter6ScopeModel.expected .passenger .established .established .negated .negated .negated = .established ∧
+    art99Chapter6ScopeModel.expected .passenger .established .established .established .negated .negated = .established ∧
+    art99Chapter6ScopeModel.expected .passenger .established .established .negated .negated .undetermined = .established ∧
+    -- 多式联运：航空段适用、非航空段不适用、航段属性待核保持待核
+    art99Chapter6ScopeModel.expected .passenger .established .established .negated .established .established = .established ∧
+    art99Chapter6ScopeModel.expected .passenger .established .established .negated .established .negated = .negated ∧
+    art99Chapter6ScopeModel.expected .passenger .established .established .negated .established .undetermined = .undetermined := by
+  refine ⟨fun obj car ac f₁ f₂ mm airLeg => ?_, fun car ac free mm airLeg => rfl,
+    by decide, by decide, by decide, by decide, by decide, by decide⟩
+  cases obj <;> rfl
 
 /-- 第一百条第一、二款：国内航空运输与国际航空运输精确互补判定。
 输入：（出发地在境内，约定经停地均在境内，目的地在境内，是否存在运输间断或转运）。

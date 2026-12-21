@@ -205,6 +205,12 @@
   },
   {
     "law_id": "cn_05_024",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart1.AirworthinessManagement",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart1.AirworthinessManagement.art31_export_eligibility_independent_of_submission"
+  },
+  {
+    "law_id": "cn_05_024",
     "article": "32",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart1.AirworthinessManagement",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart1.AirworthinessManagement.art32_aviation_chemicals_and_fuel_iff"
@@ -238,6 +244,12 @@
     "article": "37",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart1.AviationPersonnelAndCrew",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart1.AviationPersonnelAndCrew.art37_personnel_qualification_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart1.AviationPersonnelAndCrew",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart1.AviationPersonnelAndCrew.art37_pre_licensing_medical_order_regression"
   },
   {
     "law_id": "cn_05_024",
@@ -604,6 +616,12 @@
     "article": "99",
     "module": "CnLaw.Semantics.Economic.CivilAviationPart1.PublicAirTransportEnterprises",
     "theorem": "CnLaw.Semantics.Economic.CivilAviationPart1.PublicAirTransportEnterprises.art99_chapter6_scope_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "99",
+    "module": "CnLaw.Semantics.Economic.CivilAviationPart1.PublicAirTransportEnterprises",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviationPart1.PublicAirTransportEnterprises.art99_single_mode_and_multimodal_regression"
   },
   {
     "law_id": "cn_05_024",

@@ -16,7 +16,7 @@ namespace CnLaw.Semantics.Economic.CivilAviationPart1.FlightSupportAndNavigation
 open CnLaw CnLaw.LawSource CnLaw.Organization
 open CnLaw.Semantics.Economic.CivilAviationPart1.Common
 
-/-! ## 第八十六条至第八十九条：空中交通服务、航路纠偏、空管员执勤与飞行动态监控 -/
+/-! ## 第八十六条至第八十九条：空中交通服务、航路纠偏、空管员值勤与飞行动态监控 -/
 
 /-- 第八十六条第一款明列的三类空中交通服务。 -/
 @[legal_model, legal_non_action] inductive Art86AtsServiceKind where
