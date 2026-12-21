@@ -12,12 +12,14 @@ def NormSemanticsPilot.snapshot_cn_06_010 : CnLawNormVerify.Snapshot :=
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_010 CnLawNational.S.Social.S010.statute "2018-12-29"
 #guard CnLawNational.S.Social.S010.sha256 == "39c40f03d1ba1f39456f0da2866e086e5c1c7ebe80b19aea980e2040163b612c"
 
+-- @norm-verify-text-mapping {"key":["cn_06_010","2018-12-29",41,0,"1","因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时。"],"owners":["CnLaw.Semantics.Social.LaborContract.OvertimeHoursCap"],"spans":[[0,58]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_06_010","2018-12-29",41,0,"1","用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时；因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时。"],"owners":["CnLaw.Semantics.Social.LaborContract.OvertimeHoursCap"],"spans":[[0,44],[45,103]],"unmappedClauses":[]}
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.LaborContract.OvertimeHoursCap","key":["cn_06_010","2018-12-29",41,0,"1","用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时；因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时。","List CnLaw.Semantics.OvertimeHoursCap.OvertimeReason","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.OvertimeHoursCap.art41OvertimeReasonScope
-    CnLaw.Semantics.OvertimeHoursCap.art41OvertimeReasonProjection
+    CnLaw.Semantics.OvertimeHoursCap.art41GeneralOvertimeScope
+    CnLaw.Semantics.OvertimeHoursCap.art41GeneralOvertimeProjection
     NormSemanticsPilot.snapshot_cn_06_010)

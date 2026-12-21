@@ -147,38 +147,68 @@ inductive OvertimeLegality where
 
 /-! ## 三、法源—解释绑定与逐条 NormVerify 机器对照（《劳动法》第 41 条） -/
 
-/-- 第 41 条延长工作时间一般情形与特殊原因两类法定路径及全部原文要件范围。 -/
-@[legal_model] def art41OvertimeReasonScope : LegalModel (List OvertimeReason) :=
+/-- 第 41 条一般延长工作时间许可范围（已获结构化抽取投影核验层）。
+仅核对一般情形“用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时”；
+特殊原因须保障劳动者身体健康的分句另行拆分保留原文映射并单列为抽取层未独立核验。 -/
+@[legal_model] def art41GeneralOvertimeScope : LegalModel (List OvertimeReason) :=
   LegalModel.literal
     (SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 41) "1"
       "用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时；因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时。")
-    "用人单位因生产经营需要并经与工会和劳动者协商后延长工作时间，区分为一般情形（每日不超一小时）与特殊原因且保障身体健康情形（每日不超三小时），且两类情形均受每月三十六小时累计上限约束。"
-    "仅覆盖《劳动法》第 41 条普通延长工作时间许可、协商前提及日/月上限，不含第 39 条特殊工时制、第 42 条紧急例外或第 44 条加班工资标准。"
-    [.general, .specialReason]
+    "用人单位因生产经营需要并经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时；特殊原因延长工作时间及其身体健康保障前提由独立模型与业务定理另行约束。"
+    "本模型仅将第 41 条前段一般许可（`.general`）接入结构化抽取投影核验；上游快照 `CnLawNational.N.Social.S010.i_55` 的行为短语与条件数组均未抽取“在保障劳动者身体健康的条件下”，故后段特殊原因分支不经本投影固定追加，而由 `art41SpecialOvertimeScope` 保留原文映射并单列为未独立核验。"
+    [.general]
     (assumptions := ["统一按分钟精确计量（1 小时 = 60 分钟），不作非整小时截断。"])
-    (externalFacts := ["是否具有生产经营需要、是否经与工会和劳动者协商、是否属特殊原因且保障劳动者身体健康、每日与当月累计延长分钟数。"])
+    (externalFacts := ["是否具有生产经营需要、是否经与工会和劳动者协商、每日与当月累计延长分钟数。"])
 
-/-- 第 41 条两类延长工作时间情形对应的完整原文分句词表。 -/
-@[legal_model] def art41OvertimeReasonMapping :
-    LegalModel.EnumerationMapping art41OvertimeReasonScope :=
-  art41OvertimeReasonScope.mapAtoms [
-    ("用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时", .general),
-    ("因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时", .specialReason)
-  ]
+/-- 第 41 条前段一般延长工作时间许可词表（仅映射一般情形分句，不硬编码追加特殊原因）。 -/
+@[legal_model] def art41GeneralOvertimeMapping :
+    LegalModel.EnumerationMapping art41GeneralOvertimeScope :=
+  art41GeneralOvertimeScope.mapSingle
+    "用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时"
 
-/-- 第 41 条 `CnLawNational.N` 抽取记录对照投影：核对许可主体、生产经营需要与协商前提、延长工作时间行为短语及日/月上限数量约束。 -/
-@[norm_projection] def art41OvertimeReasonProjection :
-    LegalModel.EnumerationProjection art41OvertimeReasonScope :=
-  art41OvertimeReasonMapping.statement .permission "用人单位"
-    (decode := fun text => do
-      guard (text == "经与工会和劳动者协商后可以延长工作时间")
-      let a ← art41OvertimeReasonMapping.decode ("用人单位由于生产经营需要，" ++ text ++ "，一般每日不得超过一小时")
-      let b ← art41OvertimeReasonMapping.decode "因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时"
-      return a ++ b)
+/-- 第 41 条一般许可 `CnLawNational.N` 抽取记录对照投影：仅从 `i_55` 的一般许可短句解码 `[.general]`，
+核对许可主体、生产经营需要与协商前提及快照原文数量字段；绝不将固定追加的 `.specialReason` 视作从一般短句解析所得。 -/
+@[norm_projection] def art41GeneralOvertimeProjection :
+    LegalModel.EnumerationProjection art41GeneralOvertimeScope :=
+  art41GeneralOvertimeMapping.statement .permission "用人单位"
+    (decode := art41GeneralOvertimeMapping.decodeWrapped
+      "用人单位由于生产经营需要，" "，一般每日不得超过一小时")
     (prerequisites := ["由于生产经营需要", "经与工会和劳动者协商"])
     (quantityConstraint := some "一般每日不得超过一小时；特殊原因每日不得超过三小时，每月不得超过三十六小时")
     (variants := [(fun t => t.replace "延长工作时间" "缩短工作时间", none)])
     (wrongActors := ["劳动行政部门"])
+
+/-- 第 41 条后段特殊原因延长工作时间及身体健康保障前提（原文映射层，结构化抽取层未独立核验）。
+上游锁定快照 `CnLawNational.N.Social.S010.i_55` 虽保留本段完整引文，但结构化条件数组、行为短语与数量字段均未提取
+“在保障劳动者身体健康的条件下”这一实质要件，故此处保留原文词项映射以维持 98/98 字符原文对照，
+不声明 `@[norm_projection]`，诚实保持第 41 条结构化抽取为部分覆盖（`partial`）；
+实体健康保障门槛由业务函数 `healthConditionMet`、`assessOvertimeLegality` 及定理
+`art41_special_reason_requires_health`、`art41_special_reason_health_iff`、`art41_lawful_iff` 独立约束。 -/
+@[legal_model] def art41SpecialOvertimeScope : LegalModel (List OvertimeReason) :=
+  LegalModel.literal
+    (SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 41) "1"
+      "因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时。")
+    "因特殊原因需要延长工作时间的，必须在保障劳动者身体健康的条件下进行，且每日不得超过三小时、每月累计不得超过三十六小时。"
+    "覆盖层次说明：本段已完整完成原文字符映射，但因上游抽取快照 `i_55` 缺少“在保障劳动者身体健康的条件下”结构化前提，在机器抽取对照层单列为未独立核验（无 `@[norm_projection]`）；实体业务校验见 `art41_special_reason_requires_health` 与 `art41_special_reason_health_iff`。"
+    [.specialReason]
+    (assumptions := ["统一按分钟精确计量（1 小时 = 60 分钟），不作非整小时截断。"])
+    (externalFacts := ["是否属特殊原因、是否满足保障劳动者身体健康条件、每日与当月累计延长分钟数。"])
+
+/-- 第 41 条后段特殊原因与健康保障前提的完整原文分句词表（供原文字符映射核对，不冒充抽取前提已核）。 -/
+@[legal_model] def art41SpecialOvertimeMapping :
+    LegalModel.EnumerationMapping art41SpecialOvertimeScope :=
+  art41SpecialOvertimeScope.mapSingle
+    "因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时"
+
+/-- 验证一般许可投影仅从一般许可短句解出 `[.general]`（不伪造追加 `.specialReason`），
+且将“延长工作时间”改写为“缩短工作时间”时解码失败关闭。 -/
+theorem art41_general_projection_scoped_only_to_general :
+    art41GeneralOvertimeProjection.decode "经与工会和劳动者协商后可以延长工作时间" = some [.general] ∧
+    art41GeneralOvertimeProjection.decode "经与工会和劳动者协商后可以缩短工作时间" = none := by
+  simp [art41GeneralOvertimeProjection, LegalModel.EnumerationMapping.statement,
+    LegalModel.EnumerationProjection.statement, LegalModel.EnumerationMapping.decodeWrapped,
+    art41GeneralOvertimeMapping, LegalModel.mapSingle, LegalModel.EnumerationMapping.single,
+    LegalModel.EnumerationMapping.decode, art41GeneralOvertimeScope, LegalModel.literal, guard]
 
 /-- 第 41 条法定上限、余量超限计算与程序/健康/合法性综合判定函数的直接法源绑定。 -/
 @[legal_model] def art41OvertimeRulesModel :
@@ -187,7 +217,7 @@ inductive OvertimeLegality where
       (Nat → Nat) × (Nat → Nat) × (OvertimeSchedule → Bool) ×
       (OvertimeSchedule → Bool) × (OvertimeReason → Nat → Bool) ×
       (Nat → Bool) × (OvertimeSchedule → OvertimeLegality)) :=
-  art41OvertimeReasonScope.withExpected
+  art41GeneralOvertimeScope.withExpected
     ((normalDailyCapMinutes, specialDailyCapMinutes, monthlyCapMinutes),
      applicableDailyCapMinutes, remainingDailyAllowanceMinutes, excessDailyMinutes,
      remainingMonthlyAllowanceMinutes, excessMonthlyMinutes, proceduralPrerequisitesMet,
@@ -259,6 +289,28 @@ theorem art41_special_reason_requires_health (s : OvertimeSchedule) (d m : Nat)
     (hr : s.reason = .specialReason) (hh : s.healthSafeguarded = false) :
     assessOvertimeLegality s = .unlawful := by
   simp [assessOvertimeLegality, healthConditionMet, hd, hm, hr, hh]
+
+/-- 第 41 条特殊原因健康保障双态充要对照：在生产经营需要、工会与劳动者协商均具备，
+且日、月延长分钟数均已知并在 180 分钟 / 2160 分钟法定上限以内时，延长工作时间合法当且仅当保障劳动者身体健康。 -/
+theorem art41_special_reason_health_iff (d m : Nat) (hd : d ≤ specialDailyCapMinutes)
+    (hm : m ≤ monthlyCapMinutes) (health : Bool) :
+    assessOvertimeLegality
+      { businessNeed := true, unionConsulted := true, workerConsulted := true
+      , reason := .specialReason, healthSafeguarded := health
+      , dailyOvertimeMinutes := some d, monthlyOvertimeMinutes := some m } = .lawful ↔
+      health = true := by
+  cases health <;> simp [assessOvertimeLegality, proceduralPrerequisitesMet, healthConditionMet,
+    dailyWithinCap, applicableDailyCapMinutes, monthlyWithinCap, hd, hm]
+
+/-- 第 41 条特殊原因 180 分钟 / 2160 分钟临界正反对照：保障身体健康合法，不保障身体健康即违法。 -/
+theorem art41_special_reason_health_contrast :
+    let schedule := fun health =>
+      ({ businessNeed := true, unionConsulted := true, workerConsulted := true
+       , reason := .specialReason, healthSafeguarded := health
+       , dailyOvertimeMinutes := some 180, monthlyOvertimeMinutes := some 2160 } : OvertimeSchedule)
+    assessOvertimeLegality (schedule true) = .lawful ∧
+    assessOvertimeLegality (schedule false) = .unlawful := by
+  decide
 
 /-- 第 41 条：一般情形下每日延长工作时间超过 1 小时（60 分钟）的，不合法。 -/
 theorem art41_general_daily_over_one_hour_unlawful (s : OvertimeSchedule) (d m : Nat)

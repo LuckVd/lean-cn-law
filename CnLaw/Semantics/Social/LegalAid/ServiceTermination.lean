@@ -404,10 +404,12 @@ theorem receipt_unknown (n : FactStatus) :
     (variants := [(fun t => t.replace "报告" "隐瞒", none)])
     (wrongActors := ["受援人"])
 
-/-- 第 55 条：受援人了解办理情况、向司法行政部门投诉及请求更换法律援助人员的权利。 -/
+/-- 第 55 条：受援人在正常履职期间即有权了解办理情况（不以未依法履职为前提）；
+仅在法律援助机构或人员未依法履行职责时，受援人可向司法行政部门投诉并请求更换法律援助人员。 -/
 @[legal_model] def art55RemediesScope : LegalModel (List ServiceRuleAction) :=
   remedies.withExpected [.inquireProgress, .complainAndRequestReplacement]
-    (conclusion := "受援人有权了解办理情况，机构或人员未依法履职时可向司法行政部门投诉并请求更换法律援助人员。")
+    (conclusion := "受援人无论机构或人员是否失职，在正常履职期间均有权向其了解法律援助事项办理情况；“未依法履行职责”的前提仅限定后句向司法行政部门投诉及请求更换法律援助人员两项救济权利。")
+    (scopeNote := "原实体判断 `remedies` 仅核定失职时的投诉与请求更换依据，不限制了解办理情况权利；对照投影 `art55RemediesProjection` 为对齐上游单条合并快照 `i_75` 保留其条件数组 `[\"法律援助机构、法律援助人员未依法履行职责\"]`，该前提仅作用于后句 `.complainAndRequestReplacement`，不适用于正常履职期间的前句 `.inquireProgress`。")
 
 @[legal_model] def art55RemediesMapping : LegalModel.EnumerationMapping art55RemediesScope :=
   art55RemediesScope.mapAtoms [
@@ -415,6 +417,8 @@ theorem receipt_unknown (n : FactStatus) :
     ("法律援助机构、法律援助人员未依法履行职责的，受援人可以向司法行政部门投诉，并可以请求法律援助机构更换法律援助人员", .complainAndRequestReplacement)
   ]
 
+/-- 第 55 条对照投影（对齐上游单条合并快照 `i_75`）：分段解码前句了解进度（正常履职亦可行使）与后句投诉及请求更换；
+`prerequisites` 所列“未依法履行职责”在法律语义上仅限定后句投诉及请求更换，不构成了解办理情况的前置门槛。 -/
 @[norm_projection] def art55RemediesProjection :
     LegalModel.EnumerationProjection art55RemediesScope :=
   art55RemediesMapping.statement .right "受援人"
