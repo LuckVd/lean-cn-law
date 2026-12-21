@@ -605,13 +605,17 @@ example :
       ["将学校分为重点学校和非重点学校的",
        "改变或者变相改变公办学校性质的"])
 
-/-- 第53条法定款项与上游锁定镜像抽取段号对应说明：
+/-- 第53条法定款项与上游锁定镜像骨架路径、可查抽取记录对应说明：
     全国人大常委会公报（2018-12-29 修正本）第53条共两款：第1款（`1`）含两项（`1.1`“（一）…”与
     `1.2`“（二）…”），第2款（`2`）为县级教育行政部门或乡镇政府未采取措施组织入学或防止辍学的责任。
-    上游锁定镜像 `lexifina/china-law@8cfb75c` 将第1款第1项印作混排括号“（一)”，致上游骨架与抽取把两项
-    合并编入自然段键 `"2"`（含子项 `"2.2"`），并将法定第2款顺延编入自然段键 `"3"`。
-    为同时保持锁定镜像字节校验一致与法定款项定位准确，此处在条文级 `"0"` 显式区分四个法定单元及其与
-    抽取段号的对应关系，不再对错位键 `"2"`、`"3"` 声明 `@[norm_projection]`，避免将错位抽取报为法定款项完整对齐。 -/
+    上游锁定镜像 `lexifina/china-law@8cfb75c` 将第1款第1项印作混排括号“（一)”，致上游骨架
+    `CnLawNational.S.Administrative.S008.s_53` 生成段号 `"1"`、`"2"`、`"3"` 及子路径 `[2, 2]`（即骨架子路径 `"2.2"`），
+    但上游抽取快照 `CnLawNational.N.Administrative.S008` 将第一、二项合并录入父记录 `"2"`（`i_89`）中，
+    并无独立可查的 `"2.2"` 抽取记录（按 `CnLawNormVerify.Comparison` 单项识别以 `"2.2"` 检索返回 `missingPosition`）；
+    法定第2款则被错位编入独立抽取记录 `"3"`（`i_90`）。
+    为同时保持锁定镜像字节校验一致与法定款项定位准确，此处在条文级 `"0"` 显式区分四个法定单元、
+    上游骨架路径与实际可查抽取记录状态，不再对错位键 `"2"`、`"3"` 声明 `@[norm_projection]`，
+    避免将错位抽取或合并引文报为法定款项独立对齐。 -/
 @[legal_model, legal_non_action] inductive Art53StatutoryUnit where
   | para1Lead
   | para1Item1KeySchool
@@ -623,19 +627,19 @@ example :
 @[legal_model] def art53StatutoryUnitsScope : LegalModel (List Art53StatutoryUnit) :=
   (LawSource.SourceText.inEdition ⟨"cn_04_008", "2018-12-29"⟩ (.ordinary 53) "0"
     "县级以上人民政府或者其教育行政部门有下列情形之一的，由上级人民政府或者其教育行政部门责令限期改正、通报批评；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予行政处分：\n（一)将学校分为重点学校和非重点学校的；\n（二）改变或者变相改变公办学校性质的。\n县级人民政府教育行政部门或者乡镇人民政府未采取措施组织适龄儿童、少年入学或者防止辍学的，依照前款规定追究法律责任。").literalModel
-    "显式区分义务教育法第53条法定款项（1、1.1、1.2、2）与上游锁定镜像因“（一)”混排产生的抽取段号（1、2、2.2、3）。"
-    "保留锁定镜像字节不变，在条文级保留完整原文映射并显式列出法定款项与抽取段号对应；不对错位抽取键 2、3 声明投影，诚实维持第53条部分覆盖待上游校准，既有责任计算 `administrativeResponse` 保持不变。"
+    "显式区分义务教育法第53条法定款项（1、1.1、1.2、2）、上游骨架路径（1、2、2.2、3）与实际可查抽取记录状态（1 独立、1.1/1.2 仅存合并父记录 2 而无独立单项证据、2 错位对应独立记录 3）。"
+    "保留锁定镜像字节不变，在条文级保留完整原文映射并区分骨架子路径 2.2 与合并父抽取记录 2；不对错位抽取键 2、3 声明投影，诚实维持第53条部分覆盖待上游校准，既有责任计算 `administrativeResponse` 保持不变。"
     [.para1Lead, .para1Item1KeySchool, .para1Item2PublicConversion, .para2DropoutPrevention]
     (supporting := [
       .related (LawSource.SourceText.inEdition ⟨"cn_04_008", "2018-12-29"⟩ (.ordinary 53) "1"
         "县级以上人民政府或者其教育行政部门有下列情形之一的，由上级人民政府或者其教育行政部门责令限期改正、通报批评；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予行政处分：")
-        "法定第1款统领句，法定键与抽取键均为 1。",
+        "法定第1款统领句，法定键、骨架路径与独立可查抽取记录均为 1（i_88）。",
       .related (LawSource.SourceText.inEdition ⟨"cn_04_008", "2018-12-29"⟩ (.ordinary 53) "1.1"
         "将学校分为重点学校和非重点学校的；")
-        "法定第1款第1项（公报标号“（一）”，镜像误排为“（一)”致抽取归入段 2）。",
+        "法定第1款第1项（公报标号“（一）”，镜像误排为“（一)”致上游抽取将其与第2项合并录入父记录 2，单项无独立抽取记录）。",
       .related (LawSource.SourceText.inEdition ⟨"cn_04_008", "2018-12-29"⟩ (.ordinary 53) "1.2"
         "改变或者变相改变公办学校性质的。")
-        "法定第1款第2项（公报标号“（二）”，抽取归入段 2 子项 2.2）。"
+        "法定第1款第2项（公报标号“（二）”，上游骨架仅存子路径 2.2，抽取快照仅在父记录 2 中保留两项合并引文，按 2.2 检索返回 missingPosition，单项无独立证据）。"
     ])
 
 @[legal_model] def art53StatutoryUnitsMapping : LegalModel.EnumerationMapping art53StatutoryUnitsScope :=
@@ -646,31 +650,54 @@ example :
     ("县级人民政府教育行政部门或者乡镇人民政府未采取措施组织适龄儿童、少年入学或者防止辍学的，依照前款规定追究法律责任", [.para2DropoutPrevention])
   ]
 
-/-- 第53条法定款项键与上游锁定镜像抽取段号的显式对照记录。 -/
-@[legal_auxiliary "仅用于记录第53条法定款项键与上游锁定镜像抽取段号之间的显式对应，不新增实体法律规范"]
+/-- 第53条各法定单元在上游锁定抽取快照 `CnLawNational.N.Administrative.S008` 中的可查记录状态，
+明确区分“骨架子路径存在”与“抽取快照存在独立可查记录”。 -/
+@[legal_auxiliary "仅用于区分第53条骨架地址与实际可查抽取记录状态，不新增实体法律规范"]
+inductive Art53ExtractionStatus where
+  /-- 存在与法定款号一致的独立可查抽取记录（如 `1` → `i_88`）。 -/
+  | directRecord (recordPath : String)
+  /-- 上游抽取快照将第1款两项合并录入父记录 `parentRecordPath`（`i_89`），
+      单项无独立抽取记录，按骨架子路径 `2.2` 检索返回 `missingPosition`。 -/
+  | mergedParentOnlyNoItemEvidence (parentRecordPath : String)
+  /-- 存在独立可查抽取记录，但因首项混排“（一)”导致段号错位（如法定第2款 `2` → 抽取段 `3` / `i_90`）。 -/
+  | shiftedDirectRecord (recordPath : String)
+  deriving DecidableEq, Repr
+
+/-- 第53条法定款项键、上游骨架路径与实际可查抽取记录地址及状态的显式对照记录。 -/
+@[legal_auxiliary "仅用于区分第53条法定款项键、上游骨架路径与可查抽取记录地址及状态，不新增实体法律规范"]
 structure Art53LocatorLink where
   statutoryKey : String
   unit : Art53StatutoryUnit
   officialGazetteText : String
-  upstreamExtractionKey : String
+  upstreamSkeletonPath : String
+  extractionRecordPath : Option String
+  extractionStatus : Art53ExtractionStatus
   deriving DecidableEq, Repr
 
-@[legal_auxiliary "第53条法定款项键（1、1.1、1.2、2）与上游锁定镜像抽取段号（1、2、2.2、3）的显式对照表"]
+@[legal_auxiliary "第53条法定款项键（1、1.1、1.2、2）与上游骨架路径（1、2、2.2、3）及可查抽取记录状态的显式对照表"]
 def art53LocatorLinks : List Art53LocatorLink :=
   [ ⟨"1", .para1Lead,
      "县级以上人民政府或者其教育行政部门有下列情形之一的，由上级人民政府或者其教育行政部门责令限期改正、通报批评；情节严重的，对直接负责的主管人员和其他直接责任人员依法给予行政处分：",
-     "1"⟩,
+     "1",
+     some "1",
+     .directRecord "1"⟩,
     ⟨"1.1", .para1Item1KeySchool,
      "（一）将学校分为重点学校和非重点学校的；",
-     "2"⟩,
+     "2",
+     none,
+     .mergedParentOnlyNoItemEvidence "2"⟩,
     ⟨"1.2", .para1Item2PublicConversion,
      "（二）改变或者变相改变公办学校性质的。",
-     "2.2"⟩,
+     "2.2",
+     none,
+     .mergedParentOnlyNoItemEvidence "2"⟩,
     ⟨"2", .para2DropoutPrevention,
      "县级人民政府教育行政部门或者乡镇人民政府未采取措施组织适龄儿童、少年入学或者防止辍学的，依照前款规定追究法律责任。",
-     "3"⟩ ]
+     "3",
+     some "3",
+     .shiftedDirectRecord "3"⟩ ]
 
-@[legal_auxiliary "按法定款项键唯一检索第53条对应法定单元，用于区分法定定位与上游抽取段号"]
+@[legal_auxiliary "按法定款项键唯一检索第53条对应法定单元，用于区分法定定位、骨架路径与可查抽取记录"]
 def lookupArt53Statutory (key : String) : Option Art53LocatorLink :=
   match art53LocatorLinks.filter (fun row => row.statutoryKey == key) with
   | [row] => some row
@@ -685,6 +712,28 @@ theorem art53_statutory_keys_unique :
     (lookupArt53Statutory "2").map Art53LocatorLink.unit = some .para2DropoutPrevention ∧
     lookupArt53Statutory "3" = none := by
   decide
+
+/-- 独立断言第53条四个法定键各自的返回法定单元、骨架路径、独立可查抽取记录地址与状态，并拒绝非法定键 `3`：
+    - `1` 命中独立抽取记录 `"1"`；
+    - `1.1` 骨架路径 `"2"`，无独立单项记录（父记录 `"2"` 含合并引文）；
+    - `1.2` 骨架子路径 `"2.2"`，无独立单项记录（父记录 `"2"` 含合并引文，查 `"2.2"` 得 `missingPosition`）；
+    - `2` 命中防辍学条款并错位回查至独立抽取记录 `"3"`（若误改为 `"2"` 则本定理立即失败）；
+    - `3` 非法定款项键，返回 `none`。 -/
+theorem art53_locator_addresses_and_statuses :
+    (lookupArt53Statutory "1").map
+      (fun r => (r.unit, r.upstreamSkeletonPath, r.extractionRecordPath, r.extractionStatus)) =
+      some (.para1Lead, "1", some "1", .directRecord "1") ∧
+    (lookupArt53Statutory "1.1").map
+      (fun r => (r.unit, r.upstreamSkeletonPath, r.extractionRecordPath, r.extractionStatus)) =
+      some (.para1Item1KeySchool, "2", none, .mergedParentOnlyNoItemEvidence "2") ∧
+    (lookupArt53Statutory "1.2").map
+      (fun r => (r.unit, r.upstreamSkeletonPath, r.extractionRecordPath, r.extractionStatus)) =
+      some (.para1Item2PublicConversion, "2.2", none, .mergedParentOnlyNoItemEvidence "2") ∧
+    (lookupArt53Statutory "2").map
+      (fun r => (r.unit, r.upstreamSkeletonPath, r.extractionRecordPath, r.extractionStatus)) =
+      some (.para2DropoutPrevention, "3", some "3", .shiftedDirectRecord "3") ∧
+    lookupArt53Statutory "3" = none :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- 第56条第1款：学校违规收费责令退费及处分责任。 -/
 @[legal_model, legal_non_action] inductive Art56p1Refund where
