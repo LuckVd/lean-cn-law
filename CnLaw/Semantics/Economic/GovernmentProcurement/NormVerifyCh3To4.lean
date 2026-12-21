@@ -302,7 +302,9 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   | bidAbandonTaskCancelled
   | bidAbandonNoticeDuty
   | postAbandonRetenderDuty
-  | postAbandonOtherMethodApproval
+  | postAbandonOtherMethodPriorTiming
+  | postAbandonOtherMethodApprovalAction
+  | postAbandonApprovingAuthority
   | negProcedureIntro
   | negFormPanelDuty
   | negPanelCompositionDef
@@ -491,20 +493,61 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def art37Para1Approval : LegalModel (List ProcurementProcedureClause) :=
   (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 37) "1"
     "需要采取其他方式采购的，应当在采购活动开始前获得设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门批准。").literalModel
-    "规定废标后需改采其他采购方式的须在采购活动开始前获得有权部门批准。"
-    "仅对应第三十七条后分句。"
-    [.postAbandonOtherMethodApproval]
+    "规定废标后需改采其他采购方式的须在采购活动开始前获得批准（本投影仅核对上游抽取记录已承载的事前批准时点与程序动作，不含法定批准机关权限限定）。"
+    "仅对应第三十七条后分句上游抽取记录（`S032.i_56` 第二项）已覆盖的事前批准时点与采购人程序义务；法定批准机关及层级限定“设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门”单列于 `art37Para1ApprovingAuthority` 待核。"
+    [.postAbandonOtherMethodPriorTiming, .postAbandonOtherMethodApprovalAction]
 
 @[legal_model] def art37Para1ApprovalMap : EnumerationMapping art37Para1Approval :=
-  art37Para1Approval.mapSingle "需要采取其他方式采购的，应当在采购活动开始前获得设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门批准"
+  art37Para1Approval.mapAtoms [
+    ("需要采取其他方式采购的，应当在采购活动开始前获得", .postAbandonOtherMethodPriorTiming),
+    ("批准", .postAbandonOtherMethodApprovalAction)]
 
 @[norm_projection] def art37Para1ApprovalProj : EnumerationProjection art37Para1Approval :=
   art37Para1ApprovalMap.statement .procedure "采购人"
-    (decode := art37Para1ApprovalMap.decodeExact
-      "需要采取其他方式采购的，应当在采购活动开始前获得批准"
-      "需要采取其他方式采购的，应当在采购活动开始前获得设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门批准")
+    (decode := fun text => do
+      guard (text == "需要采取其他方式采购的，应当在采购活动开始前获得批准")
+      let a ← art37Para1ApprovalMap.decode "需要采取其他方式采购的，应当在采购活动开始前获得"
+      let b ← art37Para1ApprovalMap.decode "批准"
+      return a ++ b)
     (prerequisites := ["废标后", "需要采取其他方式采购"])
     (proceduralTiming := some "采购活动开始前")
+    (variants := [
+      (fun _ => "需要采取其他方式采购的，应当在采购活动开始后获得批准", none),
+      (fun _ => "批准", none)])
+
+/-- 第三十七条后分句法定批准机关及层级限定（设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门）：
+上游全国抽取记录（`S032.i_56` 第二项）事项字段止于“获得批准”，未结构化抽取法定批准机关与行政层级；
+此处保留原文词项映射并单列为未投影部分，不声明 `@[norm_projection]`，使第三十七条在逐条机器核验中如实标记为部分核验与待复核缺口。 -/
+@[legal_model] def art37Para1ApprovingAuthority : LegalModel (List ProcurementProcedureClause) :=
+  (SourceText.inEdition ⟨"cn_05_032", "2014-08-31"⟩ (.ordinary 37) "1"
+    "设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门").literalModel
+    "废标后改采其他采购方式的批准机关须为设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门，而非采购人内部部门。"
+    "仅保留第三十七条法定批准机关及层级限定的原文词项映射；因上游抽取记录缺少批准机关结构化字段，本项不声明对照投影，在整条核验中保留待核。"
+    [.postAbandonApprovingAuthority]
+
+@[legal_model] def art37Para1ApprovingAuthorityMap :
+    EnumerationMapping art37Para1ApprovingAuthority :=
+  art37Para1ApprovingAuthority.mapSingle
+    "设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门"
+
+/-- 第三十七条权限与事前时点独立核验及任务取消例外保留对照：
+区分（1）有权机关事前批准、（2）仅采购人内部负责人事前签批（时间达标不能替代权限核验）、（3）有权机关事后批准（权限具备但时点不符），
+并确认前分句取消采购任务时无需重新组织招标的例外完整保留。 -/
+theorem art37_timing_and_authority_distinguished :
+    (art37Para1RetenderProj.prerequisites = ["废标后", "采购任务未取消"] ∧
+     art37Para1RetenderProj.exceptions = ["采购任务取消"]) ∧
+    (art37Para1ApprovalProj.proceduralTiming = some "采购活动开始前" ∧
+     art37Para1ApprovalProj.decode "需要采取其他方式采购的，应当在采购活动开始前获得批准" =
+       some [.postAbandonOtherMethodPriorTiming, .postAbandonOtherMethodApprovalAction] ∧
+     art37Para1ApprovingAuthorityMap.decode
+       "设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门" =
+       some [.postAbandonApprovingAuthority]) ∧
+    (art37Para1ApprovingAuthorityMap.decode "采购人内部负责人" = none ∧
+     art37Para1ApprovingAuthorityMap.decode "" = none ∧
+     art37Para1ApprovingAuthorityMap.decode "需要采取其他方式采购的，应当在采购活动开始前获得批准" = none) ∧
+    (art37Para1ApprovalProj.proceduralTiming ≠ some "采购活动开始后" ∧
+     art37Para1ApprovalProj.decode "需要采取其他方式采购的，应当在采购活动开始后获得批准" = none) := by
+  decide
 
 /-! ### 第 38 条 -/
 

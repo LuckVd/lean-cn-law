@@ -161,6 +161,8 @@ def NormSemanticsPilot.snapshot_cn_05_032 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",37,0,"1","废标后，除采购任务取消情形外，应当重新组织招标；"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,23]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",37,0,"1","设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,30]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",37,0,"1","需要采取其他方式采购的，应当在采购活动开始前获得设区的市、自治州以上人民政府采购监督管理部门或者政府有关部门批准。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,56]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_032","2014-08-31",38,0,"1","其中专家的人数不得少于成员总数的三分之二。"],"owners":["CnLaw.Semantics.Economic.GovernmentProcurement.NormVerifyCh3To4"],"spans":[[0,20]],"unmappedClauses":[]}
