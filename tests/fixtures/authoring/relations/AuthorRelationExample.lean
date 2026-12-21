@@ -79,6 +79,30 @@ private def acceptance (who : ObjectId) (inside : Bool)
 #guard acceptance ⟨"other.office"⟩ true .established .established == none
 #guard acceptance ⟨"example.office"⟩ false .established .established == none
 
+-- The source coordinates define the sibling items. The first item keeps the
+-- archive's label, while the second begins directly with a meaningful word.
+open CnLaw.Syntax
+
+private instance : NumberedSentence Unit ObjectId (List (String × List ObjectId)) where
+  conclusion := "Synthetic numbered source"
+  scopeNote := "Exact source coordinates, optional printed labels"
+  evaluate _ items := some (items.map fun (label, node) =>
+    (label, node.values.filterMap (·.binding)))
+
+formalized_article numberedArticle retained_from .enacted2020 source 2 where
+  | S numbered source "1"
+    | VERB collect_selected entries
+      | VERB source 2 "1[1].1"
+        | PUNCT "a)"
+        | VERB "accept" =>
+            model first : ObjectId := ⟨"example.accept"⟩ => { explanation := "Synthetic action." }
+      | VERB source 2 "1[1].2"
+        | VERB "reject" =>
+            model second : ObjectId := ⟨"example.reject"⟩ => { explanation := "Synthetic action." }
+
+#guard ((numbered.modelAt .enacted2020).map (·.expected)) ==
+  some [("a)", [⟨"example.accept"⟩]), ("", [⟨"example.reject"⟩])]
+
 end CnLaw.AuthorRelationExample
 
 

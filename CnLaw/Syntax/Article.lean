@@ -1214,14 +1214,6 @@ def ClauseTree.localValueAt (tree : ClauseTree Component) (anchor : Anchor) (val
     Option (Option Value) :=
   ClauseTree.localIndexedValueAt tree.localAnchorIndex anchor value
 
-private def isPrintedItemLabel (text : String) : Bool :=
-  match text.toList with
-  | '（' :: suffix =>
-    match suffix.reverse with
-    | '）' :: digits => !digits.isEmpty && digits.all ("一二三四五六七八九十百千".toList.contains ·)
-    | _ => false
-  | _ => false
-
 /-- An edition-selected node, retaining the spelling, typed binding, and
 whether the author attached the phrase as a modifier. -/
 structure SelectedNode (Value : Type u) where
@@ -1230,6 +1222,7 @@ structure SelectedNode (Value : Type u) where
   isModifier : Bool := false
   adjunctDistribution : AdjunctDistribution := .unresolved
   sourceAddress : Option (Nat × CnLaw.LawSource.ArticlePosition) := none
+  isPunctuation : Bool := false
 
 /-- A typed numbered phrase can determine the enclosing sentence model.
 The evaluator receives only edition-selected values and their actual anchors. -/
@@ -1247,11 +1240,15 @@ def ClauseTree.numberedSelection (tree : ClauseTree Component)
   let Reader := List (Anchor × Value) → RoseTree (SelectedNode Value) × List (Anchor × Value)
   let project := tree.fold (β := Reader) fun label children remaining =>
       let (payload, remaining) := match label, remaining with
-        | .terminal cat word, (anchor, value) :: rest =>
-          if cat.anchor.any (fun actual => Anchor.slot actual == Anchor.slot anchor) then
-            ({ spelling := word.text, binding := some value }, rest)
-          else ({ spelling := word.text }, remaining)
-        | .terminal _ word, [] => ({ spelling := word.text }, [])
+        | .terminal cat word, _ =>
+          let token : SelectedNode Value :=
+            { spelling := word.text, isPunctuation := cat.linguistic == some (.lex .PUNCT) }
+          match remaining with
+          | (anchor, value) :: rest =>
+            if cat.anchor.any (fun actual => Anchor.slot actual == Anchor.slot anchor) then
+              ({ token with binding := some value }, rest)
+            else (token, remaining)
+          | [] => (token, [])
         | .phrase category kind, _ =>
           ({ isModifier := kind == .adjunction
              adjunctDistribution := (category.note.map (·.adjunctDistribution)).getD .unresolved
@@ -1263,18 +1260,21 @@ def ClauseTree.numberedSelection (tree : ClauseTree Component)
       (RoseTree.node payload projected.reverse, rest)
   let (selected, []) := project members | none
   let item (node : RoseTree (SelectedNode Value)) := do
-    let (_, .sentence _ _ path) ← node.value.sourceAddress | none
+    let (article, .sentence paragraph sentence path) ← node.value.sourceAddress | none
     let number ← path.getLast?
-    let first ← node.children.head?
-    guard (isPrintedItemLabel first.value.spelling)
     guard (node.subtrees.any (·.value.binding.isSome))
-    return (number, first.value.spelling, node)
+    -- Leading punctuation is retained for display. Only the source address
+    -- identifies the item, including in an archive with no printed label.
+    let label := (node.children.head?.filter (·.value.isPunctuation)).map (·.value.spelling)
+    return ((article, paragraph, sentence, path.dropLast), number, label.getD "", node)
   let candidate := selected.subtrees.filterMap fun parent => do
     guard (parent.children.length > 1)
     let items ← parent.children.mapM item
-    guard (items.map Prod.fst == List.range' 1 items.length)
+    let (owner, _, _, _) ← items.head?
+    guard (items.all (fun (address, _, _, _) => address == owner))
+    guard (items.map (fun (_, number, _, _) => number) == List.range' 1 items.length)
     guard ((parent.subtrees.filter (·.value.binding.isSome)).length == members.length)
-    return items.map Prod.snd
+    return items.map (fun (_, _, label, node) => (label, node))
   let [items] := candidate | none
   return items
 

@@ -152,7 +152,8 @@ def SelectedNode.governedItem
       binding := node.binding.bind fun | .detail value => some value | _ => none
       isModifier := node.isModifier
       adjunctDistribution := node.adjunctDistribution
-      sourceAddress := node.sourceAddress }
+      sourceAddress := node.sourceAddress
+      isPunctuation := node.isPunctuation }
   let acts (branch : RoseTree (SelectedNode (ClauseOperand Action Detail Open))) :=
     branch.values.filterMap fun node => node.binding.bind fun
       | .action value => some value
@@ -165,7 +166,7 @@ def SelectedNode.governedItem
     guard ((acts item).isEmpty)
     return .openClause basis (item.map detail)
   | [] =>
-    let branches := item.children.drop 1 |>.filter (fun branch =>
+    let branches := item.children.filter (fun branch =>
       branch.values.any (·.binding.isSome))
     -- A distributive item-level modifier governs all clauses in this item.
     -- A modifier nested inside a clause remains local to that clause.
