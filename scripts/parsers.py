@@ -252,9 +252,8 @@ class ExtractedRef:
     occurrence_count: int = 1
 
 
-def child_paths(article: Article) -> list[list[int]]:
-    """Read item and subitem numbers as printed within the paragraph."""
-    paths = []
+def addressed_items(article: Article):
+    """Yield the item coordinates and text established by the corpus reader."""
     for para in article.paragraphs:
         for item in para.items:
             lines = item.splitlines()
@@ -263,13 +262,16 @@ def child_paths(article: Article) -> list[list[int]]:
             if ordinal is None or ordinal < 1:
                 raise ValueError(f"Invalid item label in {article.law_id}: {lines[0]}")
             prefix = [para.para_no, ordinal]
-            paths.append(prefix)
-            for line in lines[1:]:
-                sub = SUBITEM_RE.match(line)
-                if sub:
-                    number = int(re.search(r"\d+", sub.group(0)).group())
-                    paths.append([*prefix, number])
-    return paths
+            yield prefix, item
+            subitems = [(i, int(re.search(r"\d+", sub.group(0)).group()))
+                        for i, line in enumerate(lines[1:], 1) if (sub := SUBITEM_RE.match(line))]
+            for (start, number), (end, _) in zip(subitems, [*subitems[1:], (len(lines), 0)]):
+                yield [*prefix, number], "\n".join(lines[start:end])
+
+
+def child_paths(article: Article) -> list[list[int]]:
+    """Read item and subitem addresses from the official source structure."""
+    return [path for path, _ in addressed_items(article)]
 
 
 def detect_open_texture(text: str) -> List[str]:

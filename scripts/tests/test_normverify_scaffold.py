@@ -393,6 +393,18 @@ class NormVerifyScaffoldInspectTests(unittest.TestCase):
             )
 
 
+class RegisteredItemPathTests(unittest.TestCase):
+    def test_uses_unique_registered_child_text_with_any_label(self):
+        units = {"1.2": "without a label", "1": "Intro: a) first; without a label",
+                 "1.1": "a) first;"}
+        self.assertEqual(scaffold.source_child_path(units, "1", "a) first"), "1.1")
+        self.assertEqual(scaffold.source_child_path(units, "1", "without a label"), "1.2")
+        self.assertIsNone(scaffold.source_child_path(units, "1", "first; without"))
+        self.assertIsNone(scaffold.source_child_path({"1": "a) first;"}, "1", "a) first"))
+        self.assertIsNone(scaffold.source_child_path(
+            {**units, "1": "aaa", "1.1": "aa", "1.2": "a"}, "1", "aa"))
+
+
 class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
     def test_diagnose_real_deputies_and_powers_reaches_complete_under_200ms(self) -> None:
         lean_path = ROOT / "CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/DeputiesAndPowers.lean"

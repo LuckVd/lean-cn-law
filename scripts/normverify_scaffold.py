@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import difflib
 import hashlib
 import json
@@ -52,6 +52,7 @@ from parsers import (  # noqa: E402
     ArticleNumber,
     article_label,
     article_parts,
+    addressed_items,
     child_paths,
     civil_code_target,
     lean_article_id,
@@ -141,12 +142,12 @@ class NationalNormRecord:
     scope: str
     refs: tuple[Any, ...]
     quote: str
-    printed_item_ordinal: int | None = None
+    effective_item_path: str | None = None
 
     @property
-    def effective_item_path(self) -> str | None:
-        if self.printed_item_ordinal is not None:
-            return f"{self.paragraph_path}.{self.printed_item_ordinal}"
+    def printed_item_ordinal(self) -> int | None:
+        if self.effective_item_path is not None:
+            return int(self.effective_item_path.rsplit('.', 1)[1])
         return None
 
 
@@ -212,46 +213,6 @@ def parse_article_specs(tokens: list[str]) -> list[ArticleNumber]:
     if not result:
         raise ValueError("At least one article must be specified via --articles.")
     return result
-
-
-def _cn_item_numeral(n: int) -> str | None:
-    if not (0 < n < 100):
-        return None
-    digits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
-    if n < 10:
-        return digits[n]
-    tens = digits[n // 10]
-    ones = digits[n % 10]
-    return ("" if n // 10 == 1 else tens) + "十" + ones
-
-
-_ITEM_MARKERS: tuple[tuple[int, tuple[str, str]], ...] = tuple(
-    (n, (f"（{label}）", f"({label})"))
-    for n in range(1, 100)
-    if (label := _cn_item_numeral(n)) is not None
-)
-
-
-def single_printed_item_ordinal(quote: str) -> int | None:
-    """Mirror `NormSemanticsPilot.singlePrintedItem?` from `CnLawNormVerify/Comparison.lean`."""
-    matched_n: int | None = None
-    matched_marker = ""
-    for n, markers in _ITEM_MARKERS:
-        for marker in markers:
-            if quote.startswith(marker):
-                matched_n = n
-                matched_marker = marker
-                break
-        if matched_n is not None:
-            break
-    if matched_n is None:
-        return None
-    rest = quote[len(matched_marker) :]
-    for _, markers in _ITEM_MARKERS:
-        for marker in markers:
-            if marker in rest:
-                return None
-    return matched_n
 
 
 # ---------------------------------------------------------------------------
@@ -701,7 +662,6 @@ def load_national_norms(
                         scope="",
                         refs=(),
                         quote="",
-                        printed_item_ordinal=None,
                     )
                 )
                 continue
@@ -724,7 +684,6 @@ def load_national_norms(
                         scope=str(scope),
                         refs=tuple(refs),
                         quote=quote_str,
-                        printed_item_ordinal=single_printed_item_ordinal(quote_str),
                     )
                 )
     return grouped
@@ -967,13 +926,45 @@ def extract_article_units(article: Article) -> dict[str, str]:
     units: dict[str, str] = {"0": "\n".join(part for p in paragraphs for part in [p.text, *p.items])}
     for p in paragraphs:
         units[str(p.para_no)] = "\n".join([p.text, *p.items])
-        for item in p.items:
-            label = ITEM_RE.match(item)
-            if label:
-                n = parse_cn_numeral(label.group(1) or label.group(2))
-                if n is not None:
-                    units[f"{p.para_no}.{n}"] = item
+    for path, text in addressed_items(article):
+        units[".".join(map(str, path))] = text
     return units
+
+
+def source_child_path(units: dict[str, str], parent: str, quote: str,
+                      *, prefix_only: bool = False) -> str | None:
+    """Find a quote at one registered child only, including ambiguity in the parent."""
+    if not quote or (parent_text := units.get(parent)) is None:
+        return None
+    start = parent_text.find(quote)
+    if start < 0 or parent_text.find(quote, start + 1) >= 0:
+        return None
+    matches = [path for path, text in units.items()
+               if path.rpartition(".")[0] == parent
+               and (text.startswith(quote) if prefix_only else quote in text)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def locate_national_item_records(
+    norms: dict[str, list[NationalNormRecord]], resolved: ResolvedSource,
+    skeleton: dict[str, SkeletonSection], effective: str,
+) -> dict[str, list[NationalNormRecord]]:
+    if not resolved.pinned or not effective or effective != resolved.effective_date:
+        return norms
+    result = dict(norms)
+    for key, records in norms.items():
+        sec = skeleton.get(key)
+        article = resolved.articles.get(key)
+        if sec is None or article is None or not sec.child_paths:
+            continue
+        units = extract_article_units(article)
+        expected = {".".join(map(str, path)) for path in sec.child_paths}
+        valid = {path: text for path, text in units.items() if "." not in path or path in expected}
+        if {path for path in units if "." in path} != expected:
+            continue
+        result[key] = [replace(r, effective_item_path=source_child_path(valid, r.paragraph_path, r.quote))
+                       if r.read else r for r in records]
+    return result
 
 
 def compute_unit_offsets_and_material(units: dict[str, str]) -> tuple[dict[str, int], set[int]]:
@@ -1646,6 +1637,10 @@ def inspect_articles(
         law_id, articles, edition=edition, source_file=source_file, root=root
     )
     norms_by_art = load_national_norms(law_id, articles, root=root, catalog=catalog)
+    norms_by_art = locate_national_item_records(
+        norms_by_art, resolved, load_skeleton_sections(law_id, articles, root=root, catalog=catalog),
+        catalog.get(law_id, {}).get("effective_date", ""),
+    )
     skel_by_art = load_skeleton_sections(law_id, articles, root=root, catalog=catalog)
 
     article_reports: list[dict[str, Any]] = []
@@ -1972,8 +1967,8 @@ def inspect_articles(
                             "observedItems": observed_items,
                             "missingItems": missing_items,
                             "message": (
-                                f"UPSTREAM PARTIAL CEILING: Paragraph {p_str!r} has printed items {expected_items}, "
-                                f"but `CnLawNational.N` dropped item(s) {missing_items} from its `quote`s!"
+                                f"Paragraph {p_str!r} has registered items {expected_items}. "
+                                f"No extracted record was uniquely located at item(s) {missing_items}."
                             ),
                         }
                     )
@@ -2815,6 +2810,10 @@ def diagnose_lean_file(
         law_id, articles, edition=edition, source_file=source_file, root=root
     )
     norms_by_art = load_national_norms(law_id, articles, root=root, catalog=catalog)
+    norms_by_art = locate_national_item_records(
+        norms_by_art, resolved, load_skeleton_sections(law_id, articles, root=root, catalog=catalog),
+        catalog.get(law_id, {}).get("effective_date", ""),
+    )
 
     raw_lean = lf.read_text(encoding="utf-8")
     cleaned = strip_lean_comments_preserving_strings(raw_lean)
@@ -3555,24 +3554,18 @@ def diagnose_lean_file(
                     }
                 )
                 continue
-            item_ord = single_printed_item_ordinal(anc.quotation)
-            if (
-                item_ord is not None
-                and "." not in anc.paragraph
-                and f"{anc.paragraph}.{item_ord}" in units
-                and anc.quotation != unit_text
-            ):
+            child_path = source_child_path(units, anc.paragraph, anc.quotation, prefix_only=True)
+            if child_path is not None:
                 quotation_issues.append(
                     {
                         "kind": "item_bound_to_parent_paragraph",
                         "declaration": decl_label,
                         "line": anc.line,
                         "paragraph": anc.paragraph,
-                        "expectedParagraph": f"{anc.paragraph}.{item_ord}",
+                        "expectedParagraph": child_path,
                         "message": (
-                            f"Line {anc.line} (`{decl_label}`): printed item quotation starts with item #{item_ord} "
-                            f"but binds parent paragraph {anc.paragraph!r} instead of exact item path "
-                            f"{f'{anc.paragraph}.{item_ord}'!r} (rejected by `Conformance.lean`)."
+                            f"Line {anc.line} (`{decl_label}`): quotation uniquely matches the registered item "
+                            f"{child_path!r}, but binds its parent {anc.paragraph!r}."
                         ),
                     }
                 )
@@ -3729,19 +3722,14 @@ def diagnose_lean_file(
 
                 # Standard `EnumerationProjection`: mirror `Comparison.lookup` + `Adapter.projectionRows` / `projectionRecord`
                 b_para = b["paragraph"]
-                if "." in b_para:
-                    parent_p, child_n_str = b_para.split(".", 1)
-                    child_n = int(child_n_str) if child_n_str.isdigit() else -1
+                scoped_candidates = [
+                    (idx_r, r) for idx_r, r in enumerate(nat_records)
+                    if r.read and r.paragraph_path == b_para
+                ]
+                if not scoped_candidates and "." in b_para:
                     scoped_candidates = [
-                        (idx_r, r)
-                        for idx_r, r in enumerate(nat_records)
-                        if r.read and r.paragraph_path == parent_p and r.printed_item_ordinal == child_n
-                    ]
-                else:
-                    scoped_candidates = [
-                        (idx_r, r)
-                        for idx_r, r in enumerate(nat_records)
-                        if r.read and r.paragraph_path == b_para
+                        (idx_r, r) for idx_r, r in enumerate(nat_records)
+                        if r.read and r.effective_item_path == b_para
                     ]
 
                 src_quote = b["quotation"].replace("\n", "") if proj["joinPrintedLines"] else b["quotation"]
