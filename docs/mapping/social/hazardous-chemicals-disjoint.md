@@ -2,7 +2,7 @@
 
 ## 危险化学品安全法 · 其余 122 条全链条安全管理与法律责任
 
-[《中华人民共和国危险化学品安全法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_4e160e51cc134696a183a5f531f097e5.html)（全国目录 `cn_06_030`）于 2025-12-27 经全国人大常委会通过，依第 127 条自 2026-05-01 起施行。本专题在独立目录 `CnLaw/Semantics/Social/HazardousChemicalsDisjoint/` 下按章新增 10 个纯内核 Lean 4 模块（9 个专题模块加 1 个共用辅助模块 `Common.lean`），严格避开主分支既有条款（第 48、71、100 条）与在途开放专题条款（第 120、124 条），完整覆盖其余全部 **122 条**条款（共 132 条覆盖定理登记项，全部 381 处条文引文与固定官方镜像 `lexifina/china-law@8cfb75cf/法律/危险化学品安全法` 逐字核对零失配）。
+[《中华人民共和国危险化学品安全法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_4e160e51cc134696a183a5f531f097e5.html)（全国目录 `cn_06_030`）于 2025-12-27 经全国人大常委会通过，依第 127 条自 2026-05-01 起施行。本专题在独立目录 `CnLaw/Semantics/Social/HazardousChemicalsDisjoint/` 下按章新增 10 个纯内核 Lean 4 模块（9 个专题模块加 1 个共用辅助模块 `Common.lean`），严格避开主分支既有条款（第 48、71、100 条）与在途开放专题条款（第 120、124 条），完整覆盖其余全部 **122 条**条款（共 132 条覆盖定理登记项、381 处 `SourceText.mk` 条文引文）。仓内 `CnLawNational/N/Social/S030/Part001.lean`（`L8–L135`）与 `Part002.lean`（`L8–L130`）程序化全量核验结果：**240 处**逐字完全一致、**34 处**逐字子串或分项正文匹配骨架规范、**6 处**多规范拼接仅标点归一（零字差）、**9 处**包含骨架逐字核定句（骨架截断/省前后句，完整正文核自固定镜像）、**92 处**独立分项或导语拆条引文（骨架以导语/概化字段存储，逐字正文锚定固定官方镜像 `lexifina/china-law@8cfb75cfc5/法律/危险化学品安全法`，见 `corpus/catalog/mirror_8cfb75c.json`，`sha256: 5af36d14a40a2962...`），零字面错漏，详见下文全部 122 条对照表。
 
 ### 分模块映射总览
 
@@ -24,3 +24,133 @@
 2. **第 98 条第 1 款十万元货值分界与第 3 款无害化处理转致双候选分歧（`art98_threshold_boundary_continuity`、`art98_restricted_use_disposal_candidates_disagreement_iff`）**：一方面，精确整数分核验证明货值 `9_999_999` 分（不足十万元）对应 `[30万, 50万]`、`10_000_000` 分（十万元整）起对应 `[5×货值, 10×货值]` = `[50万, 100万]`，临界点处下限恰等于低档上限 50 万元，无倒挂断崖；另一方面，第 98 条第 3 款对违反限制性使用规定仅明文转致“依照本条第一款的规定处理、处罚”，未明示是否并及第 2 款责令无害化处理，模型以双未核验候选读法精确刻画分歧域留交法学复核。
 3. **第 63 条与第 107 条第 4 款“互联网购买剧毒/易制爆危化品”罚则衔接留白线索（`art107_online_purchase_candidates_disagreement_iff`、`art107_online_purchase_disagree_witness`）**：第 63 条同时禁止在互联网上“销售、购买”剧毒化学品和易制爆危险化学品，但第 107 条第 4 款仅明文处罚“在互联网上销售”，第 107 条第 2 款仅处罚无第 58 条凭证的单位或禁购个人购买。对持有第 58 条合法凭证的单位违规通过互联网购买的情形，第 107 条字面未给出直接行政罚款条款（须结合治安管理处罚或实施细则衔接），模型以双未核验候选读法忠实定位该解释空白线索。
 4. **第 125 条港区内储罐监管二分与独立未连接储罐边界（`art125_port_tank_supervision_split_iff`）**：条文将港区内与生产或使用危化品生产装置相连的储罐划归应急管理部门，仅与危化品码头相连的储罐划归港口行政管理部门；对港区内既不连生产/使用装置也不连码头的独立中转储罐，模型显性保留未明示分支 `none`（`Option PortTankSupervisor`），提示须回归一般监管与港口法条款判定。
+
+### 全部 122 条引文行号与仓内 `S030` 分层核验对照表
+
+- **381 处引文可复现计数口径**：统计 9 个专题模块中全部内联 `SourceText.mk` 引文字面量（`Common.lean` 0 处）：`GeneralProvisions.lean` 62 + `LegalLiabilityPart1.lean` 65 + `LegalLiabilityPart2AndSupplementary.lean` 57 + `PlanningAndLayout.lean` 26 + `ProductionConstructionAndSafety.lean` 27 + `ProductionOpsAndStorage.lean` 23 + `RegistrationAndEmergency.lean` 31 + `SafeUseAndOperation.lean` 47 + `TransportSafety.lean` 43 = **381 处**。
+- **仓内 `S030` 分层汇总**：逐字完全一致 240 处 + 逐字子串/分项匹配规范 34 处 + 多规范拼接标点归一（零字差）6 处 + 含骨架核定句/截断续句 9 处 + 独立分项/导语拆条（锚定固定镜像 `8cfb75cfc5`）92 处 = **381/381（0 错漏）**；下表完整覆盖全部 122 条，并标出复审点名补核的全部 54 条（第 41–43、45–47、51–60、66–68、70、72–74、76–92、94、96、101、108–115、117–118、123 条）。
+
+| 条号 | 模型引文行号 | 仓内 `S030` 行号与核验分层 |
+| --- | --- | --- |
+| 第 1 条 | `GeneralProvisions.lean`: `L29` | `S030/Part001.lean:8`（1 处：骨架逐字完全一致） |
+| 第 2 条 | `GeneralProvisions.lean`: `L49`/`L55` | `S030/Part001.lean:9`、`S030/Part001.lean:10`（2 处：骨架逐字完全一致） |
+| 第 3 条 | `GeneralProvisions.lean`: `L74`/`L81` | `S030/Part001.lean:11`、`S030/Part001.lean:12`（1×骨架逐字完全一致；1×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 第 4 条 | `GeneralProvisions.lean`: `L102`/`L108`/`L111` | `S030/Part001.lean:15`、`S030/Part001.lean:13`、`S030/Part001.lean:14`（3 处：骨架逐字完全一致） |
+| 第 5 条 | `GeneralProvisions.lean`: `L142`/`L158` | `S030/Part001.lean:16`、`S030/Part001.lean:17`（1×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 第 6 条 | `GeneralProvisions.lean`: `L191`/`L197` | `S030/Part001.lean:18`、`S030/Part001.lean:19`（2 处：骨架逐字完全一致） |
+| 第 7 条 | `GeneralProvisions.lean`: `L253`/`L264`/`L278`/`L289`/`L300`/`L321`/`L332`/`L343`/`L353`/`L363`/`L374`/`L388`/`L408`/`L411`/`L414`/`L417`/`L420`/`L423`/`L426`/`L429`/`L432`/`L434`/`L437` | `S030/Part001.lean:20`、`S030/Part001.lean:21`（18×分项正文逐字匹配骨架规范；2×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）；2×骨架逐字完全一致；1×分项导语引文（骨架按项拆分，核自固定镜像）） |
+| 第 8 条 | `GeneralProvisions.lean`: `L472`/`L478`/`L484`/`L491`/`L498`/`L504`/`L516`/`L527`/`L530`/`L532`/`L534`/`L537`/`L540`/`L542` | `S030/Part001.lean:22`、`S030/Part001.lean:23`（12×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）；2×骨架逐字完全一致） |
+| 第 9 条 | `GeneralProvisions.lean`: `L567`/`L574` | `S030/Part001.lean:25`、`S030/Part001.lean:24`（2 处：骨架逐字完全一致） |
+| 第 10 条 | `GeneralProvisions.lean`: `L598` | `S030/Part001.lean:26`（1 处：骨架同款多规范逐字一致） |
+| 第 11 条 | `GeneralProvisions.lean`: `L624`/`L632` | `S030/Part001.lean:27`、`S030/Part001.lean:28`（2 处：骨架逐字完全一致） |
+| 第 12 条 | `GeneralProvisions.lean`: `L652` | `S030/Part001.lean:29`（1 处：骨架逐字完全一致） |
+| 第 13 条 | `GeneralProvisions.lean`: `L683`/`L695`/`L698` | `S030/Part001.lean:32`、`S030/Part001.lean:30`、`S030/Part001.lean:31`（3 处：骨架逐字完全一致） |
+| 第 14 条 | `GeneralProvisions.lean`: `L729`/`L736`/`L739` | `S030/Part001.lean:34`、`S030/Part001.lean:33`、`S030/Part001.lean:35`（3 处：骨架逐字完全一致） |
+| 第 15 条 | `GeneralProvisions.lean`: `L755` | `S030/Part001.lean:36`（1 处：骨架逐字完全一致） |
+| 第 16 条 | `PlanningAndLayout.lean`: `L29`/`L35`/`L38` | `S030/Part001.lean:39`、`S030/Part001.lean:37`、`S030/Part001.lean:38`（3 处：骨架逐字完全一致） |
+| 第 17 条 | `PlanningAndLayout.lean`: `L54`/`L61`/`L64` | `S030/Part001.lean:40`、`S030/Part001.lean:41`、`S030/Part001.lean:42`（3 处：骨架逐字完全一致） |
+| 第 18 条 | `PlanningAndLayout.lean`: `L95`/`L108` | `S030/Part001.lean:43`、`S030/Part001.lean:44`（2 处：骨架逐字完全一致） |
+| 第 19 条 | `PlanningAndLayout.lean`: `L143`/`L153` | `S030/Part001.lean:45`、`S030/Part001.lean:46`（2 处：骨架逐字完全一致） |
+| 第 20 条 | `PlanningAndLayout.lean`: `L187`/`L195`/`L198` | `S030/Part001.lean:48`、`S030/Part001.lean:47`、`S030/Part001.lean:49`（3 处：骨架逐字完全一致） |
+| 第 21 条 | `PlanningAndLayout.lean`: `L220` | `S030/Part001.lean:50`（1 处：骨架逐字完全一致） |
+| 第 22 条 | `PlanningAndLayout.lean`: `L254`/`L266`/`L268`/`L270`/`L273`/`L276`/`L278`/`L280`/`L282`/`L284`/`L287`/`L290` | `S030/Part001.lean:51`、`S030/Part001.lean:52`、`S030/Part001.lean:53`（2×骨架逐字完全一致；9×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）；1×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 第 23 条 | `ProductionConstructionAndSafety.lean`: `L25`/`L35`/`L38`/`L40` | `S030/Part001.lean:55`、`S030/Part001.lean:54`、`S030/Part001.lean:56`、`S030/Part001.lean:57`（1×多规范衔接标点归一（零字差）；3×骨架逐字完全一致） |
+| 第 24 条 | `ProductionConstructionAndSafety.lean`: `L71` | `S030/Part001.lean:58`（1 处：骨架同款多规范逐字一致） |
+| 第 25 条 | `ProductionConstructionAndSafety.lean`: `L91` | `S030/Part001.lean:59`（1 处：骨架同款多规范逐字一致） |
+| 第 26 条 | `ProductionConstructionAndSafety.lean`: `L111`/`L118` | `S030/Part001.lean:60`、`S030/Part001.lean:61`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 27 条 | `ProductionConstructionAndSafety.lean`: `L145`/`L154`/`L157` | `S030/Part001.lean:62`、`S030/Part001.lean:63`、`S030/Part001.lean:64`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致） |
+| 第 28 条 | `ProductionConstructionAndSafety.lean`: `L205`/`L216`/`L219` | `S030/Part001.lean:67`、`S030/Part001.lean:65`、`S030/Part001.lean:66`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致） |
+| 第 29 条 | `ProductionConstructionAndSafety.lean`: `L297`/`L304`/`L307` | `S030/Part001.lean:68`、`S030/Part001.lean:69`、`S030/Part001.lean:70`（3 处：骨架逐字完全一致） |
+| 第 30 条 | `ProductionConstructionAndSafety.lean`: `L335`/`L346`/`L349` | `S030/Part001.lean:71`、`S030/Part001.lean:72`、`S030/Part001.lean:73`（2×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 第 31 条 | `ProductionConstructionAndSafety.lean`: `L379`/`L388` | `S030/Part001.lean:74`、`S030/Part001.lean:75`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 32 条 | `ProductionConstructionAndSafety.lean`: `L409`/`L416` | `S030/Part001.lean:76`、`S030/Part001.lean:77`（2 处：骨架逐字完全一致） |
+| 第 33 条 | `ProductionConstructionAndSafety.lean`: `L449`/`L463`/`L466` | `S030/Part001.lean:80`、`S030/Part001.lean:78`、`S030/Part001.lean:79`（1×骨架同款多规范逐字一致；1×多规范衔接标点归一（零字差）；1×骨架逐字完全一致） |
+| 第 34 条 | `ProductionOpsAndStorage.lean`: `L25`/`L32`/`L35` | `S030/Part001.lean:81`、`S030/Part001.lean:82`、`S030/Part001.lean:83`（2×骨架逐字完全一致；1×多规范衔接标点归一（零字差）） |
+| 第 35 条 | `ProductionOpsAndStorage.lean`: `L57` | `S030/Part001.lean:84`（1 处：骨架逐字完全一致） |
+| 第 36 条 | `ProductionOpsAndStorage.lean`: `L77` | `S030/Part001.lean:85`（1 处：骨架逐字完全一致） |
+| 第 37 条 | `ProductionOpsAndStorage.lean`: `L97`/`L103` | `S030/Part001.lean:86`、`S030/Part001.lean:87`（2 处：骨架逐字完全一致） |
+| 第 38 条 | `ProductionOpsAndStorage.lean`: `L124`/`L130` | `S030/Part001.lean:89`、`S030/Part001.lean:88`（1×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）；1×骨架逐字完全一致） |
+| 第 39 条 | `ProductionOpsAndStorage.lean`: `L160`/`L172`/`L175` | `S030/Part001.lean:90`、`S030/Part001.lean:91`、`S030/Part001.lean:92`（3 处：骨架逐字完全一致） |
+| 第 40 条 | `ProductionOpsAndStorage.lean`: `L221`/`L232` | `S030/Part001.lean:93`、`S030/Part001.lean:94`（1×多规范衔接标点归一（零字差）；1×骨架逐字完全一致） |
+| 第 41 条（补核重点） | `ProductionOpsAndStorage.lean`: `L269`/`L279` | `S030/Part001.lean:95`、`S030/Part001.lean:96`（2 处：骨架逐字完全一致） |
+| 第 42 条（补核重点） | `ProductionOpsAndStorage.lean`: `L314`/`L322` | `S030/Part001.lean:98`、`S030/Part001.lean:97`（2 处：骨架逐字完全一致） |
+| 第 43 条（补核重点） | `ProductionOpsAndStorage.lean`: `L353`/`L364` | `S030/Part001.lean:99`、`S030/Part001.lean:100`（2 处：骨架逐字完全一致） |
+| 第 44 条 | `ProductionOpsAndStorage.lean`: `L399`/`L409` | `S030/Part001.lean:101`、`S030/Part001.lean:102`（1×多规范衔接标点归一（零字差）；1×骨架逐字完全一致） |
+| 第 45 条（补核重点） | `ProductionOpsAndStorage.lean`: `L443` | `S030/Part001.lean:103`（1 处：多规范衔接标点归一（零字差）） |
+| 第 46 条（补核重点） | `SafeUseAndOperation.lean`: `L29` | `S030/Part001.lean:104`（1 处：骨架逐字完全一致） |
+| 第 47 条（补核重点） | `SafeUseAndOperation.lean`: `L49` | `S030/Part001.lean:105`（1 处：骨架逐字完全一致） |
+| 第 49 条 | `SafeUseAndOperation.lean`: `L77`/`L87`/`L89`/`L91`/`L93`/`L95` | `S030/Part001.lean:108`（1×骨架逐字完全一致；5×分项对应骨架 what（全文核自固定镜像）） |
+| 第 50 条 | `SafeUseAndOperation.lean`: `L117`/`L128` | `S030/Part001.lean:109`、`S030/Part001.lean:110`（2 处：骨架逐字完全一致） |
+| 第 51 条（补核重点） | `SafeUseAndOperation.lean`: `L160`/`L168` | `S030/Part001.lean:111`、`S030/Part001.lean:112`（2 处：骨架逐字完全一致） |
+| 第 52 条（补核重点） | `SafeUseAndOperation.lean`: `L190` | `S030/Part001.lean:113`（1 处：骨架逐字完全一致） |
+| 第 53 条（补核重点） | `SafeUseAndOperation.lean`: `L227`/`L238`/`L241` | `S030/Part001.lean:114`、`S030/Part001.lean:115`、`S030/Part001.lean:116`（1×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）；2×骨架逐字完全一致） |
+| 第 54 条（补核重点） | `SafeUseAndOperation.lean`: `L278`/`L290`/`L292`/`L294`/`L297`/`L299`/`L301` | `S030/Part001.lean:117`（1×骨架逐字完全一致；6×分项对应骨架 what（全文核自固定镜像）） |
+| 第 55 条（补核重点） | `SafeUseAndOperation.lean`: `L349`/`L367`/`L370` | `S030/Part001.lean:118`、`S030/Part001.lean:119`、`S030/Part001.lean:120`（1×骨架前半句逐字+续句载于骨架结构化字段及固定镜像；2×骨架逐字完全一致） |
+| 第 56 条（补核重点） | `SafeUseAndOperation.lean`: `L416` | `S030/Part001.lean:121`（1 处：骨架逐字完全一致） |
+| 第 57 条（补核重点） | `SafeUseAndOperation.lean`: `L442`/`L450` | `S030/Part001.lean:122`、`S030/Part001.lean:123`（2 处：骨架逐字完全一致） |
+| 第 58 条（补核重点） | `SafeUseAndOperation.lean`: `L477`/`L508`/`L521`/`L524` | `S030/Part001.lean:124`、`S030/Part001.lean:125`、`S030/Part001.lean:126`（3×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 59 条（补核重点） | `SafeUseAndOperation.lean`: `L571`/`L581`/`L583`/`L585`/`L587`/`L589`/`L591` | `S030/Part001.lean:128`、`S030/Part001.lean:127`、`S030/Part001.lean:129`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致；4×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 60 条（补核重点） | `SafeUseAndOperation.lean`: `L630`/`L640` | `S030/Part001.lean:130`、`S030/Part001.lean:131`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 61 条 | `SafeUseAndOperation.lean`: `L688`/`L697`/`L775` | `S030/Part001.lean:132`、`S030/Part001.lean:133`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致） |
+| 第 62 条 | `SafeUseAndOperation.lean`: `L938` | `S030/Part001.lean:134`（1 处：骨架同款多规范逐字一致） |
+| 第 63 条 | `LegalLiabilityPart1.lean`: `L702`；`SafeUseAndOperation.lean`: `L1018` | `S030/Part001.lean:135`（2 处：骨架逐字完全一致） |
+| 第 64 条 | `TransportSafety.lean`: `L29` | `S030/Part002.lean:8`（1 处：骨架逐字完全一致） |
+| 第 65 条 | `TransportSafety.lean`: `L60`/`L71`/`L73`/`L76` | `S030/Part002.lean:10`、`S030/Part002.lean:9`、`S030/Part002.lean:11`、`S030/Part002.lean:12`（1×骨架同款多规范拼接逐字一致；3×骨架逐字完全一致） |
+| 第 66 条（补核重点） | `TransportSafety.lean`: `L113`/`L122` | `S030/Part002.lean:13`、`S030/Part002.lean:14`（2 处：骨架同款多规范逐字一致） |
+| 第 67 条（补核重点） | `TransportSafety.lean`: `L149`/`L156`/`L159` | `S030/Part002.lean:16`、`S030/Part002.lean:15`、`S030/Part002.lean:17`（3 处：骨架逐字完全一致） |
+| 第 68 条（补核重点） | `TransportSafety.lean`: `L184`/`L192`/`L194`/`L197` | `S030/Part002.lean:18`、`S030/Part002.lean:19`、`S030/Part002.lean:20`、`S030/Part002.lean:21`（4 处：骨架逐字完全一致） |
+| 第 69 条 | `TransportSafety.lean`: `L239`/`L253`/`L256` | `S030/Part002.lean:23`、`S030/Part002.lean:22`、`S030/Part002.lean:24`（3 处：骨架同款多规范逐字一致） |
+| 第 70 条（补核重点） | `TransportSafety.lean`: `L291`/`L297` | `S030/Part002.lean:25`、`S030/Part002.lean:26`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 72 条（补核重点） | `TransportSafety.lean`: `L318` | `S030/Part002.lean:31`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 第 73 条（补核重点） | `TransportSafety.lean`: `L346`/`L352` | `S030/Part002.lean:33`、`S030/Part002.lean:32`（2 处：骨架逐字完全一致） |
+| 第 74 条（补核重点） | `TransportSafety.lean`: `L369`/`L376` | `S030/Part002.lean:34`、`S030/Part002.lean:35`（1×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 第 75 条 | `TransportSafety.lean`: `L397` | `S030/Part002.lean:36`（1 处：骨架逐字完全一致） |
+| 第 76 条（补核重点） | `TransportSafety.lean`: `L418`/`L426` | `S030/Part002.lean:37`、`S030/Part002.lean:38`（2 处：骨架逐字完全一致） |
+| 第 77 条（补核重点） | `TransportSafety.lean`: `L447` | `S030/Part002.lean:39`（1 处：骨架逐字完全一致） |
+| 第 78 条（补核重点） | `TransportSafety.lean`: `L471`/`L478` | `S030/Part002.lean:40`、`S030/Part002.lean:41`（2 处：骨架逐字完全一致） |
+| 第 79 条（补核重点） | `TransportSafety.lean`: `L510`/`L519`/`L522` | `S030/Part002.lean:42`、`S030/Part002.lean:43`、`S030/Part002.lean:44`（2×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 80 条（补核重点） | `TransportSafety.lean`: `L542`/`L549` | `S030/Part002.lean:45`、`S030/Part002.lean:46`（2 处：骨架逐字完全一致） |
+| 第 81 条（补核重点） | `TransportSafety.lean`: `L571` | `S030/Part002.lean:47`（1 处：骨架同款多规范逐字一致） |
+| 第 82 条（补核重点） | `TransportSafety.lean`: `L602`/`L611`/`L613` | `S030/Part002.lean:48`、`S030/Part002.lean:49`、`S030/Part002.lean:50`（3 处：骨架逐字完全一致） |
+| 第 83 条（补核重点） | `TransportSafety.lean`: `L640`/`L648`/`L650` | `S030/Part002.lean:52`、`S030/Part002.lean:51`、`S030/Part002.lean:53`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致） |
+| 第 84 条（补核重点） | `TransportSafety.lean`: `L669` | `S030/Part002.lean:54`（1 处：骨架逐字完全一致） |
+| 第 85 条（补核重点） | `RegistrationAndEmergency.lean`: `L26` | `S030/Part002.lean:55`（1 处：骨架逐字完全一致） |
+| 第 86 条（补核重点） | `RegistrationAndEmergency.lean`: `L56`/`L67`/`L69`/`L71`/`L73`/`L75`/`L77`/`L79`/`L82`/`L84` | `S030/Part002.lean:56`、`S030/Part002.lean:57`、`S030/Part002.lean:58`、`S030/Part002.lean:59`（2×骨架逐字完全一致；7×骨架逐字子串；1×骨架同款多规范逐字一致） |
+| 第 87 条（补核重点） | `RegistrationAndEmergency.lean`: `L115` | `S030/Part002.lean:60`（1 处：骨架同款多规范逐字一致） |
+| 第 88 条（补核重点） | `RegistrationAndEmergency.lean`: `L135` | `S030/Part002.lean:61`（1 处：骨架逐字完全一致） |
+| 第 89 条（补核重点） | `RegistrationAndEmergency.lean`: `L154` | `S030/Part002.lean:62`（1 处：骨架逐字完全一致） |
+| 第 90 条（补核重点） | `RegistrationAndEmergency.lean`: `L177`/`L184`/`L186` | `S030/Part002.lean:63`、`S030/Part002.lean:64`、`S030/Part002.lean:65`（3 处：骨架逐字完全一致） |
+| 第 91 条（补核重点） | `RegistrationAndEmergency.lean`: `L216`/`L225` | `S030/Part002.lean:66`、`S030/Part002.lean:67`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 第 92 条（补核重点） | `RegistrationAndEmergency.lean`: `L251`/`L257` | `S030/Part002.lean:68`、`S030/Part002.lean:69`（2 处：骨架逐字完全一致） |
+| 第 93 条 | `RegistrationAndEmergency.lean`: `L287` | `S030/Part002.lean:70`（1 处：骨架同款多规范逐字一致） |
+| 第 94 条（补核重点） | `RegistrationAndEmergency.lean`: `L326` | `S030/Part002.lean:71`（1 处：含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）） |
+| 第 95 条 | `RegistrationAndEmergency.lean`: `L355`/`L366`/`L368`/`L370`/`L372`/`L374` | `S030/Part002.lean:72`、`S030/Part002.lean:73`（6 处：骨架逐字完全一致） |
+| 第 96 条（补核重点） | `RegistrationAndEmergency.lean`: `L399` | `S030/Part002.lean:74`（1 处：骨架逐字完全一致） |
+| 第 97 条 | `RegistrationAndEmergency.lean`: `L419` | `S030/Part002.lean:75`（1 处：骨架逐字完全一致） |
+| 第 98 条 | `LegalLiabilityPart1.lean`: `L55`/`L64`/`L66` | `S030/Part002.lean:76`、`S030/Part002.lean:77`、`S030/Part002.lean:78`（3 处：骨架逐字完全一致） |
+| 第 99 条 | `LegalLiabilityPart1.lean`: `L216`/`L235`/`L237`/`L239`/`L241`/`L243`/`L245` | `S030/Part002.lean:79`、`S030/Part002.lean:80`（7 处：骨架逐字完全一致） |
+| 第 101 条（补核重点） | `LegalLiabilityPart1.lean`: `L291`/`L306`/`L308`/`L310`/`L312`/`L314`/`L316`/`L318`/`L320`/`L322`/`L324`/`L326`/`L328`/`L330`/`L332`/`L334`/`L336`/`L338`/`L340`/`L342` | `S030/Part002.lean:84`、`S030/Part002.lean:85`、`S030/Part002.lean:86`（2×骨架逐字完全一致；17×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）；1×骨架同款多规范逐字一致） |
+| 第 102 条 | `LegalLiabilityPart1.lean`: `L375`/`L384` | `S030/Part002.lean:87`、`S030/Part002.lean:88`（2 处：骨架逐字完全一致） |
+| 第 103 条 | `LegalLiabilityPart1.lean`: `L419`/`L434`/`L436`/`L438`/`L440`/`L442`/`L444`/`L446`/`L448`/`L450`/`L452` | `S030/Part002.lean:89`、`S030/Part002.lean:90`（2×骨架逐字完全一致；9×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 104 条 | `LegalLiabilityPart1.lean`: `L488`/`L500`/`L502`/`L504`/`L506`/`L508`/`L510`/`L512`/`L514` | `S030/Part002.lean:91`、`S030/Part002.lean:92`、`S030/Part002.lean:93`（3×骨架逐字完全一致；6×分项正文逐字匹配骨架规范） |
+| 第 105 条 | `LegalLiabilityPart1.lean`: `L544`/`L557` | `S030/Part002.lean:94`、`S030/Part002.lean:95`（2 处：骨架逐字完全一致） |
+| 第 106 条 | `LegalLiabilityPart1.lean`: `L587` | `S030/Part002.lean:96`（1 处：骨架逐字完全一致） |
+| 第 107 条 | `LegalLiabilityPart1.lean`: `L633`/`L645`/`L647`/`L649`/`L651`/`L653`/`L655`/`L694`/`L704` | `S030/Part002.lean:97`、`S030/Part002.lean:98`、`S030/Part002.lean:99`、`S030/Part002.lean:100`（6×骨架逐字完全一致；3×分项正文逐字匹配骨架规范） |
+| 第 108 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L24` | `S030/Part002.lean:101`（1 处：骨架逐字完全一致） |
+| 第 109 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L45`/`L54`/`L56`/`L58`/`L60`/`L62`/`L64`/`L66`/`L68`/`L70`/`L72`/`L74` | `S030/Part002.lean:102`、`S030/Part002.lean:103`（2×骨架逐字完全一致；10×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 110 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L103`/`L112`/`L114`/`L116`/`L118`/`L120`/`L122` | `S030/Part002.lean:104`、`S030/Part002.lean:105`（2×骨架逐字完全一致；1×分项对应骨架 cond（全文核自固定镜像）；4×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 111 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L149`/`L156`/`L158`/`L160`/`L162` | `S030/Part002.lean:106`（1×骨架逐字完全一致；1×分项对应骨架 cond（全文核自固定镜像）；3×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 112 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L184`/`L191`/`L193`/`L195`/`L197` | `S030/Part002.lean:107`（1×骨架逐字完全一致；4×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 113 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L220` | `S030/Part002.lean:108`（1 处：骨架逐字完全一致） |
+| 第 114 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L246`/`L258`/`L260` | `S030/Part002.lean:109`（1×骨架逐字完全一致；1×分项对应骨架 cond（全文核自固定镜像）；1×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 115 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L287`/`L294`/`L296`/`L298`/`L300`/`L302` | `S030/Part002.lean:110`、`S030/Part002.lean:111`（2×骨架逐字完全一致；4×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 第 116 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L324`/`L332` | `S030/Part002.lean:113`、`S030/Part002.lean:112`（2 处：骨架逐字完全一致） |
+| 第 117 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L357`/`L365`/`L367` | `S030/Part002.lean:114`、`S030/Part002.lean:115`、`S030/Part002.lean:116`（3 处：骨架逐字完全一致） |
+| 第 118 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L387` | `S030/Part002.lean:117`（1 处：骨架逐字完全一致） |
+| 第 119 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L408` | `S030/Part002.lean:118`（1 处：骨架逐字完全一致） |
+| 第 121 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L440`/`L450`/`L452`/`L454` | `S030/Part002.lean:121`、`S030/Part002.lean:120`、`S030/Part002.lean:122`、`S030/Part002.lean:123`（4 处：骨架逐字完全一致） |
+| 第 122 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L479` | `S030/Part002.lean:124`（1 处：骨架逐字完全一致） |
+| 第 123 条（补核重点） | `LegalLiabilityPart2AndSupplementary.lean`: `L503` | `S030/Part002.lean:125`（1 处：骨架同款多规范逐字一致） |
+| 第 125 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L535`/`L553` | `S030/Part002.lean:128`（2 处：骨架同款多规范逐字一致） |
+| 第 126 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L576` | `S030/Part002.lean:129`（1 处：骨架逐字完全一致） |
+| 第 127 条 | `LegalLiabilityPart2AndSupplementary.lean`: `L596` | `S030/Part002.lean:130`（1 处：骨架逐字完全一致） |

@@ -2,7 +2,7 @@
 
 ## Hazardous Chemicals Safety Law · Remaining 122 Articles Across Full-Lifecycle Safety and Liability
 
-The [Hazardous Chemicals Safety Law of the People's Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_4e160e51cc134696a183a5f531f097e5.html) (national catalog `cn_06_030`) was adopted on 2025-12-27 and takes effect on 2026-05-01 under Art. 127. In the standalone directory `CnLaw/Semantics/Social/HazardousChemicalsDisjoint/`, this topic adds ten pure-kernel Lean 4 modules (nine chapter modules plus `Common.lean`), strictly disjoint from articles already covered on `main` (Arts. 48, 71, 100) and in-flight open topics (Arts. 120, 124), formalizing all **122 remaining articles** (132 registered coverage theorems; all 381 statutory quotations verified verbatim against the pinned official mirror `lexifina/china-law@8cfb75cf/法律/危险化学品安全法` with zero mismatches).
+The [Hazardous Chemicals Safety Law of the People's Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_4e160e51cc134696a183a5f531f097e5.html) (national catalog `cn_06_030`) was adopted on 2025-12-27 and takes effect on 2026-05-01 under Art. 127. In the standalone directory `CnLaw/Semantics/Social/HazardousChemicalsDisjoint/`, this topic adds ten pure-kernel Lean 4 modules (nine chapter modules plus `Common.lean`), strictly disjoint from articles already covered on `main` (Arts. 48, 71, 100) and in-flight open topics (Arts. 120, 124), formalizing all **122 remaining articles** (132 registered coverage theorems; 381 `SourceText.mk` statutory quotations). Programmatic verification against in-repo `CnLawNational/N/Social/S030/Part001.lean` (`L8–L135`) and `Part002.lean` (`L8–L130`) yields **240** exact verbatim matches, **34** exact substrings/sub-item norm matches, **6** multi-norm punctuation-only normalizations (0 character diff), **9** quotes containing the verbatim skeleton clause where `S030` truncates or omits adjacent sentences, and **92** standalone enumerated sub-item/lead-header quotes whose full verbatim text is anchored to the pinned official mirror `lexifina/china-law@8cfb75cfc5/法律/危险化学品安全法` (`corpus/catalog/mirror_8cfb75c.json`, `sha256: 5af36d14a40a2962...`), with 0 literal mismatches; see the full 122-article concordance below.
 
 ### Module Mapping Overview
 
@@ -24,3 +24,133 @@ The [Hazardous Chemicals Safety Law of the People's Republic of China](https://w
 2. **Art. 98(1) CNY 100,000 boundary continuity and Art. 98(3) harmless-disposal cross-reference candidate pair (`art98_threshold_boundary_continuity`, `art98_restricted_use_disposal_candidates_disagreement_iff`)**: Exact integer-fen arithmetic proves that the Art. 98(1) fine band transitions continuously without inversion at `10_000_000` fen (`[300k, 500k]` below CNY 100k → `[5×value, 10×value] = [500k, 1,000k]` at CNY 100k). Meanwhile, Art. 98(3) cross-references only Paragraph 1 ("依照本条第一款的规定处理、处罚") for restrictive-use violations without expressly invoking Paragraph 2's harmless-disposal order; two `.unverified` candidates isolate the exact disagreement domain for legal review.
 3. **Art. 63 vs Art. 107(4) online-purchase enforcement gap lead (`art107_online_purchase_candidates_disagreement_iff`, `art107_online_purchase_disagree_witness`)**: Art. 63 prohibits both online selling and online buying of highly toxic and explosive-precursor chemicals, yet Art. 107(4) expressly penalizes only online selling while Art. 107(2) covers unlicensed units and prohibited individuals. Two `.unverified` candidates isolate the exact interpretive-gap domain: a non-individual unit holding valid Art. 58(1)/(2) credentials that purchases online in violation of Art. 63.
 4. **Art. 125 port-area storage tank supervision boundary (`art125_port_tank_supervision_split_iff`)**: Tanks connected to production/use installations fall under Emergency Management, while tanks connected solely to hazardous-chemical docks fall under Port Administration; standalone port-area tanks connected to neither are explicitly represented as `none` (`Option PortTankSupervisor`) to reflect the literal statutory boundary.
+
+### Complete 122-Article Quote & In-Repo `S030` Verification Concordance
+
+- **Reproducible 381-quote count**: Counts every inline `SourceText.mk` literal across the 9 chapter modules (`Common.lean`: 0): `GeneralProvisions.lean` 62 + `LegalLiabilityPart1.lean` 65 + `LegalLiabilityPart2AndSupplementary.lean` 57 + `PlanningAndLayout.lean` 26 + `ProductionConstructionAndSafety.lean` 27 + `ProductionOpsAndStorage.lean` 23 + `RegistrationAndEmergency.lean` 31 + `SafeUseAndOperation.lean` 47 + `TransportSafety.lean` 43 = **381**.
+- **In-repo `S030` tier summary**: 240 exact verbatim + 34 exact substring/sub-item norm + 6 multi-norm punctuation-normalized (0 char diff) + 9 verbatim skeleton core/truncated + 92 standalone sub-item/lead-header splits (anchored to pinned mirror `8cfb75cfc5`) = **381/381 (0 mismatches)**. Explicitly covers all 54 review-flagged articles (Arts. 41–43, 45–47, 51–60, 66–68, 70, 72–74, 76–92, 94, 96, 101, 108–115, 117–118, and 123).
+
+| Article | Model Quote Lines | In-Repo `S030` Lines & Verification Tier |
+| --- | --- | --- |
+| Art. 1 | `GeneralProvisions.lean`: `L29` | `S030/Part001.lean:8` (1: exact verbatim) |
+| Art. 2 | `GeneralProvisions.lean`: `L49`/`L55` | `S030/Part001.lean:9`, `S030/Part001.lean:10` (2: exact verbatim) |
+| Art. 3 | `GeneralProvisions.lean`: `L74`/`L81` | `S030/Part001.lean:11`, `S030/Part001.lean:12` (1×exact verbatim; 1×contains verbatim N-quote + subject/context (fields & mirror)) |
+| Art. 4 | `GeneralProvisions.lean`: `L102`/`L108`/`L111` | `S030/Part001.lean:15`, `S030/Part001.lean:13`, `S030/Part001.lean:14` (3: exact verbatim) |
+| Art. 5 | `GeneralProvisions.lean`: `L142`/`L158` | `S030/Part001.lean:16`, `S030/Part001.lean:17` (1×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Art. 6 | `GeneralProvisions.lean`: `L191`/`L197` | `S030/Part001.lean:18`, `S030/Part001.lean:19` (2: exact verbatim) |
+| Art. 7 | `GeneralProvisions.lean`: `L253`/`L264`/`L278`/`L289`/`L300`/`L321`/`L332`/`L343`/`L353`/`L363`/`L374`/`L388`/`L408`/`L411`/`L414`/`L417`/`L420`/`L423`/`L426`/`L429`/`L432`/`L434`/`L437` | `S030/Part001.lean:20`, `S030/Part001.lean:21` (18×exact sub-item norm; 2×contains verbatim N-quote + subject/context (fields & mirror); 2×exact verbatim; 1×enumeration lead header (verbatim in mirror)) |
+| Art. 8 | `GeneralProvisions.lean`: `L472`/`L478`/`L484`/`L491`/`L498`/`L504`/`L516`/`L527`/`L530`/`L532`/`L534`/`L537`/`L540`/`L542` | `S030/Part001.lean:22`, `S030/Part001.lean:23` (12×sub-item split quote (verbatim in mirror); 2×exact verbatim) |
+| Art. 9 | `GeneralProvisions.lean`: `L567`/`L574` | `S030/Part001.lean:25`, `S030/Part001.lean:24` (2: exact verbatim) |
+| Art. 10 | `GeneralProvisions.lean`: `L598` | `S030/Part001.lean:26` (1: exact verbatim (multi-norm)) |
+| Art. 11 | `GeneralProvisions.lean`: `L624`/`L632` | `S030/Part001.lean:27`, `S030/Part001.lean:28` (2: exact verbatim) |
+| Art. 12 | `GeneralProvisions.lean`: `L652` | `S030/Part001.lean:29` (1: exact verbatim) |
+| Art. 13 | `GeneralProvisions.lean`: `L683`/`L695`/`L698` | `S030/Part001.lean:32`, `S030/Part001.lean:30`, `S030/Part001.lean:31` (3: exact verbatim) |
+| Art. 14 | `GeneralProvisions.lean`: `L729`/`L736`/`L739` | `S030/Part001.lean:34`, `S030/Part001.lean:33`, `S030/Part001.lean:35` (3: exact verbatim) |
+| Art. 15 | `GeneralProvisions.lean`: `L755` | `S030/Part001.lean:36` (1: exact verbatim) |
+| Art. 16 | `PlanningAndLayout.lean`: `L29`/`L35`/`L38` | `S030/Part001.lean:39`, `S030/Part001.lean:37`, `S030/Part001.lean:38` (3: exact verbatim) |
+| Art. 17 | `PlanningAndLayout.lean`: `L54`/`L61`/`L64` | `S030/Part001.lean:40`, `S030/Part001.lean:41`, `S030/Part001.lean:42` (3: exact verbatim) |
+| Art. 18 | `PlanningAndLayout.lean`: `L95`/`L108` | `S030/Part001.lean:43`, `S030/Part001.lean:44` (2: exact verbatim) |
+| Art. 19 | `PlanningAndLayout.lean`: `L143`/`L153` | `S030/Part001.lean:45`, `S030/Part001.lean:46` (2: exact verbatim) |
+| Art. 20 | `PlanningAndLayout.lean`: `L187`/`L195`/`L198` | `S030/Part001.lean:48`, `S030/Part001.lean:47`, `S030/Part001.lean:49` (3: exact verbatim) |
+| Art. 21 | `PlanningAndLayout.lean`: `L220` | `S030/Part001.lean:50` (1: exact verbatim) |
+| Art. 22 | `PlanningAndLayout.lean`: `L254`/`L266`/`L268`/`L270`/`L273`/`L276`/`L278`/`L280`/`L282`/`L284`/`L287`/`L290` | `S030/Part001.lean:51`, `S030/Part001.lean:52`, `S030/Part001.lean:53` (2×exact verbatim; 9×sub-item split quote (verbatim in mirror); 1×contains verbatim N-quote + subject/context (fields & mirror)) |
+| Art. 23 | `ProductionConstructionAndSafety.lean`: `L25`/`L35`/`L38`/`L40` | `S030/Part001.lean:55`, `S030/Part001.lean:54`, `S030/Part001.lean:56`, `S030/Part001.lean:57` (1×multi-norm punctuation normalized; 3×exact verbatim) |
+| Art. 24 | `ProductionConstructionAndSafety.lean`: `L71` | `S030/Part001.lean:58` (1: exact verbatim (multi-norm)) |
+| Art. 25 | `ProductionConstructionAndSafety.lean`: `L91` | `S030/Part001.lean:59` (1: exact verbatim (multi-norm)) |
+| Art. 26 | `ProductionConstructionAndSafety.lean`: `L111`/`L118` | `S030/Part001.lean:60`, `S030/Part001.lean:61` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 27 | `ProductionConstructionAndSafety.lean`: `L145`/`L154`/`L157` | `S030/Part001.lean:62`, `S030/Part001.lean:63`, `S030/Part001.lean:64` (1×exact verbatim (multi-norm); 2×exact verbatim) |
+| Art. 28 | `ProductionConstructionAndSafety.lean`: `L205`/`L216`/`L219` | `S030/Part001.lean:67`, `S030/Part001.lean:65`, `S030/Part001.lean:66` (1×exact verbatim (multi-norm); 2×exact verbatim) |
+| Art. 29 | `ProductionConstructionAndSafety.lean`: `L297`/`L304`/`L307` | `S030/Part001.lean:68`, `S030/Part001.lean:69`, `S030/Part001.lean:70` (3: exact verbatim) |
+| Art. 30 | `ProductionConstructionAndSafety.lean`: `L335`/`L346`/`L349` | `S030/Part001.lean:71`, `S030/Part001.lean:72`, `S030/Part001.lean:73` (2×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Art. 31 | `ProductionConstructionAndSafety.lean`: `L379`/`L388` | `S030/Part001.lean:74`, `S030/Part001.lean:75` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 32 | `ProductionConstructionAndSafety.lean`: `L409`/`L416` | `S030/Part001.lean:76`, `S030/Part001.lean:77` (2: exact verbatim) |
+| Art. 33 | `ProductionConstructionAndSafety.lean`: `L449`/`L463`/`L466` | `S030/Part001.lean:80`, `S030/Part001.lean:78`, `S030/Part001.lean:79` (1×exact verbatim (multi-norm); 1×multi-norm punctuation normalized; 1×exact verbatim) |
+| Art. 34 | `ProductionOpsAndStorage.lean`: `L25`/`L32`/`L35` | `S030/Part001.lean:81`, `S030/Part001.lean:82`, `S030/Part001.lean:83` (2×exact verbatim; 1×multi-norm punctuation normalized) |
+| Art. 35 | `ProductionOpsAndStorage.lean`: `L57` | `S030/Part001.lean:84` (1: exact verbatim) |
+| Art. 36 | `ProductionOpsAndStorage.lean`: `L77` | `S030/Part001.lean:85` (1: exact verbatim) |
+| Art. 37 | `ProductionOpsAndStorage.lean`: `L97`/`L103` | `S030/Part001.lean:86`, `S030/Part001.lean:87` (2: exact verbatim) |
+| Art. 38 | `ProductionOpsAndStorage.lean`: `L124`/`L130` | `S030/Part001.lean:89`, `S030/Part001.lean:88` (1×contains verbatim N-quote + subject/context (fields & mirror); 1×exact verbatim) |
+| Art. 39 | `ProductionOpsAndStorage.lean`: `L160`/`L172`/`L175` | `S030/Part001.lean:90`, `S030/Part001.lean:91`, `S030/Part001.lean:92` (3: exact verbatim) |
+| Art. 40 | `ProductionOpsAndStorage.lean`: `L221`/`L232` | `S030/Part001.lean:93`, `S030/Part001.lean:94` (1×multi-norm punctuation normalized; 1×exact verbatim) |
+| Art. 41 (review-flagged) | `ProductionOpsAndStorage.lean`: `L269`/`L279` | `S030/Part001.lean:95`, `S030/Part001.lean:96` (2: exact verbatim) |
+| Art. 42 (review-flagged) | `ProductionOpsAndStorage.lean`: `L314`/`L322` | `S030/Part001.lean:98`, `S030/Part001.lean:97` (2: exact verbatim) |
+| Art. 43 (review-flagged) | `ProductionOpsAndStorage.lean`: `L353`/`L364` | `S030/Part001.lean:99`, `S030/Part001.lean:100` (2: exact verbatim) |
+| Art. 44 | `ProductionOpsAndStorage.lean`: `L399`/`L409` | `S030/Part001.lean:101`, `S030/Part001.lean:102` (1×multi-norm punctuation normalized; 1×exact verbatim) |
+| Art. 45 (review-flagged) | `ProductionOpsAndStorage.lean`: `L443` | `S030/Part001.lean:103` (1: multi-norm punctuation normalized) |
+| Art. 46 (review-flagged) | `SafeUseAndOperation.lean`: `L29` | `S030/Part001.lean:104` (1: exact verbatim) |
+| Art. 47 (review-flagged) | `SafeUseAndOperation.lean`: `L49` | `S030/Part001.lean:105` (1: exact verbatim) |
+| Art. 49 | `SafeUseAndOperation.lean`: `L77`/`L87`/`L89`/`L91`/`L93`/`L95` | `S030/Part001.lean:108` (1×exact verbatim; 5×sub-item aligned with what (mirror)) |
+| Art. 50 | `SafeUseAndOperation.lean`: `L117`/`L128` | `S030/Part001.lean:109`, `S030/Part001.lean:110` (2: exact verbatim) |
+| Art. 51 (review-flagged) | `SafeUseAndOperation.lean`: `L160`/`L168` | `S030/Part001.lean:111`, `S030/Part001.lean:112` (2: exact verbatim) |
+| Art. 52 (review-flagged) | `SafeUseAndOperation.lean`: `L190` | `S030/Part001.lean:113` (1: exact verbatim) |
+| Art. 53 (review-flagged) | `SafeUseAndOperation.lean`: `L227`/`L238`/`L241` | `S030/Part001.lean:114`, `S030/Part001.lean:115`, `S030/Part001.lean:116` (1×contains verbatim N-quote + subject/context (fields & mirror); 2×exact verbatim) |
+| Art. 54 (review-flagged) | `SafeUseAndOperation.lean`: `L278`/`L290`/`L292`/`L294`/`L297`/`L299`/`L301` | `S030/Part001.lean:117` (1×exact verbatim; 6×sub-item aligned with what (mirror)) |
+| Art. 55 (review-flagged) | `SafeUseAndOperation.lean`: `L349`/`L367`/`L370` | `S030/Part001.lean:118`, `S030/Part001.lean:119`, `S030/Part001.lean:120` (1×verbatim prefix + continuation in structured fields & mirror; 2×exact verbatim) |
+| Art. 56 (review-flagged) | `SafeUseAndOperation.lean`: `L416` | `S030/Part001.lean:121` (1: exact verbatim) |
+| Art. 57 (review-flagged) | `SafeUseAndOperation.lean`: `L442`/`L450` | `S030/Part001.lean:122`, `S030/Part001.lean:123` (2: exact verbatim) |
+| Art. 58 (review-flagged) | `SafeUseAndOperation.lean`: `L477`/`L508`/`L521`/`L524` | `S030/Part001.lean:124`, `S030/Part001.lean:125`, `S030/Part001.lean:126` (3×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 59 (review-flagged) | `SafeUseAndOperation.lean`: `L571`/`L581`/`L583`/`L585`/`L587`/`L589`/`L591` | `S030/Part001.lean:128`, `S030/Part001.lean:127`, `S030/Part001.lean:129` (1×exact verbatim (multi-norm); 2×exact verbatim; 4×sub-item split quote (verbatim in mirror)) |
+| Art. 60 (review-flagged) | `SafeUseAndOperation.lean`: `L630`/`L640` | `S030/Part001.lean:130`, `S030/Part001.lean:131` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 61 | `SafeUseAndOperation.lean`: `L688`/`L697`/`L775` | `S030/Part001.lean:132`, `S030/Part001.lean:133` (1×exact verbatim (multi-norm); 2×exact verbatim) |
+| Art. 62 | `SafeUseAndOperation.lean`: `L938` | `S030/Part001.lean:134` (1: exact verbatim (multi-norm)) |
+| Art. 63 | `LegalLiabilityPart1.lean`: `L702`; `SafeUseAndOperation.lean`: `L1018` | `S030/Part001.lean:135` (2: exact verbatim) |
+| Art. 64 | `TransportSafety.lean`: `L29` | `S030/Part002.lean:8` (1: exact verbatim) |
+| Art. 65 | `TransportSafety.lean`: `L60`/`L71`/`L73`/`L76` | `S030/Part002.lean:10`, `S030/Part002.lean:9`, `S030/Part002.lean:11`, `S030/Part002.lean:12` (1×exact verbatim (multi-norm concat); 3×exact verbatim) |
+| Art. 66 (review-flagged) | `TransportSafety.lean`: `L113`/`L122` | `S030/Part002.lean:13`, `S030/Part002.lean:14` (2: exact verbatim (multi-norm)) |
+| Art. 67 (review-flagged) | `TransportSafety.lean`: `L149`/`L156`/`L159` | `S030/Part002.lean:16`, `S030/Part002.lean:15`, `S030/Part002.lean:17` (3: exact verbatim) |
+| Art. 68 (review-flagged) | `TransportSafety.lean`: `L184`/`L192`/`L194`/`L197` | `S030/Part002.lean:18`, `S030/Part002.lean:19`, `S030/Part002.lean:20`, `S030/Part002.lean:21` (4: exact verbatim) |
+| Art. 69 | `TransportSafety.lean`: `L239`/`L253`/`L256` | `S030/Part002.lean:23`, `S030/Part002.lean:22`, `S030/Part002.lean:24` (3: exact verbatim (multi-norm)) |
+| Art. 70 (review-flagged) | `TransportSafety.lean`: `L291`/`L297` | `S030/Part002.lean:25`, `S030/Part002.lean:26` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 72 (review-flagged) | `TransportSafety.lean`: `L318` | `S030/Part002.lean:31` (1: contains verbatim N-quote + subject/context (fields & mirror)) |
+| Art. 73 (review-flagged) | `TransportSafety.lean`: `L346`/`L352` | `S030/Part002.lean:33`, `S030/Part002.lean:32` (2: exact verbatim) |
+| Art. 74 (review-flagged) | `TransportSafety.lean`: `L369`/`L376` | `S030/Part002.lean:34`, `S030/Part002.lean:35` (1×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Art. 75 | `TransportSafety.lean`: `L397` | `S030/Part002.lean:36` (1: exact verbatim) |
+| Art. 76 (review-flagged) | `TransportSafety.lean`: `L418`/`L426` | `S030/Part002.lean:37`, `S030/Part002.lean:38` (2: exact verbatim) |
+| Art. 77 (review-flagged) | `TransportSafety.lean`: `L447` | `S030/Part002.lean:39` (1: exact verbatim) |
+| Art. 78 (review-flagged) | `TransportSafety.lean`: `L471`/`L478` | `S030/Part002.lean:40`, `S030/Part002.lean:41` (2: exact verbatim) |
+| Art. 79 (review-flagged) | `TransportSafety.lean`: `L510`/`L519`/`L522` | `S030/Part002.lean:42`, `S030/Part002.lean:43`, `S030/Part002.lean:44` (2×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 80 (review-flagged) | `TransportSafety.lean`: `L542`/`L549` | `S030/Part002.lean:45`, `S030/Part002.lean:46` (2: exact verbatim) |
+| Art. 81 (review-flagged) | `TransportSafety.lean`: `L571` | `S030/Part002.lean:47` (1: exact verbatim (multi-norm)) |
+| Art. 82 (review-flagged) | `TransportSafety.lean`: `L602`/`L611`/`L613` | `S030/Part002.lean:48`, `S030/Part002.lean:49`, `S030/Part002.lean:50` (3: exact verbatim) |
+| Art. 83 (review-flagged) | `TransportSafety.lean`: `L640`/`L648`/`L650` | `S030/Part002.lean:52`, `S030/Part002.lean:51`, `S030/Part002.lean:53` (1×exact verbatim (multi-norm); 2×exact verbatim) |
+| Art. 84 (review-flagged) | `TransportSafety.lean`: `L669` | `S030/Part002.lean:54` (1: exact verbatim) |
+| Art. 85 (review-flagged) | `RegistrationAndEmergency.lean`: `L26` | `S030/Part002.lean:55` (1: exact verbatim) |
+| Art. 86 (review-flagged) | `RegistrationAndEmergency.lean`: `L56`/`L67`/`L69`/`L71`/`L73`/`L75`/`L77`/`L79`/`L82`/`L84` | `S030/Part002.lean:56`, `S030/Part002.lean:57`, `S030/Part002.lean:58`, `S030/Part002.lean:59` (2×exact verbatim; 7×exact substring; 1×exact verbatim (multi-norm)) |
+| Art. 87 (review-flagged) | `RegistrationAndEmergency.lean`: `L115` | `S030/Part002.lean:60` (1: exact verbatim (multi-norm)) |
+| Art. 88 (review-flagged) | `RegistrationAndEmergency.lean`: `L135` | `S030/Part002.lean:61` (1: exact verbatim) |
+| Art. 89 (review-flagged) | `RegistrationAndEmergency.lean`: `L154` | `S030/Part002.lean:62` (1: exact verbatim) |
+| Art. 90 (review-flagged) | `RegistrationAndEmergency.lean`: `L177`/`L184`/`L186` | `S030/Part002.lean:63`, `S030/Part002.lean:64`, `S030/Part002.lean:65` (3: exact verbatim) |
+| Art. 91 (review-flagged) | `RegistrationAndEmergency.lean`: `L216`/`L225` | `S030/Part002.lean:66`, `S030/Part002.lean:67` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Art. 92 (review-flagged) | `RegistrationAndEmergency.lean`: `L251`/`L257` | `S030/Part002.lean:68`, `S030/Part002.lean:69` (2: exact verbatim) |
+| Art. 93 | `RegistrationAndEmergency.lean`: `L287` | `S030/Part002.lean:70` (1: exact verbatim (multi-norm)) |
+| Art. 94 (review-flagged) | `RegistrationAndEmergency.lean`: `L326` | `S030/Part002.lean:71` (1: contains verbatim N-quote + subject/context (fields & mirror)) |
+| Art. 95 | `RegistrationAndEmergency.lean`: `L355`/`L366`/`L368`/`L370`/`L372`/`L374` | `S030/Part002.lean:72`, `S030/Part002.lean:73` (6: exact verbatim) |
+| Art. 96 (review-flagged) | `RegistrationAndEmergency.lean`: `L399` | `S030/Part002.lean:74` (1: exact verbatim) |
+| Art. 97 | `RegistrationAndEmergency.lean`: `L419` | `S030/Part002.lean:75` (1: exact verbatim) |
+| Art. 98 | `LegalLiabilityPart1.lean`: `L55`/`L64`/`L66` | `S030/Part002.lean:76`, `S030/Part002.lean:77`, `S030/Part002.lean:78` (3: exact verbatim) |
+| Art. 99 | `LegalLiabilityPart1.lean`: `L216`/`L235`/`L237`/`L239`/`L241`/`L243`/`L245` | `S030/Part002.lean:79`, `S030/Part002.lean:80` (7: exact verbatim) |
+| Art. 101 (review-flagged) | `LegalLiabilityPart1.lean`: `L291`/`L306`/`L308`/`L310`/`L312`/`L314`/`L316`/`L318`/`L320`/`L322`/`L324`/`L326`/`L328`/`L330`/`L332`/`L334`/`L336`/`L338`/`L340`/`L342` | `S030/Part002.lean:84`, `S030/Part002.lean:85`, `S030/Part002.lean:86` (2×exact verbatim; 17×sub-item split quote (verbatim in mirror); 1×exact verbatim (multi-norm)) |
+| Art. 102 | `LegalLiabilityPart1.lean`: `L375`/`L384` | `S030/Part002.lean:87`, `S030/Part002.lean:88` (2: exact verbatim) |
+| Art. 103 | `LegalLiabilityPart1.lean`: `L419`/`L434`/`L436`/`L438`/`L440`/`L442`/`L444`/`L446`/`L448`/`L450`/`L452` | `S030/Part002.lean:89`, `S030/Part002.lean:90` (2×exact verbatim; 9×sub-item split quote (verbatim in mirror)) |
+| Art. 104 | `LegalLiabilityPart1.lean`: `L488`/`L500`/`L502`/`L504`/`L506`/`L508`/`L510`/`L512`/`L514` | `S030/Part002.lean:91`, `S030/Part002.lean:92`, `S030/Part002.lean:93` (3×exact verbatim; 6×exact sub-item norm) |
+| Art. 105 | `LegalLiabilityPart1.lean`: `L544`/`L557` | `S030/Part002.lean:94`, `S030/Part002.lean:95` (2: exact verbatim) |
+| Art. 106 | `LegalLiabilityPart1.lean`: `L587` | `S030/Part002.lean:96` (1: exact verbatim) |
+| Art. 107 | `LegalLiabilityPart1.lean`: `L633`/`L645`/`L647`/`L649`/`L651`/`L653`/`L655`/`L694`/`L704` | `S030/Part002.lean:97`, `S030/Part002.lean:98`, `S030/Part002.lean:99`, `S030/Part002.lean:100` (6×exact verbatim; 3×exact sub-item norm) |
+| Art. 108 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L24` | `S030/Part002.lean:101` (1: exact verbatim) |
+| Art. 109 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L45`/`L54`/`L56`/`L58`/`L60`/`L62`/`L64`/`L66`/`L68`/`L70`/`L72`/`L74` | `S030/Part002.lean:102`, `S030/Part002.lean:103` (2×exact verbatim; 10×sub-item split quote (verbatim in mirror)) |
+| Art. 110 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L103`/`L112`/`L114`/`L116`/`L118`/`L120`/`L122` | `S030/Part002.lean:104`, `S030/Part002.lean:105` (2×exact verbatim; 1×sub-item aligned with cond (mirror); 4×sub-item split quote (verbatim in mirror)) |
+| Art. 111 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L149`/`L156`/`L158`/`L160`/`L162` | `S030/Part002.lean:106` (1×exact verbatim; 1×sub-item aligned with cond (mirror); 3×sub-item split quote (verbatim in mirror)) |
+| Art. 112 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L184`/`L191`/`L193`/`L195`/`L197` | `S030/Part002.lean:107` (1×exact verbatim; 4×sub-item split quote (verbatim in mirror)) |
+| Art. 113 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L220` | `S030/Part002.lean:108` (1: exact verbatim) |
+| Art. 114 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L246`/`L258`/`L260` | `S030/Part002.lean:109` (1×exact verbatim; 1×sub-item aligned with cond (mirror); 1×sub-item split quote (verbatim in mirror)) |
+| Art. 115 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L287`/`L294`/`L296`/`L298`/`L300`/`L302` | `S030/Part002.lean:110`, `S030/Part002.lean:111` (2×exact verbatim; 4×sub-item split quote (verbatim in mirror)) |
+| Art. 116 | `LegalLiabilityPart2AndSupplementary.lean`: `L324`/`L332` | `S030/Part002.lean:113`, `S030/Part002.lean:112` (2: exact verbatim) |
+| Art. 117 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L357`/`L365`/`L367` | `S030/Part002.lean:114`, `S030/Part002.lean:115`, `S030/Part002.lean:116` (3: exact verbatim) |
+| Art. 118 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L387` | `S030/Part002.lean:117` (1: exact verbatim) |
+| Art. 119 | `LegalLiabilityPart2AndSupplementary.lean`: `L408` | `S030/Part002.lean:118` (1: exact verbatim) |
+| Art. 121 | `LegalLiabilityPart2AndSupplementary.lean`: `L440`/`L450`/`L452`/`L454` | `S030/Part002.lean:121`, `S030/Part002.lean:120`, `S030/Part002.lean:122`, `S030/Part002.lean:123` (4: exact verbatim) |
+| Art. 122 | `LegalLiabilityPart2AndSupplementary.lean`: `L479` | `S030/Part002.lean:124` (1: exact verbatim) |
+| Art. 123 (review-flagged) | `LegalLiabilityPart2AndSupplementary.lean`: `L503` | `S030/Part002.lean:125` (1: exact verbatim (multi-norm)) |
+| Art. 125 | `LegalLiabilityPart2AndSupplementary.lean`: `L535`/`L553` | `S030/Part002.lean:128` (2: exact verbatim (multi-norm)) |
+| Art. 126 | `LegalLiabilityPart2AndSupplementary.lean`: `L576` | `S030/Part002.lean:129` (1: exact verbatim) |
+| Art. 127 | `LegalLiabilityPart2AndSupplementary.lean`: `L596` | `S030/Part002.lean:130` (1: exact verbatim) |
