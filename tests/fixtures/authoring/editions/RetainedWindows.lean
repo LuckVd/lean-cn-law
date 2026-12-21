@@ -32,8 +32,8 @@ formalized_article archived retained_from .amended2004 where
           model_word aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "旧版已有。", value := .term aid }
       | ADJ "和谐" .conj retained_from .amended2018 =>
-          (model harmony : CnLaw.Objects.ObjectId := ⟨"harmony"⟩ =>
-            { explanation := "新版新增。" })
+          model harmony : CnLaw.Objects.ObjectId := ⟨"harmony"⟩ =>
+            { explanation := "新版新增。" }
     | NOUN "关系"
     | PUNCT "。"
 

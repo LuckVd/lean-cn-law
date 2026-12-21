@@ -6,6 +6,9 @@ import CnLaw.Kernel.Objects
 namespace CnLaw.AuthorMinimalArticle
 open CnLaw.Syntax CnLaw.Objects
 
+-- The authoring prefix must not reserve an ordinary Lean name.
+example (model : Nat → Nat) : model (1 + 0) = model 1 := rfl
+
 edition_family for registered "fixture-author-minimal" titled "最小作者示例" where
   enacted ("2020-01-01", 20200101)
 

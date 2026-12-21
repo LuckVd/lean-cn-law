@@ -81,7 +81,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `formalized_article`、`S`、缩进树、词性、依存及修饰标记 | 作者提供句法与挂接。 | 第三条监察机关的词面不变，改并列为宾语或移入旁支均失败。内核采用 Linglib 的树与角色。 |
 | `retained_from`、`through` | 词和短语共用窗口及选版。作者说明实际沿用范围。 | 第三条监察机关和顿号在 2018 年前缺席；起点可从所属句取得。第六十三条选中版次后仍保留法定项号。 |
 | `source`、句级 `inserted_from` | 法源地址共用内部表示。首次新增仍单独声明。 | 改号或调位时在同一节点登记多个地址窗口。第一条句级 `inserted_from` 登记新增事件；单纯移动地址不能产生该事件。查重叠、漏版和同文错位。 |
-| `(model …)` | 词与短语共用入口，由所在节点决定绑定。能推得类型时可省注解；短语根字段保留类型。 | 第一条「工」用 `(model workerStatus : ObjectId := … => { explanation := … })`，值由词模提供；同一条的短语以 `(model workerClassLiteral := … => node)` 登记解释。旧写法在存量条文中仍可读取。 |
+| `model …` | 词与短语共用入口，由所在节点决定绑定。能推得类型时可省注解；短语根字段保留类型。 | 第一条「工」直接写 `model workerStatus : ObjectId := … => { explanation := … }`，同一条的短语用 `model workerClassLiteral := … => node` 登记解释。括号可作为普通 Lean 分组，存量关键字仍可读取。 |
 | `root_field`、`root_time_field`、`exposes` | 句内值、句级字段、时点及公开引用各有语义。同名公开投影自动取得。 | 第一条 `feature` 接收时点类型和时钟。公开同名字段直接写 `exposes`；另一处同文「制度」不能替代 `classificationRef` 的目标。 |
 | `[]`、具名关系、短语绑定及复核注记 | 从直接父层推导唯一关系；作者说明多读法或额外法律限定。 | 第一条「以」「为」共享父关系并各自保留锚点。第十条顿号随各版共同的直属并列关系绑定，旧版「出租」独立选入。 |
 | `collect_selected`、`bind_selected` | 有序收集与局部求值分别保留。 | 第六十三条同型成员从直接编号项推导，`collect_selected offices` 省目标类型；第六十二条异型 `ClauseOperand` 需要共同目标类型以选择强制转换。第十条 `bind_selected otherMeans` 构造本支限定，不能用列表代替或借用旁支。 |

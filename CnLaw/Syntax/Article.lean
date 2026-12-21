@@ -2686,17 +2686,38 @@ syntax (name := articleModelPhrase) "model_phrase " (articleNodeRole)? ident (" 
 
 -- AI: Authoring uses the same binding syntax at words and phrases. The
 -- containing node chooses an existing lowering path and its allowed fields.
+private def articleModelIntro := Lean.Parser.nonReservedSymbol "model" (includeIdent := true)
+
 syntax (name := articleNodeModel)
-  "(" &"model " (articleNodeRole)? ident (":" term)? " := " term:max
-  (articleFieldExposure)? ("," term:max)? " => " term ")" : term
+  atomic(articleModelIntro (articleNodeRole)? ident (":" term)? " := ") term:max
+  (articleFieldExposure)? ("," term:max)? " => " term : term
+
+/-- Parentheses from earlier author files are accepted as ordinary Lean grouping. -/
+private def articleModelTerm? (s : Syntax) : Option (TSyntax `term) :=
+  if s.isOfKind `CnLaw.Syntax.articleNodeModel then some ⟨s⟩
+  else if let `(($body:term)) := (⟨s⟩ : TSyntax `term) then
+    if body.raw.isOfKind `CnLaw.Syntax.articleNodeModel then some body else none
+  else none
+
+/-- Follow the explicit interpretation offers and renderer of a model
+chain. A term reference or export on a word can interpret its whole tree. -/
+private partial def rendersModelTree (term : TSyntax `term) : Bool :=
+  match term with
+  | `(ClauseTree.word $_:term)
+  | `(ClauseTree.projected $_:term $_:term)
+  | `(NodeProjection.word $_:term $_:term) => true
+  | `(($body:term)) => rendersModelTree body
+  | `(model $[$_:articleNodeRole]? $_:ident $[: $_:term]? := $_:term
+        $[$_:articleFieldExposure]? $[, $offer:term]? => $body:term)
+  | `(model_phrase $_:ident $[: $_:term]? := $_:term $[, $offer:term]? => $body:term) =>
+    offer.isSome || rendersModelTree body
+  | _ => false
 
 private def lowerNodeModel (word : Bool) (tree : TSyntax `term) : MacroM (TSyntax `term) := do
-  let `((model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term
-      $[$exposure:articleFieldExposure]? $[, $offer:term]? => $body:term)) := tree |
+  let `(model $[$role:articleNodeRole]? $name:ident $[: $ty:term]? := $value:term
+      $[$exposure:articleFieldExposure]? $[, $offer:term]? => $body:term) := tree |
     Macro.throwErrorAt tree "invalid node model"
-  if word then
-    if let some offer := offer then
-      Macro.throwErrorAt offer "a word model has review fields after =>"
+  if word && offer.isNone && !rendersModelTree body then
     let ty ← match ty with
       | some ty => pure ty
       | none => `(type_of% $value)
@@ -2774,8 +2795,8 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
     (words : Array NamedModelWord) (ownedSpelling : Option (TSyntax `str) := none)
     (scope : Option (TSyntax `term) := none) :
     MacroM (Syntax × Array NamedModelWord) := do
-  if tree.isOfKind `CnLaw.Syntax.articleNodeModel then
-    let lowered ← lowerNodeModel false ⟨tree⟩
+  if let some model := articleModelTerm? tree then
+    let lowered ← lowerNodeModel false model
     return ← lowerNamedModelWords mapping lowered.raw words ownedSpelling scope
   if let `(use_term $termName:ident as $role:articleNodeRole $name:ident => $render:term) :=
       (⟨tree⟩ : TSyntax `term) then
@@ -3248,8 +3269,8 @@ private def reviewedWord [ReviewDomain Object] (spelling : String) (object : Obj
 /-- AI: The review fields of a word or an explicitly projected word do not
 repeat the quotation already bound by the enclosing tree line. -/
 private partial def supplyWordReviewText (text : TSyntax `str) (tree : Syntax) : MacroM Syntax := do
-  if tree.isOfKind `CnLaw.Syntax.articleNodeModel then
-    let lowered ← lowerNodeModel true ⟨tree⟩
+  if let some model := articleModelTerm? tree then
+    let lowered ← lowerNodeModel true model
     return ← supplyWordReviewText text lowered.raw
   let fill (review : TSyntax `term) : MacroM (TSyntax `term) := do
     let `({ $fields:structInstField,* }) := review | return review
@@ -3389,8 +3410,9 @@ private partial def conditionWordName? (s : TSyntax `term) : Option (TSyntax `id
   match s with
   | `(use_term $_:term => $body:term) => conditionWordName? body
   | `(($body:term)) => conditionWordName? body
-  | `((model $[$_:articleNodeRole]? $id:ident $[: $_:term]? := $_:term
-        $[$_:articleFieldExposure]? $[, $_:term]? => $_:term)) => some id
+  | `(model $[$_:articleNodeRole]? $id:ident $[: $_:term]? := $_:term
+        $[$_:articleFieldExposure]? $[, $offer:term]? => $body:term) =>
+    if offer.isSome || rendersModelTree body then none else some id
   | _ => modelWordName? s
 
 private partial def selectedWordIds (s : Syntax) : Array (TSyntax `ident) :=
@@ -3690,8 +3712,8 @@ private structure SelectedPhrase where
 -- The retained-tree planner anchors words before the ordinary word review
 -- is lowered. Normalize only the reviewed lexical leaf, not phrase offers.
 private partial def lowerLexicalModelTerms (s : Syntax) : MacroM Syntax := do
-  if s.isOfKind `CnLaw.Syntax.articleNodeModel then
-    return (← lowerNodeModel true ⟨s⟩).raw
+  if let some model := articleModelTerm? s then
+    return (← lowerNodeModel true model).raw
   match s with
   | .node info kind children =>
     return .node info kind (← children.mapM lowerLexicalModelTerms)

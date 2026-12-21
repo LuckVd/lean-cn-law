@@ -46,13 +46,13 @@ formalized_article article3
       | NOUN .adjunction
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model_word root_field subject : TemporalOrganization := stateNature.subject =>
+              model root_field subject : TemporalOrganization := stateNature.subject =>
                 { explanation := "复用第一条的中华人民共和国组织标识；本款只说明国家机构的组织原则。"
                   value := .term subject
                   scopeFacets := [⟨"主体", "只标识同一国家，不认定成立日期、存续或具体职权。"⟩] }
         | PART "的" []
       | NOUN "国家机构" export_term stateOrganTerm =>
-          model_word root_field organs : ObjectId :=
+          model root_field organs : ObjectId :=
             ⟨"cn.constitution.art3.stateOrgans"⟩ =>
             { explanation := "「国家机构」是本款组织原则所及的机关类别；不是具体机关名册或个案授权。"
               value := .term organs
@@ -60,7 +60,7 @@ formalized_article article3
     -- AI 层级原文：动词短语｜实行民主集中制的原则
     | VERB
       | VERB "实行" =>
-          model_word root_field implementation : ObjectId :=
+          model root_field implementation : ObjectId :=
             ⟨"cn.constitution.art3.implementDemocraticCentralism"⟩ =>
               { explanation := "「实行」把国家机构与本款原则联系起来，不在此推出某个表决或任免程序。"
                 value := .term implementation
@@ -70,20 +70,20 @@ formalized_article article3
         -- AI 层级原文：名词短语·修饰｜民主集中制的
         | NOUN .adjunction
           | NOUN "民主集中制" export_term democraticCentralismTerm =>
-              model_word root_field principle : ObjectId :=
+              model root_field principle : ObjectId :=
                 ⟨"cn.constitution.democraticCentralism"⟩ =>
                   { explanation := "「民主集中制」是本款实行的组织原则。"
                     value := .term principle
                     scopeFacets := [⟨"含义范围", "不直接推出具体表决规则，也不把它读成仅集中或仅民主。"⟩] }
           | PART "的" []
         | NOUN "原则" =>
-            model_word principleHead : ObjectId := democraticCentralism.principle =>
+            model principleHead : ObjectId := democraticCentralism.principle =>
               { explanation := "中心词「原则」承接民主集中制，不另设一项组织制度。"
                 value := .term principleHead }
       , { description := "「实行」连接国家机构与民主集中制组织原则，不是个案授权。"
           formalization := fun node =>
-            model_phrase normEffect : SimpleNormEffect := ⟨.purpose⟩ =>
-            model_phrase principleRelation :
+            model normEffect : SimpleNormEffect := ⟨.purpose⟩ =>
+            model principleRelation :
               (CnLaw.Objects.ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
               ⟨(fun isOrgan => if isOrgan then .inl democraticCentralism.organs
                 else .inr democraticCentralism.principle), democraticCentralism.implementation⟩ => node }
@@ -95,7 +95,7 @@ formalized_article article3
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model_word npcOrgans : OrgRef := powerOrgans.npc =>
+            model npcOrgans : OrgRef := powerOrgans.npc =>
               { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
                 value := .term npcOrgans
                 scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
@@ -106,73 +106,73 @@ formalized_article article3
         | NOUN .adjunction
           | NOUN "地方" =>
               use_term powerOrgans.localLevelTerm =>
-                model_word representativeLocalLevel : ObjectId := powerOrgans.localLevel =>
+                model representativeLocalLevel : ObjectId := powerOrgans.localLevel =>
                   { explanation := "复用第二条的地方层级。", value := .term representativeLocalLevel }
           -- AI 层级原文：名词短语｜各级
           | NOUN
             | DET "各" =>
-                model_word representativeLevelQuantifier : CnLaw.LegalModel.ScopeQuantifier :=
+                model representativeLevelQuantifier : CnLaw.LegalModel.ScopeQuantifier :=
                   powerOrgans.levelQuantifier =>
                     { explanation := "复用第二条的逐级量化；不列举具体层级。"
                       value := .term representativeLevelQuantifier }
             | NOUN "级" =>
-                model_word representativeLevelScope :
+                model representativeLevelScope :
                   (ObjectId × CnLaw.LegalModel.ScopeQuantifier) := powerOrgans.localLevels =>
                   { explanation := "「级」承接本短语的层级范围，不另设层级名单。"
                     value := .term representativeLevelScope }
           , { description := "复用第二条的地方各级范围，不在本款枚举人大层级。"
               formalization := fun node => use_term powerOrgans.localLevelsTerm =>
-                model_phrase representativeLocalLevels :
+                model representativeLocalLevels :
                   (ObjectId × CnLaw.LegalModel.ScopeQuantifier) :=
                   representativeOrigin.representativeLevelScope => node }
         | NOUN "人民代表大会" =>
-            model_word representativeLocalCongress : OrgRef := powerOrgans.localCongress =>
+            model representativeLocalCongress : OrgRef := powerOrgans.localCongress =>
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。"
                 value := .term representativeLocalCongress }
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
             formalization := fun node => use_term powerOrgans.localCongressTerm =>
-              model_phrase root_field localCongress : OrgRef := representativeOrigin.representativeLocalCongress => node }
+              model root_field localCongress : OrgRef := representativeOrigin.representativeLocalCongress => node }
       , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。"
           formalization := fun node =>
-            model_phrase representativeOrgans : (List OrgRef) :=
+            model representativeOrgans : (List OrgRef) :=
               [representativeOrigin.npcOrgans, representativeOrigin.localCongress] => node }
     -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
     | VERB
       | ADV "都" =>
-          model_word root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+          model root_field quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "「都」把后面的产生、负责和监督关系一并覆盖到两类人民代表大会。"
               value := .term quantifier
               scopeFacets := [⟨"量化范围", "覆盖本款列出的两类机关，不把某一类的属性误读为另一类的属性。"⟩] }
       -- AI 层级原文：动词短语｜由民主选举产生
       | VERB
         | ADP "由" =>
-            model_word formationBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+            model formationBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
               { explanation := "民主选举是产生的方式，不是负责或监督的对象。", value := .term formationBy }
         | NOUN "民主选举" export_term democraticElectionTerm =>
-            model_word root_field election : ObjectId :=
+            model root_field election : ObjectId :=
               ⟨"cn.constitution.art3.democraticElection"⟩ =>
                 { explanation := "「民主选举」是本款产生人民代表大会的方式；本款不区分直接选举与间接选举。"
                   value := .term election
                   scopeFacets := [⟨"方式范围", "具体选民、候选人和选举程序另依选举法律及事实核对，不由本款直接证明。"⟩] }
         | VERB "产生" =>
-            model_word elected : ObjectId := ⟨"cn.constitution.art3.formedByDemocraticElection"⟩ =>
+            model elected : ObjectId := ⟨"cn.constitution.art3.formedByDemocraticElection"⟩ =>
               { explanation := "把人大作为产生的机关、民主选举作为产生方式。", value := .term elected }
       | PUNCT "，" []
       -- AI 层级原文：动词短语｜对人民负责
       | VERB .conj
         | ADP "对" =>
-            model_word accountableTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+            model accountableTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
               { explanation := "人民是负责所指向的对象。", value := .term accountableTowards }
         | NOUN "人民" =>
             use_term popularSovereignty.peopleTerm =>
-              model_word root_field people : ObjectId := popularSovereignty.holder =>
+              model root_field people : ObjectId := popularSovereignty.holder =>
                 { explanation := "「人民」复用第二条第一款的整体政治主体身份，不缩减为单个公民或机关。"
                   value := .term people
                   scopeFacets := [⟨"主体范围", "同一人民同时是负责的对象和之后监督关系的主体。"⟩] }
         | VERB "负责" =>
-            model_word root_field accountability : ObjectId :=
+            model root_field accountability : ObjectId :=
               ⟨"cn.constitution.art3.accountableToPeople"⟩ =>
                 { explanation := "「负责」表示人民代表大会对人民的宪法责任关系，不是具体追责程序。"
                   value := .term accountability
@@ -181,24 +181,24 @@ formalized_article article3
       -- AI 层级原文：动词短语｜受人民监督
       | VERB .conj
         | AUX "受" =>
-            model_word supervisedThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+            model supervisedThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
               { explanation := "人民是监督方，人大这一侧是受监督方。", value := .term supervisedThrough }
         | NOUN "人民" =>
             use_term popularSovereignty.peopleTerm =>
-              model_word supervisingPeople : ObjectId := representativeOrigin.people =>
+              model supervisingPeople : ObjectId := representativeOrigin.people =>
                 { explanation := "这里的「人民」仍指前一谓语所及的人民，是本分句监督的主体。"
                   value := .term supervisingPeople }
         | VERB "监督" =>
-            model_word root_field supervision : ObjectId :=
+            model root_field supervision : ObjectId :=
               ⟨"cn.constitution.art3.supervisedByPeople"⟩ =>
                 { explanation := "「受人民监督」表示人民代表大会处于人民监督之下的宪法关系。"
                   value := .term supervision
                   scopeFacets := [⟨"关系范围", "「监督」不等于具体罢免或诉讼程序；本款也未限定唯一监督渠道。"⟩] }
       , { description := "「都」把三项关系分别施加于两类人民代表大会；三项各取自己的关系和对象。"
           formalization := fun node =>
-            model_phrase normEffect : RelationalNormEffect := ⟨.procedure, some representativeOrigin.quantifier⟩ =>
-            model_phrase representativeRelations :
+            model normEffect : RelationalNormEffect := ⟨.procedure, some representativeOrigin.quantifier⟩ =>
+            model representativeRelations :
               (List (CnLaw.Objects.ObjectRelation Bool (OrgRef ⊕ ObjectId) ObjectId)) :=
               (if representativeOrigin.quantifier == .universal then
                 representativeOrigin.representativeOrgans.flatMap fun organ =>
@@ -224,60 +224,60 @@ formalized_article article3
           [formationByAtNode, responsibilityTowardsAtNode, oversightThroughAtNode])
     | NOUN collect_selected listedOrgans
       | NOUN "国家行政机关" =>
-          model_word administration : OrgType := ⟨"prc.state_administrative_organ"⟩ =>
+          model administration : OrgType := ⟨"prc.state_administrative_organ"⟩ =>
             { explanation := "国家行政机关属于本款列明的机关类别；不在此认定个案中的行政权限。", value := .term administration }
       | PUNCT "、"
       | NOUN "监察机关" .conj retained_from .amended2018 =>
-          model_word supervisionCommission : OrgType := ⟨"prc.supervision_organ"⟩ =>
+          model supervisionCommission : OrgType := ⟨"prc.supervision_organ"⟩ =>
             { explanation := spelling ++ "自 2018 年在本款的并列主语中出现；不把这一关系倒推到旧版。", value := .term supervisionCommission }
       | PUNCT "、" retained_from .amended2018
       | NOUN "审判机关" .conj =>
-          model_word court : OrgType := ⟨"prc.people_court"⟩ =>
+          model court : OrgType := ⟨"prc.people_court"⟩ =>
             { explanation := "审判机关是本款列名的机关类别，不等于某一个具名人民法院。", value := .term court }
       | PUNCT "、"
       | NOUN "检察机关" .conj =>
-          model_word procuratorate : OrgType := ⟨"prc.people_procuratorate"⟩ =>
+          model procuratorate : OrgType := ⟨"prc.people_procuratorate"⟩ =>
             { explanation := "检察机关是本款列名的机关类别，不表示具体案件的管辖权。", value := .term procuratorate }
     -- AI 层级原文：动词短语｜都由人民代表大会产生，对它负责，受它监督
     | VERB
       | ADV "都" =>
-          model_word allOrgans : RelationalNormEffect := ⟨.procedure, some .universal⟩ =>
+          model allOrgans : RelationalNormEffect := ⟨.procedure, some .universal⟩ =>
               { explanation := "「都」使三项关系分别适用于这一版列出的每类机关。"
                 value := .term allOrgans }
       | VERB
         | ADP "由" =>
-            model_word formationBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+            model formationBy : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
                 { explanation := "由人民代表大会产生，不把原文增读为本级人大。", value := .term formationBy }
         | NOUN "人民代表大会" =>
-            model_word congressCategory : ObjectId := ⟨"cn.constitution.art3.peopleCongress"⟩ =>
+            model congressCategory : ObjectId := ⟨"cn.constitution.art3.peopleCongress"⟩ =>
               { explanation := "三项关系共同指向人民代表大会；本款文字未加「本级」。", value := .term congressCategory }
         | VERB "产生" =>
-            model_word formation : ObjectId := ⟨"cn.constitution.art3.formedByCongress"⟩ =>
+            model formation : ObjectId := ⟨"cn.constitution.art3.formedByCongress"⟩ =>
               { explanation := "表示列名机关由人民代表大会产生，不等同具体任免程序。", value := .term formation }
       | PUNCT "，" []
       | VERB .conj
         | ADP "对" =>
-            model_word responsibilityTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+            model responsibilityTowards : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
                 { explanation := "所负责的对象是同句回指的人大。", value := .term responsibilityTowards }
         | PRON "它" =>
-            model_word pronounResponsible : ObjectId := stateOrganAccountability.congressCategory =>
+            model pronounResponsible : ObjectId := stateOrganAccountability.congressCategory =>
               { explanation := "这个「它」回指前面同句的人民代表大会，是负责的对象。", value := .term pronounResponsible }
         | VERB "负责" =>
-            model_word accountability : ObjectId := ⟨"cn.constitution.art3.accountableToCongress"⟩ =>
+            model accountability : ObjectId := ⟨"cn.constitution.art3.accountableToCongress"⟩ =>
               { explanation := "表示列名机关对人民代表大会负责，具体追责程序不由本款单独决定。", value := .term accountability }
       | PUNCT "，" []
       | VERB .conj
         | AUX "受" =>
-            model_word oversightThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
+            model oversightThrough : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
                 { explanation := "所列机关受监督，人大是监督方。", value := .term oversightThrough }
         | PRON "它" =>
-            model_word pronounSupervised : ObjectId := stateOrganAccountability.congressCategory =>
+            model pronounSupervised : ObjectId := stateOrganAccountability.congressCategory =>
               { explanation := "这个「它」仍回指同一个人民代表大会，是监督的主体。", value := .term pronounSupervised }
         | VERB "监督" =>
-            model_word supervision : ObjectId := ⟨"cn.constitution.art3.supervisedByCongress"⟩ =>
+            model supervision : ObjectId := ⟨"cn.constitution.art3.supervisedByCongress"⟩ =>
               { explanation := "表示列名机关受人民代表大会监督，不据此认定监督的具体方式。", value := .term supervision }
     | PUNCT "。"
 
@@ -296,32 +296,32 @@ formalized_article article3
               -- AI 层级原文：名词短语｜中央和地方
               | NOUN
                 | NOUN "中央" =>
-                    model_word centralTier : ObjectId := ⟨"cn.constitution.art3.centralTier"⟩ =>
+                    model centralTier : ObjectId := ⟨"cn.constitution.art3.centralTier"⟩ =>
                       { explanation := "中央是职权划分的一端，不是某个具名中央机关。"
                         value := .term centralTier }
                 | CCONJ "和" []
                 | NOUN "地方" .conj =>
                     use_term powerOrgans.localLevelTerm =>
-                      model_word localTier : ObjectId := powerOrgans.localLevel =>
+                      model localTier : ObjectId := powerOrgans.localLevel =>
                         { explanation := "复用第二条的地方层级；这里作为职权划分与中央相对的一端。"
                           value := .term localTier }
               | PART "的" []
             | NOUN "国家机构" =>
                 use_term democraticCentralism.stateOrganTerm =>
-                  model_word organsInDivision : ObjectId := democraticCentralism.organs =>
+                  model organsInDivision : ObjectId := democraticCentralism.organs =>
                     { explanation := "沿用第一款的国家机构类别；上层分别限定中央与地方。"
                       value := .term organsInDivision }
             , { description := "「中央和地方」共同限定「国家机构」，是职权划分所涉的两端，而非两个割裂的句子。"
                 formalization := fun node =>
-                  model_phrase root_field centralLocalOrgans : ObjectId :=
+                  model root_field centralLocalOrgans : ObjectId :=
                     ⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩ => node }
           | NOUN "职权" =>
-              model_word competence : ObjectId := ⟨"cn.constitution.art3.institutionalCompetence"⟩ =>
+              model competence : ObjectId := ⟨"cn.constitution.art3.institutionalCompetence"⟩ =>
                 { explanation := "被划分的是这些机关的职权，不是机关身份或行政区域。"
                   value := .term competence }
         | PART "的" []
       | NOUN "划分" =>
-          model_word root_field division : ObjectId :=
+          model root_field division : ObjectId :=
             ⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩ =>
               { explanation := "「职权划分」是本款所规范的对象，不等于已经完成或认可某一具体权限配置。"
                 value := .term division
@@ -332,7 +332,7 @@ formalized_article article3
     -- AI 层级原文：动词短语｜遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则
     | VERB
       | VERB "遵循" =>
-          model_word compliance : ObjectId := ⟨"cn.constitution.art3.governedByPrinciple"⟩ =>
+          model compliance : ObjectId := ⟨"cn.constitution.art3.governedByPrinciple"⟩ =>
             { explanation := "连接职权划分及其遵循的原则，不是具体职权的授予。"
               value := .term compliance }
       -- AI 层级原文：名词短语｜在中央的统一领导下，充分发挥地方的主动性、积极性的原则
@@ -350,18 +350,18 @@ formalized_article article3
                 -- AI 层级原文：名词短语·修饰｜中央的
                 | NOUN .adjunction
                   | NOUN "中央" =>
-                      model_word leadingTier : ObjectId := centralLocalDivision.centralTier =>
+                      model leadingTier : ObjectId := centralLocalDivision.centralTier =>
                         { explanation := "复用本句的中央一端，是领导关系的主体。"
                           value := .term leadingTier }
                   | PART "的" []
                 | NOUN "统一领导" =>
-                    model_word root_field centralLeadership : ObjectId :=
+                    model root_field centralLeadership : ObjectId :=
                       ⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ =>
                         { explanation := "领导关系由同层的「中央的」限定；不等于对具体行为授权。"
                           value := .term centralLeadership }
                 , { description := "「中央的统一领导」是「在……下」所引出的领导体制限定。"
                     formalization := fun node =>
-                      model_phrase leadership : (PropertyAttribution ObjectId ObjectId) :=
+                      model leadership : (PropertyAttribution ObjectId ObjectId) :=
                         ⟨leadingTier, centralLeadership⟩ => node }
               | ADP "下" []
                 , { explanation := "与「在」成对，闭合统摄「充分发挥」的领导背景。" }
@@ -375,11 +375,11 @@ formalized_article article3
             -- AI 层级原文：动词短语｜充分发挥地方的主动性、积极性
             | VERB
               | ADV "充分" =>
-                  model_word extent : ObjectId := ⟨"cn.constitution.art3.fullExercise"⟩ =>
+                  model extent : ObjectId := ⟨"cn.constitution.art3.fullExercise"⟩ =>
                     { explanation := "定性限定「发挥」的程度，不规定任何数值门槛。"
                       value := .term extent }
               | VERB "发挥" =>
-                  model_word root_field localExercise : ObjectId :=
+                  model root_field localExercise : ObjectId :=
                     ⟨"cn.constitution.art3.givePlayToLocalInitiative"⟩ =>
                       { explanation := "发挥地方主动性、积极性，不在此设立具体权力。", value := .term localExercise }
               -- AI 层级原文：名词短语｜地方的主动性、积极性
@@ -387,49 +387,49 @@ formalized_article article3
                 -- AI 层级原文：名词短语·修饰｜地方的
                 | NOUN .adjunction
                   | NOUN "地方" =>
-                      model_word localActor : ObjectId := centralLocalDivision.localTier =>
+                      model localActor : ObjectId := centralLocalDivision.localTier =>
                         { explanation := "复用本句的地方一端；主动性与积极性同属地方。"
                           value := .term localActor }
                   | PART "的" []
                 -- AI 层级原文：名词短语｜主动性、积极性
                 | NOUN
                   | NOUN "主动性" =>
-                      model_word root_field localInitiative : ObjectId :=
+                      model root_field localInitiative : ObjectId :=
                         ⟨"cn.constitution.art3.localInitiative"⟩ =>
                           { explanation := "「主动性」是要求在中央统一领导下充分发挥的地方面向。"
                             value := .term localInitiative
                             scopeFacets := [⟨"关系范围", "主动性不是脱离中央统一领导或法律的自主权。"⟩] }
                   | PUNCT "、" []
                   | NOUN "积极性" .conj =>
-                      model_word root_field localEnthusiasm : ObjectId :=
+                      model root_field localEnthusiasm : ObjectId :=
                         ⟨"cn.constitution.art3.localEnthusiasm"⟩ =>
                           { explanation := "「积极性」与「主动性」并列，是同一原则下并列要求充分发挥的另一个面向。"
                             value := .term localEnthusiasm
                             scopeFacets := [⟨"关系范围", "不把两个并列词读成互相替代，也不当成具体职权清单。"⟩] }
                 , { description := "地方的主动性和积极性共同作为发挥的对象。"
                     formalization := fun node =>
-                      model_phrase localQualities : (PropertyCoordination ObjectId ObjectId) :=
+                      model localQualities : (PropertyCoordination ObjectId ObjectId) :=
                         ⟨localActor, localInitiative, localEnthusiasm⟩ => node }
               , { description := "「充分」限定「发挥」；这一活动也是外层领导状语的修饰对象。"
                   syntaxRef := some `localExercisePhrase
                   formalization := fun node =>
-                    model_phrase exerciseExtent : (PropertyAttribution ObjectId ObjectId) :=
+                    model exerciseExtent : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨centralLocalDivision.localExercise, centralLocalDivision.extent⟩ => node }
             , { description := "在中央统一领导下发挥地方主动性、积极性。"
                 formalization := fun node =>
-                  model_phrase leadershipScope : (PropertyAttribution ObjectId ObjectId) :=
+                  model leadershipScope : (PropertyAttribution ObjectId ObjectId) :=
                     ⟨localExercise, centralLeadership⟩ => node }
           | PART "的" []
         | NOUN "原则" =>
-            model_word root_field divisionPrinciple : ObjectId :=
+            model root_field divisionPrinciple : ObjectId :=
               ⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩ =>
                 { explanation := "中心词「原则」承接整个前置修饰语。"
                   value := .term divisionPrinciple
                   scopeFacets := [⟨"规范性质", "本款规定划分原则，不自行列举任何机关的权限。"⟩] }
       , { description := "职权划分遵循原文明示的一项复合原则。"
           formalization := fun node =>
-            model_phrase normEffect : RelationalNormEffect := ⟨.purpose, none⟩ =>
-            model_phrase allocationRule :
+            model normEffect : RelationalNormEffect := ⟨.purpose, none⟩ =>
+            model allocationRule :
               (CnLaw.Objects.ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
               ⟨(fun isDivision => if isDivision then .inl centralLocalDivision.division
                 else .inr centralLocalDivision.divisionPrinciple), centralLocalDivision.compliance⟩ => node }
