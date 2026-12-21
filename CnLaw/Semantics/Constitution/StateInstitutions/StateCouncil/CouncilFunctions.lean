@@ -244,7 +244,7 @@ def functionModels : List (Nat × CnLaw.LegalModel.Versioned CnLaw.Semantics.Con
 
 @[edition_selection]
 abbrev Edition := CnLaw.Edition.Selection
-  (CnLaw.LegalModel.Versioned.supportedAcross constitutionFamily (functionModels.map Prod.snd))
+  (CnLaw.LegalModel.Versioned.supportedAcross editionFamily (functionModels.map Prod.snd))
 
 /-- 动作类型的有限索引，不直接赋予法律职权。 -/
 @[legal_auxiliary "动作表示的索引；明列权限仍由具体版本的绑定集合核对"]
