@@ -416,6 +416,16 @@ class NormVerifyShardingTest(unittest.TestCase):
                 )
             self.assertEqual(scoped, {"cn_04_026", "cn_01_001", "cn_03_001"})
 
+            # The removed dynamic expression exists only on the base side.
+            base_show.stdout = (
+                "import CnLaw.Kernel.Edition\n"
+                "def ref (s k : String) : CnLaw.Edition.Reference := let t := s; ⟨t, k⟩\n"
+            )
+            with patch.object(nv.subprocess, "run", return_value=base_show):
+                self.assertIsNone(nv.compute_incremental_scoped_laws(
+                    {mod_name}, sources, base="base-sha", root=root,
+                ))
+
             # Non-literal LawIdentity.registered triggers fail-closed None fallback (#23 item 3)
             mod_file.write_text("def dyn (id : String) := LawIdentity.registered id\n", encoding="utf-8")
             self.assertIsNone(nv._referenced_laws_in_closure({mod_name}, sources, root=root))
@@ -778,9 +788,13 @@ class NormVerifyShardingTest(unittest.TestCase):
         self.assertIsNone(nv._scan_text_for_laws(tricky_dyn, {"cn_04_026": {"cn_04_026"}}, check_dynamic=True))
 
         # Narrowed conclusions_input_fingerprint watches NormVerify inputs without whole-scripts bloat
+        self.assertEqual(nv.REQUIRED_REGRESSIONS_REL, "data/norm_verify_required_regressions.json")
         self.assertIn("corpus", nv.NORMVERIFY_FINGERPRINT_PATHS)
         self.assertIn("scripts/norm_verify_witnesses.lean", nv.NORMVERIFY_FINGERPRINT_PATHS)
-        self.assertIn("scripts/tests/fixtures/norm_verify_required_regressions.json", nv.NORMVERIFY_FINGERPRINT_PATHS)
+        self.assertIn(nv.REQUIRED_REGRESSIONS_REL, nv.NORMVERIFY_FINGERPRINT_PATHS)
+        self.assertIn(nv.REQUIRED_REGRESSIONS_REL, nv.GLOBAL_VERIFIER_EXACT_PATHS)
+        self.assertNotIn("scripts/tests/fixtures/norm_verify_required_regressions.json", nv.NORMVERIFY_FINGERPRINT_PATHS)
+        self.assertNotIn("scripts/tests/fixtures/norm_verify_required_regressions.json", nv.GLOBAL_VERIFIER_EXACT_PATHS)
         self.assertIn("scripts/norm_verify_registrations", nv.NORMVERIFY_FINGERPRINT_PATHS)
         self.assertNotIn("scripts", nv.NORMVERIFY_FINGERPRINT_PATHS)
 
@@ -893,6 +907,36 @@ class NormVerifyShardingTest(unittest.TestCase):
                 nv.newly_activated_complete_text_transition(pr_num, paths, today=date(2026, 12, 20)),
                 (False, None),
             )
+
+    def test_directory_marker_cleanup_preserves_dotted_article_order(self) -> None:
+        import parsers
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for label in ("第91.3条", "第91条之三", "第91.03条", "第91条"):
+                (directory / f"{label}.md").write_text(f"# {label}\n正文。（完）\n", encoding="utf-8")
+            self.assertEqual(
+                [path.stem for path in parsers.china_law_article_paths(directory)],
+                ["第91条", "第91.03条", "第91.3条", "第91条之三"],
+            )
+            articles = parsers.parse_china_law_dir("test", directory)
+
+        self.assertEqual(
+            [art.article_no for art in articles],
+            [91, parsers.ArticleId(91, dot="03"), parsers.ArticleId(91, dot="3"), parsers.ArticleId(91, 3)],
+        )
+        self.assertEqual([art.full_text for art in articles], ["正文。（完）"] * 3 + ["正文。"])
+
+    def test_repeated_editorial_markers_are_preserved(self) -> None:
+        import parsers
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "第1条.md").write_text("# 第1条\n正文。（完）（完）\n", encoding="utf-8")
+            articles = parsers.parse_china_law_dir("test", directory)
+            self.assertEqual(articles[0].full_text, "正文。（完）（完）")
+            parsers.strip_trailing_editorial_end_marker(articles)
+            self.assertEqual(articles[0].full_text, "正文。（完）（完）")
 
     def test_trailing_editorial_end_marker_parser_pure_unit(self) -> None:
         """Pure zero-I/O check for trailing `（完）` stripping on final article vs lawful `完` prose."""
@@ -1069,6 +1113,253 @@ class NormVerifyShardingTest(unittest.TestCase):
         self.assertEqual(units_marker, units_clean)
         self.assertEqual(conc_marker["material"], 15)
         self.assertEqual(conc_clean["material"], 15)
+
+    def test_required_regressions_manifest_under_data_invalidates_global_cache_and_digests(self) -> None:
+        """Editing ONLY data/norm_verify_required_regressions.json must trigger global change,
+        invalidate conclusions_fresh, and change _verifier_core_digest."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            tmp_root.mkdir()
+
+            def git(*args: str) -> str:
+                return subprocess.check_output(
+                    [
+                        "git",
+                        "-c", "user.name=Test",
+                        "-c", "user.email=test@example.invalid",
+                        "-c", "commit.gpgsign=false",
+                        *args,
+                    ],
+                    cwd=tmp_root,
+                    text=True,
+                ).strip()
+
+            git("init", "-q")
+            reg_rel = nv.REQUIRED_REGRESSIONS_REL
+            self.assertEqual(reg_rel, "data/norm_verify_required_regressions.json")
+            reg_file = tmp_root / reg_rel
+            reg_file.parent.mkdir(parents=True, exist_ok=True)
+            reg_file.write_text('{"regressions": ["demo.a"]}\n', encoding="utf-8", newline="\n")
+            (tmp_root / "lean-toolchain").write_text("leanprover/lean4:v4.36.0\n", encoding="utf-8", newline="\n")
+            git("add", "--", reg_rel, "lean-toolchain")
+            git("commit", "-qm", "commit1")
+
+            fp1 = nv.conclusions_input_fingerprint(root=tmp_root)
+            core1 = nv._verifier_core_digest(tmp_root)
+            report_path = tmp_root / "conclusions.json"
+            report_path.write_text(
+                json.dumps({"schema": 1, "selection": "discovered", "inputFingerprint": fp1}) + "\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(nv.conclusions_fresh(report_path, root=tmp_root))
+
+            # Commit 2 changes ONLY data/norm_verify_required_regressions.json
+            reg_file.write_text('{"regressions": ["demo.a", "demo.b"]}\n', encoding="utf-8", newline="\n")
+            git("add", "--", reg_rel)
+            git("commit", "-qm", "commit2")
+
+            global_changed, changed_laws = nv.classify_verifier_changes([reg_rel], root=tmp_root)
+            self.assertTrue(global_changed)
+            self.assertEqual(changed_laws, set())
+
+            fp2 = nv.conclusions_input_fingerprint(root=tmp_root)
+            core2 = nv._verifier_core_digest(tmp_root)
+            self.assertNotEqual(fp1, fp2)
+            self.assertNotEqual(core1, core2)
+            self.assertFalse(nv.conclusions_fresh(report_path, root=tmp_root))
+
+    def test_dynamic_tactic_registered_and_public_import_fallback_both_entries(self) -> None:
+        """Both incremental scanner (`_scan_text_for_laws`) and closure resolver (`_referenced_laws_in_closure`)
+        must return None on equivalent dynamic `.registered` forms (including `by exact .registered s`),
+        while keeping literal scoping, comment filtering, and `public import` traversal intact."""
+        named_dyn = "def makeId (s : String) := LawIdentity.registered s\n"
+        tactic_dyn = "def makeId (s : String) : LawIdentity := by exact .registered s\n"
+        literal_tactic = '-- by exact .registered s\ndef makeId : LawIdentity := by exact .registered "cn_04_026"\n'
+        domain_enum_only = "inductive Rank | registered (who : Nat)\ndef f := .registered 1\n"
+
+        self.assertIsNone(nv._scan_text_for_laws(named_dyn, {}, check_dynamic=True))
+        self.assertIsNone(nv._scan_text_for_laws(tactic_dyn, {}, check_dynamic=True))
+        self.assertEqual(nv._scan_text_for_laws(literal_tactic, {}, check_dynamic=True), {"cn_04_026"})
+        self.assertEqual(nv._scan_text_for_laws(domain_enum_only, {}, check_dynamic=True), set())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            (tmp_root / "CnLaw/Semantics/Topic").mkdir(parents=True)
+            (tmp_root / "CnLaw/Semantics/Topic/Owner.lean").write_text(
+                'def src := "cn_04_026"\n', encoding="utf-8"
+            )
+            (tmp_root / "CnLaw/Semantics/Topic/PublicConsumer.lean").write_text(
+                "public import CnLaw.Semantics.Topic.Owner\ndef x := src\n", encoding="utf-8"
+            )
+            (tmp_root / "CnLaw/Semantics/Topic/DynNamed.lean").write_text(named_dyn, encoding="utf-8")
+            (tmp_root / "CnLaw/Semantics/Topic/DynTactic.lean").write_text(tactic_dyn, encoding="utf-8")
+            (tmp_root / "CnLaw/Semantics/Topic/LitTactic.lean").write_text(literal_tactic, encoding="utf-8")
+            sources = {"cn_04_026": {"law": "cn_04_026"}}
+
+            self.assertEqual(
+                nv._semantics_import_closure({"CnLaw.Semantics.Topic.PublicConsumer"}, root=tmp_root),
+                {"CnLaw.Semantics.Topic.PublicConsumer", "CnLaw.Semantics.Topic.Owner"},
+            )
+            self.assertEqual(
+                nv._referenced_laws_in_closure({"CnLaw.Semantics.Topic.PublicConsumer"}, sources, root=tmp_root),
+                {"cn_04_026"},
+            )
+            self.assertIsNone(
+                nv._referenced_laws_in_closure({"CnLaw.Semantics.Topic.DynNamed"}, sources, root=tmp_root)
+            )
+            self.assertIsNone(
+                nv._referenced_laws_in_closure({"CnLaw.Semantics.Topic.DynTactic"}, sources, root=tmp_root)
+            )
+            self.assertEqual(
+                nv._referenced_laws_in_closure({"CnLaw.Semantics.Topic.LitTactic"}, sources, root=tmp_root),
+                {"cn_04_026"},
+            )
+
+    def test_open_ctor_and_edition_ref_record_fallback_selects_all_leaves(self) -> None:
+        """Opened LawIdentity constructor and explicit Edition.Reference record literal must return
+        None in both base scanning and closure resolution, causing incremental leaf selection to
+        include all generated leaves while literal `"cn_04_026"` stays scoped to its single leaf."""
+        open_ctor_dyn = (
+            "import CnLaw.Kernel.LawSource\n"
+            "open CnLaw.LawSource\n"
+            "open CnLaw.LawSource.LawIdentity (registered)\n"
+            "def makeId (s : String) : LawIdentity := registered s\n"
+        )
+        ref_record_dyn = (
+            "import CnLaw.Kernel.Edition\n"
+            "def mkRef (s k : String) : CnLaw.Edition.Reference :=\n"
+            "  { instrument := s, key := k }\n"
+        )
+        open_ctor_lit = (
+            "import CnLaw.Kernel.LawSource\n"
+            "open CnLaw.LawSource\n"
+            "open CnLaw.LawSource.LawIdentity (registered)\n"
+            'def okId : LawIdentity := registered "cn_04_026"\n'
+        )
+        ref_record_lit = (
+            "import CnLaw.Kernel.Edition\n"
+            "def okRef : CnLaw.Edition.Reference :=\n"
+            '  { instrument := "cn_04_026", key := "2021-07-15" }\n'
+        )
+        local_instrument_enum = (
+            "inductive InstKind | provincialLocalRegulation\n"
+            "structure LocalDoc where instrument : InstKind\n"
+            "def d : LocalDoc := { instrument := .provincialLocalRegulation }\n"
+        )
+
+        self.assertIsNone(nv._scan_text_for_laws(open_ctor_dyn, {}, check_dynamic=True))
+        self.assertIsNone(nv._scan_text_for_laws(ref_record_dyn, {}, check_dynamic=True))
+        self.assertEqual(nv._scan_text_for_laws(open_ctor_lit, {}, check_dynamic=True), {"cn_04_026"})
+        self.assertEqual(nv._scan_text_for_laws(ref_record_lit, {}, check_dynamic=True), {"cn_04_026"})
+        self.assertEqual(nv._scan_text_for_laws(local_instrument_enum, {}, check_dynamic=True), set())
+
+        regs = {
+            "sources": [
+                {
+                    "declaration": "NormSemanticsPilot.snapshot_cn_04_026",
+                    "owner": "CnLaw.Generated.Administrative.S026.NormVerify",
+                    "law": "cn_04_026",
+                    "edition": "2021-01-22",
+                    "effective": "2021-07-15",
+                    "items": "CnLawNational.N.Administrative.S026.items",
+                    "statute": "CnLawNational.S.Administrative.S026.statute",
+                    "fingerprint": "CnLawNational.S.Administrative.S026.sha256",
+                    "sha256": "a" * 64,
+                },
+                {
+                    "declaration": "NormSemanticsPilot.snapshot_cn_05_002",
+                    "owner": "CnLaw.Generated.Economic.S002.NormVerify",
+                    "law": "cn_05_002",
+                    "edition": "2018-08-31",
+                    "effective": "2019-01-01",
+                    "items": "CnLawNational.N.Economic.S002.items",
+                    "statute": "CnLawNational.S.Economic.S002.statute",
+                    "fingerprint": "CnLawNational.S.Economic.S002.sha256",
+                    "sha256": "b" * 64,
+                },
+            ],
+            "groups": [
+                {
+                    "module": "CnLaw.Generated.Administrative.S026.NormVerify",
+                    "imports": [],
+                    "checks": [],
+                    "witnesses": [],
+                    "sources": ["NormSemanticsPilot.snapshot_cn_04_026"],
+                },
+                {
+                    "module": "CnLaw.Generated.Economic.S002.NormVerify",
+                    "imports": [],
+                    "checks": [],
+                    "witnesses": [],
+                    "sources": ["NormSemanticsPilot.snapshot_cn_05_002"],
+                },
+            ],
+        }
+        all_leaves = [
+            "CnLaw.Generated.Administrative.S026.NormVerify",
+            "CnLaw.Generated.Economic.S002.NormVerify",
+        ]
+
+        for label, snippet, expected_leaves in (
+            ("open_ctor_dyn", open_ctor_dyn, all_leaves),
+            ("source_inferred", "import CnLaw.Kernel.LawSource\nopen CnLaw.LawSource\n"
+             'def demo : SourceText := ⟨⟨(by constructor!; exact "cn_04_" ++ "026"), "v", 13, "2"⟩, "TEST"⟩\n',
+             all_leaves),
+            ("source_literal", "import CnLaw.Kernel.LawSource\nopen CnLaw.LawSource\n"
+             'def demo : SourceText := ⟨⟨.registered "cn_04_026", "v", 13, "2"⟩, "TEST"⟩\n',
+             ["CnLaw.Generated.Administrative.S026.NormVerify"]),
+            ("alias_dynamic", "import CnLaw.Kernel.Edition\nabbrev Ref := CnLaw.Edition.Reference\n"
+             'def demo (s : String) : Ref := ⟨s, "v"⟩\n', all_leaves),
+            ("ref_record_dyn", ref_record_dyn, all_leaves),
+            ("ref_branch", "import CnLaw.Kernel.Edition\n"
+             "def ref (s k : String) (b : Bool) : CnLaw.Edition.Reference :=\n"
+             '  if b then ⟨"cn_04_026", k⟩ else ⟨s, k⟩\n', all_leaves),
+            ("ref_nested_tactic", "import CnLaw.Kernel.Edition\n"
+             "def ref (s : String) : CnLaw.Edition.Reference := let t := s; by constructor <;> exact t\n",
+             all_leaves),
+            ("ref_open_layout", "import CnLaw.Kernel.Edition\nopen /- split\n -/ CnLaw.Edition\n"
+             "def ref (s : String) : Option Reference := some (by constructor <;> exact s)\n",
+             all_leaves),
+            ("ref_literal_wrap", "import CnLaw.Kernel.Edition\n"
+             'def ref (k : String) : CnLaw.Edition.Reference := let t := k; ⟨"cn_04_026", t⟩\n',
+             ["CnLaw.Generated.Administrative.S026.NormVerify"]),
+            ("ref_pun", "import CnLaw.Kernel.Edition\n"
+             "def mkRef (instrument key : String) : CnLaw.Edition.Reference := { instrument, key }\n", all_leaves),
+            ("ref_concat_layout", "import CnLaw.Kernel.Edition\n"
+             'def mkRef (s k : String) : CnLaw.Edition.Reference :=\n'
+             '  { instrument := "cn_04_"\n       ++ s\n    key := k }\n', all_leaves),
+            ("open_ctor_lit", open_ctor_lit, ["CnLaw.Generated.Administrative.S026.NormVerify"]),
+            ("ref_record_lit", ref_record_lit, ["CnLaw.Generated.Administrative.S026.NormVerify"]),
+        ):
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp)
+                (tmp_root / "CnLaw/Generated/Administrative/S026").mkdir(parents=True)
+                (tmp_root / "CnLaw/Generated/Economic/S002").mkdir(parents=True)
+                (tmp_root / "CnLaw/Semantics/Topic").mkdir(parents=True)
+                for leaf_rel in (
+                    "CnLaw/Generated/Administrative/S026/NormVerify.lean",
+                    "CnLaw/Generated/Economic/S002/NormVerify.lean",
+                ):
+                    (tmp_root / leaf_rel).write_text("\n".join(nv.HEADER) + "\n", encoding="utf-8", newline="\n")
+                (tmp_root / "CnLaw/Semantics/Topic/Seed.lean").write_text("-- seed\n", encoding="utf-8", newline="\n")
+
+                def git(*args: str) -> str:
+                    return subprocess.check_output(["git", *args], cwd=tmp_root, text=True, encoding="utf-8").strip()
+
+                git("init", "-q")
+                git("config", "user.name", "Test")
+                git("config", "user.email", "test@example.com")
+                git("add", "--", "CnLaw")
+                git("commit", "-qm", "base")
+                base_sha = git("rev-parse", "HEAD")
+
+                mod_path = tmp_root / "CnLaw/Semantics/Topic/NewModule.lean"
+                mod_path.write_text(snippet, encoding="utf-8", newline="\n")
+                git("add", "--", "CnLaw/Semantics/Topic/NewModule.lean")
+                git("commit", "-qm", label)
+
+                selected = nv.affected_generated_modules(regs, base_sha, root=tmp_root)
+                self.assertEqual(selected, expected_leaves)
 
 
 if __name__ == "__main__":

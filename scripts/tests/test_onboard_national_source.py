@@ -1466,6 +1466,272 @@ class OnboardNationalSourceTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(base_reg_path.read_bytes()).hexdigest(), ext_base_sha)
             self.assertFalse(law_dir.exists())
 
+    def test_existing_manifest_without_shard_protects_local_edits_and_supports_exact_backfill(self) -> None:
+        """An existing corpus/national/<law_id>/source.json without a registration shard must NOT
+        overwrite pre-existing local edits without --force, while allowing pure registration backfill
+        when on-disk bytes match both source.json and the input."""
+        art1 = "# 第一条\n\n为了规范测试行为，制定本法。\n".encode("utf-8")
+        art2 = (
+            "# 第二条\n\n适用范围包括：\n"
+            "（一）第一项情形；\n"
+            "（二）第二项情形。\n"
+        ).encode("utf-8")
+        dec_body = "一、决定第一段内容。\n\n二、决定第二段内容。\n".encode("utf-8")
+        dec_raw = (
+            '---\ntitle: "关于测试事项的决定"\nin_force: "2024-05-01"\nstatus: "现行有效"\n---\n'.encode("utf-8")
+            + dec_body
+        )
+
+        # Case 1: Unnumbered single_md decision (mirrors #3080 cn_02_008 reproduction)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            _, dec_id = _make_synthetic_repo(
+                tmp_root,
+                numbered_articles={"第001条.md": art1, "第002条.md": art2},
+                decision_body=dec_body,
+            )
+            orig_input = Path(tmp) / "orig_decision.md"
+            orig_input.write_bytes(dec_raw)
+
+            # Seed existing corpus/national/<dec_id>/{source.json,<dec_id>.md}, then remove the shard
+            # so the statute has a manifest on disk but is NOT yet registered in base or shard.
+            seed = ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2024-05-01")
+            self.assertEqual(seed["status"], "onboarded")
+            shard_path = tmp_root / f"scripts/norm_verify_registrations/{dec_id}.json"
+            shard_path.unlink()
+
+            law_dir = tmp_root / f"corpus/national/{dec_id}"
+            body_path = law_dir / f"{dec_id}.md"
+            manifest_path = law_dir / "source.json"
+            clean_body_bytes = body_path.read_bytes()
+            clean_manifest_bytes = manifest_path.read_bytes()
+
+            # 1a. Negative control: append a local edit line to on-disk body, keep old source.json,
+            # run normal onboard WITHOUT --force using the clean original input -> MUST REFUSE & write nothing!
+            edited_body_bytes = clean_body_bytes + "本地尚未提交的修订备注。\n".encode("utf-8")
+            body_path.write_bytes(edited_body_bytes)
+            with self.assertRaisesRegex(ValueError, "Refusing to overwrite locally modified corpus file"):
+                ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2024-05-01")
+            self.assertEqual(body_path.read_bytes(), edited_body_bytes)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest_bytes)
+            self.assertFalse(shard_path.exists())
+
+            # 1b. Negative control: restore clean body, but pass a different edition without --force -> MUST REFUSE!
+            body_path.write_bytes(clean_body_bytes)
+            with self.assertRaisesRegex(ValueError, "Refusing to replace existing corpus/national"):
+                ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2025-01-01")
+            self.assertEqual(body_path.read_bytes(), clean_body_bytes)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest_bytes)
+            self.assertFalse(shard_path.exists())
+
+            # 1c. Positive control: on-disk body matches source.json AND input matches -> backfill registration ONLY!
+            written_targets: list[Path] = []
+            real_commit_write = ons._commit_tracked_write
+
+            def spy_commit_write(target: Path, data: bytes, **kwargs: object) -> None:
+                written_targets.append(target.resolve())
+                real_commit_write(target, data, **kwargs)  # type: ignore[arg-type]
+
+            with mock.patch.object(ons, "_commit_tracked_write", side_effect=spy_commit_write):
+                res = ons.onboard_statute(dec_id, root=tmp_root, input_path=orig_input, edition="2024-05-01")
+            self.assertEqual(res["status"], "registered_existing")
+            self.assertEqual(written_targets, [shard_path.resolve()])
+            self.assertEqual(body_path.read_bytes(), clean_body_bytes)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest_bytes)
+            self.assertTrue(shard_path.is_file())
+            self.assertEqual(ons.verify_corpus_national_tree(tmp_root), 1)
+
+        # Case 2: Numbered per_article_dir statute with local edit on one article file
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            law_id, _ = _make_synthetic_repo(
+                tmp_root,
+                numbered_articles={"第001条.md": art1, "第002条.md": art2},
+            )
+            input_dir = Path(tmp) / "input"
+            input_dir.mkdir()
+            (input_dir / "第001条.md").write_bytes(art1)
+            (input_dir / "第002条.md").write_bytes(art2)
+
+            seed = ons.onboard_statute(law_id, root=tmp_root, input_path=input_dir, edition="2023-12-29")
+            self.assertEqual(seed["status"], "onboarded")
+            shard_path = tmp_root / f"scripts/norm_verify_registrations/{law_id}.json"
+            shard_path.unlink()
+
+            art1_path = tmp_root / f"corpus/national/{law_id}/articles/第001条.md"
+            manifest_path = tmp_root / f"corpus/national/{law_id}/source.json"
+            clean_manifest = manifest_path.read_bytes()
+            edited_art1 = art1 + "本地编辑行。\n".encode("utf-8")
+            art1_path.write_bytes(edited_art1)
+
+            with self.assertRaisesRegex(ValueError, "Refusing to overwrite locally modified corpus file"):
+                ons.onboard_statute(law_id, root=tmp_root, input_path=input_dir, edition="2023-12-29")
+            self.assertEqual(art1_path.read_bytes(), edited_art1)
+            self.assertEqual(manifest_path.read_bytes(), clean_manifest)
+            self.assertFalse(shard_path.exists())
+
+            # Restore clean art1 -> backfill succeeds without rewriting corpus files
+            art1_path.write_bytes(art1)
+            res_ok = ons.onboard_statute(law_id, root=tmp_root, input_path=input_dir, edition="2023-12-29")
+            self.assertEqual(res_ok["status"], "registered_existing")
+            self.assertTrue(shard_path.is_file())
+
+    def test_fetch_pinned_supports_ancillary_files_and_rejects_missing_or_tampered(self) -> None:
+        art1 = "# 第一条\n\n第一条正文内容。\n".encode("utf-8")
+        art2 = (
+            "# 第二条\n\n适用范围包括：\n"
+            "（一）第一项情形；\n"
+            "（二）第二项情形。\n"
+        ).encode("utf-8")
+        preamble = "# 序言\n\n序言正文内容。\n".encode("utf-8")
+        annex1 = "# 附件1\n\n附件一正文内容。\n".encode("utf-8")
+        readme = "# 测试法\n".encode("utf-8")
+
+        def _make_url(rel: str) -> str:
+            return f"{ons.RAW_BASE_URL}/" + "/".join(urllib.parse.quote(p, safe="") for p in rel.split("/"))
+
+        # 1. Control without ancillary files: never probes 序言.md or 附件1.md
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            law_id, _ = _make_synthetic_repo(
+                tmp_root,
+                numbered_articles={"第001条.md": art1, "第002条.md": art2},
+                readme_bytes=readme,
+            )
+            fetched_urls: list[str] = []
+            blobs = {
+                _make_url("法律/测试法/README.md"): readme,
+                _make_url("法律/测试法/第001条.md"): art1,
+                _make_url("法律/测试法/第002条.md"): art2,
+            }
+
+            def fetcher_plain(url: str) -> bytes:
+                fetched_urls.append(url)
+                if url not in blobs:
+                    raise FileNotFoundError(url)
+                return blobs[url]
+
+            res_plain = ons.onboard_statute(
+                law_id, root=tmp_root, fetch_pinned=True, fetcher=fetcher_plain,
+                edition="2023-12-29", dry_run=True,
+            )
+            self.assertEqual(res_plain["status"], "verified_dry_run")
+            self.assertEqual(res_plain["articles"], 2)
+            self.assertNotIn(_make_url("法律/测试法/序言.md"), fetched_urls)
+            self.assertNotIn(_make_url("法律/测试法/附件1.md"), fetched_urls)
+
+        # 2. Law with 附件1.md (e.g., 国徽法): --fetch-pinned fetches annex, counts formal articles only, matches digest
+        for anc_name, anc_bytes in [("附件1.md", annex1), ("序言.md", preamble)]:
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_root = Path(tmp) / "repo"
+                law_id, _ = _make_synthetic_repo(
+                    tmp_root,
+                    numbered_articles={"第001条.md": art1, "第002条.md": art2},
+                    readme_bytes=readme,
+                )
+                # Update pinned catalog digest to include the ancillary file while keeping article_count == 2
+                idx_path = tmp_root / "reports/national_300_skeleton_index.json"
+                idx = json.loads(idx_path.read_text(encoding="utf-8"))
+                pairs = sorted(
+                    [
+                        ("第001条.md", hashlib.sha256(art1).hexdigest()),
+                        ("第002条.md", hashlib.sha256(art2).hexdigest()),
+                        (anc_name, hashlib.sha256(anc_bytes).hexdigest()),
+                    ]
+                )
+                expected_sha = statute_catalog.instrument_body_digest(pairs)
+                for row in idx["statutes"]:
+                    if row["law_id"] == law_id:
+                        row["sha256"] = expected_sha
+                idx_path.write_text(json.dumps(idx, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                mirror_lock_path = tmp_root / "corpus/catalog/mirror_8cfb75c.json"
+                mirror_lock = json.loads(mirror_lock_path.read_text(encoding="utf-8"))
+                for row in mirror_lock["instruments"]:
+                    if row["path"] == "法律/测试法":
+                        row["sha256"] = expected_sha
+                mirror_bytes = (json.dumps(mirror_lock, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+                mirror_lock_path.write_bytes(mirror_bytes)
+                sources_lock_path = tmp_root / "corpus/catalog/sources.json"
+                sources_lock = json.loads(sources_lock_path.read_text(encoding="utf-8"))
+                sources_lock["sha256"]["mirror_8cfb75c.json"] = hashlib.sha256(mirror_bytes).hexdigest()
+                sources_lock_path.write_text(json.dumps(sources_lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+                blobs = {
+                    _make_url("法律/测试法/README.md"): readme,
+                    _make_url("法律/测试法/第001条.md"): art1,
+                    _make_url("法律/测试法/第002条.md"): art2,
+                    _make_url(f"法律/测试法/{anc_name}"): anc_bytes,
+                }
+
+                def fetcher_ok(url: str) -> bytes:
+                    if url not in blobs:
+                        raise FileNotFoundError(url)
+                    return blobs[url]
+
+                res_anc = ons.onboard_statute(
+                    law_id, root=tmp_root, fetch_pinned=True, fetcher=fetcher_ok,
+                    edition="2023-12-29", dry_run=True,
+                )
+                self.assertEqual(res_anc["status"], "verified_dry_run")
+                self.assertEqual(res_anc["articles"], 2)
+
+                # Negative control A: missing ancillary file must fail closed on digest mismatch
+                blobs_missing = {k: v for k, v in blobs.items() if not k.endswith(urllib.parse.quote(anc_name, safe=""))}
+
+                def fetcher_missing(url: str) -> bytes:
+                    if url not in blobs_missing:
+                        raise FileNotFoundError(url)
+                    return blobs_missing[url]
+
+                with self.assertRaisesRegex(ValueError, "instrument_body_digest mismatch"):
+                    ons.onboard_statute(
+                        law_id, root=tmp_root, fetch_pinned=True, fetcher=fetcher_missing,
+                        edition="2023-12-29", dry_run=True,
+                    )
+
+                # Negative control B: tampered ancillary byte must fail closed on digest mismatch
+                blobs_tampered = dict(blobs)
+                blobs_tampered[_make_url(f"法律/测试法/{anc_name}")] = anc_bytes + b"X"
+
+                def fetcher_tampered(url: str) -> bytes:
+                    if url not in blobs_tampered:
+                        raise FileNotFoundError(url)
+                    return blobs_tampered[url]
+
+                with self.assertRaisesRegex(ValueError, "instrument_body_digest mismatch"):
+                    ons.onboard_statute(
+                        law_id, root=tmp_root, fetch_pinned=True, fetcher=fetcher_tampered,
+                        edition="2023-12-29", dry_run=True,
+                    )
+
+    def test_title_only_files_flagged_and_never_reported_as_full_body(self) -> None:
+        title_only_art = "# 第一百一十三条\n\n".encode("utf-8")
+        title_only_annex = "# 附件1\n".encode("utf-8")
+        normal_art = "# 第一条\n\n本条有正文内容。\n".encode("utf-8")
+        readme = "# 仅标题说明\n".encode("utf-8")
+
+        flagged = ons.find_title_only_markdown_files(
+            {
+                "README.md": readme,
+                "第001条.md": normal_art,
+                "第113条.md": title_only_art,
+                "附件1.md": title_only_annex,
+            }
+        )
+        self.assertEqual(flagged, ["第113条.md", "附件1.md"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "repo"
+            art_dir = tmp_root / "corpus/national/cn_04_005/articles"
+            art_dir.mkdir(parents=True)
+            (art_dir / "README.md").write_bytes(readme)
+            (art_dir / "第001条.md").write_bytes(normal_art)
+            (art_dir / "第113条.md").write_bytes(title_only_art)
+            self.assertEqual(
+                ons.find_title_only_corpus_files(tmp_root),
+                ["corpus/national/cn_04_005/articles/第113条.md"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

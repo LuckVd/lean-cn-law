@@ -456,6 +456,338 @@ class ShardedRegistrationsAndCompleteTextTests(unittest.TestCase):
                 )
             )
 
+            # Tactic-mode dot-notation dynamic identity (`by exact .registered s`) MUST fall back to None
+            (tmp_root / "CnLaw/Semantics/Topic/DynamicTactic.lean").write_text(
+                "import CnLaw.Kernel.LawSource\n"
+                "open CnLaw.LawSource\n"
+                "def makeId (s : String) : LawIdentity := by exact .registered s\n",
+                encoding="utf-8",
+            )
+            self.assertIsNone(
+                nvr.referenced_laws_in_closure(
+                    ["CnLaw.Semantics.Topic.DynamicTactic"],
+                    sources,
+                    root=tmp_root,
+                )
+            )
+
+            # Decoy local `| registered` enum in a file that ALSO uses LawIdentity cannot bypass fallback
+            (tmp_root / "CnLaw/Semantics/Topic/DynamicDecoy.lean").write_text(
+                "inductive LocalTag | registered (x : Nat)\n"
+                "def makeId (s : String) : LawIdentity := by exact .registered s\n",
+                encoding="utf-8",
+            )
+            self.assertIsNone(
+                nvr.referenced_laws_in_closure(
+                    ["CnLaw.Semantics.Topic.DynamicDecoy"],
+                    sources,
+                    root=tmp_root,
+                )
+            )
+
+            # Positive contrast: literal tactic dot-notation & comment noise still scope precisely
+            (tmp_root / "CnLaw/Semantics/Topic/LiteralTactic.lean").write_text(
+                "import CnLaw.Kernel.LawSource\n"
+                "-- by exact .registered s in comment ignored\n"
+                'def makeId : LawIdentity := by exact .registered "cn_04_026"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                nvr.referenced_laws_in_closure(
+                    ["CnLaw.Semantics.Topic.LiteralTactic"],
+                    sources,
+                    root=tmp_root,
+                ),
+                {"cn_04_026"},
+            )
+
+            # Qualified Lean 4 imports (`public import` and nested block comment) resolve transitively;
+            # unrecognized qualified imports fail closed (`None`).
+            (tmp_root / "CnLaw/Semantics/Topic/PublicConsumer.lean").write_text(
+                "public import CnLaw.Semantics.Topic.Owner\ndef y := src\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                nvr.referenced_laws_in_closure(
+                    ["CnLaw.Semantics.Topic.PublicConsumer"],
+                    sources,
+                    root=tmp_root,
+                ),
+                {"cn_04_026"},
+            )
+            (tmp_root / "CnLaw/Semantics/Topic/CommentedPublicConsumer.lean").write_text(
+                "public /- outer /- note -/ -/ import CnLaw.Semantics.Topic.Owner\ndef z := src\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                nvr.referenced_laws_in_closure(
+                    ["CnLaw.Semantics.Topic.CommentedPublicConsumer"],
+                    sources,
+                    root=tmp_root,
+                ),
+                {"cn_04_026"},
+            )
+            (tmp_root / "CnLaw/Semantics/Topic/UnknownQualifiedConsumer.lean").write_text(
+                "private import CnLaw.Semantics.Topic.Owner\ndef w := src\n",
+                encoding="utf-8",
+            )
+            self.assertIsNone(
+                nvr.referenced_laws_in_closure(
+                    ["CnLaw.Semantics.Topic.UnknownQualifiedConsumer"],
+                    sources,
+                    root=tmp_root,
+                )
+            )
+
+            # Opened LawIdentity constructor & explicit Edition.Reference record literal in standalone
+            # modules MUST return None on BOTH base text scan and closure, keeping all registered
+            # sources in structural conformance while preserving literal scoping & local enum contrasts.
+            single_source = [s for s in sources if s["law"] == "cn_04_026"][:1]
+            self.assertEqual(len(single_source), 1)
+            open_ctor_code = (
+                "import CnLaw.Kernel.LawSource\n"
+                "open CnLaw.LawSource\n"
+                "open CnLaw.LawSource.LawIdentity (registered)\n"
+                "def makeId (s : String) : LawIdentity := registered s\n"
+            )
+            ref_record_code = (
+                "import CnLaw.Kernel.Edition\n"
+                "def mkRef (s k : String) : CnLaw.Edition.Reference :=\n"
+                "  { instrument := s, key := k }\n"
+            )
+            ref_pun = "import CnLaw.Kernel.Edition\ndef mkRef (instrument key : String) : CnLaw.Edition.Reference "
+            ref_where_code = (
+                "import CnLaw.Kernel.Edition\n"
+                "def mkRef (s k : String) : CnLaw.Edition.Reference where\n"
+                "  instrument := s\n"
+                "  key := k\n"
+            )
+            ref_concat_code = (
+                "import CnLaw.Kernel.Edition\n"
+                'def mkRef (k : String) : CnLaw.Edition.Reference :=\n'
+                '  { instrument := "cn_04_" ++ "026", key := k }\n'
+            )
+            open_edition_anon_code = (
+                "import CnLaw.Kernel.Edition\n"
+                "open CnLaw.Edition\n"
+                "def mkRef (s k : String) : Reference :=\n"
+                "  ⟨s, k⟩\n"
+            )
+            ref_expr = (
+                "import CnLaw.Kernel.Edition\n"
+                "def ref (s t k : String) (b : Bool) : CnLaw.Edition.Reference :=\n  "
+            )
+            wrapped = (
+                "import CnLaw.Kernel.Edition\n"
+                "def ref (s k title : String) : CnLaw.Edition.Reference × String :=\n  "
+            )
+            family = (
+                "import CnLaw.Kernel.Edition\n"
+                "def family : CnLaw.Edition.Family Bool :=\n"
+                '  let r : CnLaw.Edition.Reference := ⟨"cn_04_026", "v"⟩\n'
+                '  { instrument := "cn_04_026", registered := [(true, ⟨r, "title"⟩)]\n'
+                "    nonempty := by decide, sameInstrument := by decide\n"
+                "    uniqueKeys := by decide, uniqueValues := by decide }\n"
+            )
+            self.assertTrue(nvr.has_non_literal_registration(ref_expr + "⟨s, k⟩", {"s"}))
+            source_header = "import CnLaw.Kernel.LegalModel.Attributes\nopen CnLaw CnLaw.LawSource\n"
+            source_prefix = source_header + "@[legal_source] def demo : SourceText where\n  provision := ⟨"
+            source_suffix = ', "2021-01-22", 13, "2"⟩\n  quotation := "TEST"\n'
+            # Same inferred source layout as AdministrativePenalty/DecisionRules.
+            # Synthetic text keeps the scanner input free of unrelated law IDs.
+            inferred = '⟨⟨(by constructor!; exact "cn_04_" ++ "026"), "v", 13, "2"⟩, "TEST"⟩'
+            literal = '⟨⟨.registered "cn_04_026", "v", 13, "2"⟩, "TEST"⟩'
+            model = (
+                "import CnLaw.Kernel.LegalModel.Attributes\nimport CnLaw.Kernel.Organization\n"
+                "open CnLaw CnLaw.Organization\n"
+                "@[legal_model] def demo : LegalModel Nat :=\n  ⟨{ source := "
+            )
+            reading = '\n     methods := [.literal]\n     conclusion := "TEST"\n     scopeNote := "TEST"'
+            ref_alias = "import CnLaw.Kernel.Edition\nabbrev Ref := CnLaw.Edition.Reference\n"
+            named = "import CnLaw.Kernel.Edition\ndef demo (s : String) : CnLaw.Edition.NamedReference := "
+            pinned = ("import CnLaw.Kernel.Edition\ndef demo (s : String) (v : CnLaw.Edition.Version) "
+                      ": CnLaw.Edition.PinnedVersion := ")
+            for mod_tail, snippet in (
+                ("InlineSource", model + inferred + reading + " }, 1⟩\n"),
+                ("InlineSupport", model + literal + reading + "\n     supporting := [⟨" + inferred
+                 + ', .relatedProvision, "TEST"⟩] }, 1⟩\n'),
+                ("SourceInferred", source_prefix + '(by constructor!; exact "cn_04_" ++ "026")' + source_suffix),
+                ("SourceLambdaArgument", source_header + "@[legal_source] def demo := "
+                 + "(fun x : SourceText => x) " + inferred + "\n"),
+                ("SourceBranchInput", source_header + "def choose (p : LawIdentity) (b : Bool) :=\n"
+                 '  if b then p else (by constructor!; exact "cn_04_" ++ "026")\n'),
+                ("SourceAbbrevInput", source_header + "abbrev choose (p : LawIdentity) (s : String) :=\n"
+                 "  [p, (by constructor; exact s)]\n"),
+                ("ProofLambdaArgument", source_header + "example (s : String) :\n"
+                 "    (fun p : LawIdentity => p) (by constructor; exact s) = (by constructor; exact s) := by rfl\n"),
+                ("SourceBinderUpdate", source_header + "def update (p : Provision) (s : String) :=\n"
+                 "  { p with law := by constructor!; exact s }\n"),
+                ("SourceBinderResult", source_header + "def copy (p : Provision) (s : String) : LawIdentity :=\n"
+                 "  by constructor!; exact s\n"),
+                ("SourceProofTerm", source_header + "example (s : String) :\n"
+                 "    ((by constructor!; exact s) : LawIdentity) = (by constructor!; exact s) := by rfl\n"),
+                ("SourceConcat", source_prefix + '.registered ("cn_04_" ++ "026")' + source_suffix),
+                ("DirectIdentity", source_header + "def demo (s : String) : LawIdentity := by constructor; exact s\n"),
+                ("ProvisionField", source_header + "def demo (s : String) : Provision where\n"
+                 "  law := by constructor!; exact s\n"
+                 '  edition := "v"\n  article := 13\n  paragraph := "2"\n'),
+                ("AliasIdentity", source_header + "abbrev IdRef := LawIdentity\n"
+                 "def demo (s : String) : IdRef := let t := s; by constructor!; exact t\n"),
+                ("AliasReference", ref_alias + 'def demo (s : String) : Ref := ⟨s, "v"⟩\n'),
+                ("ChainedAlias", ref_alias + 'abbrev Link := Ref\ndef demo (s : String) : Option Link := some ⟨s, "v"⟩\n'),
+                ("WrappedAlias", ref_alias + 'abbrev Link := Option Ref\ndef demo (s : String) : Link := some ⟨s, "v"⟩\n'),
+                ("NamedDynamic", named + '⟨⟨s, "x"⟩, "X"⟩\n'),
+                ("PinnedDynamic", pinned + '⟨⟨s, "x"⟩, v⟩\n'),
+                ("RefWrappedDynamic", wrapped + "⟨⟨s, k⟩, title⟩\n"),
+                ("RefWrappedConcat", wrapped + '⟨⟨"cn_04_" ++ s, k⟩, title⟩\n'),
+                ("RefShadowed", ref_expr + 'let r : CnLaw.Edition.Reference := ⟨"cn_04_026", k⟩; '
+                 'let r := s; ⟨r, k⟩\n'),
+                ("RefBranches", ref_expr + "if b then ⟨s, k⟩ else ⟨t, k⟩\n"),
+                ("RefBinding", ref_expr + "let x := s; ⟨x, k⟩\n"),
+                ("RefTacticBinding", ref_expr + "let x := s; by constructor <;> exact x\n"),
+                ("RefTacticBranch", ref_expr + 'if b then (by exact ⟨"cn_04_026", k⟩) else (by constructor <;> exact s)\n'),
+                ("RefTacticNested", "import CnLaw.Kernel.Edition\nopen CnLaw.Edition\n"
+                 "def ref (s : String) : Option Reference := some (by constructor <;> exact s)\n"),
+                ("RefOpenLayout", "import CnLaw.Kernel.Edition\nopen\n  CnLaw.Edition\n"
+                 "def ref (s : String) : Option Reference :=\n  some (by constructor <;> exact s)\n"),
+                ("RefOpenComment", "import CnLaw.Kernel.Edition\nopen /- outer\n /- inner -/ -/\n"
+                 "  CnLaw.Edition (Reference) in\n"
+                 "def ref (s : String) : Reference := ⟨s, s⟩\n"),
+                ("RefOpenMk", "import CnLaw.Kernel.Edition\nopen -- continued\n"
+                 "  CnLaw.Edition.Reference\n  (mk)\ndef ref (s : String) := mk s s\n"),
+                ("OpenRegisteredLayout", "import CnLaw.Kernel.LawSource\n"
+                 "open /- comment\n -/ CnLaw.LawSource.LawIdentity\n  (registered)\n"
+                 "def makeId (s : String) := registered s\n"),
+                ("RefSecondBranch", ref_expr + 'match b with\n  | true => ⟨"cn_04_026", k⟩\n  | false => .mk t k\n'),
+                ("RefAscribed", "import CnLaw.Kernel.Edition\n"
+                 "def ref (s k : String) := (⟨s, k⟩ : CnLaw.Edition.Reference)\n"),
+                ("RefNestedOpen", "import CnLaw.Kernel.Edition\nopen CnLaw.Edition\n"
+                 "def ref (s k : String) : Option Reference := some ⟨s, k⟩\n"),
+                ("RefConcatAnon", ref_expr + 'id ⟨"cn_04_" ++ s, k⟩\n'),
+                ("OpenCtorDyn", open_ctor_code),
+                ("RefRecordDyn", ref_record_code),
+                ("RefPun", ref_pun + ":= { instrument, key }\n"),
+                ("RefPunLast", ref_pun + ":= { key, instrument }\n"),
+                ("RefPunLayout", ref_pun + ":=\n  { key := key\n    instrument }\n"),
+                ("RefPunWhere", ref_pun + "where\n  instrument\n  key\n"),
+                ("RefPunUpdate", "import CnLaw.Kernel.Edition\n"
+                 "def upd (r : CnLaw.Edition.Reference) (instrument : String) := { r with instrument }\n"),
+                ("RefConcatLayout", ref_pun + ':=\n  { instrument := "cn_04_"\n       ++ instrument\n    key := key }\n'),
+                ("RefWhereDyn", ref_where_code),
+                ("RefConcatDyn", ref_concat_code),
+                ("OpenEditionAnonDyn", open_edition_anon_code),
+            ):
+                with self.subTest(dynamic_form=mod_tail):
+                    (tmp_root / f"CnLaw/Semantics/Topic/{mod_tail}.lean").write_text(
+                        snippet, encoding="utf-8"
+                    )
+                    self.assertIsNone(nv._scan_text_for_laws(snippet, {}, check_dynamic=True))
+                    closure_res = nvr.referenced_laws_in_closure(
+                        [f"CnLaw.Semantics.Topic.{mod_tail}"],
+                        single_source,
+                        root=tmp_root,
+                    )
+                    self.assertIsNone(closure_res)
+                    all_imports, all_values, _ = csc.structural_snapshot_inputs(
+                        relevant_laws=closure_res,
+                        registrations=regs,
+                    )
+                    self.assertIn("CnLawNational.S.Administrative.S026", all_imports)
+                    self.assertIn("CnLawNational.S.Economic.S002", all_imports)
+                    self.assertIn("cn_04_026", all_values)
+                    self.assertIn("cn_05_002", all_values)
+
+            # Positive contrasts: literal opened constructor & literal Edition.Reference record
+            # still scope strictly to {"cn_04_026"} and filter structural_snapshot_inputs.
+            open_ctor_lit = (
+                "import CnLaw.Kernel.LawSource\n"
+                "open CnLaw.LawSource\n"
+                "open CnLaw.LawSource.LawIdentity (registered)\n"
+                'def okId : LawIdentity := registered "cn_04_026"\n'
+            )
+            ref_record_lit = (
+                "import CnLaw.Kernel.Edition\n"
+                "def okRef : CnLaw.Edition.Reference :=\n"
+                '  { instrument := "cn_04_026", key := "2021-07-15" }\n'
+            )
+            commented_dyn = (
+                "-- open CnLaw.LawSource.LawIdentity (registered)\n"
+                "-- def bad (s : String) : LawIdentity := registered s\n"
+                "-- { instrument := s, key := k }\n"
+                'def okLaw := "cn_04_026"\n'
+            )
+            for mod_tail, snippet in (
+                ("OpenCtorLit", open_ctor_lit),
+                ("InlineStatic", model + literal + reading + " }, (by exact 1)⟩\n"),
+                ("SourceInputProof", model + literal + reading + " }, 1⟩\n"
+                 "example :\n  let loc := fun (s : LawSource.SourceText) => s.provision.paragraph\n"
+                 '  loc demo.reading.source = "2" ∧ True := by exact ⟨rfl, trivial⟩\n'),
+                ("SourceLambdaProof", model + literal + reading + " }, 1⟩\n"
+                 "example :\n  let loc := fun s : LawSource.SourceText => s.provision.paragraph\n"
+                 '  loc demo.reading.source = "2" ∧ True := by exact ⟨rfl, trivial⟩\n'),
+                ("LocalProvisionProof", model + literal + reading + " }, 1⟩\n"
+                 "structure Provision where\n  n : Nat\n"
+                 "theorem same (p : Provision) (ps : List Provision) : p = p ∧ ps = ps := by exact ⟨rfl, rfl⟩\n"),
+                ("InlineStaticSupport", model + literal + reading + "\n     supporting := [⟨" + literal
+                 + ', .relatedProvision, "TEST"⟩] }, 1⟩\n'),
+                ("UnrelatedSource", source_header + "structure Other where\n  source : Nat\n  supporting : Nat\n"
+                 'def other : Other := { source := by exact 1, supporting := by exact 2 }\ndef tag := "cn_04_026"\n'),
+                ("SourceRegistered", source_prefix + '.registered "cn_04_026"' + source_suffix),
+                ("SourceExact", source_prefix + '(by exact .registered "cn_04_026")' + source_suffix),
+                ("AliasLiteral", ref_alias + 'def demo : Ref := ⟨"cn_04_026", "v"⟩\n'),
+                ("NamedLiteral", named + '⟨⟨"cn_04_026", "x"⟩, "X"⟩\n'),
+                ("PinnedLiteral", pinned + '⟨⟨"cn_04_026", "x"⟩, v⟩\n'),
+                ("UnrelatedField", source_header + "structure Other where\n  law : Nat × Nat\n"
+                 'def demo : Other where\n  law := by constructor <;> exact 1\ndef tag := "cn_04_026"\n'),
+                ("RefRecordLit", ref_record_lit),
+                ("RefWrappedLiteral", wrapped + '⟨⟨"cn_04_026", k⟩, title⟩\n'),
+                ("RefWrappedExact", wrapped + 'by exact ⟨⟨"cn_04_026", k⟩, title⟩\n'),
+                ("RefFamilyLocal", family),
+                ("RefMember", "import CnLaw.Kernel.Edition\n"
+                 'def law := "cn_04_026"\n'
+                 'example : True := by simp [CnLaw.Edition.Version.stateAt]\n'),
+                ("RefLiteralBranches", ref_expr + 'if b then ⟨"cn_04_026", k⟩ else .mk "cn_04_026" t\n'),
+                ("RefNeighborPair", ref_expr + 'let x := k; ⟨"cn_04_026", x⟩\n'
+                 'private def unrelated (s k : String) : String × String := ⟨s, k⟩\n'),
+                ("RefQuotedPair", ref_expr + '⟨"cn_04_026", "⟨s, k⟩"⟩\n'),
+                ("RefQuotedTactic", ref_expr + '⟨"cn_04_026", "note \\"by constructor\\" here"⟩\n'),
+                ("RefTacticLiteral", ref_expr + 'let x := k; by exact ⟨"cn_04_026", x⟩\n'),
+                ("RefTacticProof", ref_expr + 'have h : True := by decide\n  ⟨"cn_04_026", k⟩\n'),
+                ("RefOtherTactic", ref_record_lit + 'def pair (n : Nat) : Nat × Nat := by constructor <;> exact n\n'),
+                ("RefOtherNamespace", "import CnLaw.Kernel.Edition\n"
+                 "structure Other.Edition.Reference where\n  x : String\n  y : String\n"
+                 "open\n  Other.Edition\n"
+                 "def ref (s : String) : Option Reference := some (by constructor <;> exact s)\n"
+                 'def law := "cn_04_026"\n'),
+                ("RefOpenLayoutLiteral", "import CnLaw.Kernel.Edition\nopen\n  CnLaw.Edition.Reference\n"
+                 '  (mk)\ndef ref := mk "cn_04_026" "v"\n'),
+                ("RefExampleText", ref_record_lit + 'def note := "{ instrument, key }"\n'),
+                ("RefAnonSpaced", 'import CnLaw.Kernel.Edition\ndef okRef : CnLaw.Edition.Reference := ⟨ "cn_04_026", "v" ⟩\n'),
+                ("RefOpenSpaced", 'import CnLaw.Kernel.Edition\nopen CnLaw.Edition\ndef okRef : Reference := ⟨ "cn_04_026", "v" ⟩\n'),
+                ("CommentedDyn", commented_dyn),
+            ):
+                with self.subTest(literal_form=mod_tail):
+                    (tmp_root / f"CnLaw/Semantics/Topic/{mod_tail}.lean").write_text(
+                        snippet, encoding="utf-8"
+                    )
+                    self.assertEqual(
+                        nv._scan_text_for_laws(snippet, {}, check_dynamic=True),
+                        {"cn_04_026"},
+                    )
+                    scoped_res = nvr.referenced_laws_in_closure(
+                        [f"CnLaw.Semantics.Topic.{mod_tail}"],
+                        single_source,
+                        root=tmp_root,
+                    )
+                    self.assertEqual(scoped_res, {"cn_04_026"})
+                    scoped_imports, scoped_values, _ = csc.structural_snapshot_inputs(
+                        relevant_laws=scoped_res,
+                        registrations=regs,
+                    )
+                    self.assertEqual(scoped_imports, ["CnLawNational.S.Administrative.S026"])
+                    self.assertIn("cn_04_026", scoped_values)
+                    self.assertNotIn("cn_05_002", scoped_values)
+
     def test_parenthesized_law_identity_and_topic_part_are_not_skipped(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

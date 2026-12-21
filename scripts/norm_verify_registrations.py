@@ -23,7 +23,14 @@ LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
 LEAN_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 LAW_ID_RE = re.compile(r"cn_\d{2}_\d{3}")
 HEX64_RE = re.compile(r"[0-9a-f]{64}")
-IMPORT_RE = re.compile(r"^\s*import\s+(CnLaw(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\b", re.MULTILINE)
+IMPORT_RE = re.compile(
+    r"^\s*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(CnLaw(?:\.[A-Za-z_][A-Za-z0-9_]*)+)\b",
+    re.MULTILINE,
+)
+_UNSUPPORTED_IMPORT_LINE_RE = re.compile(
+    r"^\s*(?!import\b)(?:[A-Za-z_][A-Za-z0-9_]*\s+)+import\b[^\n]*\bCnLaw\.[^\n]*",
+    re.MULTILINE,
+)
 IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 STRING_LITERAL_RE = re.compile(r'"((?:\\.|[^"\\\r\n])*)"')
 
@@ -1024,15 +1031,244 @@ _NON_LITERAL_REGISTERED_PATTERNS = (
     re.compile(r'LawIdentity\.registered\b(?!\s*")'),
     re.compile(r'(?:\blaw\s*:=|\bLawIdentity\s*:=|Provision\.mk|⟨)\s*(?:\(\s*)*\.registered\b(?!\s*")'),
     re.compile(r'(?<![\w.])\.registered\b(?!\s*")[^,⟩:=]*:\s*(?:\w+\.)*LawIdentity\b'),
-    re.compile(r'(?:CnLaw\.Edition\.|Edition\.)?Reference\.mk\b(?!\s*")'),
-    re.compile(r':\s*(?:CnLaw\.)?Edition\.Reference\s*:=\s*⟨\s*(?!")'),
+    re.compile(r'\b(?:Reference|Version|Family)\.mk\b(?!\s*")'),
 )
-_INSTRUMENT_ASSIGN_RE = re.compile(r"\binstrument\s*:=\s*([^\s,}\n]+)")
+_DOT_REGISTERED_NON_LITERAL_RE = re.compile(r'(?<![\w.])\.registered\b(?!\s*")')
+_LOCAL_REGISTERED_CTOR_RE = re.compile(r"(?:^\s*|\binductive\b[^\n]*)\|\s*registered\b", re.MULTILINE)
+_LAW_SOURCE_CONTEXT_RE = re.compile(
+    r"\b(?:LawIdentity|LawSource|Provision|SourceText|LegalModel|legal_model)\b"
+)
+# Both scanners have already replaced Lean comments with whitespace. Read
+# names and selection lists across that whitespace, stopping before a local
+# 'in' body or the next command. Use the same spans to exclude imported names
+# from constructor uses.
+_OPEN_CLAUSE_RE = re.compile(
+    r"(?<![\w.])(?:open|export|namespace)\b"
+    r"(?:\s+(?!(?:in|open|export|namespace|section|end|def|abbrev|theorem|lemma|example|"
+    r"instance|inductive|structure|class|opaque|axiom|variable|private|protected|noncomputable)\b)"
+    r"[\w']+(?:\.[\w']+)*|\s*\([^()]*\))*"
+)
+_OPEN_LAW_IDENTITY_RE = re.compile(r"(?<![\w.])(?:_root_\.)?(?:(?:CnLaw\.)?LawSource\.)?LawIdentity\b")
+_OPEN_EDITION_RE = re.compile(r"(?<![\w.])(?:_root_\.)?(?:CnLaw\.)?Edition\b")
+_RENAMING_RE = re.compile(r"\brenaming\b")
+_BARE_REGISTERED_NON_LITERAL_RE = re.compile(r'(?<![\w.])registered\b(?!\s*")')
+_BARE_MK_NON_LITERAL_RE = re.compile(r'(?<![\w.])mk\b(?!\s*")')
+# Scan a declaration once, regardless of the expression that supplies the result.
+# A type ascription may follow a constructor. Do not stop at a newline, local
+# binding or semicolon, or associate constructors from neighboring declarations.
+_DECL_PREFIX = r"[ \t]*(?:@\[[^\n\]]*\][ \t]*)*(?:(?:private|protected|noncomputable|unsafe|partial|public|meta)\s+)*"
+_DECL_START_RE = re.compile(
+    rf"(?m)^(?={_DECL_PREFIX}(?:def|abbrev|theorem|lemma|example|instance|inductive|structure|class|opaque|axiom)\b)"
+)
+_PROOF_DECL_RE = re.compile(_DECL_PREFIX + r"(?:theorem|lemma|example)\b")
+_PROOF_INTRO_RE = re.compile(r":=\s*(by)\b")
+_HAVE_PROOF_RE = re.compile(r"(?m)^[ \t]*have\b[^\n]*?:=\s*(by)\b")
+# A member like Edition.Version.stateAt does not ascribe a constructor type.
+_EDITION_TYPE = r"(?:Reference|NamedReference|Version|PinnedVersion|Family)(?![\w'.])"
+_EDITION_TYPE_RE = re.compile(r"(?<![\w.])(?:_root_\.)?(?:CnLaw\.)?Edition\." + _EDITION_TYPE)
+_BARE_EDITION_TYPE_RE = re.compile(r"(?<![\w.])" + _EDITION_TYPE)
+_SOURCE_TYPE_RE = re.compile(
+    r"(?<![\w.])(?:_root_\.)?(?:(?:CnLaw\.)?LawSource\.)?(?:LawIdentity|Provision|SourceText)"
+    r"(?=\.mk\b|[^\w'.]|$)"
+)
+# Only ordinary proof bodies can ignore types confined to input binders.
+# In values a binder can determine a call argument or another branch's type.
+_INPUT_BINDER_RE = re.compile(
+    r"\(\s*[\w']+\s*:\s*[\w.']+(?:\s+[\w.']+)*\s*\)"
+    r"|\bfun\s+[\w']+\s*:\s*[\w.']+(?:\s+[\w.']+)*\s*=>"
+)
+_SOURCE_FIELD_RE = re.compile(r"(?<![\w.])(?:reading|source|supporting|provision|law)\s*:=")
+_FIELD_BOUNDARY_RE = re.compile(r"[⟨({\[]|[⟩)}\]]|,|\n[ \t]*\w+[ \t]*:=")
+_TYPE_ALIAS_RE = re.compile(
+    r"\b(?:abbrev|def(?=\s+[\w.]+\s*:\s*Type\b))\s+([\w.]+)\s*(?::\s*Type\s*)?:=\s*([^\n;]+)"
+)
+_TYPE_NAME_RE = re.compile(r"[\w']+(?:\.[\w']+)*")
+# Literal contents have been masked. An anonymous constructor needs a complete
+# first field, whereas a .mk application takes one atomic argument.
+_LITERAL_REF = r'⟨\s*""\s*,\s*(?:""|[\w.]+)\s*⟩'
+_LITERAL_FIRST_FIELD = rf'\s*(?:""|{_LITERAL_REF})\s*,'
+# Only the wrapper is skipped. Lookahead leaves the nested constructor in
+# the stream and requires the whole first field, not a projection or prefix.
+_DYNAMIC_ANON_RE = re.compile(rf'⟨(?!{_LITERAL_FIRST_FIELD})|(?<![\w.])\.mk\b(?!\s*(?:""|{_LITERAL_REF}))')
+_WRAPPER_MK_RE = re.compile(rf'\b(?:NamedReference|PinnedVersion)\.mk\b(?!\s*{_LITERAL_REF})')
+_LOCAL_REF_RE = re.compile(
+    rf'\blet\s+(\w+)\s*:\s*(?:(?:CnLaw\.)?Edition\.)?Reference\s*:=\s*{_LITERAL_REF}[ \t]*(?=[;\n])'
+)
+_FAMILY_LIST_RE = re.compile(r"\b(?:registered|pinnedVersions)\s*:=\s*\[[^\[\]]*\]")
+_FAMILY_ENTRY_RE = re.compile(r"(?:\[|,)\s*\(\s*\.?[\w.]+\s*,\s*(⟨)\s*((?:\w+\.)*\w+)\s*,")
+# A tactic can construct the result anywhere in a term without a constructor
+# token. Only accept transparent literal introductions and ordinary proof
+# closers (e.g. the decidable invariants inside a Family record).
+_OPAQUE_TACTIC_RE = re.compile(
+    r"(?<![\w.'])by(?![\w'])"
+    r"(?!\s+(?:decide|rfl)[ \t]*(?:[,)}⟩\n]|$))"
+    rf'(?!\s+(?:exact|refine)\s+(?:\(\s*)*(?:⟨{_LITERAL_FIRST_FIELD}'
+    r'|\{[^}]*\binstrument\s*:=\s*""\s*[,;}\n]|(?:[\w.]*\.)?mk\s+""))'
+)
+# An expected LawIdentity can be supplied by a surrounding Provision or
+# SourceText. A tactic need not mention the constructor at all. Keep explicit
+# literal introductions precise, including nested positional records.
+_SOURCE_TACTIC_RE = re.compile(
+    r"(?<![\w.'])by(?![\w'])"
+    r"(?!\s+(?:decide|rfl)[ \t]*(?:[,)}⟩\n]|$))"
+    r'(?!\s+(?:exact|refine)\s+[(⟨\s]*(?:[\w.]*\.)?registered\s*"")'
+)
+_EDITION_INSTRUMENT_CONTEXT_RE = re.compile(
+    r"\b(?:Edition|Reference|Version|Family|legal_edition_family)\b"
+)
+# Lean permits field shorthand in brace literals, record updates and layout
+# blocks. A bare field selects a variable, even when no ":=" occurs.
+_INSTRUMENT_PUN_RE = re.compile(
+    r"(?:[{,]|\bwith\b|\bwhere\b|\n)[ \t]*instrument[ \t]*(?=[,}\n]|$)"
+)
+_INSTRUMENT_CONTINUATION_RE = re.compile(r"\n\s*(?:[.+]|\|>)")
+_INSTRUMENT_ASSIGN_RE = re.compile(r"\binstrument\s*:=\s*([^,;}\n]+)")
+_EXACT_STRING_LITERAL_RE = re.compile(r'"(?:\\.|[^"\\\r\n])*"')
 
 
-def has_non_literal_registration(code: str) -> bool:
-    """Use the same conservative constructor checks on base and HEAD Lean code."""
-    return any(pattern.search(code) for pattern in _NON_LITERAL_REGISTERED_PATTERNS)
+def _inline_source_tactic(decl: str) -> bool:
+    """Scan inferred law fields, excluding adjacent proofs and the model's value."""
+    end = 0
+    for field in _SOURCE_FIELD_RE.finditer(decl):
+        if field.start() < end:
+            continue  # The enclosing source or support already includes this field.
+        depth = 0
+        end = len(decl)
+        for token in _FIELD_BOUNDARY_RE.finditer(decl, field.end()):
+            if token[0] in "⟨({[":
+                depth += 1
+            elif depth == 0:
+                end = token.start()
+                break
+            elif token[0] in "⟩)}]":
+                depth -= 1
+        if _SOURCE_TACTIC_RE.search(decl, field.end(), end):
+            return True
+    return False
+
+
+def _dynamic_source_constructor(
+    code: str, opened: bool, generated: set[str] | None,
+) -> bool:
+    """Resolve local type aliases in declaration order and inspect constructor contexts."""
+    def edition_type(text: str) -> bool:
+        return bool(_EDITION_TYPE_RE.search(text) or (opened and _BARE_EDITION_TYPE_RE.search(text)))
+
+    check_source = "by" in code and bool(_LAW_SOURCE_CONTEXT_RE.search(code) or "legal_source" in code)
+    if not (check_source or edition_type(code)):
+        return False
+    edition_aliases: set[str] = set()
+    source_aliases: set[str] = set()
+    for alias in _TYPE_ALIAS_RE.finditer(code):
+        name, target = alias.groups()
+        targets = {token.rsplit(".", 1)[-1] for token in _TYPE_NAME_RE.findall(target)}
+        if edition_type(target) or targets & edition_aliases:
+            edition_aliases.add(name.rsplit(".", 1)[-1])
+        if _SOURCE_TYPE_RE.search(target) or targets & source_aliases:
+            source_aliases.add(name.rsplit(".", 1)[-1])
+    for decl in _DECL_START_RE.split(code):
+        names = set()
+        if edition_aliases or source_aliases:
+            names = {name.rsplit(".", 1)[-1] for name in _TYPE_NAME_RE.findall(decl)}
+        if check_source and "by" in decl:
+            context = decl
+            if _PROOF_DECL_RE.match(decl) and not re.search(r"\bconstructor!", decl):
+                # Keep the full context for tactic terms inside the statement
+                # or proof. In particular, a lambda can infer an argument type.
+                sites = {m.start() for m in _SOURCE_TACTIC_RE.finditer(decl)}
+                sites.difference_update(m.start(1) for m in _HAVE_PROOF_RE.finditer(decl))
+                if len(sites) == 1 and any(m.start(1) in sites for m in _PROOF_INTRO_RE.finditer(decl)):
+                    context = _INPUT_BINDER_RE.sub(" ", decl)
+            source_alias = source_aliases and any(
+                name.rsplit(".", 1)[-1] in source_aliases for name in _TYPE_NAME_RE.findall(context)
+            )
+            if (_SOURCE_TYPE_RE.search(context) or source_alias) and _SOURCE_TACTIC_RE.search(decl):
+                return True
+            if (_LAW_SOURCE_CONTEXT_RE.search(decl) or "legal_source" in decl) and _inline_source_tactic(decl):
+                return True
+        if not (edition_type(decl) or names & edition_aliases):
+            continue
+        if _OPAQUE_TACTIC_RE.search(decl):
+            return True
+        # A family entry wraps a reference, not an instrument string. Restrict
+        # this exception to the wrapper position in the two reference lists.
+        # Never exempt a direct instrument because it shares a reference name.
+        wrappers: set[int] = set()
+        if "Family" in decl:
+            local_refs = {m[1]: m.end() for m in _LOCAL_REF_RE.finditer(decl)}
+            for field in _FAMILY_LIST_RE.finditer(decl):
+                for entry in _FAMILY_ENTRY_RE.finditer(decl, field.start(), field.end()):
+                    name = entry[2]
+                    if ((generated and name.rsplit(".", 1)[-1] in generated)
+                            or (name in local_refs and local_refs[name] <= field.start())):
+                        wrappers.add(entry.start(1))
+        if any(site.start() not in wrappers for site in _DYNAMIC_ANON_RE.finditer(decl)):
+            return True
+    return False
+
+
+def has_non_literal_registration(
+    code: str,
+    known_generated_syms: set[str] | None = None,
+) -> bool:
+    """Shared fail-closed dynamic law-source detector for base text scans and HEAD closures.
+
+    Returns ``True`` (forcing full registered-source / full-leaf fallback) whenever Lean code
+    constructs a registered law identity or edition reference from a
+    non-literal expression:
+    - Qualified, anonymous, tactic, or dot-notation ``.registered`` without an immediate string
+      literal (unless the module declares its own local ``| registered`` domain constructor AND
+      contains no law-source types).
+    - Opened/exported/namespaced ``LawIdentity`` constructors (e.g. ``open
+      CnLaw.LawSource.LawIdentity (registered)`` followed by non-literal ``registered s`` or
+      ``renaming``).
+    - Explicit ``Edition.{Reference,Version,Family}`` record/``where``/update literals
+      (``{ instrument := s, key := k }``) or anonymous/opened constructors with non-literal
+      ``instrument`` (allowing only standalone string literals or
+      ``<known_generated_sym>.instrument``).
+    """
+    # Preserve literal boundaries, but never scan examples embedded in strings.
+    code = _EXACT_STRING_LITERAL_RE.sub('""', code)
+    if any(pattern.search(code) for pattern in _NON_LITERAL_REGISTERED_PATTERNS):
+        return True
+    if _DOT_REGISTERED_NON_LITERAL_RE.search(code):
+        if not _LOCAL_REGISTERED_CTOR_RE.search(code) or _LAW_SOURCE_CONTEXT_RE.search(code):
+            return True
+    clauses = [m[0] for m in _OPEN_CLAUSE_RE.finditer(code)]
+    has_open_edition = any(_OPEN_EDITION_RE.search(c) for c in clauses)
+    has_open_identity = any(_OPEN_LAW_IDENTITY_RE.search(c) for c in clauses)
+    if has_open_edition or has_open_identity:
+        opened_ref = False
+        for clause in clauses:
+            is_ref = _EDITION_TYPE_RE.search(clause) or (has_open_edition and _BARE_EDITION_TYPE_RE.search(clause))
+            if is_ref:
+                opened_ref = True
+            if _RENAMING_RE.search(clause) and (is_ref or _OPEN_LAW_IDENTITY_RE.search(clause)):
+                return True
+        if has_open_identity or opened_ref:
+            uses = _OPEN_CLAUSE_RE.sub(" ", code)
+            if has_open_identity and _BARE_REGISTERED_NON_LITERAL_RE.search(uses):
+                return True
+            if opened_ref and _BARE_MK_NON_LITERAL_RE.search(uses):
+                return True
+    if _WRAPPER_MK_RE.search(code) or _dynamic_source_constructor(code, has_open_edition, known_generated_syms):
+        return True
+    if _EDITION_INSTRUMENT_CONTEXT_RE.search(code):
+        if _INSTRUMENT_PUN_RE.search(code):
+            return True
+        for match in _INSTRUMENT_ASSIGN_RE.finditer(code):
+            # A literal prefix on the first line need not be the whole value.
+            if _INSTRUMENT_CONTINUATION_RE.match(code, match.end()):
+                return True
+            rhs = match.group(1).strip()
+            if _EXACT_STRING_LITERAL_RE.fullmatch(rhs):
+                continue
+            if known_generated_syms is not None and rhs.endswith(".instrument"):
+                base = rhs[:-len(".instrument")].rsplit(".", 1)[-1]
+                if base in known_generated_syms:
+                    continue
+            return True
+    return False
 
 
 def _has_unresolved_dynamic_law_identity(
@@ -1040,19 +1276,7 @@ def _has_unresolved_dynamic_law_identity(
     known_generated_syms: set[str],
 ) -> bool:
     """Detect non-literal `LawIdentity.registered` / `Edition.Reference` / `Family.instrument`."""
-    if has_non_literal_registration(code):
-        return True
-    if "Family" in code or "legal_edition_family" in code:
-        for match in _INSTRUMENT_ASSIGN_RE.finditer(code):
-            rhs = match.group(1).strip()
-            if rhs.startswith('"') or rhs.startswith("."):
-                continue
-            if rhs.endswith(".instrument"):
-                base = rhs[:-len(".instrument")].rsplit(".", 1)[-1]
-                if base in known_generated_syms:
-                    continue
-            return True
-    return False
+    return has_non_literal_registration(code, known_generated_syms)
 
 
 def referenced_laws_in_closure(
@@ -1106,6 +1330,9 @@ def referenced_laws_in_closure(
         raw_text = path.read_text(encoding="utf-8")
         code, literals = _strip_lean_comments_keep_strings(raw_text)
         closure_texts.append((mod, code, literals))
+        for raw_imp in _UNSUPPORTED_IMPORT_LINE_RE.finditer(code):
+            if not IMPORT_RE.match(raw_imp.group(0)):
+                return None
         for imp_match in IMPORT_RE.finditer(code):
             imp = imp_match.group(1)
             if imp not in visited:

@@ -227,9 +227,10 @@ def _read_from_pinned_fetch(
     if meta.get("is_unnumbered_body", False):
         if len(rel_paths) != 1:
             raise ValueError(f"{meta['law_id']}: expected single decision mirror path, got {rel_paths}")
-        data = fetch_one(rel_paths[0])
+        target_rel = rel_paths[0] if rel_paths[0].endswith(".md") else f"{rel_paths[0]}/全文.md"
+        data = fetch_one(target_rel)
         assert data is not None
-        return {Path(rel_paths[0]).name: data}
+        return {Path(target_rel).name: data}
 
     files: dict[str, bytes] = {}
     readme_data = fetch_one(f"{meta['mirror_path']}/README.md", optional=True)
@@ -240,7 +241,65 @@ def _read_from_pinned_fetch(
         data = fetch_one(rel_path)
         assert data is not None
         files[name] = data
+
+    expected_sha = meta.get("sha256")
+
+    def _current_body_digest() -> str:
+        pairs = [
+            (n, hashlib.sha256(b).hexdigest())
+            for n, b in sorted(files.items())
+            if n != "README.md"
+        ]
+        return statute_catalog.instrument_body_digest(pairs)
+
+    if expected_sha and _current_body_digest() != expected_sha:
+        preamble_data = fetch_one(f"{meta['mirror_path']}/序言.md", optional=True)
+        if preamble_data is not None:
+            files["序言.md"] = preamble_data
+        annex_idx = 1
+        while _current_body_digest() != expected_sha and annex_idx <= 20:
+            annex_name = f"附件{annex_idx}.md"
+            annex_data = fetch_one(f"{meta['mirror_path']}/{annex_name}", optional=True)
+            if annex_data is None:
+                break
+            files[annex_name] = annex_data
+            annex_idx += 1
     return dict(sorted(files.items()))
+
+
+def _is_title_only_markdown(raw: bytes) -> bool:
+    """Return True if a Markdown file has no substantive text outside headings/blank lines."""
+    text = raw.decode("utf-8", errors="replace")
+    if "<!-- INFO END -->" in text:
+        text = text.split("<!-- INFO END -->", 1)[1]
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#"):
+            return False
+    return True
+
+
+def find_title_only_markdown_files(files: dict[str, bytes]) -> list[str]:
+    """Return sorted filenames (excluding README.md) that contain only Markdown headings/whitespace."""
+    return sorted(
+        name
+        for name, data in files.items()
+        if name.endswith(".md") and name != "README.md" and _is_title_only_markdown(data)
+    )
+
+
+def find_title_only_corpus_files(root: Path = ROOT) -> list[str]:
+    """Scan onboarded corpus/national/* Markdown body files and return title-only relative paths."""
+    nat_dir = root / "corpus/national"
+    if not nat_dir.is_dir():
+        return []
+    found: list[str] = []
+    for path in sorted(nat_dir.rglob("*.md")):
+        if path.name == "README.md":
+            continue
+        if _is_title_only_markdown(path.read_bytes()):
+            found.append(path.relative_to(root).as_posix())
+    return found
 
 
 def _load_mirror_lock(root: Path) -> dict[str, dict]:
@@ -421,8 +480,14 @@ def _inspect_target_law_dir(
     law_id: str,
     *,
     is_unnumbered: bool,
-) -> tuple[bool, bool, set[Path], dict[Path, bytes]]:
-    """Verify existing `corpus/national/<law_id>` owns every on-disk file via `source.json` before writing."""
+    verify_existing_digests: bool = False,
+) -> tuple[bool, bool, set[Path], dict[Path, bytes], list[dict] | None]:
+    """Verify existing `corpus/national/<law_id>` owns every on-disk file via `source.json` before writing.
+
+    When ``verify_existing_digests`` is True and ``source.json`` already exists, also verify that
+    every file pinned by the existing manifest is present on disk with matching SHA-256 digest so
+    pre-existing local edits are never silently clobbered without ``--force``.
+    """
     nat_dir = resolved_root / "corpus/national"
     nat_dir_existed = False
     if nat_dir.exists() or nat_dir.is_symlink():
@@ -436,7 +501,7 @@ def _inspect_target_law_dir(
 
     law_dir = nat_dir / law_id
     if not (law_dir.exists() or law_dir.is_symlink()):
-        return nat_dir_existed, False, set(), {}
+        return nat_dir_existed, False, set(), {}, None
 
     law_mode = corpus_checksums._plain_mode(law_dir, f"corpus/national/{law_id}")
     if not stat.S_ISDIR(law_mode):
@@ -445,6 +510,8 @@ def _inspect_target_law_dir(
     manifest_path = law_dir / "source.json"
     replaceable_files: set[Path] = set()
     allowed_subdirs: set[Path] = set()
+    expected_digests: dict[Path, str] = {}
+    existing_manifest_rows: list[dict] | None = None
     if manifest_path.exists() or manifest_path.is_symlink():
         mj_mode = corpus_checksums._plain_mode(manifest_path, f"corpus/national/{law_id}/source.json")
         if not stat.S_ISREG(mj_mode):
@@ -456,6 +523,7 @@ def _inspect_target_law_dir(
         rows = norm_verify_registrations._extract_dedicated_manifest_rows(payload, manifest_path)
         if not isinstance(rows, list) or not rows:
             raise ValueError(f"{manifest_path}: expected non-empty JSON list or {{'sources': [...]}}")
+        existing_manifest_rows = rows
         replaceable_files.add(Path("source.json"))
         for row in rows:
             if not isinstance(row, dict):
@@ -483,6 +551,7 @@ def _inspect_target_law_dir(
                         allowed_subdirs.add(parent)
                         parent = parent.parent
                     replaceable_files.add(full_rel)
+                    expected_digests[full_rel] = digest
             elif fmt == "single_md":
                 full_rel = Path(*rel_posix.parts)
                 parent = full_rel.parent
@@ -490,6 +559,11 @@ def _inspect_target_law_dir(
                     allowed_subdirs.add(parent)
                     parent = parent.parent
                 replaceable_files.add(full_rel)
+                if verify_existing_digests:
+                    body_digest = norm_verify_registrations._require_sha256(
+                        row.get("body_sha256"), "body_sha256", str(manifest_path)
+                    )
+                    expected_digests[full_rel] = body_digest
             else:
                 raise ValueError(f"{manifest_path}: unsupported complete_text format {fmt!r}")
     elif not is_unnumbered:
@@ -523,7 +597,22 @@ def _inspect_target_law_dir(
             else:
                 raise ValueError(f"Unsupported corpus file type: {rel_root}")
 
-    return nat_dir_existed, True, existing_subdirs, prior_law_files
+    if verify_existing_digests and existing_manifest_rows is not None:
+        for rel_law, expected_sha in sorted(expected_digests.items()):
+            rel_display = (Path("corpus/national") / law_id / rel_law).as_posix()
+            if rel_law not in prior_law_files:
+                raise ValueError(
+                    f"Refusing to onboard {law_id} without --force: existing manifest entry "
+                    f"{rel_display} is missing on disk"
+                )
+            actual_sha = hashlib.sha256(prior_law_files[rel_law]).hexdigest()
+            if actual_sha != expected_sha:
+                raise ValueError(
+                    f"Refusing to overwrite locally modified corpus file {rel_display} without --force "
+                    f"(existing source.json sha256={expected_sha}, on-disk sha256={actual_sha})"
+                )
+
+    return nat_dir_existed, True, existing_subdirs, prior_law_files, existing_manifest_rows
 
 
 def _prepare_registry_write(
@@ -1156,12 +1245,41 @@ def onboard_statute(
         }
         complete_ref = {"manifest": manifest_rel, "file": "articles"}
 
-    nat_dir_existed, law_dir_existed, existing_subdirs, prior_law_files = _inspect_target_law_dir(
-        resolved_root,
-        law_id,
-        is_unnumbered=is_unnumbered,
+    nat_dir_existed, law_dir_existed, existing_subdirs, prior_law_files, existing_manifest_rows = (
+        _inspect_target_law_dir(
+            resolved_root,
+            law_id,
+            is_unnumbered=is_unnumbered,
+            verify_existing_digests=not force,
+        )
     )
     new_manifest_bytes = _json_bytes([manifest_row])
+    register_existing_only = False
+    if existing_manifest_rows is not None and not force:
+        existing_body_files = {k: v for k, v in prior_law_files.items() if k != Path("source.json")}
+        incoming_body_files = {
+            rel_out.relative_to(Path("corpus/national") / law_id): data
+            for rel_out, data in files_to_write.items()
+        }
+        if incoming_body_files != existing_body_files:
+            raise ValueError(
+                f"Refusing to replace existing corpus files for {law_id} without --force; "
+                "input differs from existing on-disk corpus"
+            )
+        if len(existing_manifest_rows) != 1 or (
+            existing_manifest_rows[0].get("edition") != resolved_edition
+            or existing_manifest_rows[0].get("format", "single_md") != manifest_row["format"]
+            or existing_manifest_rows[0].get("file") != manifest_row["file"]
+        ):
+            raise ValueError(
+                f"Refusing to replace existing corpus/national/{law_id}/source.json without --force; "
+                "manifest metadata differs from requested registration"
+            )
+        register_existing_only = True
+        staged_manifest_bytes = prior_law_files[Path("source.json")]
+    else:
+        staged_manifest_bytes = new_manifest_bytes
+
     reg_target_rel, new_reg_bytes, prior_reg_bytes = _prepare_registry_write(
         resolved_root=resolved_root,
         reg_path=reg_path,
@@ -1177,19 +1295,27 @@ def onboard_statute(
         resolved_edition=resolved_edition,
         meta=meta,
         files_to_write=files_to_write,
-        new_manifest_bytes=new_manifest_bytes,
+        new_manifest_bytes=staged_manifest_bytes,
         reg_target_rel=reg_target_rel,
         new_reg_bytes=new_reg_bytes,
         expected_article_count=len(articles),
     )
 
+    title_only_files = find_title_only_markdown_files(
+        {rel.name: data for rel, data in files_to_write.items()}
+    )
+
     if dry_run:
-        return {
+        dry_res: dict[str, object] = {
             "law_id": law_id,
             "status": "verified_dry_run",
             "articles": len(articles),
             "edition": resolved_edition,
+            "register_existing_only": register_existing_only,
         }
+        if title_only_files:
+            dry_res["title_only_files"] = title_only_files
+        return dry_res
 
     law_dir = resolved_root / "corpus/national" / law_id
     new_law_rel_files = {
@@ -1206,39 +1332,55 @@ def onboard_statute(
     journal = _OnboardingJournal()
 
     try:
-        for rel_out, payload_bytes in sorted(files_to_write.items()):
-            rel_law = rel_out.relative_to(Path("corpus/national") / law_id)
+        if register_existing_only:
+            # Backfill registration only: verify existing corpus files and source.json remain
+            # untouched since preflight inspection, and write ONLY the registration entry.
+            for rel_law, prior_bytes in sorted(prior_law_files.items()):
+                target = law_dir / rel_law
+                rel = _rel_display(target, resolved_root)
+                if (
+                    target.is_symlink()
+                    or _has_reparse_attribute(target)
+                    or not target.is_file()
+                    or target.read_bytes() != prior_bytes
+                ):
+                    raise OnboardingRollbackConflictError(
+                        f"{rel}: refusing to register corpus modified concurrently after preflight inspection"
+                    )
+        else:
+            for rel_out, payload_bytes in sorted(files_to_write.items()):
+                rel_law = rel_out.relative_to(Path("corpus/national") / law_id)
+                _commit_tracked_write(
+                    resolved_root / rel_out,
+                    payload_bytes,
+                    prior_bytes=prior_law_files.get(rel_law),
+                    resolved_root=resolved_root,
+                    journal=journal,
+                )
+            for old_rel in sorted(set(prior_law_files) - new_law_rel_files):
+                _commit_tracked_unlink(
+                    law_dir / old_rel,
+                    prior_bytes=prior_law_files[old_rel],
+                    resolved_root=resolved_root,
+                    journal=journal,
+                )
+            for old_sub in sorted(existing_subdirs - expected_law_subdirs, key=lambda p: len(p.parts), reverse=True):
+                sub_path = law_dir / old_sub
+                if (
+                    not sub_path.is_symlink()
+                    and not _has_reparse_attribute(sub_path)
+                    and sub_path.is_dir()
+                    and not any(sub_path.iterdir())
+                ):
+                    sub_path.rmdir()
+                    journal.removed_dirs.append(sub_path)
             _commit_tracked_write(
-                resolved_root / rel_out,
-                payload_bytes,
-                prior_bytes=prior_law_files.get(rel_law),
+                law_dir / "source.json",
+                new_manifest_bytes,
+                prior_bytes=prior_law_files.get(Path("source.json")),
                 resolved_root=resolved_root,
                 journal=journal,
             )
-        for old_rel in sorted(set(prior_law_files) - new_law_rel_files):
-            _commit_tracked_unlink(
-                law_dir / old_rel,
-                prior_bytes=prior_law_files[old_rel],
-                resolved_root=resolved_root,
-                journal=journal,
-            )
-        for old_sub in sorted(existing_subdirs - expected_law_subdirs, key=lambda p: len(p.parts), reverse=True):
-            sub_path = law_dir / old_sub
-            if (
-                not sub_path.is_symlink()
-                and not _has_reparse_attribute(sub_path)
-                and sub_path.is_dir()
-                and not any(sub_path.iterdir())
-            ):
-                sub_path.rmdir()
-                journal.removed_dirs.append(sub_path)
-        _commit_tracked_write(
-            law_dir / "source.json",
-            new_manifest_bytes,
-            prior_bytes=prior_law_files.get(Path("source.json")),
-            resolved_root=resolved_root,
-            journal=journal,
-        )
         _commit_tracked_write(
             reg_target,
             new_reg_bytes,
@@ -1297,13 +1439,16 @@ def onboard_statute(
             ) from exc
         raise
 
-    return {
+    result: dict[str, object] = {
         "law_id": law_id,
-        "status": "onboarded",
+        "status": "registered_existing" if register_existing_only else "onboarded",
         "articles": len(verified_articles),
         "edition": resolved_edition,
         "manifest": complete_ref["manifest"],
     }
+    if title_only_files:
+        result["title_only_files"] = title_only_files
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1336,7 +1481,15 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root.resolve()
     if args.verify_existing:
         count = verify_corpus_national_tree(root)
-        print(f"Verified {count} corpus/national statute(s).")
+        title_only = find_title_only_corpus_files(root)
+        if title_only:
+            print(
+                f"Verified {count} corpus/national statute(s) "
+                f"(note: {len(title_only)} title-only mirror file(s) excluded from complete-text claims: "
+                f"{', '.join(title_only)})."
+            )
+        else:
+            print(f"Verified {count} corpus/national statute(s).")
         return 0
 
     statutes_by_id = norm_verify_registrations._load_national_statutes(root)
@@ -1395,7 +1548,9 @@ def main(argv: list[str] | None = None) -> int:
         results.append(res)
         print(json.dumps(res, ensure_ascii=False))
 
-    onboarded = sum(1 for r in results if r["status"] in {"onboarded", "verified_dry_run"})
+    onboarded = sum(
+        1 for r in results if r["status"] in {"onboarded", "registered_existing", "verified_dry_run"}
+    )
     skipped = len(results) - onboarded
     print(f"Summary: {onboarded} processed, {skipped} skipped (already complete).")
     return 0

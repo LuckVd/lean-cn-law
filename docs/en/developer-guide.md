@@ -14,7 +14,7 @@ Top-level directory responsibilities, casing rules, cross-layer boundaries, and 
 - **Tooling & Static Portal**: Python pipelines and tooling unit tests live in `scripts/` (including `scripts/tests/`); the bilingual website lives in `site/` (with staged previews written to ignored `build/site/`).
 - **Platform Config & Official Skills**: `.github/` holds only GitHub-recognized templates, `CODEOWNERS`, and workflows; `.agents/skills/` holds the official Agent Skills suite.
 
-**Never hand-edit**: `CnLaw/Generated/*.lean`, `CnLaw/Generated/**/*.lean`, `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `CnLawNational/AxiomAudit.lean`, `CnLawNormVerify/AxiomAudit.lean`, `reports/skeleton_audit.json`, `results/*`, `site/assets/defects_ledger.json`, generated pages under `site/{,en/}defects/`, `site/{,en/}research/`, `site/{,en/}docs/` (except hand-authored `about-lean.html`), and `site/{,en/}theorem-map/`, `data/theorem_map_article_texts.json`, `data/theorem_map_coverage_snapshot.json`, `site/assets/theorem-map/{progress,explain}-data.js`, or auto-synced marker blocks in `README*.md`, `docs/{,en/}STATUS.md`, `docs/{,en/}legal-mapping.md`, and `site/{,en/}index.html`.
+**Never hand-edit**: `CnLaw/Generated/*.lean`, `CnLaw/Generated/**/*.lean`, `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `CnLawNational/AxiomAudit.lean`, `CnLawNormVerify/AxiomAudit.lean`, `reports/skeleton_audit.json`, `results/*`, `site/assets/defects_ledger.json`, generated pages under `site/{,en/}defects/`, `site/{,en/}research/`, `site/{,en/}docs/` (except hand-authored `about-lean.html`), and `site/{,en/}theorem-map/`, `site/assets/theorem-map/{progress,explain}-data.js`, or auto-synced marker blocks in `README*.md`, `docs/{,en/}STATUS.md`, `docs/{,en/}legal-mapping.md`, and `site/{,en/}index.html`.
 
 ---
 
@@ -180,6 +180,14 @@ A known target with no incoming citations returns `known: true` and an empty `re
 The `status` field records the parser outcome (`resolved`, `external`, or `unresolved`). The `source_historical` and `target_historical` fields mark each endpoint independently using registered archived editions and exact paragraph-level repeals. The flags reflect recorded metadata, with `null` when the target cannot be established. For example, an invalid “preceding paragraph” reference in paragraph 1 stays under the parser's diagnostic address of paragraph 1, with `target_historical` set to `null`. A whole-article target does not inherit the flag from one of its paragraphs. The index covers citations extracted from current corpus entries. Locations in archived editions can be queried by their own corpus IDs. Renumbering and potentially obsolete citations require separate review.
 
 Run `python scripts/build_skeleton.py` to generate `reports/citation_index.json`. Add `--check` to compare the generated output with the file on disk. The index groups records by target address and follows the parser's deduplication rules, retaining distinct diagnoses at the same endpoint.
+
+#### Find the provisions cited by an article
+
+```sh
+python scripts/citation_index.py civil_code_personality 1000 --paragraph 2 --outgoing
+```
+
+Civil Code Article 1000, paragraph 2 refers to liability under “前款” (the preceding paragraph). This command returns the quoted words, the target (Article 1000, paragraph 1), and the status `resolved`. Each record includes the source file and the paragraph's starting line. Omit `--paragraph` to list recorded citations from every paragraph of the article in source paragraph order. A known source with no recorded citations returns an empty `references` list. External and unresolved targets retain their recorded status and diagnostics. [Source text](../../corpus/civil_code_personality.md#L39)
 
 #### Compare judicial interpretations with registered parent laws and citations (M3.2)
 

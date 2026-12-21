@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-21 · 禁止「自开自认同」：共决与决策记录须有独立第三方附议
+
+- **主导/共识**：仓库负责人提案（[PR #3545](https://github.com/lean-cn-law/lean-cn-law/pull/3545)），由未参与提案与编写的独立第三方审查者在 PR 上签认后作为共决生效
+- **决定**：
+  1. **在 `AGENTS.md` 第四条第 5 项写入红线**：涉及治理约定、项目方向、公开结论或兼容性承诺的取舍，不得由同一账号（含其授权 Agent）既提出提案又自行认定「已采纳」或「已达成共识」；须在 Issue、Discussion 或对应 PR 上取得未参与提案与编写的独立第三方（其他维护者、负责人或社区审查者）的明确附议并留痕，方可视为共决并写入 `docs/decisions.md` 或据此修改治理文件。
+  2. **未获第三方附议不得落账**：未获独立第三方附议的提案只能停留在讨论阶段，不得以「已采纳」名义落账、修改治理文件或据以合入；审查者核对共决记录与「已采纳」声明时须确认附议记录可追溯。
+- **理由 / 适用范围**：避免提案方自行认定共识，使共决记录与治理约定具备可核验的独立第三方背书，并堵住同一账号自提自决的路径。适用于 `docs/decisions.md` 各条目与治理文件中的「已采纳 / 已共决」声明；不改变合入前独立审查与平台必需检查。
+- **出处**：[`AGENTS.md`](../AGENTS.md)
+
 ## 2026-12-19 · 根目录 `ARCHITECTURE.md` 目录契约、CI 布局适应度门禁与分期清债棘轮
 
 - **主导/共识**：仓库架构治理提案 [Discussion #3149](https://github.com/lean-cn-law/lean-cn-law/discussions/3149)（衔接 `@crazywoola` 全仓目录审计与测试分片修复）
@@ -61,8 +70,8 @@
 
 - **主导/共识**：跨模型架构评审与维护共识（Gemini 4 Neon × GPT-6.3 Astra，取代 2026-12-11 固定三轨审查条款）
 - **决定**：
-  1. **渐进式按需 PR 审查**：废除固定三轨全量核查，升级为 **`Core（Intent / System / Safety）+ 5 个正交按需专项（S 法律语义 / K Lean 内核 / E 工程数据与 CI / W 对外出版与双语 / G 治理与 Agent 协作）+ 独立 High-Impact 附加治理 + 可选 Micro-RSI`**。审查入口（`.agents/skills/lean-cn-law-pr-review/SKILL.md`）保持短小，**只打开本次 diff 实际命中的专项清单**，避免无关长文稀释 Agent 注意力；`Intent` 须核验可证伪验收条件，`System` 强制核查“仓内耦合模块及文档/Skill 同步、关联 Issue/PR/Discussion/Project 社区对象联动、多仓库兼容适配”三层对齐，证据不足时使用 `UNVERIFIED`（阻止收敛且不可被他人 PASS 覆盖）。
-  2. **机器解析协议同步升级（兼容历史三轨）**：同步升级 `scripts/repo_rsi_digest.py` 以严格解析 `Independent PR Audit`（`Scope` 严格匹配、`High-Impact` 外层联动 `is_high_impact_infra_path()` 并在文件抓取截断时保留 `High-impact audit unknown` 状态），同时向后兼容历史三轨评论（`Independent 3-Track Audit`）并修复历史格式中额外可见阻塞行被误判收敛的缺陷；移除 `.github/PULL_REQUEST_TEMPLATE.md` 中作者代填的审查结论占位块。
+  1. **渐进式按需 PR 审查（2026-12-19 升级为直观中文标签）**：废除固定三轨全量核查，升级为**核心三项（意图对齐 / 全系统对齐 / 安全底线）+ 5 个正交按需专项（法律语义 / Lean 内核 / 工程与自动化 / 文档与站点 / 治理与协作）+ 独立「高影响基建」附加治理 + 可选「流程改进建议」**。审查入口（`.agents/skills/lean-cn-law-pr-review/SKILL.md`）保持短小，**只打开本次 diff 实际命中的专项清单**，避免无关长文稀释 Agent 注意力；`意图对齐` 须核验可证伪验收条件，`全系统对齐` 强制核查“仓内耦合模块及文档/Skill 同步、关联 Issue/PR/Discussion/Project 社区对象联动、多仓库兼容适配”三层对齐，证据不足时标 `未核实`（阻止收敛且不可被他人通过结论覆盖）。为落实读者意识、消除公开 PR 评论中外部读者看不懂的 `S/K/E/W/G` 单字母代号，2026-12-19 将新发审查评论标准模板统一改为纯中文标签，同时保持解析器向后兼容既有英文/单字母历史评论。
+  2. **机器解析协议同步升级（兼容历史格式）**：同步升级 `scripts/repo_rsi_digest.py` 以严格解析规范中文标签及既有英文/单字母格式的独立 PR 审查评论（`审查范围`/`Scope` 严格匹配、`高影响基建`/`High-Impact` 外层联动 `is_high_impact_infra_path()` 并在文件抓取截断时保留 `High-impact audit unknown` 状态），同时向后兼容历史三轨评论（`Independent 3-Track Audit`）并修复历史格式中额外可见阻塞行被误判收敛的缺陷；移除 `.github/PULL_REQUEST_TEMPLATE.md` 中作者代填的审查结论占位块。
   3. **文档与 Skills 四层零重复分工（SSOT）与读者意识**：`AGENTS.md`/`GOVERNANCE.md` 只承载恒久准则（含第四条第 4 项“读者意识与上下文工程”）与紧凑任务路由表；代码/测试承载可执行门禁；`docs/` 承载架构参考与人类概览（精简双语 `maintainer-playbook.md` 第二节，不再与 Skill 重复抄写审查清单）；`.agents/skills/` 承载 Agent 执行流程并按需拆分子文档（`contributor-feedback-loop.md` 集中维护正反馈细则，其他技能仅留单行触发指针），同时新增 `lean-cn-law-clear-writing` 技能统一规范面向首次人类读者、GitHub 协作文本、人机对话与首次进仓 Agent 的高可读性写作。
 - **理由 / 适用范围**：适应高并发、细分工仓库现状，防止“改文档被迫审法条、改协议漏改解析器”的系统割裂，并严格控制 Agent 上下文负载。适用于 `.agents/skills/`、`scripts/repo_rsi_digest.py`、`.github/PULL_REQUEST_TEMPLATE.md`、`AGENTS.md`、`GOVERNANCE.md` 与 `docs/{,en/}maintainer-playbook.md`。
 
