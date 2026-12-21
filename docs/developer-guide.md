@@ -14,7 +14,7 @@
 - **工程脚本与静态站点**：Python 管线与工具单测在 `scripts/`（含 `scripts/tests/`），双语官网门户在 `site/`（发布预演输出到 Git 忽略的 `build/site/`）；
 - **平台配置与官方技能**：`.github/` 仅保留 GitHub 平台识别的模板、CODEOWNERS 与工作流；`.agents/skills/` 存放官方 Agent Skills。
 
-**严禁手改文件**：`CnLaw/Generated/*.lean`、`CnLaw/Generated/**/*.lean`、`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`CnLawNational/AxiomAudit.lean`、`CnLawNormVerify/AxiomAudit.lean`、`reports/skeleton_audit.json`、`results/*`、`site/assets/defects_ledger.json`、`site/defects/*.html`、`site/en/defects/*.html`、`site/research/*.html`、`site/docs/*.html`（除手写 `about-lean.html` 外）、`data/theorem_map_article_texts.json`、`data/theorem_map_coverage_snapshot.json`、`site/assets/theorem-map/{progress,explain}-data.js`、`site/{,en/}theorem-map/index.html`，以及 `README*.md`、`docs/{,en/}STATUS.md`、`docs/{,en/}legal-mapping.md` 和 `site/{,en/}index.html` 中由自动化脚本维护的标记区块。
+**严禁手改文件**：`CnLaw/Generated/*.lean`、`CnLaw/Generated/**/*.lean`、`CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`CnLawNational/AxiomAudit.lean`、`CnLawNormVerify/AxiomAudit.lean`、`reports/skeleton_audit.json`、`results/*`、`site/assets/defects_ledger.json`、`site/defects/*.html`、`site/en/defects/*.html`、`site/research/*.html`、`site/docs/*.html`（除手写 `about-lean.html` 外）、`site/assets/theorem-map/{progress,explain}-data.js`、`site/{,en/}theorem-map/index.html`，以及 `README*.md`、`docs/{,en/}STATUS.md`、`docs/{,en/}legal-mapping.md` 和 `site/{,en/}index.html` 中由自动化脚本维护的标记区块。
 
 ---
 
@@ -179,6 +179,14 @@ python scripts/citation_index.py consumer_protection_law 55 --paragraph 1
 `status` 保留解析状态（`resolved`、`external`、`unresolved`）。`source_historical` 和 `target_historical` 分别标明端点是否是登记的历史版本或登记废止的确切款。布尔值反映登记情况，目标无法确认时用 `null`。例如首款中的非法“前款”按解析器的诊断地址保留在第 1 款，但其 `target_historical` 为 `null`。整条查询不会继承某一款的废止标记。索引收录现行语料的已抽取引用，历史版本可按自己的语料 ID 查询已入库位置。新旧条号的承继、引用是否过时，仍须另行核对。
 
 运行 `python scripts/build_skeleton.py` 生成 `reports/citation_index.json`，加上 `--check` 可对照磁盘内容。索引按目标地址分桶，沿用解析器去重口径，同一端点的不同诊断分别保留。
+
+#### 查询一条法律条文引用了哪些条款
+
+```sh
+python scripts/citation_index.py civil_code_personality 1000 --paragraph 2 --outgoing
+```
+
+《民法典》第 1000 条第 2 款写到“行为人拒不承担前款规定的民事责任的”。上述命令返回引文“前款”、目标第 1000 条第 1 款和解析状态 `resolved`。每条记录保留来源款的文件和起始行。省略 `--paragraph` 可列出该条所有款的已收录引用，按来源款号排序。已入库的来源没有引用记录时，`references` 为空。范围外或未解析的目标保留原有状态和诊断。[来源语料](../corpus/civil_code_personality.md#L39)
 
 #### 批量核对司法解释的上位法登记与正文引用（M3.2）
 
