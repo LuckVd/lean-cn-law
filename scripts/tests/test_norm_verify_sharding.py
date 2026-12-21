@@ -908,6 +908,36 @@ class NormVerifyShardingTest(unittest.TestCase):
                 (False, None),
             )
 
+    def test_directory_marker_cleanup_preserves_dotted_article_order(self) -> None:
+        import parsers
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for label in ("第91.3条", "第91条之三", "第91.03条", "第91条"):
+                (directory / f"{label}.md").write_text(f"# {label}\n正文。（完）\n", encoding="utf-8")
+            self.assertEqual(
+                [path.stem for path in parsers.china_law_article_paths(directory)],
+                ["第91条", "第91.03条", "第91.3条", "第91条之三"],
+            )
+            articles = parsers.parse_china_law_dir("test", directory)
+
+        self.assertEqual(
+            [art.article_no for art in articles],
+            [91, parsers.ArticleId(91, dot="03"), parsers.ArticleId(91, dot="3"), parsers.ArticleId(91, 3)],
+        )
+        self.assertEqual([art.full_text for art in articles], ["正文。（完）"] * 3 + ["正文。"])
+
+    def test_repeated_editorial_markers_are_preserved(self) -> None:
+        import parsers
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            (directory / "第1条.md").write_text("# 第1条\n正文。（完）（完）\n", encoding="utf-8")
+            articles = parsers.parse_china_law_dir("test", directory)
+            self.assertEqual(articles[0].full_text, "正文。（完）（完）")
+            parsers.strip_trailing_editorial_end_marker(articles)
+            self.assertEqual(articles[0].full_text, "正文。（完）（完）")
+
     def test_trailing_editorial_end_marker_parser_pure_unit(self) -> None:
         """Pure zero-I/O check for trailing `（完）` stripping on final article vs lawful `完` prose."""
         import parsers
