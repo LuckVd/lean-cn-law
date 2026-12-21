@@ -353,7 +353,7 @@ theorem submission_not_publication (p : FactStatus) :
   (LawSource.SourceText.inEdition ⟨"cn_04_056", "2011-02-25"⟩ (.ordinary 22) "3"
     "评审工作应当遵循公开、公平、公正的原则。").literalModel
     "评审工作应当遵循公开、公平、公正的原则。"
-    "仅核对第 22 条第 3 款。"
+    "仅核对第 22 条第 3 款。投影类别 .purpose 沿用上游锁定提取记录（CnLawNational.N.Administrative.S056）并符合内核定义（立法目的与原则），但原文“应当遵循”仍具法定强制遵循效力，不得误读为可任选目标；后续若统一调整为 .duty，须同步变更上游记录与本投影。"
     [.art22Para3ReviewPrinciples]
 @[legal_model] def art22Para3Map : LegalModel.EnumerationMapping art22Para3Model :=
   art22Para3Model.mapSingle "评审工作应当遵循公开、公平、公正的原则"
