@@ -93,4 +93,206 @@
 
 ### 模型边界与复核说明
 
-本专题全部模型均属单部法律静态规则与多解释对照形式化，不替代个案事实认定、行政处罚裁量权基准（如民发〔2025〕61 号）或有权机关正式解释。文中涉及的第 16 条第 2 项缓刑期空档、第 18 条第 3 款无合格受让人空白、第 41 条第 2 款互联网承诺报告地连接点分歧、第 58 条“或者”德摩根冲突、第 61 条第 4 款配套民发〔2024〕76 号全额阶梯断崖、第 104 条第 1 款第 4 项金融账户查询主体不对称、第 110 条第 3 款“前两款/前款”跨款指代不对称、以及第 118 条未涵摄第 48 条变更重备义务，均诚实保留为待人工法学复核线索，区分立法技术瑕疵、待补解释空白与立法有意留白。独立的逐条原文—规则机器核验（NormVerify）与专家法学复核待后续开展。
+本专题全部模型均属单部法律静态规则与多解释对照形式化，不替代个案事实认定、行政处罚裁量权基准（如民发〔2025〕61 号）或有权机关正式解释。文中涉及的第 16 条第 2 项缓刑期空档、第 18 条第 3 款无合格受让人空白、第 41 条第 2 款互联网承诺报告地连接点分歧、第 58 条“或者”德摩根冲突、第 61 条第 4 款配套民发〔2024〕76 号全额阶梯断崖、第 104 条第 1 款第 4 项金融账户查询主体不对称、第 110 条第 3 款“前两款/前款”跨款指代不对称、以及第 118 条未涵摄第 48 条变更重备义务，均诚实保留为待人工法学复核线索，区分立法技术瑕疵、待补解释空白与立法有意留白。独立的 `corpus/` 逐条语料入库、逐条原文—规则机器核验（NormVerify）与专家法学复核待后续开展；本批全部 255 处已登记法律引文与 5 处 `.pending` 配套规范引文的仓内基线对照与固定镜像锚点详列于第九节。
+
+### 九、全量法源引文程序化对读台账（118 条登记条款 + 跨条/跨法引证 / 260 处引文）
+
+以下台账由程序遍历本 PR 全部新增 `.lean` 模块中的法源引文构造项生成（口径可复现：按源码非注释区法源引文出现次数计，共 **255 处**已登记成文法引文，对应 **251 组**去重条款项锚点与本 PR 全部 **118 条**新登记条款；另含 **5 处**明确隔离的 `.pending` 配套规范背景引文），并与仓库既有 `CnLawNational/N/` 逐款规范文本、`results/national_300_norms/numeric_penalty_catalog.jsonl`、`reports/national_300_skeleton_index.json` 及 `corpus/catalog/mirror_8cfb75c.json` 固定镜像哈希（提交 `8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f`）逐一比对：**仓内既有基线范围内零字符实质偏差（0 处误引）**。
+
+#### 1. 仓内基线与固定镜像哈希锚点
+
+| 法律编号 | 法律名称 | 仓内规范文本路径 | 骨架索引锚点 | 固定镜像目录锚点与全文 SHA-256（`8cfb75cfc5`） |
+|---|---|---|---|---|
+| `cn_06_024` | 慈善法 | `CnLawNational/N/Social/S024/Part001.lean`、`Part002.lean` | `reports/national_300_skeleton_index.json:4126` | `corpus/catalog/mirror_8cfb75c.json:2842` · `567dcc395e59dcbc4db0b4ee76f979d691b7f807b50e3d22fe398f7c1855d61a` |
+| `cn_03_001` | 民法典（跨法对照） | `CnLawNational/N/CivilCommercial/S001/Part002.lean` | `reports/national_300_skeleton_index.json:990` | `corpus/catalog/mirror_8cfb75c.json:3098` · `326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5` |
+
+#### 2. 分类统计汇总（按核验层级）
+
+| 核验分级 | 处数 | 占比（已登记引文） | 口径说明 |
+|---|---:|---:|---|
+| 仓内逐字一致（`in-repo verbatim exact`） | 145 | 56.9% | 引文与仓内 `CnLawNational/N/` 对应款引文字符串逐字一致（含完整条款或精确子句摘录） |
+| 仓内标点/分句归一一致（`in-repo punctuation/split normalized`） | 29 | 11.4% | 仓内 `CnLawNational/N/` 将同款拆为多条规范或省略末句号/换行，合并后全部汉字与数字零偏差 |
+| 仓内骨架引导句/结构化字段一致（`in-repo skeleton lead/structured field`） | 41 | 16.1% | 仓内 `CnLawNational/N/` 原文引证列存引导句，各分项全文已结构化收载于同条 `content`/`conditions` 字段且零偏差 |
+| 仓内引导句 + 固定镜像分项全文（`skeleton lead + pinned mirror`） | 35 | 13.7% | 仓内 `CnLawNational/N/` 精确收载该款引导句（以冒号结尾），分项全文锚定至固定镜像 `lexifina/china-law@8cfb75cfc5`（无仓内第二副本） |
+| 仓内核心句 + 固定镜像全款全文（`skeleton partial + pinned mirror`） | 5 | 2.0% | 仓内 `CnLawNational/N/` 精确收载该款核心规范句，同款其余句子锚定至固定镜像 `lexifina/china-law@8cfb75cfc5` |
+| **已登记成文法引文小计** | **255** | **100.0%** | **仓内直接验证闭合 215/255 处，固定镜像补全 40/255 处，仓内基线实质误引 0 处** |
+| 配套行政法规/规章引文（`.pending`） | 5 | 另计 | 显式标注 `.pending` 未登记键，仅作外部背景对照，不计入上述已登记全国法律引文口径 |
+
+按模块可复现计数：`GeneralScope.lean`（54）、`FundraisingAndDonations.lean`（32）、`TrustsAndProperty.lean`（34）、`ServicesAndEmergency.lean`（18）、`InformationDisclosure.lean`（25）、`PromotionMeasures.lean`（28）、`SupervisionAndEnforcement.lean`（20）、`LegalLiability.lean`（49）；合计 260 处（已登记 255 处 + 配套 `.pending` 5 处）。
+
+- **语料载体与未登记配套键透明披露**：仓库 `corpus/` 目录与 `scripts/norm_verify_registrations.json` 目前尚未收录 `cn_06_024` 逐条 Markdown 正文与 `complete_text` 机器核验登记（留待后续语料入库专票推进）。但在本 PR 固定头树内，已可对 `255` 处已登记全国法律引文（`254` 处 `cn_06_024` + `1` 处 `cn_03_001` 民法典第 95 条）完成全量程序化对照：`215/255` 处在仓内 `CnLawNational/N/Social/S024/Part001–002.lean` 与 `CnLawNational/N/CivilCommercial/S001/Part002.lean` 直接闭合（145 处逐字一致 + 29 处分句/标点归一 + 41 处骨架引导句/结构化字段，0 处误引），同时 `results/national_300_norms/numeric_penalty_catalog.jsonl` 另交叉覆盖本批 118 条中的 `27` 条（共 `41` 行）；余 `40/255` 处（35 处分项与 5 处多句款）仓内已核引导句或核心句、分项/同款余文锚定至固定镜像 `lexifina/china-law@8cfb75cfc5`（`corpus/catalog/mirror_8cfb75c.json:2842`，SHA-256 `567dcc395e59dcbc4db0b4ee76f979d691b7f807b50e3d22fe398f7c1855d61a`）。另有 `5` 处配套规范引文（`TrustsAndProperty.lean:732,735,738` 民发〔2024〕76 号第 5、9、10 条；`InformationDisclosure.lean:282,285` 民政部令第 61 号第 12、13 条）显式以未登记 `.pending` 键承载，仅作外部配套背景对照。
+
+#### 3. 固定镜像补全项及外部配套引文明细
+
+| 模块与行号 | 法律与条款项 | 核验分级 | 仓内部分锚点 | 固定镜像锚点与说明 |
+|---|---|---|---|---|
+| `FundraisingAndDonations.lean:118` | `cn_06_024` 第 23 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part001.lean:43` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `FundraisingAndDonations.lean:119` | `cn_06_024` 第 23 条第 1.3 款/项 | 引导句+镜像分项 | `S024/Part001.lean:43` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `FundraisingAndDonations.lean:120` | `cn_06_024` 第 23 条第 1.4 款/项 | 引导句+镜像分项 | `S024/Part001.lean:43` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `FundraisingAndDonations.lean:196` | `cn_06_024` 第 24 条第 1 款/项 | 核心句+镜像全款 | `S024/Part001.lean:45` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `FundraisingAndDonations.lean:202` | `cn_06_024` 第 73 条第 1 款/项 | 核心句+镜像全款 | `S024/Part001.lean:121` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `FundraisingAndDonations.lean:438` | `cn_06_024` 第 36 条第 1 款/项 | 核心句+镜像全款 | `S024/Part001.lean:61` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `PromotionMeasures.lean:102` | `cn_06_024` 第 85 条第 2 款/项 | 核心句+镜像全款 | `S024/Part002.lean:13` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `SupervisionAndEnforcement.lean:79` | `cn_06_024` 第 104 条第 1.1 款/项 | 引导句+镜像分项 | `S024/Part002.lean:37` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `SupervisionAndEnforcement.lean:81` | `cn_06_024` 第 104 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part002.lean:37` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `SupervisionAndEnforcement.lean:83` | `cn_06_024` 第 104 条第 1.3 款/项 | 引导句+镜像分项 | `S024/Part002.lean:37` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `SupervisionAndEnforcement.lean:85` | `cn_06_024` 第 104 条第 1.4 款/项 | 引导句+镜像分项 | `S024/Part002.lean:37` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `SupervisionAndEnforcement.lean:87` | `cn_06_024` 第 104 条第 1.5 款/项 | 引导句+镜像分项 | `S024/Part002.lean:37` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `SupervisionAndEnforcement.lean:347` | `cn_06_024` 第 124 条第 1 款/项 | 核心句+镜像全款 | `S024/Part002.lean:67` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:75` | `cn_06_024` 第 109 条第 1.1 款/项 | 引导句+镜像分项 | `S024/Part002.lean:46` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:76` | `cn_06_024` 第 109 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part002.lean:46` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:144` | `cn_06_024` 第 110 条第 1.1 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:145` | `cn_06_024` 第 110 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:146` | `cn_06_024` 第 110 条第 1.3 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:147` | `cn_06_024` 第 110 条第 1.4 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:148` | `cn_06_024` 第 110 条第 1.5 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:149` | `cn_06_024` 第 110 条第 1.6 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:150` | `cn_06_024` 第 110 条第 1.7 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:151` | `cn_06_024` 第 110 条第 1.8 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:152` | `cn_06_024` 第 110 条第 1.9 款/项 | 引导句+镜像分项 | `S024/Part002.lean:47` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:283` | `cn_06_024` 第 111 条第 1.1 款/项 | 引导句+镜像分项 | `S024/Part002.lean:50` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:284` | `cn_06_024` 第 111 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part002.lean:50` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:285` | `cn_06_024` 第 111 条第 1.3 款/项 | 引导句+镜像分项 | `S024/Part002.lean:50` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:286` | `cn_06_024` 第 111 条第 1.4 款/项 | 引导句+镜像分项 | `S024/Part002.lean:50` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:287` | `cn_06_024` 第 111 条第 1.5 款/项 | 引导句+镜像分项 | `S024/Part002.lean:50` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:288` | `cn_06_024` 第 111 条第 1.6 款/项 | 引导句+镜像分项 | `S024/Part002.lean:50` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:591` | `cn_06_024` 第 118 条第 1.1 款/项 | 引导句+镜像分项 | `S024/Part002.lean:60` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:592` | `cn_06_024` 第 118 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part002.lean:60` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:593` | `cn_06_024` 第 118 条第 1.3 款/项 | 引导句+镜像分项 | `S024/Part002.lean:60` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:594` | `cn_06_024` 第 118 条第 1.4 款/项 | 引导句+镜像分项 | `S024/Part002.lean:60` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:595` | `cn_06_024` 第 118 条第 1.5 款/项 | 引导句+镜像分项 | `S024/Part002.lean:60` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:718` | `cn_06_024` 第 120 条第 1.1 款/项 | 引导句+镜像分项 | `S024/Part002.lean:63` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:719` | `cn_06_024` 第 120 条第 1.2 款/项 | 引导句+镜像分项 | `S024/Part002.lean:63` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:720` | `cn_06_024` 第 120 条第 1.3 款/项 | 引导句+镜像分项 | `S024/Part002.lean:63` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:721` | `cn_06_024` 第 120 条第 1.4 款/项 | 引导句+镜像分项 | `S024/Part002.lean:63` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `LegalLiability.lean:722` | `cn_06_024` 第 120 条第 1.5 款/项 | 引导句+镜像分项 | `S024/Part002.lean:63` | `mirror_8cfb75c.json:2842`（`567dcc395e59...`），仓内已核引导句或核心句、余文锚定固定镜像 |
+| `TrustsAndProperty.lean:732` | `.pending mca_2024_76` 第 5 条第 1 款 | 配套 `.pending` | 无（未入国家目录） | 外部配套规范《关于慈善信托年度支出和管理费用的规定》（2024-12-18），仅作辅助对照 |
+| `TrustsAndProperty.lean:735` | `.pending mca_2024_76` 第 9 条第 1 款 | 配套 `.pending` | 无（未入国家目录） | 外部配套规范《关于慈善信托年度支出和管理费用的规定》（2024-12-18），仅作辅助对照 |
+| `TrustsAndProperty.lean:738` | `.pending mca_2024_76` 第 10 条第 1 款 | 配套 `.pending` | 无（未入国家目录） | 外部配套规范《关于慈善信托年度支出和管理费用的规定》（2024-12-18），仅作辅助对照 |
+| `InformationDisclosure.lean:282` | `.pending mca_order_61` 第 12 条第 1 款 | 配套 `.pending` | 无（未入国家目录） | 外部配套规范《慈善组织信息公开办法》（2018-08-06），仅作辅助对照 |
+| `InformationDisclosure.lean:285` | `.pending mca_order_61` 第 13 条第 1 款 | 配套 `.pending` | 无（未入国家目录） | 外部配套规范《慈善组织信息公开办法》（2018-08-06），仅作辅助对照 |
+
+#### 4. 逐条引文对读总表（覆盖全部新登记条款及跨条引证）
+
+| 法律与条号 | 源码引文位置与款项 | 核验分级 | 仓内规范锚点（`CnLawNational/N`） | 罚则语料对照（`numeric_penalty_catalog.jsonl`） | 登记定理 / 说明 |
+|---|---|---|---|---|---|
+| `cn_06_024` 第 1 条 | `GeneralScope.lean:60` (p.1) | 逐字一致 | `S024/Part001.lean:8` | — | `participant_protection_iff` |
+| `cn_06_024` 第 2 条 | `GeneralScope.lean:102` (p.1) | 逐字一致 | `S024/Part001.lean:9` | — | `lex_specialis_overrides_general` |
+| `cn_06_024` 第 3 条 | `GeneralScope.lean:147` (p.1), `GeneralScope.lean:151` (p.1.1), `GeneralScope.lean:152` (p.1.2), `GeneralScope.lean:153` (p.1.3), `GeneralScope.lean:154` (p.1.4), `GeneralScope.lean:155` (p.1.5), `GeneralScope.lean:156` (p.1.6) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:10` | — | `charity_activity_iff` |
+| `cn_06_024` 第 4 条 | `GeneralScope.lean:242` (p.2), `GeneralScope.lean:245` (p.1) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:12`, `S024/Part001.lean:11` | — | `conduct_compliance_iff` |
+| `cn_06_024` 第 5 条 | `GeneralScope.lean:269` (p.1) | 逐字一致 | `S024/Part001.lean:13` | — | `national_encouragement_iff` |
+| `cn_06_024` 第 6 条 | `GeneralScope.lean:301` (p.2), `GeneralScope.lean:304` (p.1) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:15`, `S024/Part001.lean:14` | — | `authority_supervising_unit_conditional` |
+| `cn_06_024` 第 7 条 | `GeneralScope.lean:340` (p.1) | 逐字一致 | `S024/Part001.lean:16` | `:4985` | `china_charity_day_iff` |
+| `cn_06_024` 第 8 条 | `GeneralScope.lean:364` (p.2), `GeneralScope.lean:389` (p.1) | 逐字一致 | `S024/Part001.lean:18`, `S024/Part001.lean:17` | — | `charity_org_status_iff` |
+| `cn_06_024` 第 10 条 | `GeneralScope.lean:414` (p.2), `GeneralScope.lean:417` (p.3) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:21`, `S024/Part001.lean:22` | `:4946`, `:4947`, `:4948` | `recognition_ordinary_and_cap` |
+| `cn_06_024` 第 11 条 | `GeneralScope.lean:505` (p.1), `GeneralScope.lean:508` (p.1.1), `GeneralScope.lean:509` (p.1.2), `GeneralScope.lean:510` (p.1.3), `GeneralScope.lean:511` (p.1.4), `GeneralScope.lean:512` (p.1.5), `GeneralScope.lean:513` (p.1.6), `GeneralScope.lean:514` (p.1.7), `GeneralScope.lean:515` (p.1.8), `GeneralScope.lean:516` (p.1.9), `GeneralScope.lean:517` (p.1.10) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:23` | — | `charter_compliance_iff` |
+| `cn_06_024` 第 12 条 | `GeneralScope.lean:571` (p.1), `GeneralScope.lean:574` (p.2) | 逐字一致 | `S024/Part001.lean:24`, `S024/Part001.lean:25` | — | `governance_accounting_iff` |
+| `cn_06_024` 第 13 条 | `GeneralScope.lean:603` (p.1) | 分句/标点归一 | `S024/Part001.lean:26` | — | `annual_report_compliance_iff` |
+| `cn_06_024` 第 14 条 | `GeneralScope.lean:650` (p.1) | 逐字一致 | `S024/Part001.lean:27` | — | `related_party_harm_iff` |
+| `cn_06_024` 第 15 条 | `GeneralScope.lean:673` (p.1) | 分句/标点归一 | `S024/Part001.lean:29` | — | `art15_violation_iff` |
+| `cn_06_024` 第 16 条 | `GeneralScope.lean:698` (p.1), `GeneralScope.lean:701` (p.1.1), `GeneralScope.lean:702` (p.1.2), `GeneralScope.lean:703` (p.1.3), `GeneralScope.lean:704` (p.1.4) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:30` | `:4957` | `art16_probation_divergence_and_leap_calendar` |
+| `cn_06_024` 第 17 条 | `GeneralScope.lean:824` (p.1), `GeneralScope.lean:827` (p.1.1), `GeneralScope.lean:828` (p.1.2), `GeneralScope.lean:829` (p.1.3), `GeneralScope.lean:830` (p.1.4), `GeneralScope.lean:831` (p.1.5) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:31` | `:4958` | `art17_two_year_leap_calendar_boundary` |
+| `cn_06_024` 第 18 条 | `GeneralScope.lean:901` (p.2), `GeneralScope.lean:904` (p.1), `GeneralScope.lean:905` (p.4), `GeneralScope.lean:943` (p.3) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:33`, `S024/Part001.lean:32`, `S024/Part001.lean:35`, `S024/Part001.lean:34` | `:4959` | `art18_empty_recipient_deadlock` |
+| `cn_06_024` 第 19 条 | `GeneralScope.lean:988` (p.2), `GeneralScope.lean:991` (p.1) | 逐字一致 | `S024/Part001.lean:37`, `S024/Part001.lean:36` | — | `industry_assoc_duties_iff` |
+| `cn_06_024` 第 20 条 | `GeneralScope.lean:1010` (p.1) | 逐字一致 | `S024/Part001.lean:38` | — | `state_council_rulemaking_iff` |
+| `cn_06_024` 第 21 条 | `FundraisingAndDonations.lean:55` (p.2), `FundraisingAndDonations.lean:58` (p.1), `FundraisingAndDonations.lean:73` (p.1) | 逐字一致 | `S024/Part001.lean:40`, `S024/Part001.lean:39` | — | `fundraising_definition_iff` |
+| `cn_06_024` 第 22 条 | `FundraisingAndDonations.lean:91` (p.2) | 逐字一致 | `S024/Part001.lean:42` | `:4960`, `:4961` | `direct_cert_issuance_iff` |
+| `cn_06_024` 第 23 条 | `FundraisingAndDonations.lean:114` (p.1), `FundraisingAndDonations.lean:117` (p.1.1), `FundraisingAndDonations.lean:118` (p.1.2), `FundraisingAndDonations.lean:119` (p.1.3), `FundraisingAndDonations.lean:120` (p.1.4), `FundraisingAndDonations.lean:147` (p.2) | 逐字一致 / 引导句/结构化字段 / 引导句+镜像分项 / 分句/标点归一 | `S024/Part001.lean:43`, `S024/Part001.lean:44` | — | `territorial_offline_vs_media` |
+| `cn_06_024` 第 24 条 | `FundraisingAndDonations.lean:196` (p.1), `FundraisingAndDonations.lean:199` (p.2) | 核心句+镜像全款 / 逐字一致 | `S024/Part001.lean:45`, `S024/Part001.lean:46` | — | `fundraising_plan_iff` |
+| `cn_06_024` 第 25 条 | `FundraisingAndDonations.lean:259` (p.1) | 逐字一致 | `S024/Part001.lean:47` | — | `onsite_publicity_iff` |
+| `cn_06_024` 第 27 条 | `FundraisingAndDonations.lean:285` (p.2) | 分句/标点归一 | `S024/Part001.lean:51` | — | `internet_platform_compliance_iff` |
+| `cn_06_024` 第 28 条 | `FundraisingAndDonations.lean:306` (p.1) | 逐字一致 | `S024/Part001.lean:52` | — | `media_verification_requires_both_certs` |
+| `cn_06_024` 第 31 条 | `FundraisingAndDonations.lean:341` (p.1) | 分句/标点归一 | `S024/Part001.lean:56` | — | `art31_anti_deception_iff` |
+| `cn_06_024` 第 32 条 | `FundraisingAndDonations.lean:344` (p.1) | 逐字一致 | `S024/Part001.lean:57` | — | `art32_anti_apportionment_and_order_iff` |
+| `cn_06_024` 第 33 条 | `FundraisingAndDonations.lean:347` (p.1) | 逐字一致 | `S024/Part001.lean:58` | — | `art33_fake_charity_fraud_iff` |
+| `cn_06_024` 第 34 条 | `FundraisingAndDonations.lean:396` (p.1) | 逐字一致 | `S024/Part001.lean:59` | — | `art34_donation_voluntary_gratuitous_iff` |
+| `cn_06_024` 第 35 条 | `FundraisingAndDonations.lean:399` (p.1) | 逐字一致 | `S024/Part001.lean:60` | — | `donation_definition_and_channel_iff` |
+| `cn_06_024` 第 36 条 | `FundraisingAndDonations.lean:438` (p.1), `FundraisingAndDonations.lean:465` (p.2), `FundraisingAndDonations.lean:468` (p.3) | 核心句+镜像全款 / 逐字一致 | `S024/Part001.lean:61`, `S024/Part001.lean:62`, `S024/Part001.lean:63` | — | `physical_goods_require_standards` |
+| `cn_06_024` 第 37 条 | `FundraisingAndDonations.lean:506` (p.1) | 逐字一致 | `S024/Part001.lean:64` | — | `commercial_pledge_iff` |
+| `cn_06_024` 第 38 条 | `FundraisingAndDonations.lean:531` (p.1) | 分句/标点归一 | `S024/Part001.lean:65` | — | `receipt_branch_iff` |
+| `cn_06_024` 第 39 条 | `FundraisingAndDonations.lean:570` (p.2) | 逐字一致 | `S024/Part001.lean:67` | — | `written_agreement_contents_iff` |
+| `cn_06_024` 第 40 条 | `FundraisingAndDonations.lean:589` (p.2) | 逐字一致 | `S024/Part001.lean:69` | — | `prohibited_promotion_iff` |
+| `cn_06_024` 第 41 条 | `FundraisingAndDonations.lean:622` (p.2), `FundraisingAndDonations.lean:625` (p.1.1) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:71`, `S024/Part001.lean:70` | — | `art41_internet_venue_divergence` |
+| `cn_06_024` 第 42 条 | `FundraisingAndDonations.lean:724` (p.1) | 逐字一致 | `S024/Part001.lean:72` | — | `donor_feedback_independent_of_query` |
+| `cn_06_024` 第 43 条 | `FundraisingAndDonations.lean:745` (p.1) | 逐字一致 | `S024/Part001.lean:74` | — | `soe_donation_iff` |
+| `cn_06_024` 第 44 条 | `TrustsAndProperty.lean:58` (p.1) | 逐字一致 | `S024/Part001.lean:75` | — | `charity_trust_def_iff` |
+| `cn_06_024` 第 45 条 | `TrustsAndProperty.lean:86` (p.2), `TrustsAndProperty.lean:89` (p.1), `PromotionMeasures.lean:113` (p.2) | 逐字一致 | `S024/Part001.lean:77`, `S024/Part001.lean:76` | `:4982`, `:4984` | `trust_tax_gate_requires_timely_filing` |
+| `cn_06_024` 第 46 条 | `TrustsAndProperty.lean:140` (p.2), `TrustsAndProperty.lean:143` (p.1) | 逐字一致 | `S024/Part001.lean:79`, `S024/Part001.lean:78` | — | `trust_beneficiary_compliance_iff` |
+| `cn_06_024` 第 47 条 | `TrustsAndProperty.lean:168` (p.1) | 逐字一致 | `S024/Part001.lean:80` | — | `non_statutory_trustee_rejected` |
+| `cn_06_024` 第 49 条 | `TrustsAndProperty.lean:213` (p.2), `TrustsAndProperty.lean:216` (p.1) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:83`, `S024/Part001.lean:82` | — | `trustee_annual_report_at_least_once` |
+| `cn_06_024` 第 50 条 | `TrustsAndProperty.lean:256` (p.2), `TrustsAndProperty.lean:259` (p.1) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:85`, `S024/Part001.lean:84` | — | `supervisor_independent_standing_iff` |
+| `cn_06_024` 第 51 条 | `TrustsAndProperty.lean:296` (p.1) | 逐字一致 | `S024/Part001.lean:86` | — | `trust_cascade_partition` |
+| `cn_06_024` 第 52 条 | `TrustsAndProperty.lean:330` (p.1), `TrustsAndProperty.lean:333` (p.1.1), `TrustsAndProperty.lean:334` (p.1.2), `TrustsAndProperty.lean:335` (p.1.3) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:87` | — | `art52_all_three_property_sources_covered` |
+| `cn_06_024` 第 53 条 | `TrustsAndProperty.lean:357` (p.1), `TrustsAndProperty.lean:360` (p.2) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:88`, `S024/Part001.lean:89` | — | `property_exclusivity_iff` |
+| `cn_06_024` 第 54 条 | `TrustsAndProperty.lean:398` (p.2), `TrustsAndProperty.lean:401` (p.1) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:91`, `S024/Part001.lean:90` | — | `inkind_auction_net_proceeds_iff` |
+| `cn_06_024` 第 55 条 | `TrustsAndProperty.lean:448` (p.1), `TrustsAndProperty.lean:451` (p.2) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:92`, `S024/Part001.lean:93` | `:4962` | `art55_major_investment_two_thirds_iff` |
+| `cn_06_024` 第 57 条 | `TrustsAndProperty.lean:520` (p.1), `TrustsAndProperty.lean:523` (p.2) | 逐字一致 | `S024/Part001.lean:95`, `S024/Part001.lean:96` | — | `project_management_iff` |
+| `cn_06_024` 第 58 条 | `TrustsAndProperty.lean:553` (p.1) | 分句/标点归一 | `S024/Part001.lean:97` | — | `art58_disjunctive_vs_conjunctive_divergence` |
+| `cn_06_024` 第 59 条 | `TrustsAndProperty.lean:579` (p.1) | 分句/标点归一 | `S024/Part001.lean:98` | — | `art59_beneficiary_selection_iff` |
+| `cn_06_024` 第 60 条 | `TrustsAndProperty.lean:602` (p.2), `TrustsAndProperty.lean:605` (p.1) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:100`, `S024/Part001.lean:99` | — | `beneficiary_remedy_two_stage_iff` |
+| `cn_06_024` 第 61 条 | `TrustsAndProperty.lean:657` (p.1), `TrustsAndProperty.lean:660` (p.2), `TrustsAndProperty.lean:663` (p.3), `TrustsAndProperty.lean:729` (p.4) | 分句/标点归一 / 逐字一致 | `S024/Part001.lean:101`, `S024/Part001.lean:102`, `S024/Part001.lean:103`, `S024/Part001.lean:104` | `:4954`, `:4955` | `art61_trust_spending_and_fee_cliffs` |
+| `cn_06_024` 第 62 条 | `ServicesAndEmergency.lean:50` (p.2), `ServicesAndEmergency.lean:53` (p.1), `ServicesAndEmergency.lean:70` (p.1) | 逐字一致 | `S024/Part001.lean:106`, `S024/Part001.lean:105` | — | `charity_service_def_iff` |
+| `cn_06_024` 第 63 条 | `ServicesAndEmergency.lean:96` (p.1) | 分句/标点归一 | `S024/Part001.lean:107` | — | `service_dignity_privacy_iff` |
+| `cn_06_024` 第 64 条 | `ServicesAndEmergency.lean:123` (p.1), `ServicesAndEmergency.lean:126` (p.2) | 逐字一致 | `S024/Part001.lean:108`, `S024/Part001.lean:109` | — | `specialized_skill_triggers_standards_and_training` |
+| `cn_06_024` 第 65 条 | `ServicesAndEmergency.lean:169` (p.1), `ServicesAndEmergency.lean:172` (p.2) | 逐字一致 | `S024/Part001.lean:110`, `S024/Part001.lean:111` | — | `volunteer_recruitment_mandatory_iff` |
+| `cn_06_024` 第 66 条 | `ServicesAndEmergency.lean:203` (p.1) | 分句/标点归一 | `S024/Part001.lean:112` | — | `volunteer_certificate_triggered_by_request` |
+| `cn_06_024` 第 67 条 | `ServicesAndEmergency.lean:241` (p.1) | 逐字一致 | `S024/Part001.lean:113` | — | `volunteer_fitness_and_discipline_iff` |
+| `cn_06_024` 第 68 条 | `ServicesAndEmergency.lean:244` (p.1) | 逐字一致 | `S024/Part001.lean:114` | — | `art68_volunteer_management_and_training_iff` |
+| `cn_06_024` 第 69 条 | `ServicesAndEmergency.lean:275` (p.2), `ServicesAndEmergency.lean:278` (p.1) | 逐字一致 | `S024/Part001.lean:116`, `S024/Part001.lean:115` | — | `hazardous_service_requires_prior_insurance` |
+| `cn_06_024` 第 70 条 | `ServicesAndEmergency.lean:317` (p.1) | 逐字一致 | `S024/Part001.lean:117` | — | `emergency_coord_iff` |
+| `cn_06_024` 第 71 条 | `ServicesAndEmergency.lean:320` (p.1), `ServicesAndEmergency.lean:323` (p.2) | 逐字一致 | `S024/Part001.lean:118`, `S024/Part001.lean:119` | — | `art71_charity_guided_participation_iff` |
+| `cn_06_024` 第 72 条 | `ServicesAndEmergency.lean:360` (p.1) | 分句/标点归一 | `S024/Part001.lean:120` | `:4956` | `art72_five_day_disclosure_iff` |
+| `cn_06_024` 第 73 条 | `FundraisingAndDonations.lean:202` (p.1) | 核心句+镜像全款 | `S024/Part001.lean:121` | `:4950` | 跨条/跨法引证（不重复登记） |
+| `cn_06_024` 第 74 条 | `ServicesAndEmergency.lean:416` (p.1) | 分句/标点归一 | `S024/Part001.lean:122` | — | `logistics_two_tier_iff` |
+| `cn_06_024` 第 75 条 | `InformationDisclosure.lean:59` (p.4), `InformationDisclosure.lean:62` (p.1), `InformationDisclosure.lean:64` (p.2), `InformationDisclosure.lean:67` (p.3) | 逐字一致 | `S024/Part001.lean:126`, `S024/Part001.lean:123`, `S024/Part001.lean:124`, `S024/Part001.lean:125` | — | `unified_platform_duties_iff` |
+| `cn_06_024` 第 76 条 | `InformationDisclosure.lean:101` (p.1), `InformationDisclosure.lean:104` (p.1.1), `InformationDisclosure.lean:105` (p.1.2), `InformationDisclosure.lean:106` (p.1.3), `InformationDisclosure.lean:107` (p.1.4), `InformationDisclosure.lean:108` (p.1.5), `InformationDisclosure.lean:109` (p.1.6), `InformationDisclosure.lean:110` (p.1.7), `InformationDisclosure.lean:111` (p.1.8), `InformationDisclosure.lean:112` (p.1.9) | 逐字一致 / 引导句/结构化字段 | `S024/Part001.lean:127` | — | `gov_disclosure_all_nine_iff` |
+| `cn_06_024` 第 77 条 | `InformationDisclosure.lean:157` (p.1) | 逐字一致 | `S024/Part001.lean:128` | — | `disclosure_quality_iff` |
+| `cn_06_024` 第 78 条 | `InformationDisclosure.lean:181` (p.2), `InformationDisclosure.lean:184` (p.1) | 逐字一致 | `S024/Part001.lean:130`, `S024/Part001.lean:129` | — | `art78_audit_only_for_public_fundraising_charities` |
+| `cn_06_024` 第 79 条 | `InformationDisclosure.lean:250` (p.2), `InformationDisclosure.lean:253` (p.1), `InformationDisclosure.lean:256` (p.3) | 逐字一致 | `S024/Part001.lean:132`, `S024/Part001.lean:131`, `S024/Part001.lean:133` | `:4951`, `:4952` | `art79_calendar_six_months_and_companion_resolution` |
+| `cn_06_024` 第 80 条 | `InformationDisclosure.lean:322` (p.1) | 逐字一致 | `S024/Part001.lean:134` | — | `art80_targeted_notice_iff` |
+| `cn_06_024` 第 81 条 | `InformationDisclosure.lean:347` (p.1) | 逐字一致 | `S024/Part001.lean:135` | — | `art81_beneficiary_notice_iff` |
+| `cn_06_024` 第 82 条 | `InformationDisclosure.lean:376` (p.1) | 逐字一致 | `S024/Part002.lean:8` | — | `art82_confidentiality_overrides_general_disclosure` |
+| `cn_06_024` 第 83 条 | `PromotionMeasures.lean:58` (p.1), `PromotionMeasures.lean:61` (p.2) | 逐字一致 | `S024/Part002.lean:9`, `S024/Part002.lean:10` | — | `gov_planning_sharing_iff` |
+| `cn_06_024` 第 84 条 | `PromotionMeasures.lean:64` (p.1) | 逐字一致 | `S024/Part002.lean:11` | — | `art84_cross_dept_info_sharing_required` |
+| `cn_06_024` 第 85 条 | `PromotionMeasures.lean:102` (p.2), `PromotionMeasures.lean:105` (p.1) | 核心句+镜像全款 / 逐字一致 | `S024/Part002.lean:13`, `S024/Part002.lean:12` | — | `art85_unfiled_trust_does_not_trigger_tax_handling` |
+| `cn_06_024` 第 86 条 | `PromotionMeasures.lean:108` (p.1) | 逐字一致 | `S024/Part002.lean:14` | — | `art86_charity_org_tax_preference_iff` |
+| `cn_06_024` 第 87 条 | `PromotionMeasures.lean:181` (p.1), `PromotionMeasures.lean:213` (p.2) | 分句/标点归一 / 逐字一致 | `S024/Part002.lean:15`, `S024/Part002.lean:16` | `:4981` | `art87_carryforward_conservation` |
+| `cn_06_024` 第 88 条 | `PromotionMeasures.lean:110` (p.1) | 逐字一致 | `S024/Part002.lean:17` | — | `trust_tax_preference_gated_by_art45` |
+| `cn_06_024` 第 89 条 | `PromotionMeasures.lean:116` (p.1) | 逐字一致 | `S024/Part002.lean:18` | — | `art89_beneficiary_tax_preference_iff` |
+| `cn_06_024` 第 90 条 | `PromotionMeasures.lean:118` (p.1) | 逐字一致 | `S024/Part002.lean:19` | — | `art90_timely_tax_procedure_iff` |
+| `cn_06_024` 第 91 条 | `PromotionMeasures.lean:236` (p.1) | 逐字一致 | `S024/Part002.lean:20` | — | `art91_direct_donation_not_fee_exempt` |
+| `cn_06_024` 第 92 条 | `PromotionMeasures.lean:283` (p.1) | 逐字一致 | `S024/Part002.lean:21` | — | `art92_special_incentive_iff` |
+| `cn_06_024` 第 93 条 | `PromotionMeasures.lean:335` (p.1) | 分句/标点归一 | `S024/Part002.lean:22` | — | `art93_land_strictly_limited_to_art3_items_1_and_2` |
+| `cn_06_024` 第 94 条 | `PromotionMeasures.lean:391` (p.1) | 逐字一致 | `S024/Part002.lean:23` | — | `art94_financial_service_support_iff` |
+| `cn_06_024` 第 95 条 | `PromotionMeasures.lean:388` (p.1), `PromotionMeasures.lean:394` (p.2) | 逐字一致 | `S024/Part002.lean:24`, `S024/Part002.lean:25` | — | `art95_gov_purchase_requires_procurement_disclosure` |
+| `cn_06_024` 第 96 条 | `PromotionMeasures.lean:397` (p.1) | 逐字一致 | `S024/Part002.lean:26` | — | `art96_community_charity_support_iff` |
+| `cn_06_024` 第 97 条 | `PromotionMeasures.lean:439` (p.2), `PromotionMeasures.lean:442` (p.1), `PromotionMeasures.lean:444` (p.3) | 分句/标点归一 / 逐字一致 | `S024/Part002.lean:28`, `S024/Part002.lean:27`, `S024/Part002.lean:29` | — | `art97_school_and_media_obligations` |
+| `cn_06_024` 第 98 条 | `PromotionMeasures.lean:447` (p.1) | 逐字一致 | `S024/Part002.lean:30` | — | `art98_venue_facilitation_iff` |
+| `cn_06_024` 第 99 条 | `PromotionMeasures.lean:470` (p.1) | 逐字一致 | `S024/Part002.lean:31` | — | `art99_naming_requires_beneficiary_consent_and_approval` |
+| `cn_06_024` 第 100 条 | `PromotionMeasures.lean:510` (p.1) | 逐字一致 | `S024/Part002.lean:32` | — | `art100_commendation_eligibility_iff` |
+| `cn_06_024` 第 101 条 | `PromotionMeasures.lean:513` (p.1) | 逐字一致 | `S024/Part002.lean:33` | — | `art101_credit_incentive_inclusion_iff` |
+| `cn_06_024` 第 102 条 | `PromotionMeasures.lean:507` (p.2), `PromotionMeasures.lean:516` (p.1) | 逐字一致 | `S024/Part002.lean:35`, `S024/Part002.lean:34` | — | `art102_overseas_requires_approval_and_filing` |
+| `cn_06_024` 第 103 条 | `SupervisionAndEnforcement.lean:52` (p.1) | 逐字一致 | `S024/Part002.lean:36` | — | `art103_supervision_iff` |
+| `cn_06_024` 第 104 条 | `SupervisionAndEnforcement.lean:76` (p.1), `SupervisionAndEnforcement.lean:79` (p.1.1), `SupervisionAndEnforcement.lean:81` (p.1.2), `SupervisionAndEnforcement.lean:83` (p.1.3), `SupervisionAndEnforcement.lean:85` (p.1.4), `SupervisionAndEnforcement.lean:87` (p.1.5), `SupervisionAndEnforcement.lean:124` (p.2), `SupervisionAndEnforcement.lean:127` (p.3) | 逐字一致 / 引导句+镜像分项 | `S024/Part002.lean:37`, `S024/Part002.lean:38`, `S024/Part002.lean:39` | — | `art104_account_query_approval_and_trustee_asymmetry` |
+| `cn_06_024` 第 105 条 | `SupervisionAndEnforcement.lean:188` (p.1) | 逐字一致 | `S024/Part002.lean:40` | `:4953` | `art105_at_least_two_officers_iff` |
+| `cn_06_024` 第 106 条 | `SupervisionAndEnforcement.lean:215` (p.1), `SupervisionAndEnforcement.lean:218` (p.2) | 逐字一致 | `S024/Part002.lean:41`, `S024/Part002.lean:42` | — | `art106_credit_and_eval_iff` |
+| `cn_06_024` 第 107 条 | `SupervisionAndEnforcement.lean:239` (p.1) | 逐字一致 | `S024/Part002.lean:43` | — | `art107_self_regulation_iff` |
+| `cn_06_024` 第 108 条 | `SupervisionAndEnforcement.lean:262` (p.1), `SupervisionAndEnforcement.lean:265` (p.2) | 分句/标点归一 / 逐字一致 | `S024/Part002.lean:44`, `S024/Part002.lean:45` | — | `art108_complaint_channel_iff` |
+| `cn_06_024` 第 109 条 | `LegalLiability.lean:72` (p.1), `LegalLiability.lean:75` (p.1.1), `LegalLiability.lean:76` (p.1.2), `LegalLiability.lean:77` (p.1.3) | 逐字一致 / 引导句+镜像分项 / 引导句/结构化字段 | `S024/Part002.lean:46` | `:4963` | `art109_serious_triggers_revocation` |
+| `cn_06_024` 第 110 条 | `LegalLiability.lean:141` (p.1), `LegalLiability.lean:144` (p.1.1), `LegalLiability.lean:145` (p.1.2), `LegalLiability.lean:146` (p.1.3), `LegalLiability.lean:147` (p.1.4), `LegalLiability.lean:148` (p.1.5), `LegalLiability.lean:149` (p.1.6), `LegalLiability.lean:150` (p.1.7), `LegalLiability.lean:151` (p.1.8), `LegalLiability.lean:152` (p.1.9), `LegalLiability.lean:184` (p.2), `LegalLiability.lean:229` (p.3), `LegalLiability.lean:233` (p.2) | 逐字一致 / 引导句+镜像分项 | `S024/Part002.lean:47`, `S024/Part002.lean:48`, `S024/Part002.lean:49` | `:4964`, `:4965`, `:4966` | `art110_para3_qiankuan_vs_qianliangkuan_divergence` |
+| `cn_06_024` 第 111 条 | `LegalLiability.lean:280` (p.1), `LegalLiability.lean:283` (p.1.1), `LegalLiability.lean:284` (p.1.2), `LegalLiability.lean:285` (p.1.3), `LegalLiability.lean:286` (p.1.4), `LegalLiability.lean:287` (p.1.5), `LegalLiability.lean:288` (p.1.6) | 逐字一致 / 引导句+镜像分项 | `S024/Part002.lean:50` | `:4967` | `art111_five_year_reapply_bar_calendar` |
+| `cn_06_024` 第 112 条 | `LegalLiability.lean:365` (p.1) | 逐字一致 | `S024/Part002.lean:51` | `:4968` | `art112_fine_bounds_and_org_personal_asymmetry` |
+| `cn_06_024` 第 113 条 | `LegalLiability.lean:424` (p.1), `LegalLiability.lean:427` (p.2) | 逐字一致 | `S024/Part002.lean:52`, `S024/Part002.lean:53` | `:4969`, `:4970` | `art113_fine_requires_serious` |
+| `cn_06_024` 第 114 条 | `LegalLiability.lean:477` (p.1), `LegalLiability.lean:480` (p.2), `LegalLiability.lean:483` (p.3) | 逐字一致 | `S024/Part002.lean:54`, `S024/Part002.lean:55`, `S024/Part002.lean:56` | `:4971`, `:4972`, `:4973` | `art114_provincial_and_state_council_competence` |
+| `cn_06_024` 第 115 条 | `LegalLiability.lean:535` (p.1) | 逐字一致 | `S024/Part002.lean:57` | `:4974` | `art115_overdue_stop_activity_iff` |
+| `cn_06_024` 第 116 条 | `LegalLiability.lean:538` (p.1) | 逐字一致 | `S024/Part002.lean:58` | `:4975` | `art116_vs_art117_revocation_threshold` |
+| `cn_06_024` 第 117 条 | `LegalLiability.lean:541` (p.1) | 逐字一致 | `S024/Part002.lean:59` | `:4976` | `art117_national_security_mandatory_revocation_iff` |
+| `cn_06_024` 第 118 条 | `LegalLiability.lean:588` (p.1), `LegalLiability.lean:591` (p.1.1), `LegalLiability.lean:592` (p.1.2), `LegalLiability.lean:593` (p.1.3), `LegalLiability.lean:594` (p.1.4), `LegalLiability.lean:595` (p.1.5) | 逐字一致 / 引导句+镜像分项 | `S024/Part002.lean:60` | `:4977` | `art118_closed_list_and_fine_bounds` |
+| `cn_06_024` 第 119 条 | `LegalLiability.lean:662` (p.1), `LegalLiability.lean:665` (p.2) | 逐字一致 | `S024/Part002.lean:61`, `S024/Part002.lean:62` | `:4978`, `:4979` | `art119_ordinary_negligence_no_recourse_and_force_majeure` |
+| `cn_06_024` 第 120 条 | `LegalLiability.lean:715` (p.1), `LegalLiability.lean:718` (p.1.1), `LegalLiability.lean:719` (p.1.2), `LegalLiability.lean:720` (p.1.3), `LegalLiability.lean:721` (p.1.4), `LegalLiability.lean:722` (p.1.5), `LegalLiability.lean:723` (p.1.6) | 逐字一致 / 引导句+镜像分项 / 引导句/结构化字段 | `S024/Part002.lean:63` | `:4980` | `art120_official_sanction_iff` |
+| `cn_06_024` 第 121 条 | `LegalLiability.lean:769` (p.1) | 逐字一致 | `S024/Part002.lean:64` | `:4949` | `art121_bridge_iff` |
+| `cn_06_024` 第 122 条 | `SupervisionAndEnforcement.lean:297` (p.1) | 逐字一致 | `S024/Part002.lean:65` | — | `art122_mutual_aid_strictly_internal` |
+| `cn_06_024` 第 123 条 | `SupervisionAndEnforcement.lean:313` (p.1) | 逐字一致 | `S024/Part002.lean:66` | — | `art123_other_org_charity_iff` |
+| `cn_06_024` 第 124 条 | `SupervisionAndEnforcement.lean:344` (p.2), `SupervisionAndEnforcement.lean:347` (p.1) | 分句/标点归一 / 核心句+镜像全款 | `S024/Part002.lean:68`, `S024/Part002.lean:67` | — | `art124_platform_duties_and_art114_separation` |
+| `cn_06_024` 第 125 条 | `SupervisionAndEnforcement.lean:386` (p.1) | 逐字一致 | `S024/Part002.lean:69` | `:4986` | `art125_temporal_phases_boundary` |
+| `cn_03_001` 第 95 条 | `GeneralScope.lean:960` (p.1) | 分句/标点归一 | `S001/Part002.lean:25` | — | 跨条/跨法引证（不重复登记） |
