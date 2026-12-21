@@ -2,7 +2,7 @@
 
 本专题在不修改任何既有语义模块与覆盖分片的前提下，于独立目录 `CnLaw/Semantics/CivilCommercial/CompanyLawPart2/` 下新增七个纯内核 Lean 4 模块，覆盖[《中华人民共和国公司法》](http://www.npc.gov.cn/npc/c2/c30834/202312/t20231229_433999.html)（`cn_03_007`，2023年12月29日第十四届全国人民代表大会常务委员会第七次会议第二次修订，2024年7月1日起施行，共 266 条）第五章第五节至第十五章尚未在覆盖分片登记的全部 130 条条款（第 134–145、147–161、163–223、225–266 条；第 146、162、224 条由既有模块 `ReductionRepurchase` 保持独立覆盖）。
 
-全部 255 处法定引文均逐字核对自固定镜像 `lexifina/china-law@8cfb75cf` 及 `corpus/company_law.md`，未查明事实统一保留三态未决值 `FactStatus.undetermined`；全部金额与比例均以精确整数分及整数交叉相乘表达，自然月/年法定期限（3年、1年、半年、6个月、5年、2年、3年及施行日期 `2024-07-01`）统一采用 `CnLaw.Kernel.TimePeriod.Ymd` 精确公历运算。
+全部 255 处法定引文均已逐条对照仓内语料 `corpus/company_law.md` 编程逐字核验（255/255 零异文，完整行号对照见文末第四节；本轮修订已同步修正第 137 条第 1 款第 1 项末尾一处半角分号笔误为全角分号），未查明事实统一保留三态未决值 `FactStatus.undetermined`；全部金额与比例均以精确整数分及整数交叉相乘表达，自然月/年法定期限（3年、1年、半年、6个月、5年、2年、3年及施行日期 `2024-07-01`）统一采用 `CnLaw.Kernel.TimePeriod.Ymd` 精确公历运算。
 
 ### 一、模块结构与条款覆盖总览
 
@@ -32,3 +32,140 @@
 
 - 本专题全部文件严格位于新增目录与独立分片 `data/semantic_coverage/company-law-part2.json`，不修改 `CnLaw/Semantics/CivilCommercial/Company/` 下的任何既有模块、不修改 `data/semantic_coverage/reduction-repurchase.json`，并与《公司法》上篇（第 1–133 条）的目录、模块名、覆盖分片和映射路径保持 100% 互不相交。
 - 配套行政法规《国务院关于实施〈中华人民共和国公司法〉注册资本登记管理制度的规定》（2024年7月1日施行）及财政部《关于公司法、外商投资法施行后有关财务处理问题的通知》（财资〔2025〕101号）仅作背景标注，不隐性改写现行法律条文要件。
+
+### 四、130 条仓内语料逐条对照表（`corpus/company_law.md`，可离线复算）
+
+下表为本专题全部 130 条条款登记 `corpus/company_law.md` 精确行号、对应模块与登记公开定理声明行号及逐字校验计数（合计 `255/255` 处 `.registered "cn_03_007"` 引文与仓内语料逐字一致，零差异；另可对照仓内骨架 `CnLawNational/N/CivilCommercial/S007/`）。离线复算方式：逐条提取 `CnLaw/Semantics/CivilCommercial/CompanyLawPart2/*.lean` 中 `.registered "cn_03_007"` 引文字串，去除空白换行后核验其为 `corpus/company_law.md` 对应条文行段的精确子串。
+
+| 条号 | 仓内语料 `path:line` | 模块与公开定理行号 | 逐字核验 |
+| --- | --- | --- | --- |
+| 第 134 条 | `corpus/company_law.md:L745` | `ListedCompanyAndShareIssuance.lean:94` (`art134_listed_company_iff`) | 1/1 逐字一致 |
+| 第 135 条 | `corpus/company_law.md:L747` | `ListedCompanyAndShareIssuance.lean:143` (`art135_trigger_and_compliance_iff`) | 1/1 逐字一致 |
+| 第 136 条 | `corpus/company_law.md:L749-L751` | `ListedCompanyAndShareIssuance.lean:245` (`art136_governance_iff`) | 2/2 逐字一致 |
+| 第 137 条 | `corpus/company_law.md:L753-L761` | `ListedCompanyAndShareIssuance.lean:335` (`art137_prior_approval_iff`) | 5/5 逐字一致 |
+| 第 138 条 | `corpus/company_law.md:L763` | `ListedCompanyAndShareIssuance.lean:401` (`art138_board_secretary_iff`) | 1/1 逐字一致 |
+| 第 139 条 | `corpus/company_law.md:L765` | `ListedCompanyAndShareIssuance.lean:488` (`art139_escalation_and_compliance_iff`) | 2/2 逐字一致 |
+| 第 140 条 | `corpus/company_law.md:L767-L769` | `ListedCompanyAndShareIssuance.lean:604` (`art140_disclosure_and_nominee_iff`) | 2/2 逐字一致 |
+| 第 141 条 | `corpus/company_law.md:L771-L773` | `ListedCompanyAndShareIssuance.lean:653` (`art141_cross_holding_iff`) | 2/2 逐字一致 |
+| 第 142 条 | `corpus/company_law.md:L779-L783` | `ListedCompanyAndShareIssuance.lean:710` (`art142_share_par_regime_iff`) | 3/3 逐字一致 |
+| 第 143 条 | `corpus/company_law.md:L785-L787` | `ListedCompanyAndShareIssuance.lean:765` (`art143_fair_issuance_iff`) | 2/2 逐字一致 |
+| 第 144 条 | `corpus/company_law.md:L789-L801` | `ListedCompanyAndShareIssuance.lean:851` (`art144_class_share_iff`) | 5/5 逐字一致 |
+| 第 145 条 | `corpus/company_law.md:L803-L813` | `ListedCompanyAndShareIssuance.lean:914` (`art145_class_share_charter_iff`) | 3/3 逐字一致 |
+| 第 147 条 | `corpus/company_law.md:L819-L821` | `ListedCompanyAndShareIssuance.lean:963` (`art147_registered_stock_iff`) | 2/2 逐字一致 |
+| 第 148 条 | `corpus/company_law.md:L823` | `ListedCompanyAndShareIssuance.lean:994` (`art148_par_issue_price_iff`) | 1/1 逐字一致 |
+| 第 149 条 | `corpus/company_law.md:L825-L837` | `ListedCompanyAndShareIssuance.lean:1049` (`art149_certificate_form_iff`) | 4/4 逐字一致 |
+| 第 150 条 | `corpus/company_law.md:L839` | `ListedCompanyAndShareIssuance.lean:1098` (`art150_stock_delivery_iff`) | 1/1 逐字一致 |
+| 第 151 条 | `corpus/company_law.md:L841-L853` | `ListedCompanyAndShareIssuance.lean:1143` (`art151_new_share_resolution_iff`) | 3/3 逐字一致 |
+| 第 152 条 | `corpus/company_law.md:L855-L857` | `ListedCompanyAndShareIssuance.lean:1225` (`art152_three_year_window_full_characterization`) | 2/2 逐字一致 |
+| 第 153 条 | `corpus/company_law.md:L859` | `ListedCompanyAndShareIssuance.lean:1306` (`art153_board_issuance_vote_iff`) | 1/1 逐字一致 |
+| 第 154 条 | `corpus/company_law.md:L861-L877` | `ListedCompanyAndShareIssuance.lean:1373` (`art154_public_offering_iff`) | 3/3 逐字一致 |
+| 第 155 条 | `corpus/company_law.md:L879` | `ListedCompanyAndShareIssuance.lean:1424` (`art155_underwriting_iff`) | 1/1 逐字一致 |
+| 第 156 条 | `corpus/company_law.md:L881-L885` | `ListedCompanyAndShareIssuance.lean:1476` (`art156_bank_collection_iff`) | 3/3 逐字一致 |
+| 第 157 条 | `corpus/company_law.md:L889` | `ShareTransferAndStateInvested.lean:92` (`art157_share_transfer_iff`) | 1/1 逐字一致 |
+| 第 158 条 | `corpus/company_law.md:L891` | `ShareTransferAndStateInvested.lean:125` (`art158_transfer_venue_iff`) | 1/1 逐字一致 |
+| 第 159 条 | `corpus/company_law.md:L893-L895` | `ShareTransferAndStateInvested.lean:187` (`art159_register_change_full_iff`) | 2/2 逐字一致 |
+| 第 160 条 | `corpus/company_law.md:L897-L901` | `ShareTransferAndStateInvested.lean:331` (`art160_calendar_lockup_full_and_disagreement`) | 3/3 逐字一致 |
+| 第 161 条 | `corpus/company_law.md:L903-L913` | `ShareTransferAndStateInvested.lean:479` (`art161_six_month_disposal_full_characterization`) | 3/3 逐字一致 |
+| 第 163 条 | `corpus/company_law.md:L937-L941` | `ShareTransferAndStateInvested.lean:600` (`art163_financial_assistance_full_iff`) | 3/3 逐字一致 |
+| 第 164 条 | `corpus/company_law.md:L943` | `ShareTransferAndStateInvested.lean:664` (`art164_lost_stock_reissue_iff`) | 1/1 逐字一致 |
+| 第 165 条 | `corpus/company_law.md:L945` | `ShareTransferAndStateInvested.lean:697` (`art165_listed_trading_iff`) | 1/1 逐字一致 |
+| 第 166 条 | `corpus/company_law.md:L947` | `ShareTransferAndStateInvested.lean:732` (`art166_listed_disclosure_iff`) | 1/1 逐字一致 |
+| 第 167 条 | `corpus/company_law.md:L949` | `ShareTransferAndStateInvested.lean:767` (`art167_shareholder_inheritance_iff`) | 1/1 逐字一致 |
+| 第 168 条 | `corpus/company_law.md:L953-L955` | `ShareTransferAndStateInvested.lean:820` (`art168_state_invested_full_iff`) | 2/2 逐字一致 |
+| 第 169 条 | `corpus/company_law.md:L957-L959` | `ShareTransferAndStateInvested.lean:875` (`art169_contributor_authority_iff`) | 2/2 逐字一致 |
+| 第 170 条 | `corpus/company_law.md:L961` | `ShareTransferAndStateInvested.lean:916` (`art170_party_org_governance_iff`) | 1/1 逐字一致 |
+| 第 171 条 | `corpus/company_law.md:L963` | `ShareTransferAndStateInvested.lean:957` (`art171_wholly_state_charter_iff`) | 1/1 逐字一致 |
+| 第 172 条 | `corpus/company_law.md:L965` | `ShareTransferAndStateInvested.lean:1002` (`art172_delegation_boundary_iff`) | 1/1 逐字一致 |
+| 第 173 条 | `corpus/company_law.md:L967-L973` | `ShareTransferAndStateInvested.lean:1086` (`art173_wholly_state_board_iff`) | 4/4 逐字一致 |
+| 第 174 条 | `corpus/company_law.md:L975-L977` | `ShareTransferAndStateInvested.lean:1143` (`art174_manager_appointment_iff`) | 2/2 逐字一致 |
+| 第 175 条 | `corpus/company_law.md:L979` | `ShareTransferAndStateInvested.lean:1182` (`art175_concurrent_office_iff`) | 1/1 逐字一致 |
+| 第 176 条 | `corpus/company_law.md:L981` | `ShareTransferAndStateInvested.lean:1222` (`art176_audit_committee_replacement_iff`) | 1/1 逐字一致 |
+| 第 177 条 | `corpus/company_law.md:L983` | `ShareTransferAndStateInvested.lean:1261` (`art177_internal_compliance_iff`) | 1/1 逐字一致 |
+| 第 178 条 | `corpus/company_law.md:L987-L1001` | `DirectorsOfficersDuties.lean:150` (`art178_within_years_bar_full_characterization`) | 5/5 逐字一致 |
+| 第 179 条 | `corpus/company_law.md:L1003` | `DirectorsOfficersDuties.lean:229` (`art179_compliance_duty_iff`) | 1/1 逐字一致 |
+| 第 180 条 | `corpus/company_law.md:L1005-L1009` | `DirectorsOfficersDuties.lean:282` (`art180_fiduciary_duty_full_iff`) | 3/3 逐字一致 |
+| 第 181 条 | `corpus/company_law.md:L1011-L1023` | `DirectorsOfficersDuties.lean:376` (`art181_prohibited_act_iff`) | 7/7 逐字一致 |
+| 第 182 条 | `corpus/company_law.md:L1025-L1027` | `DirectorsOfficersDuties.lean:423` (`art182_self_dealing_iff`) | 2/2 逐字一致 |
+| 第 183 条 | `corpus/company_law.md:L1029-L1033` | `DirectorsOfficersDuties.lean:465` (`art183_corporate_opportunity_iff`) | 3/3 逐字一致 |
+| 第 184 条 | `corpus/company_law.md:L1035` | `DirectorsOfficersDuties.lean:502` (`art184_non_compete_iff`) | 1/1 逐字一致 |
+| 第 185 条 | `corpus/company_law.md:L1037` | `DirectorsOfficersDuties.lean:548` (`art185_board_recusal_iff`) | 1/1 逐字一致 |
+| 第 186 条 | `corpus/company_law.md:L1039` | `DirectorsOfficersDuties.lean:605` (`art186_disgorgement_iff`) | 1/1 逐字一致 |
+| 第 187 条 | `corpus/company_law.md:L1041` | `DirectorsOfficersDuties.lean:644` (`art187_attendance_inquiry_iff`) | 1/1 逐字一致 |
+| 第 188 条 | `corpus/company_law.md:L1043` | `DirectorsOfficersDuties.lean:698` (`art188_company_damages_iff`) | 1/1 逐字一致 |
+| 第 189 条 | `corpus/company_law.md:L1045-L1051` | `DirectorsOfficersDuties.lean:773` (`art189_derivative_suit_full_iff`) | 4/4 逐字一致 |
+| 第 190 条 | `corpus/company_law.md:L1053` | `DirectorsOfficersDuties.lean:847` (`art190_direct_suit_iff`) | 1/1 逐字一致 |
+| 第 191 条 | `corpus/company_law.md:L1055` | `DirectorsOfficersDuties.lean:899` (`art191_external_tort_full_iff`) | 1/1 逐字一致 |
+| 第 192 条 | `corpus/company_law.md:L1057` | `DirectorsOfficersDuties.lean:954` (`art192_shadow_instruction_iff`) | 1/1 逐字一致 |
+| 第 193 条 | `corpus/company_law.md:L1059-L1061` | `DirectorsOfficersDuties.lean:1010` (`art193_director_insurance_full_iff`) | 2/2 逐字一致 |
+| 第 194 条 | `corpus/company_law.md:L1065-L1069` | `CorporateBondsAndFinance.lean:100` (`art194_corporate_bond_iff`) | 3/3 逐字一致 |
+| 第 195 条 | `corpus/company_law.md:L1071-L1093` | `CorporateBondsAndFinance.lean:150` (`art195_public_bond_iff`) | 2/2 逐字一致 |
+| 第 196 条 | `corpus/company_law.md:L1095` | `CorporateBondsAndFinance.lean:201` (`art196_paper_bond_iff`) | 1/1 逐字一致 |
+| 第 197 条 | `corpus/company_law.md:L1097` | `CorporateBondsAndFinance.lean:242` (`art197_registered_bond_iff`) | 1/1 逐字一致 |
+| 第 198 条 | `corpus/company_law.md:L1099-L1109` | `CorporateBondsAndFinance.lean:284` (`art198_bond_register_iff`) | 2/2 逐字一致 |
+| 第 199 条 | `corpus/company_law.md:L1111` | `CorporateBondsAndFinance.lean:331` (`art199_depository_system_iff`) | 1/1 逐字一致 |
+| 第 200 条 | `corpus/company_law.md:L1113-L1115` | `CorporateBondsAndFinance.lean:369` (`art200_bond_transfer_iff`) | 2/2 逐字一致 |
+| 第 201 条 | `corpus/company_law.md:L1117` | `CorporateBondsAndFinance.lean:400` (`art201_bond_endorsement_iff`) | 1/1 逐字一致 |
+| 第 202 条 | `corpus/company_law.md:L1119-L1121` | `CorporateBondsAndFinance.lean:445` (`art202_convertible_bond_iff`) | 2/2 逐字一致 |
+| 第 203 条 | `corpus/company_law.md:L1123` | `CorporateBondsAndFinance.lean:499` (`art203_conversion_option_full_iff`) | 1/1 逐字一致 |
+| 第 204 条 | `corpus/company_law.md:L1125-L1127` | `CorporateBondsAndFinance.lean:561` (`art204_bondholder_meeting_full_iff`) | 2/2 逐字一致 |
+| 第 205 条 | `corpus/company_law.md:L1129` | `CorporateBondsAndFinance.lean:606` (`art205_bond_trustee_iff`) | 1/1 逐字一致 |
+| 第 206 条 | `corpus/company_law.md:L1131-L1135` | `CorporateBondsAndFinance.lean:658` (`art206_trustee_duty_full_iff`) | 3/3 逐字一致 |
+| 第 207 条 | `corpus/company_law.md:L1139` | `CorporateBondsAndFinance.lean:691` (`art207_accounting_system_iff`) | 1/1 逐字一致 |
+| 第 208 条 | `corpus/company_law.md:L1141-L1143` | `CorporateBondsAndFinance.lean:725` (`art208_annual_report_iff`) | 2/2 逐字一致 |
+| 第 209 条 | `corpus/company_law.md:L1145-L1147` | `CorporateBondsAndFinance.lean:778` (`art209_report_delivery_iff`) | 2/2 逐字一致 |
+| 第 210 条 | `corpus/company_law.md:L1149-L1157` | `CorporateBondsAndFinance.lean:870` (`art210_profit_distribution_iff`) | 5/5 逐字一致 |
+| 第 211 条 | `corpus/company_law.md:L1159` | `CorporateBondsAndFinance.lean:945` (`art211_illegal_dividend_full_iff`) | 1/1 逐字一致 |
+| 第 212 条 | `corpus/company_law.md:L1161` | `CorporateBondsAndFinance.lean:986` (`art212_dividend_deadline_full_characterization`) | 1/1 逐字一致 |
+| 第 213 条 | `corpus/company_law.md:L1163` | `CorporateBondsAndFinance.lean:1062` (`art213_capital_reserve_iff`) | 1/1 逐字一致 |
+| 第 214 条 | `corpus/company_law.md:L1165-L1169` | `CorporateBondsAndFinance.lean:1120` (`art214_reserve_use_iff`) | 3/3 逐字一致 |
+| 第 215 条 | `corpus/company_law.md:L1171-L1173` | `CorporateBondsAndFinance.lean:1170` (`art215_auditor_decision_iff`) | 2/2 逐字一致 |
+| 第 216 条 | `corpus/company_law.md:L1175` | `CorporateBondsAndFinance.lean:1203` (`art216_audit_materials_iff`) | 1/1 逐字一致 |
+| 第 217 条 | `corpus/company_law.md:L1177-L1179` | `CorporateBondsAndFinance.lean:1239` (`art217_offbook_and_account_iff`) | 2/2 逐字一致 |
+| 第 218 条 | `corpus/company_law.md:L1183-L1185` | `MergerDivisionCapitalChanges.lean:113` (`art218_merger_effect_full`) | 1/1 逐字一致 |
+| 第 219 条 | `corpus/company_law.md:L1187-L1191` | `MergerDivisionCapitalChanges.lean:168` (`art219_short_form_merger_full_iff`) | 3/3 逐字一致 |
+| 第 220 条 | `corpus/company_law.md:L1193` | `MergerDivisionCapitalChanges.lean:250` (`art220_merger_procedure_full_iff`) | 1/1 逐字一致 |
+| 第 221 条 | `corpus/company_law.md:L1195` | `MergerDivisionCapitalChanges.lean:299` (`art221_merger_succession_iff`) | 1/1 逐字一致 |
+| 第 222 条 | `corpus/company_law.md:L1197-L1199` | `MergerDivisionCapitalChanges.lean:338` (`art222_division_procedure_iff`) | 2/2 逐字一致 |
+| 第 223 条 | `corpus/company_law.md:L1201` | `MergerDivisionCapitalChanges.lean:375` (`art223_division_debt_iff`) | 1/1 逐字一致 |
+| 第 225 条 | `corpus/company_law.md:L1209-L1213` | `MergerDivisionCapitalChanges.lean:439` (`art225_simple_reduction_full_iff`) | 3/3 逐字一致 |
+| 第 226 条 | `corpus/company_law.md:L1215` | `MergerDivisionCapitalChanges.lean:509` (`art226_illegal_reduction_full_iff`) | 1/1 逐字一致 |
+| 第 227 条 | `corpus/company_law.md:L1217-L1219` | `MergerDivisionCapitalChanges.lean:558` (`art227_preemptive_increase_iff`) | 2/2 逐字一致 |
+| 第 228 条 | `corpus/company_law.md:L1221-L1223` | `MergerDivisionCapitalChanges.lean:609` (`art228_capital_increase_payment_iff`) | 2/2 逐字一致 |
+| 第 229 条 | `corpus/company_law.md:L1227-L1239` | `DissolutionLiquidationAndForeignBranches.lean:139` (`art229_dissolution_disclosure_iff`) | 7/7 逐字一致 |
+| 第 230 条 | `corpus/company_law.md:L1241-L1243` | `DissolutionLiquidationAndForeignBranches.lean:197` (`art230_continuation_iff`) | 2/2 逐字一致 |
+| 第 231 条 | `corpus/company_law.md:L1245` | `DissolutionLiquidationAndForeignBranches.lean:247` (`art231_judicial_dissolution_iff`) | 1/1 逐字一致 |
+| 第 232 条 | `corpus/company_law.md:L1247-L1251` | `DissolutionLiquidationAndForeignBranches.lean:316` (`art232_liquidation_obligation_full_iff`) | 3/3 逐字一致 |
+| 第 233 条 | `corpus/company_law.md:L1253-L1255` | `DissolutionLiquidationAndForeignBranches.lean:384` (`art233_court_liquidation_iff`) | 2/2 逐字一致 |
+| 第 234 条 | `corpus/company_law.md:L1257-L1271` | `DissolutionLiquidationAndForeignBranches.lean:481` (`art234_liquidation_power_iff`) | 8/8 逐字一致 |
+| 第 235 条 | `corpus/company_law.md:L1273-L1277` | `DissolutionLiquidationAndForeignBranches.lean:545` (`art235_liquidation_notice_full_iff`) | 3/3 逐字一致 |
+| 第 236 条 | `corpus/company_law.md:L1279-L1283` | `DissolutionLiquidationAndForeignBranches.lean:605` (`art236_liquidation_waterfall_iff`) | 3/3 逐字一致 |
+| 第 237 条 | `corpus/company_law.md:L1285-L1287` | `DissolutionLiquidationAndForeignBranches.lean:668` (`art237_bankruptcy_transition_full_iff`) | 2/2 逐字一致 |
+| 第 238 条 | `corpus/company_law.md:L1289-L1291` | `DissolutionLiquidationAndForeignBranches.lean:720` (`art238_committee_liability_full_iff`) | 2/2 逐字一致 |
+| 第 239 条 | `corpus/company_law.md:L1293` | `DissolutionLiquidationAndForeignBranches.lean:763` (`art239_deregistration_iff`) | 1/1 逐字一致 |
+| 第 240 条 | `corpus/company_law.md:L1295-L1299` | `DissolutionLiquidationAndForeignBranches.lean:819` (`art240_simple_deregistration_full_iff`) | 3/3 逐字一致 |
+| 第 241 条 | `corpus/company_law.md:L1301-L1303` | `DissolutionLiquidationAndForeignBranches.lean:891` (`art241_three_years_full_characterization`) | 2/2 逐字一致 |
+| 第 242 条 | `corpus/company_law.md:L1305` | `DissolutionLiquidationAndForeignBranches.lean:952` (`art242_bankruptcy_referral_iff`) | 1/1 逐字一致 |
+| 第 243 条 | `corpus/company_law.md:L1309` | `DissolutionLiquidationAndForeignBranches.lean:983` (`art243_foreign_company_iff`) | 1/1 逐字一致 |
+| 第 244 条 | `corpus/company_law.md:L1311-L1313` | `DissolutionLiquidationAndForeignBranches.lean:1017` (`art244_branch_establishment_iff`) | 2/2 逐字一致 |
+| 第 245 条 | `corpus/company_law.md:L1315-L1317` | `DissolutionLiquidationAndForeignBranches.lean:1061` (`art245_branch_rep_and_funds_iff`) | 2/2 逐字一致 |
+| 第 246 条 | `corpus/company_law.md:L1319-L1321` | `DissolutionLiquidationAndForeignBranches.lean:1109` (`art246_branch_name_charter_iff`) | 2/2 逐字一致 |
+| 第 247 条 | `corpus/company_law.md:L1323-L1325` | `DissolutionLiquidationAndForeignBranches.lean:1148` (`art247_branch_liability_full_iff`) | 2/2 逐字一致 |
+| 第 248 条 | `corpus/company_law.md:L1327` | `DissolutionLiquidationAndForeignBranches.lean:1189` (`art248_branch_conduct_full_iff`) | 1/1 逐字一致 |
+| 第 249 条 | `corpus/company_law.md:L1329` | `DissolutionLiquidationAndForeignBranches.lean:1234` (`art249_branch_withdrawal_iff`) | 1/1 逐字一致 |
+| 第 250 条 | `corpus/company_law.md:L1333` | `LegalLiabilityAndSupplementary.lean:141` (`art250_registration_fraud_full_iff`) | 1/1 逐字一致 |
+| 第 251 条 | `corpus/company_law.md:L1335` | `LegalLiabilityAndSupplementary.lean:226` (`art251_disclosure_penalty_full_iff`) | 1/1 逐字一致 |
+| 第 252 条 | `corpus/company_law.md:L1337` | `LegalLiabilityAndSupplementary.lean:325` (`art252_contribution_default_full_iff`) | 1/1 逐字一致 |
+| 第 253 条 | `corpus/company_law.md:L1339` | `LegalLiabilityAndSupplementary.lean:419` (`art253_capital_flight_full_iff`) | 1/1 逐字一致 |
+| 第 254 条 | `corpus/company_law.md:L1341-L1345` | `LegalLiabilityAndSupplementary.lean:464` (`art254_accounting_offense_iff`) | 3/3 逐字一致 |
+| 第 255 条 | `corpus/company_law.md:L1347` | `LegalLiabilityAndSupplementary.lean:503` (`art255_creditor_notice_offense_full_iff`) | 1/1 逐字一致 |
+| 第 256 条 | `corpus/company_law.md:L1349` | `LegalLiabilityAndSupplementary.lean:568` (`art256_liquidation_offense_full_iff`) | 1/1 逐字一致 |
+| 第 257 条 | `corpus/company_law.md:L1351-L1353` | `LegalLiabilityAndSupplementary.lean:662` (`art257_intermediary_liability_full_iff`) | 2/2 逐字一致 |
+| 第 258 条 | `corpus/company_law.md:L1355` | `LegalLiabilityAndSupplementary.lean:701` (`art258_registry_misconduct_iff`) | 1/1 逐字一致 |
+| 第 259 条 | `corpus/company_law.md:L1357` | `LegalLiabilityAndSupplementary.lean:739` (`art259_impersonation_full_iff`) | 1/1 逐字一致 |
+| 第 260 条 | `corpus/company_law.md:L1359-L1361` | `LegalLiabilityAndSupplementary.lean:810` (`art260_six_month_threshold_full_characterization`) | 2/2 逐字一致 |
+| 第 261 条 | `corpus/company_law.md:L1363` | `LegalLiabilityAndSupplementary.lean:891` (`art261_unauthorized_foreign_branch_full_iff`) | 1/1 逐字一致 |
+| 第 262 条 | `corpus/company_law.md:L1365` | `LegalLiabilityAndSupplementary.lean:928` (`art262_national_security_revocation_iff`) | 1/1 逐字一致 |
+| 第 263 条 | `corpus/company_law.md:L1367` | `LegalLiabilityAndSupplementary.lean:979` (`art263_civil_priority_full`) | 1/1 逐字一致 |
+| 第 264 条 | `corpus/company_law.md:L1369` | `LegalLiabilityAndSupplementary.lean:1022` (`art264_criminal_referral_iff`) | 1/1 逐字一致 |
+| 第 265 条 | `corpus/company_law.md:L1373-L1381` | `LegalLiabilityAndSupplementary.lean:1143` (`art265_controlling_shareholder_full_and_exact_disagreement`) | 5/5 逐字一致 |
+| 第 266 条 | `corpus/company_law.md:L1383-L1385` | `LegalLiabilityAndSupplementary.lean:1312` (`art266_in_force_full_characterization`) | 2/2 逐字一致 |

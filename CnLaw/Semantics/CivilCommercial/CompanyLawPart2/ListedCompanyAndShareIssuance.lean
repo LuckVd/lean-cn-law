@@ -285,7 +285,7 @@ theorem art136_governance_iff (f : Art136GovernanceCharterFacts) :
       "第4项属于国务院证券监督管理机构授权兜底项，具体范围须以证监会现行规范核定。"
       (supporting :=
         [.related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 137, "1.1"⟩,
-          "（一）聘用、解聘承办公司审计业务的会计师事务所;"⟩ "第137条第1款第1项。",
+          "（一）聘用、解聘承办公司审计业务的会计师事务所；"⟩ "第137条第1款第1项。",
          .related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 137, "1.2"⟩,
           "（二）聘任、解聘财务负责人；"⟩ "第137条第1款第2项。",
          .related ⟨⟨.registered "cn_03_007", "2023-12-29", .ordinary 137, "1.3"⟩,

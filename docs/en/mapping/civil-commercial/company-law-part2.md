@@ -2,7 +2,7 @@
 
 Without modifying any pre-existing semantic modules or coverage shards, this topic adds seven standalone pure-kernel Lean 4 modules under `CnLaw/Semantics/CivilCommercial/CompanyLawPart2/`, covering all 130 previously unregistered articles in Chapters 5 (§5) through 15 of the [*Company Law of the People's Republic of China*](http://www.npc.gov.cn/npc/c2/c30834/202312/t20231229_433999.html) (`cn_03_007`, second revision adopted 2023-12-29, effective 2024-07-01, 266 articles total): Articles 134–145, 147–161, 163–223, and 225–266 (Articles 146, 162, and 224 remain independently covered by the pre-existing module `ReductionRepurchase`).
 
-All 255 statutory quotations are verbatim-verified against the pinned official mirror `lexifina/china-law@8cfb75cf` and `corpus/company_law.md`. Unverified factual inputs strictly preserve tri-state `FactStatus.undetermined`. All monetary amounts and ratios use exact integer fen and cross-multiplication, and all calendar month/year periods (3 years, 1 year, 6 months, 5 years, 2 years, and the `2024-07-01` commencement boundary) use exact Gregorian arithmetic via `CnLaw.Kernel.TimePeriod.Ymd`.
+All 255 statutory quotations are programmatically verified verbatim against the in-repo corpus `corpus/company_law.md` (255/255 exact matches, 0 discrepancies—see Section 4 below for the complete per-article line concordance; a single ASCII semicolon typo in Art. 137(1)(1) at `ListedCompanyAndShareIssuance.lean:288` was fixed to fullwidth `；`). Unverified factual inputs strictly preserve tri-state `FactStatus.undetermined`. All monetary amounts and ratios use exact integer fen and cross-multiplication, and all calendar month/year periods (3 years, 1 year, 6 months, 5 years, 2 years, and the `2024-07-01` commencement boundary) use exact Gregorian arithmetic via `CnLaw.Kernel.TimePeriod.Ymd`.
 
 ### 1. Module Architecture and Article Coverage Overview
 
@@ -32,3 +32,140 @@ All seven findings below follow verbatim statutory text without injecting unstat
 
 - All files reside strictly in brand-new paths (`CnLaw/Semantics/CivilCommercial/CompanyLawPart2/`, `data/semantic_coverage/company-law-part2.json`, and symmetric bilingual mapping shards), with zero edits to pre-existing modules under `CnLaw/Semantics/CivilCommercial/Company/`, zero edits to `data/semantic_coverage/reduction-repurchase.json`, and 100% disjointness from Company Law Part 1 (Arts. 1–133).
 - Companion administrative norms—including the 2024 State Council *Provisions on Implementing the Registered Capital Registration Management System of the Company Law* (effective 2024-07-01) and MOF Notice Caizi [2025] No. 101—are cited strictly as context without altering statutory premises.
+
+### 4. Per-Article Corpus Concordance Table (130 Articles vs. `corpus/company_law.md`, Offline-Reproducible)
+
+The table below maps all 130 modeled articles to their exact line spans in `corpus/company_law.md`, their module and registered public theorem declaration lines, and programmatic verbatim quote counts (`255/255` `.registered "cn_03_007"` quotations verified with 0 discrepancies; companion in-repo skeleton: `CnLawNational/N/CivilCommercial/S007/`). Offline check: extract every `.registered "cn_03_007"` quotation string from `CnLaw/Semantics/CivilCommercial/CompanyLawPart2/*.lean`, strip whitespace/newlines, and verify substring equality against the corresponding line span in `corpus/company_law.md`.
+
+| Article | In-Repo Corpus `path:line` | Module & Public Theorem Line(s) | Verbatim Audit |
+| --- | --- | --- | --- |
+| Art. 134 | `corpus/company_law.md:L745` | `ListedCompanyAndShareIssuance.lean:94` (`art134_listed_company_iff`) | 1/1 verbatim match |
+| Art. 135 | `corpus/company_law.md:L747` | `ListedCompanyAndShareIssuance.lean:143` (`art135_trigger_and_compliance_iff`) | 1/1 verbatim match |
+| Art. 136 | `corpus/company_law.md:L749-L751` | `ListedCompanyAndShareIssuance.lean:245` (`art136_governance_iff`) | 2/2 verbatim match |
+| Art. 137 | `corpus/company_law.md:L753-L761` | `ListedCompanyAndShareIssuance.lean:335` (`art137_prior_approval_iff`) | 5/5 verbatim match |
+| Art. 138 | `corpus/company_law.md:L763` | `ListedCompanyAndShareIssuance.lean:401` (`art138_board_secretary_iff`) | 1/1 verbatim match |
+| Art. 139 | `corpus/company_law.md:L765` | `ListedCompanyAndShareIssuance.lean:488` (`art139_escalation_and_compliance_iff`) | 2/2 verbatim match |
+| Art. 140 | `corpus/company_law.md:L767-L769` | `ListedCompanyAndShareIssuance.lean:604` (`art140_disclosure_and_nominee_iff`) | 2/2 verbatim match |
+| Art. 141 | `corpus/company_law.md:L771-L773` | `ListedCompanyAndShareIssuance.lean:653` (`art141_cross_holding_iff`) | 2/2 verbatim match |
+| Art. 142 | `corpus/company_law.md:L779-L783` | `ListedCompanyAndShareIssuance.lean:710` (`art142_share_par_regime_iff`) | 3/3 verbatim match |
+| Art. 143 | `corpus/company_law.md:L785-L787` | `ListedCompanyAndShareIssuance.lean:765` (`art143_fair_issuance_iff`) | 2/2 verbatim match |
+| Art. 144 | `corpus/company_law.md:L789-L801` | `ListedCompanyAndShareIssuance.lean:851` (`art144_class_share_iff`) | 5/5 verbatim match |
+| Art. 145 | `corpus/company_law.md:L803-L813` | `ListedCompanyAndShareIssuance.lean:914` (`art145_class_share_charter_iff`) | 3/3 verbatim match |
+| Art. 147 | `corpus/company_law.md:L819-L821` | `ListedCompanyAndShareIssuance.lean:963` (`art147_registered_stock_iff`) | 2/2 verbatim match |
+| Art. 148 | `corpus/company_law.md:L823` | `ListedCompanyAndShareIssuance.lean:994` (`art148_par_issue_price_iff`) | 1/1 verbatim match |
+| Art. 149 | `corpus/company_law.md:L825-L837` | `ListedCompanyAndShareIssuance.lean:1049` (`art149_certificate_form_iff`) | 4/4 verbatim match |
+| Art. 150 | `corpus/company_law.md:L839` | `ListedCompanyAndShareIssuance.lean:1098` (`art150_stock_delivery_iff`) | 1/1 verbatim match |
+| Art. 151 | `corpus/company_law.md:L841-L853` | `ListedCompanyAndShareIssuance.lean:1143` (`art151_new_share_resolution_iff`) | 3/3 verbatim match |
+| Art. 152 | `corpus/company_law.md:L855-L857` | `ListedCompanyAndShareIssuance.lean:1225` (`art152_three_year_window_full_characterization`) | 2/2 verbatim match |
+| Art. 153 | `corpus/company_law.md:L859` | `ListedCompanyAndShareIssuance.lean:1306` (`art153_board_issuance_vote_iff`) | 1/1 verbatim match |
+| Art. 154 | `corpus/company_law.md:L861-L877` | `ListedCompanyAndShareIssuance.lean:1373` (`art154_public_offering_iff`) | 3/3 verbatim match |
+| Art. 155 | `corpus/company_law.md:L879` | `ListedCompanyAndShareIssuance.lean:1424` (`art155_underwriting_iff`) | 1/1 verbatim match |
+| Art. 156 | `corpus/company_law.md:L881-L885` | `ListedCompanyAndShareIssuance.lean:1476` (`art156_bank_collection_iff`) | 3/3 verbatim match |
+| Art. 157 | `corpus/company_law.md:L889` | `ShareTransferAndStateInvested.lean:92` (`art157_share_transfer_iff`) | 1/1 verbatim match |
+| Art. 158 | `corpus/company_law.md:L891` | `ShareTransferAndStateInvested.lean:125` (`art158_transfer_venue_iff`) | 1/1 verbatim match |
+| Art. 159 | `corpus/company_law.md:L893-L895` | `ShareTransferAndStateInvested.lean:187` (`art159_register_change_full_iff`) | 2/2 verbatim match |
+| Art. 160 | `corpus/company_law.md:L897-L901` | `ShareTransferAndStateInvested.lean:331` (`art160_calendar_lockup_full_and_disagreement`) | 3/3 verbatim match |
+| Art. 161 | `corpus/company_law.md:L903-L913` | `ShareTransferAndStateInvested.lean:479` (`art161_six_month_disposal_full_characterization`) | 3/3 verbatim match |
+| Art. 163 | `corpus/company_law.md:L937-L941` | `ShareTransferAndStateInvested.lean:600` (`art163_financial_assistance_full_iff`) | 3/3 verbatim match |
+| Art. 164 | `corpus/company_law.md:L943` | `ShareTransferAndStateInvested.lean:664` (`art164_lost_stock_reissue_iff`) | 1/1 verbatim match |
+| Art. 165 | `corpus/company_law.md:L945` | `ShareTransferAndStateInvested.lean:697` (`art165_listed_trading_iff`) | 1/1 verbatim match |
+| Art. 166 | `corpus/company_law.md:L947` | `ShareTransferAndStateInvested.lean:732` (`art166_listed_disclosure_iff`) | 1/1 verbatim match |
+| Art. 167 | `corpus/company_law.md:L949` | `ShareTransferAndStateInvested.lean:767` (`art167_shareholder_inheritance_iff`) | 1/1 verbatim match |
+| Art. 168 | `corpus/company_law.md:L953-L955` | `ShareTransferAndStateInvested.lean:820` (`art168_state_invested_full_iff`) | 2/2 verbatim match |
+| Art. 169 | `corpus/company_law.md:L957-L959` | `ShareTransferAndStateInvested.lean:875` (`art169_contributor_authority_iff`) | 2/2 verbatim match |
+| Art. 170 | `corpus/company_law.md:L961` | `ShareTransferAndStateInvested.lean:916` (`art170_party_org_governance_iff`) | 1/1 verbatim match |
+| Art. 171 | `corpus/company_law.md:L963` | `ShareTransferAndStateInvested.lean:957` (`art171_wholly_state_charter_iff`) | 1/1 verbatim match |
+| Art. 172 | `corpus/company_law.md:L965` | `ShareTransferAndStateInvested.lean:1002` (`art172_delegation_boundary_iff`) | 1/1 verbatim match |
+| Art. 173 | `corpus/company_law.md:L967-L973` | `ShareTransferAndStateInvested.lean:1086` (`art173_wholly_state_board_iff`) | 4/4 verbatim match |
+| Art. 174 | `corpus/company_law.md:L975-L977` | `ShareTransferAndStateInvested.lean:1143` (`art174_manager_appointment_iff`) | 2/2 verbatim match |
+| Art. 175 | `corpus/company_law.md:L979` | `ShareTransferAndStateInvested.lean:1182` (`art175_concurrent_office_iff`) | 1/1 verbatim match |
+| Art. 176 | `corpus/company_law.md:L981` | `ShareTransferAndStateInvested.lean:1222` (`art176_audit_committee_replacement_iff`) | 1/1 verbatim match |
+| Art. 177 | `corpus/company_law.md:L983` | `ShareTransferAndStateInvested.lean:1261` (`art177_internal_compliance_iff`) | 1/1 verbatim match |
+| Art. 178 | `corpus/company_law.md:L987-L1001` | `DirectorsOfficersDuties.lean:150` (`art178_within_years_bar_full_characterization`) | 5/5 verbatim match |
+| Art. 179 | `corpus/company_law.md:L1003` | `DirectorsOfficersDuties.lean:229` (`art179_compliance_duty_iff`) | 1/1 verbatim match |
+| Art. 180 | `corpus/company_law.md:L1005-L1009` | `DirectorsOfficersDuties.lean:282` (`art180_fiduciary_duty_full_iff`) | 3/3 verbatim match |
+| Art. 181 | `corpus/company_law.md:L1011-L1023` | `DirectorsOfficersDuties.lean:376` (`art181_prohibited_act_iff`) | 7/7 verbatim match |
+| Art. 182 | `corpus/company_law.md:L1025-L1027` | `DirectorsOfficersDuties.lean:423` (`art182_self_dealing_iff`) | 2/2 verbatim match |
+| Art. 183 | `corpus/company_law.md:L1029-L1033` | `DirectorsOfficersDuties.lean:465` (`art183_corporate_opportunity_iff`) | 3/3 verbatim match |
+| Art. 184 | `corpus/company_law.md:L1035` | `DirectorsOfficersDuties.lean:502` (`art184_non_compete_iff`) | 1/1 verbatim match |
+| Art. 185 | `corpus/company_law.md:L1037` | `DirectorsOfficersDuties.lean:548` (`art185_board_recusal_iff`) | 1/1 verbatim match |
+| Art. 186 | `corpus/company_law.md:L1039` | `DirectorsOfficersDuties.lean:605` (`art186_disgorgement_iff`) | 1/1 verbatim match |
+| Art. 187 | `corpus/company_law.md:L1041` | `DirectorsOfficersDuties.lean:644` (`art187_attendance_inquiry_iff`) | 1/1 verbatim match |
+| Art. 188 | `corpus/company_law.md:L1043` | `DirectorsOfficersDuties.lean:698` (`art188_company_damages_iff`) | 1/1 verbatim match |
+| Art. 189 | `corpus/company_law.md:L1045-L1051` | `DirectorsOfficersDuties.lean:773` (`art189_derivative_suit_full_iff`) | 4/4 verbatim match |
+| Art. 190 | `corpus/company_law.md:L1053` | `DirectorsOfficersDuties.lean:847` (`art190_direct_suit_iff`) | 1/1 verbatim match |
+| Art. 191 | `corpus/company_law.md:L1055` | `DirectorsOfficersDuties.lean:899` (`art191_external_tort_full_iff`) | 1/1 verbatim match |
+| Art. 192 | `corpus/company_law.md:L1057` | `DirectorsOfficersDuties.lean:954` (`art192_shadow_instruction_iff`) | 1/1 verbatim match |
+| Art. 193 | `corpus/company_law.md:L1059-L1061` | `DirectorsOfficersDuties.lean:1010` (`art193_director_insurance_full_iff`) | 2/2 verbatim match |
+| Art. 194 | `corpus/company_law.md:L1065-L1069` | `CorporateBondsAndFinance.lean:100` (`art194_corporate_bond_iff`) | 3/3 verbatim match |
+| Art. 195 | `corpus/company_law.md:L1071-L1093` | `CorporateBondsAndFinance.lean:150` (`art195_public_bond_iff`) | 2/2 verbatim match |
+| Art. 196 | `corpus/company_law.md:L1095` | `CorporateBondsAndFinance.lean:201` (`art196_paper_bond_iff`) | 1/1 verbatim match |
+| Art. 197 | `corpus/company_law.md:L1097` | `CorporateBondsAndFinance.lean:242` (`art197_registered_bond_iff`) | 1/1 verbatim match |
+| Art. 198 | `corpus/company_law.md:L1099-L1109` | `CorporateBondsAndFinance.lean:284` (`art198_bond_register_iff`) | 2/2 verbatim match |
+| Art. 199 | `corpus/company_law.md:L1111` | `CorporateBondsAndFinance.lean:331` (`art199_depository_system_iff`) | 1/1 verbatim match |
+| Art. 200 | `corpus/company_law.md:L1113-L1115` | `CorporateBondsAndFinance.lean:369` (`art200_bond_transfer_iff`) | 2/2 verbatim match |
+| Art. 201 | `corpus/company_law.md:L1117` | `CorporateBondsAndFinance.lean:400` (`art201_bond_endorsement_iff`) | 1/1 verbatim match |
+| Art. 202 | `corpus/company_law.md:L1119-L1121` | `CorporateBondsAndFinance.lean:445` (`art202_convertible_bond_iff`) | 2/2 verbatim match |
+| Art. 203 | `corpus/company_law.md:L1123` | `CorporateBondsAndFinance.lean:499` (`art203_conversion_option_full_iff`) | 1/1 verbatim match |
+| Art. 204 | `corpus/company_law.md:L1125-L1127` | `CorporateBondsAndFinance.lean:561` (`art204_bondholder_meeting_full_iff`) | 2/2 verbatim match |
+| Art. 205 | `corpus/company_law.md:L1129` | `CorporateBondsAndFinance.lean:606` (`art205_bond_trustee_iff`) | 1/1 verbatim match |
+| Art. 206 | `corpus/company_law.md:L1131-L1135` | `CorporateBondsAndFinance.lean:658` (`art206_trustee_duty_full_iff`) | 3/3 verbatim match |
+| Art. 207 | `corpus/company_law.md:L1139` | `CorporateBondsAndFinance.lean:691` (`art207_accounting_system_iff`) | 1/1 verbatim match |
+| Art. 208 | `corpus/company_law.md:L1141-L1143` | `CorporateBondsAndFinance.lean:725` (`art208_annual_report_iff`) | 2/2 verbatim match |
+| Art. 209 | `corpus/company_law.md:L1145-L1147` | `CorporateBondsAndFinance.lean:778` (`art209_report_delivery_iff`) | 2/2 verbatim match |
+| Art. 210 | `corpus/company_law.md:L1149-L1157` | `CorporateBondsAndFinance.lean:870` (`art210_profit_distribution_iff`) | 5/5 verbatim match |
+| Art. 211 | `corpus/company_law.md:L1159` | `CorporateBondsAndFinance.lean:945` (`art211_illegal_dividend_full_iff`) | 1/1 verbatim match |
+| Art. 212 | `corpus/company_law.md:L1161` | `CorporateBondsAndFinance.lean:986` (`art212_dividend_deadline_full_characterization`) | 1/1 verbatim match |
+| Art. 213 | `corpus/company_law.md:L1163` | `CorporateBondsAndFinance.lean:1062` (`art213_capital_reserve_iff`) | 1/1 verbatim match |
+| Art. 214 | `corpus/company_law.md:L1165-L1169` | `CorporateBondsAndFinance.lean:1120` (`art214_reserve_use_iff`) | 3/3 verbatim match |
+| Art. 215 | `corpus/company_law.md:L1171-L1173` | `CorporateBondsAndFinance.lean:1170` (`art215_auditor_decision_iff`) | 2/2 verbatim match |
+| Art. 216 | `corpus/company_law.md:L1175` | `CorporateBondsAndFinance.lean:1203` (`art216_audit_materials_iff`) | 1/1 verbatim match |
+| Art. 217 | `corpus/company_law.md:L1177-L1179` | `CorporateBondsAndFinance.lean:1239` (`art217_offbook_and_account_iff`) | 2/2 verbatim match |
+| Art. 218 | `corpus/company_law.md:L1183-L1185` | `MergerDivisionCapitalChanges.lean:113` (`art218_merger_effect_full`) | 1/1 verbatim match |
+| Art. 219 | `corpus/company_law.md:L1187-L1191` | `MergerDivisionCapitalChanges.lean:168` (`art219_short_form_merger_full_iff`) | 3/3 verbatim match |
+| Art. 220 | `corpus/company_law.md:L1193` | `MergerDivisionCapitalChanges.lean:250` (`art220_merger_procedure_full_iff`) | 1/1 verbatim match |
+| Art. 221 | `corpus/company_law.md:L1195` | `MergerDivisionCapitalChanges.lean:299` (`art221_merger_succession_iff`) | 1/1 verbatim match |
+| Art. 222 | `corpus/company_law.md:L1197-L1199` | `MergerDivisionCapitalChanges.lean:338` (`art222_division_procedure_iff`) | 2/2 verbatim match |
+| Art. 223 | `corpus/company_law.md:L1201` | `MergerDivisionCapitalChanges.lean:375` (`art223_division_debt_iff`) | 1/1 verbatim match |
+| Art. 225 | `corpus/company_law.md:L1209-L1213` | `MergerDivisionCapitalChanges.lean:439` (`art225_simple_reduction_full_iff`) | 3/3 verbatim match |
+| Art. 226 | `corpus/company_law.md:L1215` | `MergerDivisionCapitalChanges.lean:509` (`art226_illegal_reduction_full_iff`) | 1/1 verbatim match |
+| Art. 227 | `corpus/company_law.md:L1217-L1219` | `MergerDivisionCapitalChanges.lean:558` (`art227_preemptive_increase_iff`) | 2/2 verbatim match |
+| Art. 228 | `corpus/company_law.md:L1221-L1223` | `MergerDivisionCapitalChanges.lean:609` (`art228_capital_increase_payment_iff`) | 2/2 verbatim match |
+| Art. 229 | `corpus/company_law.md:L1227-L1239` | `DissolutionLiquidationAndForeignBranches.lean:139` (`art229_dissolution_disclosure_iff`) | 7/7 verbatim match |
+| Art. 230 | `corpus/company_law.md:L1241-L1243` | `DissolutionLiquidationAndForeignBranches.lean:197` (`art230_continuation_iff`) | 2/2 verbatim match |
+| Art. 231 | `corpus/company_law.md:L1245` | `DissolutionLiquidationAndForeignBranches.lean:247` (`art231_judicial_dissolution_iff`) | 1/1 verbatim match |
+| Art. 232 | `corpus/company_law.md:L1247-L1251` | `DissolutionLiquidationAndForeignBranches.lean:316` (`art232_liquidation_obligation_full_iff`) | 3/3 verbatim match |
+| Art. 233 | `corpus/company_law.md:L1253-L1255` | `DissolutionLiquidationAndForeignBranches.lean:384` (`art233_court_liquidation_iff`) | 2/2 verbatim match |
+| Art. 234 | `corpus/company_law.md:L1257-L1271` | `DissolutionLiquidationAndForeignBranches.lean:481` (`art234_liquidation_power_iff`) | 8/8 verbatim match |
+| Art. 235 | `corpus/company_law.md:L1273-L1277` | `DissolutionLiquidationAndForeignBranches.lean:545` (`art235_liquidation_notice_full_iff`) | 3/3 verbatim match |
+| Art. 236 | `corpus/company_law.md:L1279-L1283` | `DissolutionLiquidationAndForeignBranches.lean:605` (`art236_liquidation_waterfall_iff`) | 3/3 verbatim match |
+| Art. 237 | `corpus/company_law.md:L1285-L1287` | `DissolutionLiquidationAndForeignBranches.lean:668` (`art237_bankruptcy_transition_full_iff`) | 2/2 verbatim match |
+| Art. 238 | `corpus/company_law.md:L1289-L1291` | `DissolutionLiquidationAndForeignBranches.lean:720` (`art238_committee_liability_full_iff`) | 2/2 verbatim match |
+| Art. 239 | `corpus/company_law.md:L1293` | `DissolutionLiquidationAndForeignBranches.lean:763` (`art239_deregistration_iff`) | 1/1 verbatim match |
+| Art. 240 | `corpus/company_law.md:L1295-L1299` | `DissolutionLiquidationAndForeignBranches.lean:819` (`art240_simple_deregistration_full_iff`) | 3/3 verbatim match |
+| Art. 241 | `corpus/company_law.md:L1301-L1303` | `DissolutionLiquidationAndForeignBranches.lean:891` (`art241_three_years_full_characterization`) | 2/2 verbatim match |
+| Art. 242 | `corpus/company_law.md:L1305` | `DissolutionLiquidationAndForeignBranches.lean:952` (`art242_bankruptcy_referral_iff`) | 1/1 verbatim match |
+| Art. 243 | `corpus/company_law.md:L1309` | `DissolutionLiquidationAndForeignBranches.lean:983` (`art243_foreign_company_iff`) | 1/1 verbatim match |
+| Art. 244 | `corpus/company_law.md:L1311-L1313` | `DissolutionLiquidationAndForeignBranches.lean:1017` (`art244_branch_establishment_iff`) | 2/2 verbatim match |
+| Art. 245 | `corpus/company_law.md:L1315-L1317` | `DissolutionLiquidationAndForeignBranches.lean:1061` (`art245_branch_rep_and_funds_iff`) | 2/2 verbatim match |
+| Art. 246 | `corpus/company_law.md:L1319-L1321` | `DissolutionLiquidationAndForeignBranches.lean:1109` (`art246_branch_name_charter_iff`) | 2/2 verbatim match |
+| Art. 247 | `corpus/company_law.md:L1323-L1325` | `DissolutionLiquidationAndForeignBranches.lean:1148` (`art247_branch_liability_full_iff`) | 2/2 verbatim match |
+| Art. 248 | `corpus/company_law.md:L1327` | `DissolutionLiquidationAndForeignBranches.lean:1189` (`art248_branch_conduct_full_iff`) | 1/1 verbatim match |
+| Art. 249 | `corpus/company_law.md:L1329` | `DissolutionLiquidationAndForeignBranches.lean:1234` (`art249_branch_withdrawal_iff`) | 1/1 verbatim match |
+| Art. 250 | `corpus/company_law.md:L1333` | `LegalLiabilityAndSupplementary.lean:141` (`art250_registration_fraud_full_iff`) | 1/1 verbatim match |
+| Art. 251 | `corpus/company_law.md:L1335` | `LegalLiabilityAndSupplementary.lean:226` (`art251_disclosure_penalty_full_iff`) | 1/1 verbatim match |
+| Art. 252 | `corpus/company_law.md:L1337` | `LegalLiabilityAndSupplementary.lean:325` (`art252_contribution_default_full_iff`) | 1/1 verbatim match |
+| Art. 253 | `corpus/company_law.md:L1339` | `LegalLiabilityAndSupplementary.lean:419` (`art253_capital_flight_full_iff`) | 1/1 verbatim match |
+| Art. 254 | `corpus/company_law.md:L1341-L1345` | `LegalLiabilityAndSupplementary.lean:464` (`art254_accounting_offense_iff`) | 3/3 verbatim match |
+| Art. 255 | `corpus/company_law.md:L1347` | `LegalLiabilityAndSupplementary.lean:503` (`art255_creditor_notice_offense_full_iff`) | 1/1 verbatim match |
+| Art. 256 | `corpus/company_law.md:L1349` | `LegalLiabilityAndSupplementary.lean:568` (`art256_liquidation_offense_full_iff`) | 1/1 verbatim match |
+| Art. 257 | `corpus/company_law.md:L1351-L1353` | `LegalLiabilityAndSupplementary.lean:662` (`art257_intermediary_liability_full_iff`) | 2/2 verbatim match |
+| Art. 258 | `corpus/company_law.md:L1355` | `LegalLiabilityAndSupplementary.lean:701` (`art258_registry_misconduct_iff`) | 1/1 verbatim match |
+| Art. 259 | `corpus/company_law.md:L1357` | `LegalLiabilityAndSupplementary.lean:739` (`art259_impersonation_full_iff`) | 1/1 verbatim match |
+| Art. 260 | `corpus/company_law.md:L1359-L1361` | `LegalLiabilityAndSupplementary.lean:810` (`art260_six_month_threshold_full_characterization`) | 2/2 verbatim match |
+| Art. 261 | `corpus/company_law.md:L1363` | `LegalLiabilityAndSupplementary.lean:891` (`art261_unauthorized_foreign_branch_full_iff`) | 1/1 verbatim match |
+| Art. 262 | `corpus/company_law.md:L1365` | `LegalLiabilityAndSupplementary.lean:928` (`art262_national_security_revocation_iff`) | 1/1 verbatim match |
+| Art. 263 | `corpus/company_law.md:L1367` | `LegalLiabilityAndSupplementary.lean:979` (`art263_civil_priority_full`) | 1/1 verbatim match |
+| Art. 264 | `corpus/company_law.md:L1369` | `LegalLiabilityAndSupplementary.lean:1022` (`art264_criminal_referral_iff`) | 1/1 verbatim match |
+| Art. 265 | `corpus/company_law.md:L1373-L1381` | `LegalLiabilityAndSupplementary.lean:1143` (`art265_controlling_shareholder_full_and_exact_disagreement`) | 5/5 verbatim match |
+| Art. 266 | `corpus/company_law.md:L1383-L1385` | `LegalLiabilityAndSupplementary.lean:1312` (`art266_in_force_full_characterization`) | 2/2 verbatim match |
