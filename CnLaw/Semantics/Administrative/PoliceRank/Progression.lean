@@ -432,10 +432,12 @@ example :
   (periods.reading.source.atPosition 14 "2" "二级警员至一级警司，每晋升一级为三年；").literalModel
     "二级警员至一级警司每晋升一级为三年。" "仅第 14 条第 2 款第一段期限。" [(.«二级警员», .«一级警司», 3)]
 @[legal_model] def art14p2ThreeYearMap : LegalModel.EnumerationMapping art14p2ThreeYear :=
-  art14p2ThreeYear.mapSingle "二级警员至一级警司，每晋升一级为三年"
+  art14p2ThreeYear.mapSingleExplicit
+    "二级警员至一级警司，每晋升一级为三年"
+    [(.«二级警员», .«一级警司», 3)]
 @[norm_projection] def art14p2ThreeYearProjection : LegalModel.EnumerationProjection art14p2ThreeYear :=
   art14p2ThreeYearMap.statement .procedure "二级警员至一级警司"
-    (decode := art14p2ThreeYearMap.decodeExact "每晋升一级为三年" "二级警员至一级警司，每晋升一级为三年")
+    (decode := periodTerms.decodeExact "每晋升一级为三年" "二级警员至一级警司，每晋升一级为三年")
     (territorialScope := some "二级警员至一级警司")
     (proceduralTiming := some "每晋升一级")
     (quantityConstraint := some "三年")
@@ -444,13 +446,35 @@ example :
   (periods.reading.source.atPosition 14 "2" "一级警司至一级警督，每晋升一级为四年。").literalModel
     "一级警司至一级警督每晋升一级为四年。" "仅第 14 条第 2 款第二段期限。" [(.«一级警司», .«一级警督», 4)]
 @[legal_model] def art14p2FourYearMap : LegalModel.EnumerationMapping art14p2FourYear :=
-  art14p2FourYear.mapSingle "一级警司至一级警督，每晋升一级为四年"
+  art14p2FourYear.mapSingleExplicit
+    "一级警司至一级警督，每晋升一级为四年"
+    [(.«一级警司», .«一级警督», 4)]
 @[norm_projection] def art14p2FourYearProjection : LegalModel.EnumerationProjection art14p2FourYear :=
   art14p2FourYearMap.statement .procedure "一级警司至一级警督"
-    (decode := art14p2FourYearMap.decodeExact "每晋升一级为四年" "一级警司至一级警督，每晋升一级为四年")
+    (decode := periodTerms.decodeExact "每晋升一级为四年" "一级警司至一级警督，每晋升一级为四年")
     (territorialScope := some "一级警司至一级警督")
     (proceduralTiming := some "每晋升一级")
     (quantityConstraint := some "四年")
+
+/-- 将第 14 条第 2 款两档新增投影模型及解码结果独立锚定至原业务表 `periods` 与 `periodTerms`，
+确保单改任一档年数（如 3→4）或调换起止警衔端点时在对应映射与解码处均失败。 -/
+theorem art14p2_tiers_match_periods :
+    art14p2ThreeYear.expected ++ art14p2FourYear.expected = periods.expected ∧
+    art14p2ThreeYearProjection.decode "每晋升一级为三年" =
+      periodTerms.decode "二级警员至一级警司，每晋升一级为三年" ∧
+    art14p2ThreeYearProjection.decode "每晋升一级为三年" =
+      some [(.«二级警员», .«一级警司», 3)] ∧
+    art14p2FourYearProjection.decode "每晋升一级为四年" =
+      periodTerms.decode "一级警司至一级警督，每晋升一级为四年" ∧
+    art14p2FourYearProjection.decode "每晋升一级为四年" =
+      some [(.«一级警司», .«一级警督», 4)] ∧
+    art14p2ThreeYearProjection.decode "每晋升一级为四年" = none ∧
+    art14p2FourYearProjection.decode "每晋升一级为三年" = none := by
+  simp [art14p2ThreeYear, art14p2FourYear, periods, periodTerms,
+    art14p2ThreeYearProjection, art14p2FourYearProjection,
+    LegalModel.literal, LawSource.SourceText.literalModel,
+    LegalModel.EnumerationMapping.statement, LegalModel.EnumerationProjection.statement,
+    LegalModel.EnumerationMapping.decodeExact, LegalModel.EnumerationMapping.decode, guard]
 
 @[legal_model] def art14p2TrainingModel : LegalModel (List ProgressionClause) :=
   maturity.reading.source.literalModel
