@@ -29,3 +29,112 @@
 2. **自然月与小时期限精确计算**：凡涉及“一个月”（《引渡法》第 21 条）、“三个月”（《国际刑事司法协助法》第 22 条第 2 款）及“二十四小时”（《引渡法》第 34 条第 1 款）均直接调用 `CnLaw.Kernel.TimePeriod`，杜绝固定天数近似。
 3. **组织身份与术语相对性**：凡引及最高人民法院、最高人民检察院、国家监察委员会，均经 `OrganizationReferences` 关联宪法既有 `OrgId`；《引渡法》与《国际刑事司法协助法》各自专有的“引渡条约”“刑事司法协助条约”“对外联系机关”等术语分别限定于所属模块，避免跨法混同。
 4. **未重复建模既有成果**：《引渡法》第 7–9、25–26、28–29、31、36、38、40、42–43、48、52 条与《国际刑事司法协助法》第 4、13–16、33、44、53–54、56、63–64 条保持原有模块不变。
+
+### 全部 98 条（含 3 条佐证跨条引用）引文可复现计数口径与仓内 `S006`/`S010` 逐条对照表
+
+- **222 处引文可复现计数口径**：统计 `CnLaw/Semantics/Procedural/ExtraditionAndIntlCriminalAssistance/*.lean` 全部 6 个模块中的内联 `.inEdition` 引文字面量（含 `source`、`supporting` 及候选解释引用）：`ExtraditionExecutionTransitAndOutbound.lean` 19 + `ExtraditionGeneralAndFiling.lean` 27 + `ExtraditionReviewAndCustody.lean` 33 + `IntlAssistanceGeneralAndOutbound.lean` 25 + `IntlAssistancePropertyTransferAndSupplementary.lean` 68 + `IntlAssistanceServiceEvidenceAndWitnesses.lean` 50 = **222 处**（其中《引渡法》`cn_09_006` 79 处、《国际刑事司法协助法》`cn_09_010` 143 处）。
+- **仓内 `S006`/`S010` 分层核验汇总**：对照仓内 `CnLawNational/N/Procedural/S006.lean`（`L15–L96`，82 项）与 `S010.lean`（`L15–L126`，112 项），全量程序比对结果为：**143 处**逐字完全一致（含《国际刑事司法协助法》原文标点）、**11 处**逐字子串或分项正文匹配骨架规范、**1 处**多规范衔接标点归一（`ExtraditionExecutionTransitAndOutbound.lean:154` 第 44 条第 2 款 ↔ `S006.lean:80`，零字差）、**3 处**包含骨架逐字核定句（第 14 条第 1 款第 1 项、第 50 条第 1 款及《国际刑事司法协助法》第 22 条第 1 款，骨架省前后句/第二句，完整句锚定固定镜像）、**64 处**独立分项或导语拆条引文（其中 14 处对应骨架 `cond` 列表、47 处分项与 3 处导语锚定固定官方镜像 `lexifina/china-law@8cfb75cfc5`，见 `corpus/catalog/mirror_8cfb75c.json`：`法律/引渡法` `sha256: 81376486e1eeeaa4...`、`法律/国际刑事司法协助法` `sha256: d744780b70c5cec6...`），合计 **222/222（0 错漏）**。
+
+| 条号 | 模型引文行号 | 仓内 `S006`/`S010` 行号与核验分层 |
+| --- | --- | --- |
+| 《引渡法》第 1 条 | `ExtraditionGeneralAndFiling.lean`: `L54` | `S006.lean:15`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 2 条 | `ExtraditionGeneralAndFiling.lean`: `L86` | `S006.lean:16`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 3 条 | `ExtraditionGeneralAndFiling.lean`: `L114`/`L117` | `S006.lean:18`、`S006.lean:17`（2 处：骨架逐字完全一致） |
+| 《引渡法》第 4 条 | `ExtraditionGeneralAndFiling.lean`: `L149`/`L152` | `S006.lean:19`、`S006.lean:20`（2 处：骨架逐字完全一致） |
+| 《引渡法》第 5 条 | `ExtraditionGeneralAndFiling.lean`: `L196` | `S006.lean:21`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 6 条 | `ExtraditionGeneralAndFiling.lean`: `L232`/`L235`/`L238`/`L241`/`L264` | `S006.lean:22`（1×分项导语引文（骨架按项拆分，核自固定镜像）；4×分项正文逐字匹配骨架规范） |
+| 《引渡法》第 10 条 | `ExtraditionGeneralAndFiling.lean`: `L285` | `S006.lean:27`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 11 条 | `ExtraditionGeneralAndFiling.lean`: `L306`/`L309`/`L311`/`L313`/`L315` | `S006.lean:28`（1×骨架逐字完全一致；4×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《引渡法》第 12 条 | `ExtraditionGeneralAndFiling.lean`: `L362`/`L391`/`L395`/`L397` | `S006.lean:29`、`S006.lean:30`（2×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）；2×骨架逐字完全一致） |
+| 《引渡法》第 13 条 | `ExtraditionGeneralAndFiling.lean`: `L470` | `S006.lean:31`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 14 条 | `ExtraditionGeneralAndFiling.lean`: `L495`/`L537`/`L541` | `S006.lean:32`（1×含骨架核定句+分项/前后句（核自固定镜像）；1×分项导语引文（骨架按项拆分，核自固定镜像）；1×分项正文逐字匹配骨架规范） |
+| 《引渡法》第 15 条 | `ExtraditionGeneralAndFiling.lean`: `L729` | `S006.lean:33`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 16 条 | `ExtraditionReviewAndCustody.lean`: `L64`/`L87` | `S006.lean:35`、`S006.lean:34`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 《引渡法》第 17 条 | `ExtraditionReviewAndCustody.lean`: `L125` | `S006.lean:36`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 18 条 | `ExtraditionReviewAndCustody.lean`: `L210`/`L213` | `S006.lean:38`、`S006.lean:37`（1×骨架同款多规范逐字一致；1×骨架逐字完全一致） |
+| 《引渡法》第 19 条 | `ExtraditionReviewAndCustody.lean`: `L510` | `S006.lean:39`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 20 条 | `ExtraditionReviewAndCustody.lean`: `L548`/`L551`/`L554` | `S006.lean:40`、`S006.lean:41`、`S006.lean:42`（1×骨架逐字完全一致；2×骨架同款多规范逐字一致） |
+| 《引渡法》第 21 条 | `ExtraditionReviewAndCustody.lean`: `L605` | `S006.lean:43`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 22 条 | `ExtraditionReviewAndCustody.lean`: `L695` | `S006.lean:44`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 23 条 | `ExtraditionReviewAndCustody.lean`: `L720` | `S006.lean:45`（1 处：骨架同款多规范逐字一致） |
+| 《引渡法》第 24 条 | `ExtraditionReviewAndCustody.lean`: `L763`/`L766`/`L769`/`L800` | `S006.lean:46`、`S006.lean:47`（1×分项导语引文（骨架按项拆分，核自固定镜像）；2×分项正文逐字匹配骨架规范；1×骨架逐字完全一致） |
+| 《引渡法》第 27 条 | `ExtraditionReviewAndCustody.lean`: `L906` | `S006.lean:51`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 28 条（佐证跨条引用） | `ExtraditionReviewAndCustody.lean`: `L455` | `S006.lean:53`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 29 条（佐证跨条引用） | `ExtraditionReviewAndCustody.lean`: `L458` | `S006.lean:56`（1 处：骨架同款多规范逐字一致） |
+| 《引渡法》第 30 条 | `ExtraditionReviewAndCustody.lean`: `L941`/`L967`/`L971`/`L973`/`L975`/`L977` | `S006.lean:58`、`S006.lean:57`、`S006.lean:59`（4×骨架逐字子串；1×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 《引渡法》第 31 条（佐证跨条引用） | `ExtraditionReviewAndCustody.lean`: `L461` | `S006.lean:61`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 32 条 | `ExtraditionReviewAndCustody.lean`: `L1026` | `S006.lean:63`（1 处：骨架同款多规范逐字一致） |
+| 《引渡法》第 33 条 | `ExtraditionReviewAndCustody.lean`: `L1100` | `S006.lean:64`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 34 条 | `ExtraditionReviewAndCustody.lean`: `L1145`/`L1148` | `S006.lean:65`、`S006.lean:66`（1×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 《引渡法》第 35 条 | `ExtraditionReviewAndCustody.lean`: `L1078` | `S006.lean:67`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 37 条 | `ExtraditionReviewAndCustody.lean`: `L464`/`L1210` | `S006.lean:69`（2 处：骨架逐字完全一致） |
+| 《引渡法》第 39 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L78`/`L81` | `S006.lean:71`、`S006.lean:72`（2 处：骨架逐字完全一致） |
+| 《引渡法》第 41 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L115` | `S006.lean:75`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 44 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L151`/`L154` | `S006.lean:79`、`S006.lean:80`（1×骨架逐字完全一致；1×多规范衔接标点归一（零字差）） |
+| 《引渡法》第 45 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L252`/`L276`/`L279` | `S006.lean:81`、`S006.lean:82`、`S006.lean:83`（2×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 《引渡法》第 46 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L304`/`L307` | `S006.lean:84`、`S006.lean:85`（2 处：骨架逐字完全一致） |
+| 《引渡法》第 47 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L336` | `S006.lean:86`（1 处：骨架同款多规范逐字一致） |
+| 《引渡法》第 49 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L405` | `S006.lean:88`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 50 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L454`/`L494` | `S006.lean:89`、`S006.lean:90`（1×含骨架核定句+主体/前后句（核自骨架结构化字段与固定镜像）；1×骨架逐字完全一致） |
+| 《引渡法》第 51 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L591`/`L594` | `S006.lean:91`、`S006.lean:92`（1×骨架逐字完全一致；1×骨架同款多规范逐字一致） |
+| 《引渡法》第 53 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L636` | `S006.lean:94`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 54 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L664` | `S006.lean:95`（1 处：骨架逐字完全一致） |
+| 《引渡法》第 55 条 | `ExtraditionExecutionTransitAndOutbound.lean`: `L684` | `S006.lean:96`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 1 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L56` | `S010.lean:15`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 2 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L93` | `S010.lean:16`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 3 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L143`/`L146`/`L149` | `S010.lean:19`、`S010.lean:17`、`S010.lean:18`（3 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 5 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L178`/`L181`/`L184` | `S010.lean:23`、`S010.lean:24`、`S010.lean:25`（3 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 6 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L224`/`L227` | `S010.lean:26`、`S010.lean:27`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 7 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L281` | `S010.lean:28`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 8 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L298` | `S010.lean:29`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 9 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L336` | `S010.lean:30`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 10 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L365`/`L368` | `S010.lean:31`、`S010.lean:32`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 11 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L420`/`L447` | `S010.lean:33`、`S010.lean:34`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 12 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L544`/`L547` | `S010.lean:35`、`S010.lean:36`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 17 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L572`/`L575` | `S010.lean:46`、`S010.lean:47`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 18 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L603` | `S010.lean:48`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 19 条 | `IntlAssistanceGeneralAndOutbound.lean`: `L638`/`L641`/`L644` | `S010.lean:51`、`S010.lean:49`、`S010.lean:50`（1×骨架同款多规范逐字一致；2×骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 20 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L50` | `S010.lean:52`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 21 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L103` | `S010.lean:53`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 22 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L179`/`L188`/`L193` | `S010.lean:55`、`S010.lean:54`、`S010.lean:56`（1×骨架同款多规范逐字一致；1×骨架前半句逐字+续句载于骨架结构化字段及固定镜像；1×骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 23 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L138` | `S010.lean:57`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 24 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L281` | `S010.lean:58`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 25 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L323`/`L325`/`L326`/`L327`/`L328`/`L329`/`L330`/`L331`/`L332`/`L334` | `S010.lean:59`、`S010.lean:60`（2×骨架逐字完全一致；8×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 26 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L387`/`L389`/`L390`/`L391`/`L392`/`L393`/`L394`/`L395`/`L396`/`L397` | `S010.lean:61`（1×骨架逐字完全一致；9×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 27 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L451` | `S010.lean:62`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 28 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L472`/`L475` | `S010.lean:63`、`S010.lean:64`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 29 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L503` | `S010.lean:65`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 30 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L521` | `S010.lean:66`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 31 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L547` | `S010.lean:67`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 32 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L589`/`L591`/`L592`/`L593`/`L594`/`L595`/`L596` | `S010.lean:68`（1×骨架逐字完全一致；6×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 34 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L643` | `S010.lean:71`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 35 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L669`/`L672` | `S010.lean:72`、`S010.lean:73`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 36 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L716`/`L719`/`L722` | `S010.lean:76`、`S010.lean:74`、`S010.lean:75`（3 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 37 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L770`/`L773` | `S010.lean:78`、`S010.lean:77`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 38 条 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L872`/`L875` | `S010.lean:79`、`S010.lean:80`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 39 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L55`/`L58` | `S010.lean:81`、`S010.lean:82`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 40 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L114`/`L116`/`L117`/`L118`/`L119`/`L120` | `S010.lean:83`（1×骨架逐字完全一致；5×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 41 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L196`/`L199` | `S010.lean:84`、`S010.lean:85`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 42 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L223`/`L226` | `S010.lean:86`、`S010.lean:87`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 43 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L257`/`L259`/`L260`/`L261`/`L262`/`L263`/`L265` | `S010.lean:88`、`S010.lean:89`（2×骨架逐字完全一致；4×分项对应骨架 cond（全文核自固定镜像）；1×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 45 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L310` | `S010.lean:92`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 46 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L342` | `S010.lean:93`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 47 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L370`/`L373`/`L376` | `S010.lean:94`、`S010.lean:95`、`S010.lean:96`（3 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 48 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L433`/`L435`/`L436`/`L437`/`L438`/`L439`/`L440` | `S010.lean:97`（1×骨架逐字完全一致；6×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 49 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L516`/`L519` | `S010.lean:98`、`S010.lean:99`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 50 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L539`/`L542` | `S010.lean:100`、`S010.lean:101`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 51 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L567`/`L569`/`L570`/`L571`/`L572`/`L573`/`L574` | `S010.lean:102`（1×骨架逐字完全一致；6×分项对应骨架 cond（全文核自固定镜像）） |
+| 《国际刑事司法协助法》第 52 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L620`/`L623`/`L626`/`L629`/`L632` | `S010.lean:103`（1×骨架逐字完全一致；4×分项对应骨架 cond（全文核自固定镜像）） |
+| 《国际刑事司法协助法》第 55 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L692` | `S010.lean:106`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 57 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L749`/`L751`/`L752`/`L753`/`L754`/`L755`/`L756` | `S010.lean:109`（1×骨架逐字完全一致；6×分项独立引文（骨架以导语/概化字段存储，核自固定镜像）） |
+| 《国际刑事司法协助法》第 58 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L804` | `S010.lean:110`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 59 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L827` | `S010.lean:111`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 60 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L863` | `S010.lean:112`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 61 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L883`/`L886` | `S010.lean:113`、`S010.lean:114`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 62 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L695` | `S010.lean:115`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 65 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L938` | `S010.lean:121`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 66 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L889`/`L914` | `S010.lean:122`（2 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 67 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L955` | `S010.lean:123`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 68 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L973` | `S010.lean:124`（1 处：骨架同款多规范逐字一致） |
+| 《国际刑事司法协助法》第 69 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L1012` | `S010.lean:125`（1 处：骨架逐字完全一致） |
+| 《国际刑事司法协助法》第 70 条 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L1035` | `S010.lean:126`（1 处：骨架逐字完全一致） |

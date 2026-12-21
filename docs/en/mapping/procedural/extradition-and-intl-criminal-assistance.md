@@ -29,3 +29,112 @@ This topic completes full-statute substantive formalization for two core PRC pro
 2. **Exact calendar-month and hour arithmetic**: Calendar-month deadlines (Extradition Law Art. 21; ICJA Law Art. 22(2)) and the 24-hour interrogation limit (Extradition Law Art. 34(1)) use `CnLaw.Kernel.TimePeriod` directly with zero hardcoded day-count approximations.
 3. **Institutional identity and legal term relativity**: References to the Supreme People's Court, Supreme People's Procuratorate, and National Supervision Commission bind to existing constitutional `OrgId` definitions via `OrganizationReferences`. Statute-specific definitions (extradition treaty vs. criminal judicial assistance treaty, liaison organ, coercive measures) remain strictly scoped to their respective statutes.
 4. **No duplication of existing modules**: Existing coverage of Extradition Law Articles 7–9, 25–26, 28–29, 31, 36, 38, 40, 42–43, 48, and 52 and ICJA Law Articles 4, 13–16, 33, 44, 53–54, 56, and 63–64 remains untouched.
+
+### Complete 98-Article (+3 Supporting Cross-Ref) Reproducible Quote Count & In-Repo `S006`/`S010` Concordance
+
+- **Reproducible 222-quote counting rule**: Counts every inline `.inEdition` `SourceText` string literal across all 6 modules under `CnLaw/Semantics/Procedural/ExtraditionAndIntlCriminalAssistance/` (including `source`, `supporting`, and interpretive candidates): `ExtraditionExecutionTransitAndOutbound.lean` 19 + `ExtraditionGeneralAndFiling.lean` 27 + `ExtraditionReviewAndCustody.lean` 33 + `IntlAssistanceGeneralAndOutbound.lean` 25 + `IntlAssistancePropertyTransferAndSupplementary.lean` 68 + `IntlAssistanceServiceEvidenceAndWitnesses.lean` 50 = **222** (`cn_09_006`: 79, `cn_09_010`: 143).
+- **In-repo `S006`/`S010` verification breakdown**: Programmatically audited against `CnLawNational/N/Procedural/S006.lean` (`L15–L96`, 82 items) and `S010.lean` (`L15–L126`, 112 items): **143** exact verbatim (preserving official punctuation), **11** exact substring/sub-item norm matches, **1** multi-norm punctuation normalization (`ExtraditionExecutionTransitAndOutbound.lean:154` Art. 44(2) ↔ `S006.lean:80`, 0 char diff), **3** quotes containing the verbatim skeleton sentence (Extradition Arts. 14(1)(1), 50(1) and ICJA Art. 22(1); full text in pinned mirror), and **64** standalone sub-item/lead-header splits (14 aligned with `cond` lists + 47 sub-items & 3 lead headers anchored to pinned mirror `lexifina/china-law@8cfb75cfc5`, `corpus/catalog/mirror_8cfb75c.json`: `法律/引渡法` `sha256: 81376486e1eeeaa4...`, `法律/国际刑事司法协助法` `sha256: d744780b70c5cec6...`), totaling **222/222 (0 mismatches)**.
+
+| Article | Model Quote Lines | In-Repo `S006`/`S010` Lines & Verification Tier |
+| --- | --- | --- |
+| Extradition Law Art. 1 | `ExtraditionGeneralAndFiling.lean`: `L54` | `S006.lean:15` (1: exact verbatim) |
+| Extradition Law Art. 2 | `ExtraditionGeneralAndFiling.lean`: `L86` | `S006.lean:16` (1: exact verbatim) |
+| Extradition Law Art. 3 | `ExtraditionGeneralAndFiling.lean`: `L114`/`L117` | `S006.lean:18`, `S006.lean:17` (2: exact verbatim) |
+| Extradition Law Art. 4 | `ExtraditionGeneralAndFiling.lean`: `L149`/`L152` | `S006.lean:19`, `S006.lean:20` (2: exact verbatim) |
+| Extradition Law Art. 5 | `ExtraditionGeneralAndFiling.lean`: `L196` | `S006.lean:21` (1: exact verbatim) |
+| Extradition Law Art. 6 | `ExtraditionGeneralAndFiling.lean`: `L232`/`L235`/`L238`/`L241`/`L264` | `S006.lean:22` (1×enumeration lead header (verbatim in mirror); 4×exact sub-item norm) |
+| Extradition Law Art. 10 | `ExtraditionGeneralAndFiling.lean`: `L285` | `S006.lean:27` (1: exact verbatim) |
+| Extradition Law Art. 11 | `ExtraditionGeneralAndFiling.lean`: `L306`/`L309`/`L311`/`L313`/`L315` | `S006.lean:28` (1×exact verbatim; 4×sub-item split quote (verbatim in mirror)) |
+| Extradition Law Art. 12 | `ExtraditionGeneralAndFiling.lean`: `L362`/`L391`/`L395`/`L397` | `S006.lean:29`, `S006.lean:30` (2×sub-item split quote (verbatim in mirror); 2×exact verbatim) |
+| Extradition Law Art. 13 | `ExtraditionGeneralAndFiling.lean`: `L470` | `S006.lean:31` (1: exact verbatim) |
+| Extradition Law Art. 14 | `ExtraditionGeneralAndFiling.lean`: `L495`/`L537`/`L541` | `S006.lean:32` (1×contains verbatim N-quote + items/context (mirror); 1×enumeration lead header (verbatim in mirror); 1×exact sub-item norm) |
+| Extradition Law Art. 15 | `ExtraditionGeneralAndFiling.lean`: `L729` | `S006.lean:33` (1: exact verbatim) |
+| Extradition Law Art. 16 | `ExtraditionReviewAndCustody.lean`: `L64`/`L87` | `S006.lean:35`, `S006.lean:34` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Extradition Law Art. 17 | `ExtraditionReviewAndCustody.lean`: `L125` | `S006.lean:36` (1: exact verbatim) |
+| Extradition Law Art. 18 | `ExtraditionReviewAndCustody.lean`: `L210`/`L213` | `S006.lean:38`, `S006.lean:37` (1×exact verbatim (multi-norm); 1×exact verbatim) |
+| Extradition Law Art. 19 | `ExtraditionReviewAndCustody.lean`: `L510` | `S006.lean:39` (1: exact verbatim) |
+| Extradition Law Art. 20 | `ExtraditionReviewAndCustody.lean`: `L548`/`L551`/`L554` | `S006.lean:40`, `S006.lean:41`, `S006.lean:42` (1×exact verbatim; 2×exact verbatim (multi-norm)) |
+| Extradition Law Art. 21 | `ExtraditionReviewAndCustody.lean`: `L605` | `S006.lean:43` (1: exact verbatim) |
+| Extradition Law Art. 22 | `ExtraditionReviewAndCustody.lean`: `L695` | `S006.lean:44` (1: exact verbatim) |
+| Extradition Law Art. 23 | `ExtraditionReviewAndCustody.lean`: `L720` | `S006.lean:45` (1: exact verbatim (multi-norm)) |
+| Extradition Law Art. 24 | `ExtraditionReviewAndCustody.lean`: `L763`/`L766`/`L769`/`L800` | `S006.lean:46`, `S006.lean:47` (1×enumeration lead header (verbatim in mirror); 2×exact sub-item norm; 1×exact verbatim) |
+| Extradition Law Art. 27 | `ExtraditionReviewAndCustody.lean`: `L906` | `S006.lean:51` (1: exact verbatim) |
+| Extradition Law Art. 28 (supporting cross-ref) | `ExtraditionReviewAndCustody.lean`: `L455` | `S006.lean:53` (1: exact verbatim) |
+| Extradition Law Art. 29 (supporting cross-ref) | `ExtraditionReviewAndCustody.lean`: `L458` | `S006.lean:56` (1: exact verbatim (multi-norm)) |
+| Extradition Law Art. 30 | `ExtraditionReviewAndCustody.lean`: `L941`/`L967`/`L971`/`L973`/`L975`/`L977` | `S006.lean:58`, `S006.lean:57`, `S006.lean:59` (4×exact substring; 1×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Extradition Law Art. 31 (supporting cross-ref) | `ExtraditionReviewAndCustody.lean`: `L461` | `S006.lean:61` (1: exact verbatim) |
+| Extradition Law Art. 32 | `ExtraditionReviewAndCustody.lean`: `L1026` | `S006.lean:63` (1: exact verbatim (multi-norm)) |
+| Extradition Law Art. 33 | `ExtraditionReviewAndCustody.lean`: `L1100` | `S006.lean:64` (1: exact verbatim) |
+| Extradition Law Art. 34 | `ExtraditionReviewAndCustody.lean`: `L1145`/`L1148` | `S006.lean:65`, `S006.lean:66` (1×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Extradition Law Art. 35 | `ExtraditionReviewAndCustody.lean`: `L1078` | `S006.lean:67` (1: exact verbatim) |
+| Extradition Law Art. 37 | `ExtraditionReviewAndCustody.lean`: `L464`/`L1210` | `S006.lean:69` (2: exact verbatim) |
+| Extradition Law Art. 39 | `ExtraditionExecutionTransitAndOutbound.lean`: `L78`/`L81` | `S006.lean:71`, `S006.lean:72` (2: exact verbatim) |
+| Extradition Law Art. 41 | `ExtraditionExecutionTransitAndOutbound.lean`: `L115` | `S006.lean:75` (1: exact verbatim) |
+| Extradition Law Art. 44 | `ExtraditionExecutionTransitAndOutbound.lean`: `L151`/`L154` | `S006.lean:79`, `S006.lean:80` (1×exact verbatim; 1×multi-norm punctuation normalized) |
+| Extradition Law Art. 45 | `ExtraditionExecutionTransitAndOutbound.lean`: `L252`/`L276`/`L279` | `S006.lean:81`, `S006.lean:82`, `S006.lean:83` (2×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Extradition Law Art. 46 | `ExtraditionExecutionTransitAndOutbound.lean`: `L304`/`L307` | `S006.lean:84`, `S006.lean:85` (2: exact verbatim) |
+| Extradition Law Art. 47 | `ExtraditionExecutionTransitAndOutbound.lean`: `L336` | `S006.lean:86` (1: exact verbatim (multi-norm)) |
+| Extradition Law Art. 49 | `ExtraditionExecutionTransitAndOutbound.lean`: `L405` | `S006.lean:88` (1: exact verbatim) |
+| Extradition Law Art. 50 | `ExtraditionExecutionTransitAndOutbound.lean`: `L454`/`L494` | `S006.lean:89`, `S006.lean:90` (1×contains verbatim N-quote + subject/context (fields & mirror); 1×exact verbatim) |
+| Extradition Law Art. 51 | `ExtraditionExecutionTransitAndOutbound.lean`: `L591`/`L594` | `S006.lean:91`, `S006.lean:92` (1×exact verbatim; 1×exact verbatim (multi-norm)) |
+| Extradition Law Art. 53 | `ExtraditionExecutionTransitAndOutbound.lean`: `L636` | `S006.lean:94` (1: exact verbatim) |
+| Extradition Law Art. 54 | `ExtraditionExecutionTransitAndOutbound.lean`: `L664` | `S006.lean:95` (1: exact verbatim) |
+| Extradition Law Art. 55 | `ExtraditionExecutionTransitAndOutbound.lean`: `L684` | `S006.lean:96` (1: exact verbatim) |
+| ICJA Law Art. 1 | `IntlAssistanceGeneralAndOutbound.lean`: `L56` | `S010.lean:15` (1: exact verbatim) |
+| ICJA Law Art. 2 | `IntlAssistanceGeneralAndOutbound.lean`: `L93` | `S010.lean:16` (1: exact verbatim) |
+| ICJA Law Art. 3 | `IntlAssistanceGeneralAndOutbound.lean`: `L143`/`L146`/`L149` | `S010.lean:19`, `S010.lean:17`, `S010.lean:18` (3: exact verbatim) |
+| ICJA Law Art. 5 | `IntlAssistanceGeneralAndOutbound.lean`: `L178`/`L181`/`L184` | `S010.lean:23`, `S010.lean:24`, `S010.lean:25` (3: exact verbatim) |
+| ICJA Law Art. 6 | `IntlAssistanceGeneralAndOutbound.lean`: `L224`/`L227` | `S010.lean:26`, `S010.lean:27` (2: exact verbatim) |
+| ICJA Law Art. 7 | `IntlAssistanceGeneralAndOutbound.lean`: `L281` | `S010.lean:28` (1: exact verbatim) |
+| ICJA Law Art. 8 | `IntlAssistanceGeneralAndOutbound.lean`: `L298` | `S010.lean:29` (1: exact verbatim) |
+| ICJA Law Art. 9 | `IntlAssistanceGeneralAndOutbound.lean`: `L336` | `S010.lean:30` (1: exact verbatim) |
+| ICJA Law Art. 10 | `IntlAssistanceGeneralAndOutbound.lean`: `L365`/`L368` | `S010.lean:31`, `S010.lean:32` (2: exact verbatim) |
+| ICJA Law Art. 11 | `IntlAssistanceGeneralAndOutbound.lean`: `L420`/`L447` | `S010.lean:33`, `S010.lean:34` (2: exact verbatim) |
+| ICJA Law Art. 12 | `IntlAssistanceGeneralAndOutbound.lean`: `L544`/`L547` | `S010.lean:35`, `S010.lean:36` (2: exact verbatim) |
+| ICJA Law Art. 17 | `IntlAssistanceGeneralAndOutbound.lean`: `L572`/`L575` | `S010.lean:46`, `S010.lean:47` (2: exact verbatim) |
+| ICJA Law Art. 18 | `IntlAssistanceGeneralAndOutbound.lean`: `L603` | `S010.lean:48` (1: exact verbatim) |
+| ICJA Law Art. 19 | `IntlAssistanceGeneralAndOutbound.lean`: `L638`/`L641`/`L644` | `S010.lean:51`, `S010.lean:49`, `S010.lean:50` (1×exact verbatim (multi-norm); 2×exact verbatim) |
+| ICJA Law Art. 20 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L50` | `S010.lean:52` (1: exact verbatim) |
+| ICJA Law Art. 21 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L103` | `S010.lean:53` (1: exact verbatim) |
+| ICJA Law Art. 22 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L179`/`L188`/`L193` | `S010.lean:55`, `S010.lean:54`, `S010.lean:56` (1×exact verbatim (multi-norm); 1×verbatim prefix + continuation in structured fields & mirror; 1×exact verbatim) |
+| ICJA Law Art. 23 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L138` | `S010.lean:57` (1: exact verbatim) |
+| ICJA Law Art. 24 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L281` | `S010.lean:58` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 25 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L323`/`L325`/`L326`/`L327`/`L328`/`L329`/`L330`/`L331`/`L332`/`L334` | `S010.lean:59`, `S010.lean:60` (2×exact verbatim; 8×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 26 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L387`/`L389`/`L390`/`L391`/`L392`/`L393`/`L394`/`L395`/`L396`/`L397` | `S010.lean:61` (1×exact verbatim; 9×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 27 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L451` | `S010.lean:62` (1: exact verbatim) |
+| ICJA Law Art. 28 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L472`/`L475` | `S010.lean:63`, `S010.lean:64` (2: exact verbatim) |
+| ICJA Law Art. 29 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L503` | `S010.lean:65` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 30 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L521` | `S010.lean:66` (1: exact verbatim) |
+| ICJA Law Art. 31 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L547` | `S010.lean:67` (1: exact verbatim) |
+| ICJA Law Art. 32 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L589`/`L591`/`L592`/`L593`/`L594`/`L595`/`L596` | `S010.lean:68` (1×exact verbatim; 6×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 34 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L643` | `S010.lean:71` (1: exact verbatim) |
+| ICJA Law Art. 35 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L669`/`L672` | `S010.lean:72`, `S010.lean:73` (2: exact verbatim) |
+| ICJA Law Art. 36 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L716`/`L719`/`L722` | `S010.lean:76`, `S010.lean:74`, `S010.lean:75` (3: exact verbatim) |
+| ICJA Law Art. 37 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L770`/`L773` | `S010.lean:78`, `S010.lean:77` (2: exact verbatim) |
+| ICJA Law Art. 38 | `IntlAssistanceServiceEvidenceAndWitnesses.lean`: `L872`/`L875` | `S010.lean:79`, `S010.lean:80` (2: exact verbatim) |
+| ICJA Law Art. 39 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L55`/`L58` | `S010.lean:81`, `S010.lean:82` (2: exact verbatim) |
+| ICJA Law Art. 40 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L114`/`L116`/`L117`/`L118`/`L119`/`L120` | `S010.lean:83` (1×exact verbatim; 5×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 41 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L196`/`L199` | `S010.lean:84`, `S010.lean:85` (2: exact verbatim) |
+| ICJA Law Art. 42 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L223`/`L226` | `S010.lean:86`, `S010.lean:87` (2: exact verbatim) |
+| ICJA Law Art. 43 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L257`/`L259`/`L260`/`L261`/`L262`/`L263`/`L265` | `S010.lean:88`, `S010.lean:89` (2×exact verbatim; 4×sub-item aligned with cond (mirror); 1×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 45 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L310` | `S010.lean:92` (1: exact verbatim) |
+| ICJA Law Art. 46 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L342` | `S010.lean:93` (1: exact verbatim) |
+| ICJA Law Art. 47 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L370`/`L373`/`L376` | `S010.lean:94`, `S010.lean:95`, `S010.lean:96` (3: exact verbatim) |
+| ICJA Law Art. 48 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L433`/`L435`/`L436`/`L437`/`L438`/`L439`/`L440` | `S010.lean:97` (1×exact verbatim; 6×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 49 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L516`/`L519` | `S010.lean:98`, `S010.lean:99` (2: exact verbatim) |
+| ICJA Law Art. 50 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L539`/`L542` | `S010.lean:100`, `S010.lean:101` (2: exact verbatim) |
+| ICJA Law Art. 51 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L567`/`L569`/`L570`/`L571`/`L572`/`L573`/`L574` | `S010.lean:102` (1×exact verbatim; 6×sub-item aligned with cond (mirror)) |
+| ICJA Law Art. 52 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L620`/`L623`/`L626`/`L629`/`L632` | `S010.lean:103` (1×exact verbatim; 4×sub-item aligned with cond (mirror)) |
+| ICJA Law Art. 55 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L692` | `S010.lean:106` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 57 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L749`/`L751`/`L752`/`L753`/`L754`/`L755`/`L756` | `S010.lean:109` (1×exact verbatim; 6×sub-item split quote (verbatim in mirror)) |
+| ICJA Law Art. 58 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L804` | `S010.lean:110` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 59 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L827` | `S010.lean:111` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 60 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L863` | `S010.lean:112` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 61 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L883`/`L886` | `S010.lean:113`, `S010.lean:114` (2: exact verbatim) |
+| ICJA Law Art. 62 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L695` | `S010.lean:115` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 65 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L938` | `S010.lean:121` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 66 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L889`/`L914` | `S010.lean:122` (2: exact verbatim) |
+| ICJA Law Art. 67 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L955` | `S010.lean:123` (1: exact verbatim) |
+| ICJA Law Art. 68 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L973` | `S010.lean:124` (1: exact verbatim (multi-norm)) |
+| ICJA Law Art. 69 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L1012` | `S010.lean:125` (1: exact verbatim) |
+| ICJA Law Art. 70 | `IntlAssistancePropertyTransferAndSupplementary.lean`: `L1035` | `S010.lean:126` (1: exact verbatim) |
