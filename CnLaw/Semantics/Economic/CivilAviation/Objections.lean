@@ -263,7 +263,9 @@ example :
     [.art142p2Baggage7d]
 
 @[legal_model] def art142p2BaggageMapping : LegalModel.EnumerationMapping art142p2BaggageClause :=
-  art142p2BaggageClause.mapSingle "托运行李发生损失的，至迟应当自收到托运行李之日起七日内提出"
+  art142p2BaggageClause.mapSingleExplicit
+    "托运行李发生损失的，至迟应当自收到托运行李之日起七日内提出"
+    [.art142p2Baggage7d]
 
 @[norm_projection] def art142p2BaggageProjection : LegalModel.EnumerationProjection art142p2BaggageClause :=
   art142p2BaggageMapping.statement .procedure "旅客或者收货人"
@@ -284,7 +286,9 @@ example :
     [.art142p2Cargo14d]
 
 @[legal_model] def art142p2CargoMapping : LegalModel.EnumerationMapping art142p2CargoClause :=
-  art142p2CargoClause.mapSingle "货物发生损失的，至迟应当自收到货物之日起十四日内提出"
+  art142p2CargoClause.mapSingleExplicit
+    "货物发生损失的，至迟应当自收到货物之日起十四日内提出"
+    [.art142p2Cargo14d]
 
 @[norm_projection] def art142p2CargoProjection : LegalModel.EnumerationProjection art142p2CargoClause :=
   art142p2CargoMapping.statement .procedure "旅客或者收货人"
@@ -305,8 +309,9 @@ example :
     [.art142p2Delay21d]
 
 @[legal_model] def art142p2DelayMapping : LegalModel.EnumerationMapping art142p2DelayClause :=
-  art142p2DelayClause.mapSingle
+  art142p2DelayClause.mapSingleExplicit
     "托运行李或者货物发生延误的，至迟应当自托运行李或者货物交付旅客或者收货人处置之日起二十一日内提出"
+    [.art142p2Delay21d]
 
 @[norm_projection] def art142p2DelayProjection : LegalModel.EnumerationProjection art142p2DelayClause :=
   art142p2DelayMapping.statement .procedure "旅客或者收货人"
@@ -317,6 +322,24 @@ example :
     (proceduralTiming := some "自托运行李或者货物交付旅客或者收货人处置之日起二十一日内")
     (quantityConstraint := some "二十一日")
     (territorialScope := some "托运行李或者货物延误")
+
+/-- 独立锚定第 142 条第 2 款托运行李 7 日、货物 14 日与延误 21 日的逐条解码结果，
+确保仅互换 `art142p2Baggage7d` 与 `art142p2Cargo14d` 时在映射与解码处均被拒绝。 -/
+theorem art142p2_objection_decode_pinned :
+    art142p2BaggageProjection.decode "至迟应当自收到托运行李之日起七日内提出异议" =
+      some [.art142p2Baggage7d] ∧
+    art142p2CargoProjection.decode "至迟应当自收到货物之日起十四日内提出异议" =
+      some [.art142p2Cargo14d] ∧
+    art142p2DelayProjection.decode
+      "至迟应当自托运行李或者货物交付旅客或者收货人处置之日起二十一日内提出异议" =
+      some [.art142p2Delay21d] ∧
+    art142p2BaggageProjection.decode "至迟应当自收到货物之日起十四日内提出异议" = none ∧
+    art142p2CargoProjection.decode "至迟应当自收到托运行李之日起七日内提出异议" = none := by
+  simp [art142p2BaggageProjection, art142p2CargoProjection, art142p2DelayProjection,
+    art142p2BaggageMapping, art142p2CargoMapping, art142p2DelayMapping,
+    LegalModel.EnumerationMapping.statement, LegalModel.EnumerationProjection.statement,
+    LegalModel.EnumerationMapping.decodeExact, LegalModel.EnumerationMapping.decode,
+    LegalModel.mapSingleExplicit, LegalModel.EnumerationMapping.singleExplicit, guard]
 
 @[legal_model] def art142p3Clause : LegalModel (List ObjectionNormClause) :=
   compliant.withExpected [.art142p3Written]
