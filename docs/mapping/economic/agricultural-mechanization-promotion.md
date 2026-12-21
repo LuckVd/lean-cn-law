@@ -27,7 +27,7 @@
 | 条款 | 规则判断与关键边界 | 公开定理 |
 | --- | --- | --- |
 | 11.1 | 区分一般标准领域（产品/维修/作业质量）与强制执行技术规范触发事由（人身安全、农产品质量安全、环境保护任一即触发），且须依法定程序制定。 | `art11_mandatory_spec_iff`, `art11_env_protection_alone_triggers_mandatory` |
-| 12.1–2 | 第 1 款限定市场监督管理部门依法组织质量监督抽查；第 2 款限定国务院农业行政主管部门或省级农机主管部门组织在用特定种类农机四维度调查（含售后服务状况），并就“投诉情况和实际需要”并列建构合取/析取两个未核验候选解释、全称刻画精确分歧域及三值未定保真。 | `art12_para1_iff`, `art12_para2_iff_and_disagreement_domain`, `art12_para2_undetermined_preserved`, `art12_readings_disagree_on_need_without_complaints`, `art12_non_statutory_authority_fails_both` |
+| 12.1–2 | 第 1 款限定市场监督管理部门依法组织质量监督抽查；第 2 款限定国务院农业行政主管部门或省级农机主管部门对在用特定种类农机实施调查，并明确区分“拟调查事项属于四类法定列举范围（适用性、安全性、可靠性、售后服务状况任一维度）”与“四项维度调查内容全部核实开展”两层输出，另独立核验“并公布调查结果”要件（未公布在任一读法下均不确立公布后完整履职）；同时就“投诉情况和实际需要”及“四维度全称合取 vs 专项范围析取”双轴并列登记四组未核验候选解释，全称刻画全部八项输出、双轴精确分歧域、单维度（其余否定或待核）且结果未公布对照算例及三值未定保真。 | `art12_para1_iff`, `art12_para2_iff_and_disagreement_domain`, `art12_para2_undetermined_preserved`, `art12_para2_single_dimension_and_unpublished_boundary`, `art12_readings_disagree_on_need_without_complaints`, `art12_readings_disagree_on_single_dimension`, `art12_non_statutory_authority_fails_both` |
 | 13.1–2 | 第 1 款质量负责及零配件供应/培训售后约束生产者与销售者；第 2 款机具本体安全防护装置、警示标志和中文警示说明仅以生产者为直接义务主体，缺少中文警示即不合规。 | `art13_duties_iff`, `art13_seller_asymmetry_and_chinese_warning` |
 | 17.1 | 双轨核验县级以上政府因地制宜建立示范基地（授权性规范），以及生产者、经营者等（保留开放尾部）建立示范点引导使用先进适用农机。 | `art17_demo_iff` |
 | 19.1–2 | 第 1 款鼓励农民合作使用农机；第 2 款保护坚持家庭承包经营基础上的自愿区域化/标准化种植，同时设立“不得以区域化、标准化种植为借口侵犯农民土地承包经营权”的强制红线。 | `art19_iff`, `art19_coerced_standardization_triggers_prohibition` |
@@ -51,6 +51,6 @@
 
 ### 待法学复核的解释边界说明
 
-- **第 12 条第 2 款连接词“和”的解释分歧**：已通过 `art12SurveyCandidates`（`conjunctive` 与 `disjunctive` 均标注未核验）并列建模，待法学与实务复核确认在无投诉但存在生产实际需要时能否独立启动在用农机调查；不宣称为立法技术瑕疵。
+- **第 12 条第 2 款启动依据与维度范围双轴解释分歧**：已通过 `art12SurveyCandidates`（`conjunctiveFullFourDim`、`disjunctiveFullFourDim`、`conjunctiveScoped`、`disjunctiveScoped` 四组均标注未核验）并列建模，待法学与实务复核确认：① 无投诉但存在生产实际需要时能否独立启动调查；② 开展在用农机调查时是否须同时覆盖适用性、安全性、可靠性与售后服务状况全部四项维度，抑或可就其中专项维度调查。无论采取何种读法，模型均将“并公布调查结果”独立核验，未公布调查结果不得确立公布后完整履职；本处不宣称为立法技术瑕疵。
 - **第 30 条跨法转致衔接**：第 30 条对违反第 15 条全部三款情形均转致产品质量法，与认证认可条例对强制性产品认证违规罚则的竞合适用关系留待法学复核，本模型仅忠实表达本法转致触发条件。
 - **第 35 条历史施行日留存**：2018 修正文本第 35 条仍载明 `2004年11月1日`，模型并列保留初始施行日与 2018-10-26 修正生效日两重门槛，不擅自改写原文亦不将 2018 修正内容溯及 2004 年。

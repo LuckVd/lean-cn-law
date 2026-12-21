@@ -12,7 +12,7 @@ import CnLaw.Semantics.Economic.AgriculturalMechanization.GeneralAndResearch
 - **本模块覆盖条款**：第11条、第12条（第1—2款）、第13条（第1—2款）、第17条、第19条（第1—2款）、第22条、第23条、第24条、第25条、第26条（第1—2款）、第29条（第1—2款）
   （第14—16、18、20—21条已见 `QualityAndUse`；第27—28条已见 `Subsidies`）
 - **关键法律边界与解释分歧**：
-  1. **第12条第2款“投诉情况和实际需要”并列候选解释**：条文使用“根据农业机械使用者的投诉情况和农业生产的实际需要”，存在合取（两者兼具）与析取（具备其一即可启动调查）两种文本读法，本模块通过 `Interpretation.Candidate`（均标注 `.unverified`）并列建模并证明非空 `DisagreeOn`；
+  1. **第12条第2款“投诉情况和实际需要”与“四维度调查并公布结果”双轴边界**：条文“根据农业机械使用者的投诉情况和农业生产的实际需要”存在合取（两者兼具）与析取（具备其一）两种启动读法；“就……适用性、安全性、可靠性和售后服务状况进行调查，并公布调查结果”亦需严格区分“拟调查事项落入四类法定列举范围”与“四项维度调查内容均已核实开展”，并将“并公布调查结果”建构为独立输入与分立输出要件（未公布不得确立完整公布履职）。本模块通过 `Interpretation.Candidate`（双轴四组合均标注 `.unverified`）并列登记候选解释，分别证明启动轴与维度轴的非空 `DisagreeOn`，并证成单维度（其余维度否定或待核）且结果未公布时的区分算例；
   2. **第13条第1款 vs 第2款主体不对称**：第1款质量与售后服务义务同时约束生产者与销售者，第2款机具本体安全防护装置、警示标志及中文警示说明义务仅指向农业机械生产者；
   3. **第23条“无偿”与第24条“免费重新修理”、第29条第2款“免费提供信息服务”精确金额边界**：收费额采用 `Option Nat`（单位：分），`some 0` 确立免费、`some (n+1)` 否定免费、`none` 保持未定；
   4. **第22条/第29条第1款（各级/地方各级政府）vs 第17条/第29条第2款（县级以上）行政层级边界**。
@@ -166,109 +166,206 @@ theorem art12_para1_iff (m l s k : FactStatus) :
     [("适用性", .suitability), ("安全性", .safety),
      ("可靠性", .reliability), ("售后服务状况", .afterSalesService)]
 
-/-- 第十二条第二款在用农机调查的统一案件输入结构（供合取/析取双候选解释共享）。 -/
+/-- 第十二条第二款在用农机调查的统一案件输入结构（供双轴候选解释共享）：
+- `authority`：实施主体是否属国务院农业行政主管部门或省级农机主管部门；
+- `hasUserComplaints` / `hasProductionNeed`：使用者投诉情况与农业生产实际需要；
+- `isInUseSpecificCategory`：对象是否属在用的特定种类农业机械产品；
+- `dimensions`：适用性、安全性、可靠性、售后服务状况四项法定维度各自的调查核实状态；
+- `resultsPublished`：是否已履行“并公布调查结果”的公开义务。 -/
 @[legal_model] structure InUseSurveyCase where
   authority : InUseSurveyAuthority → FactStatus
   hasUserComplaints : FactStatus
   hasProductionNeed : FactStatus
   isInUseSpecificCategory : FactStatus
   dimensions : InUseSurveyDimension → FactStatus
+  resultsPublished : FactStatus
 
-/-- 第十二条第二款双候选读法的并行核验输出（合取读法 vs 析取读法）。 -/
-@[legal_model] structure InUseSurveyReadings where
-  conjunctive : FactStatus
-  disjunctive : FactStatus
+/-- 第十二条第二款在特定启动条件读法下，分立表达“列举范围 / 全四维调查”与“并公布调查结果”四项状态：
+- `scopedSurvey`：拟调查事项落入四类法定列举范围（任一维度确立）时的调查成立状态；
+- `scopedSurveyPublished`：上述列举范围专项调查且已履行“并公布调查结果”义务的完整状态；
+- `fullFourDimSurvey`：适用性、安全性、可靠性与售后服务状况四项维度均已核实开展的调查状态；
+- `fullFourDimPublished`：四项维度均已核实开展调查且已履行“并公布调查结果”义务的完整履职状态。 -/
+@[legal_model] structure InUseSurveyReadingOutcome where
+  scopedSurvey : FactStatus
+  scopedSurveyPublished : FactStatus
+  fullFourDimSurvey : FactStatus
+  fullFourDimPublished : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第十二条第二款在用农机调查的合取/析取双读法统一模型：
-- `conjunctive`（严格合取读法）：同时要求存在使用者投诉情况且符合农业生产实际需要；
-- `disjunctive`（因素考量/析取读法）：具备使用者投诉情况或农业生产实际需要之一即可触发。
-两种读法均作为未核验候选保留，不预设哪一种具有排他权威。 -/
+/-- 第十二条第二款并行核验输出：按“投诉情况和实际需要”的合取读法（`conjunctive`）与析取读法（`disjunctive`）
+分别输出列举范围调查、全四维调查及其各自公布结果后的分立状态。 -/
+@[legal_model] structure InUseSurveyReadings where
+  conjunctive : InUseSurveyReadingOutcome
+  disjunctive : InUseSurveyReadingOutcome
+  deriving DecidableEq, Repr
+
+/-- 第十二条第二款在用农机调查双轴并行模型：
+- 启动依据轴（“投诉情况和实际需要”）：`conjunctive` 要求两者兼具，`disjunctive` 具备其一即可；
+- 调查维度轴（“适用性、安全性、可靠性和售后服务状况”）：`scopedSurvey*` 仅核验拟调查事项属于四类法定列举范围（`anyFact`），
+  `fullFourDim*` 核验全部四项维度均已核实开展（`FactStatus.all`）；
+- 结果公布要件（“并公布调查结果”）：通过独立输入 `resultsPublished` 与分立输出 `*Published` 显式核验，
+  未公布调查结果在任一读法下均不确立完整公布履职，公布状态未知时保持 `.undetermined`。 -/
 @[legal_model] def art12InUseSurvey : LegalModel (InUseSurveyCase → InUseSurveyReadings) :=
   art12SurveyAuthorities.withExpected
     (fun c =>
-      let common :=
-        [anyFact (art12SurveyAuthorities.expected.map c.authority),
-         c.isInUseSpecificCategory,
-         anyFact (art12SurveyDimensions.expected.map c.dimensions)]
-      ⟨FactStatus.all ([c.hasUserComplaints, c.hasProductionNeed] ++ common),
-       FactStatus.all ([c.hasUserComplaints.or c.hasProductionNeed] ++ common)⟩)
-    "第十二条第二款“根据农业机械使用者的投诉情况和农业生产的实际需要”并列建构合取（两者兼具）与析取（具备其一）两种候选读法，且均限定国务院农业行政主管部门或省级农机主管部门对在用特定种类农机开展四维度调查。"
-    "两种读法均为待法学复核的未核验候选，不预设单一排他口径。"
+      let auth := anyFact (art12SurveyAuthorities.expected.map c.authority)
+      let dimAny := anyFact (art12SurveyDimensions.expected.map c.dimensions)
+      let dimAll := FactStatus.all (art12SurveyDimensions.expected.map c.dimensions)
+      let mkOutcome (trig : FactStatus) : InUseSurveyReadingOutcome :=
+        let scopedStatus := FactStatus.all [trig, auth, c.isInUseSpecificCategory, dimAny]
+        let fullStatus := FactStatus.all [trig, auth, c.isInUseSpecificCategory, dimAll]
+        ⟨scopedStatus, scopedStatus.and c.resultsPublished, fullStatus, fullStatus.and c.resultsPublished⟩
+      ⟨mkOutcome (c.hasUserComplaints.and c.hasProductionNeed),
+       mkOutcome (c.hasUserComplaints.or c.hasProductionNeed)⟩)
+    "第十二条第二款并行区分（1）“投诉情况和实际需要”合取/析取双启动读法；（2）拟调查事项属四类法定列举范围（任一维度）与四项维度全部核实开展（合取）两层调查输出；（3）“并公布调查结果”独立公开要件，且均限定国务院农业行政主管部门或省级农机主管部门对在用特定种类农机实施。"
+    "启动依据连接词与维度覆盖范围的四组组合均作为待法学复核的未核验候选保留，不预设单一排他口径；未公布调查结果在任一读法下均不确立公布后完整履职。"
 
-/-- 第十二条第二款合取与析取双 `Interpretation.Candidate` 登记对（均标注 `.unverified`）。 -/
-@[legal_model] structure InUseSurveyCandidatePair where
-  conjunctive : Candidate InUseSurveyCase
-  disjunctive : Candidate InUseSurveyCase
+/-- 第十二条第二款双轴四组合 `Interpretation.Candidate` 登记结构（均标注 `.unverified`）：
+并列保留“投诉情况和实际需要”合取/析取与“四项调查维度”全四维合取/列举范围专项析取四组候选读法，
+四项候选在完整履职口径下均要求已履行“并公布调查结果”义务。 -/
+@[legal_model] structure InUseSurveyCandidateSet where
+  conjunctiveFullFourDim : Candidate InUseSurveyCase
+  disjunctiveFullFourDim : Candidate InUseSurveyCase
+  conjunctiveScoped : Candidate InUseSurveyCase
+  disjunctiveScoped : Candidate InUseSurveyCase
 
-@[legal_model] def art12SurveyCandidates : LegalModel InUseSurveyCandidatePair :=
+@[legal_model] def art12SurveyCandidates : LegalModel InUseSurveyCandidateSet :=
   art12InUseSurvey.withExpected
-    { conjunctive :=
-        { id := "cn_05_036_art12p2_conjunctive"
+    { conjunctiveFullFourDim :=
+        { id := "cn_05_036_art12p2_conjunctive_full_four_dim"
           provisionId := "cn_05_036#art12.2"
           methods := [.literal]
           basis := { kind := .statutoryText
                      sourceTitle := "中华人民共和国农业机械化促进法（2018修正）第12条第2款"
                      effectiveDate := some 20181026
-                     scopeNote := "严格文义合取读法：投诉情况与实际需要均须具备。" }
+                     scopeNote := "严格文义双合取读法：投诉情况与实际需要均须具备，四项调查维度均须开展，且已公布调查结果。" }
           status := .unverified
           applies := fun _ => True
-          holds := fun c => (art12InUseSurvey.expected c).conjunctive = .established }
-      disjunctive :=
-        { id := "cn_05_036_art12p2_disjunctive"
+          holds := fun c => (art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .established }
+      disjunctiveFullFourDim :=
+        { id := "cn_05_036_art12p2_disjunctive_full_four_dim"
           provisionId := "cn_05_036#art12.2"
           methods := [.literal, .purposive]
           basis := { kind := .statutoryText
                      sourceTitle := "中华人民共和国农业机械化促进法（2018修正）第12条第2款"
                      effectiveDate := some 20181026
-                     scopeNote := "因素考量/析取读法：投诉情况或实际需要具备其一即可触发。" }
+                     scopeNote := "启动依据析取＋全四维合取读法：投诉情况或实际需要具备其一即可，仍须开展四维度调查并公布结果。" }
           status := .unverified
           applies := fun _ => True
-          holds := fun c => (art12InUseSurvey.expected c).disjunctive = .established } }
+          holds := fun c => (art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .established }
+      conjunctiveScoped :=
+        { id := "cn_05_036_art12p2_conjunctive_scoped"
+          provisionId := "cn_05_036#art12.2"
+          methods := [.literal, .purposive]
+          basis := { kind := .statutoryText
+                     sourceTitle := "中华人民共和国农业机械化促进法（2018修正）第12条第2款"
+                     effectiveDate := some 20181026
+                     scopeNote := "启动依据合取＋专项范围析取读法：投诉情况与实际需要均须具备，就四类列举维度中的专项事项调查并公布结果。" }
+          status := .unverified
+          applies := fun _ => True
+          holds := fun c => (art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .established }
+      disjunctiveScoped :=
+        { id := "cn_05_036_art12p2_disjunctive_scoped"
+          provisionId := "cn_05_036#art12.2"
+          methods := [.literal, .purposive]
+          basis := { kind := .statutoryText
+                     sourceTitle := "中华人民共和国农业机械化促进法（2018修正）第12条第2款"
+                     effectiveDate := some 20181026
+                     scopeNote := "双析取专项读法：投诉情况或实际需要具备其一即可，就四类列举维度中的专项事项调查并公布结果。" }
+          status := .unverified
+          applies := fun _ => True
+          holds := fun c => (art12InUseSurvey.expected c).disjunctive.scopedSurveyPublished = .established } }
 
-/-- 第十二条第二款全称刻画与精确分歧域定理：分别全称刻画合取/析取两读法的确立充要条件、否定充要条件
-（由三值排中自动锁定全部未定输入不被折叠为否定）以及精确分歧域。 -/
+/-- 第十二条第二款全称刻画与双轴精确分歧域定理：分别全称刻画合取/析取启动读法下
+`scopedSurvey`、`scopedSurveyPublished`、`fullFourDimSurvey`、`fullFourDimPublished` 共八项输出的
+确立与否定充要条件（由三值排中自动锁定全部未定输入不被折叠为否定），并给出启动轴与维度轴的精确分歧域。 -/
 theorem art12_para2_iff_and_disagreement_domain (c : InUseSurveyCase) :
     let authOk := c.authority .stateCouncilAgriDept = .established ∨
                   c.authority .provincialAgriMechDept = .established
     let authNeg := c.authority .stateCouncilAgriDept = .negated ∧
                    c.authority .provincialAgriMechDept = .negated
-    let dimOk := c.dimensions .suitability = .established ∨
-                 c.dimensions .safety = .established ∨
-                 c.dimensions .reliability = .established ∨
-                 c.dimensions .afterSalesService = .established
-    let dimNeg := c.dimensions .suitability = .negated ∧
-                  c.dimensions .safety = .negated ∧
-                  c.dimensions .reliability = .negated ∧
-                  c.dimensions .afterSalesService = .negated
-    ((art12InUseSurvey.expected c).conjunctive = .established ↔
-      c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established ∧
-      authOk ∧ c.isInUseSpecificCategory = .established ∧ dimOk) ∧
-    ((art12InUseSurvey.expected c).conjunctive = .negated ↔
-      c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated ∨
-      authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimNeg) ∧
-    ((art12InUseSurvey.expected c).disjunctive = .established ↔
-      (c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established) ∧
-      authOk ∧ c.isInUseSpecificCategory = .established ∧ dimOk) ∧
-    ((art12InUseSurvey.expected c).disjunctive = .negated ↔
-      (c.hasUserComplaints = .negated ∧ c.hasProductionNeed = .negated) ∨
-      authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimNeg) ∧
-    (((art12InUseSurvey.expected c).conjunctive = .established ↔
-      (art12InUseSurvey.expected c).disjunctive = .established) ↔
-      ¬ (authOk ∧ c.isInUseSpecificCategory = .established ∧ dimOk ∧
+    let dimAnyOk := c.dimensions .suitability = .established ∨
+                    c.dimensions .safety = .established ∨
+                    c.dimensions .reliability = .established ∨
+                    c.dimensions .afterSalesService = .established
+    let dimAnyNeg := c.dimensions .suitability = .negated ∧
+                     c.dimensions .safety = .negated ∧
+                     c.dimensions .reliability = .negated ∧
+                     c.dimensions .afterSalesService = .negated
+    let dimAllOk := c.dimensions .suitability = .established ∧
+                    c.dimensions .safety = .established ∧
+                    c.dimensions .reliability = .established ∧
+                    c.dimensions .afterSalesService = .established
+    let dimAllNeg := c.dimensions .suitability = .negated ∨
+                     c.dimensions .safety = .negated ∨
+                     c.dimensions .reliability = .negated ∨
+                     c.dimensions .afterSalesService = .negated
+    let trigConjOk := c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established
+    let trigConjNeg := c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated
+    let trigDisjOk := c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established
+    let trigDisjNeg := c.hasUserComplaints = .negated ∧ c.hasProductionNeed = .negated
+    ((art12InUseSurvey.expected c).conjunctive.scopedSurvey = .established ↔
+      trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAnyOk) ∧
+    ((art12InUseSurvey.expected c).conjunctive.scopedSurvey = .negated ↔
+      trigConjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAnyNeg) ∧
+    ((art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .established ↔
+      (trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAnyOk) ∧
+      c.resultsPublished = .established) ∧
+    ((art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .negated ↔
+      (trigConjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAnyNeg) ∨
+      c.resultsPublished = .negated) ∧
+    ((art12InUseSurvey.expected c).conjunctive.fullFourDimSurvey = .established ↔
+      trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk) ∧
+    ((art12InUseSurvey.expected c).conjunctive.fullFourDimSurvey = .negated ↔
+      trigConjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAllNeg) ∧
+    ((art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .established ↔
+      (trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk) ∧
+      c.resultsPublished = .established) ∧
+    ((art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .negated ↔
+      (trigConjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAllNeg) ∨
+      c.resultsPublished = .negated) ∧
+    ((art12InUseSurvey.expected c).disjunctive.scopedSurvey = .established ↔
+      trigDisjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAnyOk) ∧
+    ((art12InUseSurvey.expected c).disjunctive.scopedSurvey = .negated ↔
+      trigDisjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAnyNeg) ∧
+    ((art12InUseSurvey.expected c).disjunctive.scopedSurveyPublished = .established ↔
+      (trigDisjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAnyOk) ∧
+      c.resultsPublished = .established) ∧
+    ((art12InUseSurvey.expected c).disjunctive.scopedSurveyPublished = .negated ↔
+      (trigDisjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAnyNeg) ∨
+      c.resultsPublished = .negated) ∧
+    ((art12InUseSurvey.expected c).disjunctive.fullFourDimSurvey = .established ↔
+      trigDisjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk) ∧
+    ((art12InUseSurvey.expected c).disjunctive.fullFourDimSurvey = .negated ↔
+      trigDisjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAllNeg) ∧
+    ((art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .established ↔
+      (trigDisjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk) ∧
+      c.resultsPublished = .established) ∧
+    ((art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .negated ↔
+      (trigDisjNeg ∨ authNeg ∨ c.isInUseSpecificCategory = .negated ∨ dimAllNeg) ∨
+      c.resultsPublished = .negated) ∧
+    (((art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .established ↔
+      (art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .established) ↔
+      ¬ (authOk ∧ c.isInUseSpecificCategory = .established ∧ dimAllOk ∧
+         c.resultsPublished = .established ∧
          ((c.hasUserComplaints = .established ∧ c.hasProductionNeed ≠ .established) ∨
-          (c.hasProductionNeed = .established ∧ c.hasUserComplaints ≠ .established)))) := by
-  have hconj : (art12InUseSurvey.expected c).conjunctive = .established ↔
-      c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established ∧
+          (c.hasProductionNeed = .established ∧ c.hasUserComplaints ≠ .established)))) ∧
+    (((art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .established ↔
+      (art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .established) ↔
+      ¬ (trigConjOk ∧ authOk ∧ c.isInUseSpecificCategory = .established ∧
+         c.resultsPublished = .established ∧ dimAnyOk ∧ ¬ dimAllOk)) := by
+  dsimp only
+  have hcs : (art12InUseSurvey.expected c).conjunctive.scopedSurvey = .established ↔
+      (c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established) ∧
       (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
       c.isInUseSpecificCategory = .established ∧
       (c.dimensions .suitability = .established ∨ c.dimensions .safety = .established ∨
        c.dimensions .reliability = .established ∨ c.dimensions .afterSalesService = .established) := by
     simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
       LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
-      FactStatus.all_eq_established_iff, anyFact, factStatus_or_eq_established_iff]
-  have hconjNeg : (art12InUseSurvey.expected c).conjunctive = .negated ↔
-      c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated ∨
+      FactStatus.all, FactStatus.and_eq_established_iff, anyFact, factStatus_or_eq_established_iff]
+  have hcsN : (art12InUseSurvey.expected c).conjunctive.scopedSurvey = .negated ↔
+      (c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated) ∨
       (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
       c.isInUseSpecificCategory = .negated ∨
       (c.dimensions .suitability = .negated ∧ c.dimensions .safety = .negated ∧
@@ -276,7 +373,61 @@ theorem art12_para2_iff_and_disagreement_domain (c : InUseSurveyCase) :
     simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
       LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
       FactStatus.all, factStatus_and_eq_negated_iff, anyFact, FactStatus.or_eq_negated_iff]
-  have hdisj : (art12InUseSurvey.expected c).disjunctive = .established ↔
+  have hcsp : (art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .established ↔
+      ((c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established) ∧
+        (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
+        c.isInUseSpecificCategory = .established ∧
+        (c.dimensions .suitability = .established ∨ c.dimensions .safety = .established ∨
+         c.dimensions .reliability = .established ∨ c.dimensions .afterSalesService = .established)) ∧
+      c.resultsPublished = .established := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, FactStatus.and_eq_established_iff] using
+      and_congr hcs Iff.rfl
+  have hcspN : (art12InUseSurvey.expected c).conjunctive.scopedSurveyPublished = .negated ↔
+      ((c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated) ∨
+        (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
+        c.isInUseSpecificCategory = .negated ∨
+        (c.dimensions .suitability = .negated ∧ c.dimensions .safety = .negated ∧
+         c.dimensions .reliability = .negated ∧ c.dimensions .afterSalesService = .negated)) ∨
+      c.resultsPublished = .negated := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, factStatus_and_eq_negated_iff] using
+      or_congr hcsN Iff.rfl
+  have hcf : (art12InUseSurvey.expected c).conjunctive.fullFourDimSurvey = .established ↔
+      (c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established) ∧
+      (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
+      c.isInUseSpecificCategory = .established ∧
+      (c.dimensions .suitability = .established ∧ c.dimensions .safety = .established ∧
+       c.dimensions .reliability = .established ∧ c.dimensions .afterSalesService = .established) := by
+    simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
+      LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
+      FactStatus.all, FactStatus.and_eq_established_iff, anyFact, factStatus_or_eq_established_iff]
+  have hcfN : (art12InUseSurvey.expected c).conjunctive.fullFourDimSurvey = .negated ↔
+      (c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated) ∨
+      (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
+      c.isInUseSpecificCategory = .negated ∨
+      (c.dimensions .suitability = .negated ∨ c.dimensions .safety = .negated ∨
+       c.dimensions .reliability = .negated ∨ c.dimensions .afterSalesService = .negated) := by
+    simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
+      LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
+      FactStatus.all, factStatus_and_eq_negated_iff, anyFact, FactStatus.or_eq_negated_iff]
+  have hcfp : (art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .established ↔
+      ((c.hasUserComplaints = .established ∧ c.hasProductionNeed = .established) ∧
+        (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
+        c.isInUseSpecificCategory = .established ∧
+        (c.dimensions .suitability = .established ∧ c.dimensions .safety = .established ∧
+         c.dimensions .reliability = .established ∧ c.dimensions .afterSalesService = .established)) ∧
+      c.resultsPublished = .established := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, FactStatus.and_eq_established_iff] using
+      and_congr hcf Iff.rfl
+  have hcfpN : (art12InUseSurvey.expected c).conjunctive.fullFourDimPublished = .negated ↔
+      ((c.hasUserComplaints = .negated ∨ c.hasProductionNeed = .negated) ∨
+        (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
+        c.isInUseSpecificCategory = .negated ∨
+        (c.dimensions .suitability = .negated ∨ c.dimensions .safety = .negated ∨
+         c.dimensions .reliability = .negated ∨ c.dimensions .afterSalesService = .negated)) ∨
+      c.resultsPublished = .negated := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, factStatus_and_eq_negated_iff] using
+      or_congr hcfN Iff.rfl
+  have hds : (art12InUseSurvey.expected c).disjunctive.scopedSurvey = .established ↔
       (c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established) ∧
       (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
       c.isInUseSpecificCategory = .established ∧
@@ -284,8 +435,8 @@ theorem art12_para2_iff_and_disagreement_domain (c : InUseSurveyCase) :
        c.dimensions .reliability = .established ∨ c.dimensions .afterSalesService = .established) := by
     simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
       LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
-      FactStatus.all_eq_established_iff, anyFact, factStatus_or_eq_established_iff]
-  have hdisjNeg : (art12InUseSurvey.expected c).disjunctive = .negated ↔
+      FactStatus.all, FactStatus.and_eq_established_iff, anyFact, factStatus_or_eq_established_iff]
+  have hdsN : (art12InUseSurvey.expected c).disjunctive.scopedSurvey = .negated ↔
       (c.hasUserComplaints = .negated ∧ c.hasProductionNeed = .negated) ∨
       (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
       c.isInUseSpecificCategory = .negated ∨
@@ -294,60 +445,213 @@ theorem art12_para2_iff_and_disagreement_domain (c : InUseSurveyCase) :
     simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
       LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
       FactStatus.all, factStatus_and_eq_negated_iff, anyFact, FactStatus.or_eq_negated_iff]
-  refine ⟨hconj, hconjNeg, hdisj, hdisjNeg, ?_⟩
-  rw [hconj, hdisj]
-  constructor
-  · intro heq hbad
-    rcases hbad with ⟨ha, hu, hd, (⟨hc, hn⟩ | ⟨hn, hc⟩)⟩
-    · exact hn (heq.2 ⟨Or.inl hc, ha, hu, hd⟩).2.1
-    · exact hc (heq.2 ⟨Or.inr hn, ha, hu, hd⟩).1
-  · intro hnobad
+  have hdsp : (art12InUseSurvey.expected c).disjunctive.scopedSurveyPublished = .established ↔
+      ((c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established) ∧
+        (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
+        c.isInUseSpecificCategory = .established ∧
+        (c.dimensions .suitability = .established ∨ c.dimensions .safety = .established ∨
+         c.dimensions .reliability = .established ∨ c.dimensions .afterSalesService = .established)) ∧
+      c.resultsPublished = .established := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, FactStatus.and_eq_established_iff] using
+      and_congr hds Iff.rfl
+  have hdspN : (art12InUseSurvey.expected c).disjunctive.scopedSurveyPublished = .negated ↔
+      ((c.hasUserComplaints = .negated ∧ c.hasProductionNeed = .negated) ∨
+        (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
+        c.isInUseSpecificCategory = .negated ∨
+        (c.dimensions .suitability = .negated ∧ c.dimensions .safety = .negated ∧
+         c.dimensions .reliability = .negated ∧ c.dimensions .afterSalesService = .negated)) ∨
+      c.resultsPublished = .negated := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, factStatus_and_eq_negated_iff] using
+      or_congr hdsN Iff.rfl
+  have hdf : (art12InUseSurvey.expected c).disjunctive.fullFourDimSurvey = .established ↔
+      (c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established) ∧
+      (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
+      c.isInUseSpecificCategory = .established ∧
+      (c.dimensions .suitability = .established ∧ c.dimensions .safety = .established ∧
+       c.dimensions .reliability = .established ∧ c.dimensions .afterSalesService = .established) := by
+    simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
+      LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
+      FactStatus.all, FactStatus.and_eq_established_iff, anyFact, factStatus_or_eq_established_iff]
+  have hdfN : (art12InUseSurvey.expected c).disjunctive.fullFourDimSurvey = .negated ↔
+      (c.hasUserComplaints = .negated ∧ c.hasProductionNeed = .negated) ∨
+      (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
+      c.isInUseSpecificCategory = .negated ∨
+      (c.dimensions .suitability = .negated ∨ c.dimensions .safety = .negated ∨
+       c.dimensions .reliability = .negated ∨ c.dimensions .afterSalesService = .negated) := by
+    simp [art12InUseSurvey, art12SurveyAuthorities, art12SurveyDimensions,
+      LegalModel.withExpected, SourceText.literalModel, LegalModel.literal,
+      FactStatus.all, factStatus_and_eq_negated_iff, anyFact, FactStatus.or_eq_negated_iff]
+  have hdfp : (art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .established ↔
+      ((c.hasUserComplaints = .established ∨ c.hasProductionNeed = .established) ∧
+        (c.authority .stateCouncilAgriDept = .established ∨ c.authority .provincialAgriMechDept = .established) ∧
+        c.isInUseSpecificCategory = .established ∧
+        (c.dimensions .suitability = .established ∧ c.dimensions .safety = .established ∧
+         c.dimensions .reliability = .established ∧ c.dimensions .afterSalesService = .established)) ∧
+      c.resultsPublished = .established := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, FactStatus.and_eq_established_iff] using
+      and_congr hdf Iff.rfl
+  have hdfpN : (art12InUseSurvey.expected c).disjunctive.fullFourDimPublished = .negated ↔
+      ((c.hasUserComplaints = .negated ∧ c.hasProductionNeed = .negated) ∨
+        (c.authority .stateCouncilAgriDept = .negated ∧ c.authority .provincialAgriMechDept = .negated) ∨
+        c.isInUseSpecificCategory = .negated ∨
+        (c.dimensions .suitability = .negated ∨ c.dimensions .safety = .negated ∨
+         c.dimensions .reliability = .negated ∨ c.dimensions .afterSalesService = .negated)) ∨
+      c.resultsPublished = .negated := by
+    simpa [art12InUseSurvey, LegalModel.withExpected, factStatus_and_eq_negated_iff] using
+      or_congr hdfN Iff.rfl
+  refine ⟨hcs, hcsN, hcsp, hcspN, hcf, hcfN, hcfp, hcfpN,
+    hds, hdsN, hdsp, hdspN, hdf, hdfN, hdfp, hdfpN, ?_, ?_⟩
+  · rw [hcfp, hdfp]
     constructor
-    · rintro ⟨hc, _, ha, hu, hd⟩
-      exact ⟨Or.inl hc, ha, hu, hd⟩
-    · rintro ⟨hc | hn, ha, hu, hd⟩
-      · by_cases hneed : c.hasProductionNeed = .established
-        · exact ⟨hc, hneed, ha, hu, hd⟩
-        · exact absurd ⟨ha, hu, hd, Or.inl ⟨hc, hneed⟩⟩ hnobad
-      · by_cases hcomp : c.hasUserComplaints = .established
-        · exact ⟨hcomp, hn, ha, hu, hd⟩
-        · exact absurd ⟨ha, hu, hd, Or.inr ⟨hn, hcomp⟩⟩ hnobad
+    · intro heq hbad
+      rcases hbad with ⟨ha, hu, hd, hp, (⟨hc, hn⟩ | ⟨hn, hc⟩)⟩
+      · exact hn (heq.2 ⟨⟨Or.inl hc, ha, hu, hd⟩, hp⟩).1.1.2
+      · exact hc (heq.2 ⟨⟨Or.inr hn, ha, hu, hd⟩, hp⟩).1.1.1
+    · intro hnobad
+      constructor
+      · rintro ⟨⟨⟨hc, _⟩, ha, hu, hd⟩, hp⟩
+        exact ⟨⟨Or.inl hc, ha, hu, hd⟩, hp⟩
+      · rintro ⟨⟨hc | hn, ha, hu, hd⟩, hp⟩
+        · by_cases hneed : c.hasProductionNeed = .established
+          · exact ⟨⟨⟨hc, hneed⟩, ha, hu, hd⟩, hp⟩
+          · exact absurd ⟨ha, hu, hd, hp, Or.inl ⟨hc, hneed⟩⟩ hnobad
+        · by_cases hcomp : c.hasUserComplaints = .established
+          · exact ⟨⟨⟨hcomp, hn⟩, ha, hu, hd⟩, hp⟩
+          · exact absurd ⟨ha, hu, hd, hp, Or.inr ⟨hn, hcomp⟩⟩ hnobad
+  · rw [hcfp, hcsp]
+    constructor
+    · intro heq hbad
+      rcases hbad with ⟨ht, ha, hu, hp, hdAny, hnotAll⟩
+      exact hnotAll (heq.2 ⟨⟨ht, ha, hu, hdAny⟩, hp⟩).1.2.2.2
+    · intro hnobad
+      constructor
+      · rintro ⟨⟨ht, ha, hu, hsuit, _, _, _⟩, hp⟩
+        exact ⟨⟨ht, ha, hu, Or.inl hsuit⟩, hp⟩
+      · rintro ⟨⟨ht, ha, hu, hdAny⟩, hp⟩
+        by_cases hall :
+            c.dimensions .suitability = .established ∧ c.dimensions .safety = .established ∧
+            c.dimensions .reliability = .established ∧ c.dimensions .afterSalesService = .established
+        · exact ⟨⟨ht, ha, hu, hall⟩, hp⟩
+        · exact absurd ⟨ht, ha, hu, hp, hdAny, hall⟩ hnobad
 
-/-- 第十二条第二款未定事实保真：投诉与需要均为未定时，两种读法均保持 `.undetermined` 而不折叠为否定。 -/
+/-- 第十二条第二款未定事实保真：（1）投诉与需要均未定时全部八项输出保持 `.undetermined`；
+（2）调查完成但结果公布情况未定时，调查项确立而公布项保持 `.undetermined` 不折叠为否定。 -/
 theorem art12_para2_undetermined_preserved :
-    let c : InUseSurveyCase :=
+    let cTriggerUndet : InUseSurveyCase :=
       { authority := fun a => if a = .stateCouncilAgriDept then .established else .negated
         hasUserComplaints := .undetermined
         hasProductionNeed := .undetermined
         isInUseSpecificCategory := .established
-        dimensions := fun d => if d = .safety then .established else .negated }
-    art12InUseSurvey.expected c = ⟨.undetermined, .undetermined⟩ := by
+        dimensions := fun _ => .established
+        resultsPublished := .established }
+    let cPubUndet : InUseSurveyCase :=
+      { authority := fun a => if a = .stateCouncilAgriDept then .established else .negated
+        hasUserComplaints := .established
+        hasProductionNeed := .established
+        isInUseSpecificCategory := .established
+        dimensions := fun _ => .established
+        resultsPublished := .undetermined }
+    art12InUseSurvey.expected cTriggerUndet =
+      ⟨⟨.undetermined, .undetermined, .undetermined, .undetermined⟩,
+       ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩⟩ ∧
+    art12InUseSurvey.expected cPubUndet =
+      ⟨⟨.established, .undetermined, .established, .undetermined⟩,
+       ⟨.established, .undetermined, .established, .undetermined⟩⟩ := by
   decide
 
-/-- 第十二条第二款双读法分歧定理：存在农业生产实际需要但尚无使用者投诉时，合取与析取读法得出相反结论。 -/
+/-- 第十二条第二款单维度与未公布结果区分反例：
+（1）仅适用性确立、其余三维度明确未调查且结果未公布时，仅 `scopedSurvey` 成立，全四维调查与全部公布项均明确否定；
+（2）仅适用性确立、其余三维度待核（`.undetermined`）且结果未公布时，`fullFourDimSurvey` 保持 `.undetermined` 不静默折叠，而公布项均直接否定；
+（3）四维度均已调查但结果未公布时，调查项确立而公布项在全部读法下均否定，未公布调查不得径判完整履职。 -/
+theorem art12_para2_single_dimension_and_unpublished_boundary :
+    let cNegUnpub : InUseSurveyCase :=
+      { authority := fun a => if a = .stateCouncilAgriDept then .established else .negated
+        hasUserComplaints := .established
+        hasProductionNeed := .established
+        isInUseSpecificCategory := .established
+        dimensions := fun d => if d = .suitability then .established else .negated
+        resultsPublished := .negated }
+    let cUndetUnpub : InUseSurveyCase :=
+      { authority := fun a => if a = .stateCouncilAgriDept then .established else .negated
+        hasUserComplaints := .established
+        hasProductionNeed := .established
+        isInUseSpecificCategory := .established
+        dimensions := fun d => if d = .suitability then .established else .undetermined
+        resultsPublished := .negated }
+    let cFullUnpub : InUseSurveyCase :=
+      { authority := fun a => if a = .stateCouncilAgriDept then .established else .negated
+        hasUserComplaints := .established
+        hasProductionNeed := .established
+        isInUseSpecificCategory := .established
+        dimensions := fun _ => .established
+        resultsPublished := .negated }
+    art12InUseSurvey.expected cNegUnpub =
+      ⟨⟨.established, .negated, .negated, .negated⟩,
+       ⟨.established, .negated, .negated, .negated⟩⟩ ∧
+    art12InUseSurvey.expected cUndetUnpub =
+      ⟨⟨.established, .negated, .undetermined, .negated⟩,
+       ⟨.established, .negated, .undetermined, .negated⟩⟩ ∧
+    art12InUseSurvey.expected cFullUnpub =
+      ⟨⟨.established, .negated, .established, .negated⟩,
+       ⟨.established, .negated, .established, .negated⟩⟩ := by
+  decide
+
+/-- 第十二条第二款启动轴双读法分歧定理：存在农业生产实际需要但尚无使用者投诉（且四维度与公布均确立）时，
+合取与析取启动读法在全四维与专项范围口径下均得出相反结论。 -/
 theorem art12_readings_disagree_on_need_without_complaints :
     DisagreeOn (fun _ => True)
-      art12SurveyCandidates.expected.conjunctive.holds
-      art12SurveyCandidates.expected.disjunctive.holds := by
-  refine ⟨{ authority := fun a => if a = .provincialAgriMechDept then .established else .negated
-            hasUserComplaints := .negated
-            hasProductionNeed := .established
-            isInUseSpecificCategory := .established
-            dimensions := fun d => if d = .afterSalesService then .established else .negated },
-    trivial, Or.inr ⟨by dsimp [art12SurveyCandidates, LegalModel.withExpected]; decide,
-                     by dsimp [art12SurveyCandidates, LegalModel.withExpected]; decide⟩⟩
+      art12SurveyCandidates.expected.conjunctiveFullFourDim.holds
+      art12SurveyCandidates.expected.disjunctiveFullFourDim.holds ∧
+    DisagreeOn (fun _ => True)
+      art12SurveyCandidates.expected.conjunctiveScoped.holds
+      art12SurveyCandidates.expected.disjunctiveScoped.holds := by
+  let w : InUseSurveyCase :=
+    { authority := fun a => if a = .provincialAgriMechDept then .established else .negated
+      hasUserComplaints := .negated
+      hasProductionNeed := .established
+      isInUseSpecificCategory := .established
+      dimensions := fun _ => .established
+      resultsPublished := .established }
+  refine ⟨⟨w, trivial, Or.inr ⟨by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide,
+                               by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide⟩⟩,
+          ⟨w, trivial, Or.inr ⟨by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide,
+                               by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide⟩⟩⟩
 
-/-- 跨读法稳健性质：非国务院农业部门亦非省级农机部门（例如县级部门）时，两种读法均否定授权。 -/
-theorem art12_non_statutory_authority_fails_both (hc hn hu : FactStatus)
+/-- 第十二条第二款维度轴双读法分歧定理：仅调查适用性（其余三项维度否定）且已公布调查结果时，
+全四维合取读法与列举范围专项析取读法在合取/析取启动口径下均得出相反结论。 -/
+theorem art12_readings_disagree_on_single_dimension :
+    DisagreeOn (fun _ => True)
+      art12SurveyCandidates.expected.conjunctiveFullFourDim.holds
+      art12SurveyCandidates.expected.conjunctiveScoped.holds ∧
+    DisagreeOn (fun _ => True)
+      art12SurveyCandidates.expected.disjunctiveFullFourDim.holds
+      art12SurveyCandidates.expected.disjunctiveScoped.holds := by
+  let w : InUseSurveyCase :=
+    { authority := fun a => if a = .stateCouncilAgriDept then .established else .negated
+      hasUserComplaints := .established
+      hasProductionNeed := .established
+      isInUseSpecificCategory := .established
+      dimensions := fun d => if d = .suitability then .established else .negated
+      resultsPublished := .established }
+  refine ⟨⟨w, trivial, Or.inr ⟨by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide,
+                               by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide⟩⟩,
+          ⟨w, trivial, Or.inr ⟨by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide,
+                               by dsimp [w, art12SurveyCandidates, LegalModel.withExpected]; decide⟩⟩⟩
+
+/-- 跨读法稳健性质：非国务院农业部门亦非省级农机部门（例如县级部门）时，全部读法及全部输出分量均否定。 -/
+theorem art12_non_statutory_authority_fails_both (hc hn hu pub : FactStatus)
     (dims : InUseSurveyDimension → FactStatus) :
     let c : InUseSurveyCase :=
       { authority := fun _ => .negated
         hasUserComplaints := hc
         hasProductionNeed := hn
         isInUseSpecificCategory := hu
-        dimensions := dims }
-    art12InUseSurvey.expected c = ⟨.negated, .negated⟩ := by
-  cases hc <;> cases hn <;>
+        dimensions := dims
+        resultsPublished := pub }
+    art12InUseSurvey.expected c =
+      ⟨⟨.negated, .negated, .negated, .negated⟩,
+       ⟨.negated, .negated, .negated, .negated⟩⟩ := by
+  cases hc <;> cases hn <;> cases hu <;> cases pub <;>
     simp [art12InUseSurvey, art12SurveyAuthorities, LegalModel.withExpected,
       SourceText.literalModel, LegalModel.literal, anyFact, FactStatus.or,
       FactStatus.all, FactStatus.and]

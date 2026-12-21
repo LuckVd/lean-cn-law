@@ -147,7 +147,19 @@
     "law_id": "cn_05_036",
     "article": "12",
     "module": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices.art12_para2_single_dimension_and_unpublished_boundary"
+  },
+  {
+    "law_id": "cn_05_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices",
     "theorem": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices.art12_readings_disagree_on_need_without_complaints"
+  },
+  {
+    "law_id": "cn_05_036",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalMechanization.StandardsAndServices.art12_readings_disagree_on_single_dimension"
   },
   {
     "law_id": "cn_05_036",
