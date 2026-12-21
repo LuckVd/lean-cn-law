@@ -140,6 +140,38 @@ private def mixedFacts : List (DatedClaim Nat String) :=
 #guard classificationAt mixedFacts (fun _ _ => false) registrySystem subject company 2 == none
 #guard classificationAt mixedFacts (fun _ _ => false) legalSystem subject organization 4 == none
 
+-- A distinct source can expressly make a legal category sufficient for a
+-- registry category. Its scope and effective window apply to the derivation.
+private def bridgeReading : CnLaw.Interpretation.Reading String :=
+  { source := "synthetic cross-system rule"
+    methods := [.literal]
+    conclusion := "A legal company qualifies as a registry company."
+    scopeNote := "Effective at instant 3 only." }
+
+private def bridgePeriod : PropertyPeriod Nat := ⟨fun t => t == 3⟩
+
+private def classifyWithBridge
+    (rule : Option (CnLaw.Interpretation.Reading String))
+    (records : List (DatedClaim Nat String)) (instant : Nat) : Option Bool :=
+  let applies := fun (reading : CnLaw.Interpretation.Reading String) (t : Nat) =>
+    reading.source == bridgeReading.source && bridgePeriod.contains t
+  let derived := match rule with
+    | some reading =>
+      if applies reading instant &&
+          classificationAt records applies legalSystem subject company instant == some true then
+        classificationRecord ⟨"fixture.bridge"⟩ registrySystem subject company
+          bridgePeriod (.interpreted reading) true :: records
+      else records
+    | none => records
+  classificationAt derived applies registrySystem subject company instant
+
+#guard classifyWithBridge none mixedFacts 3 == none
+#guard classifyWithBridge (some bridgeReading) mixedFacts 3 == some true
+#guard classifyWithBridge (some bridgeReading) mixedFacts 2 == none
+#guard classifyWithBridge (some bridgeReading) mixedFacts 4 == none
+#guard classifyWithBridge (some bridgeReading) (mixedFacts.take 1) 3 == none
+#guard classifyWithBridge (some { bridgeReading with source := "wrong source" }) mixedFacts 3 == none
+
 private def resolve (ref : ObjectRef) (instant : Nat) : Option Bool :=
   ref.matchesAt subject mixedFacts (fun _ _ => false) instant
 

@@ -43,13 +43,6 @@ private def namedRemovalBody (word : String) : Option CnLaw.Objects.ObjectId :=
     supremeCourtNames.decode (α := CnLaw.Objects.ObjectId) word <|>
     supremeProcuratorateNames.decode (α := CnLaw.Objects.ObjectId) word
 
-/-- In a personnel subtree, a named body is a candidate owner. The
-scope reader still checks the actual supplied identity against the spelling. -/
-@[legal_auxiliary "Convert a recognized owner token to the legacy operand.",
-  deprecated "Read the owner role directly from the selected typed subtree." (since := "2026-12-21")]
-def namedOwnerOperand (spelling : String) (identity : CnLaw.Objects.ObjectId) : Option RemovalOperand :=
-  (namedRemovalBody spelling).map (fun _ => .body identity)
-
 /-- Resolve the owner token using the same vocabulary and scope check as the legacy reader. -/
 @[legal_auxiliary "Read the selected office and its actual owner under the same grammatical scope."]
 def scopedOffices (tree : RoseTree (SelectedNode (CnLaw.Objects.ObjectId ⊕ Office))) :

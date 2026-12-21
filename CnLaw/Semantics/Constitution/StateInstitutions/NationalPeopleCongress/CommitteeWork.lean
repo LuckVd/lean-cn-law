@@ -286,14 +286,14 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
   ⟨["华侨委员会"], by decide, by decide, by decide, false, []⟩
 
 /-- 复用本条的各版名单；其他需要设立的机构需要另外证据，不生成一个残余具名机关。 -/
-@[legal_model] def specialtyRef : Specialty → Option OrgRef
-  | .ethnic => some (.organization ethnicCommitteeId)
-  | .law => some (.organization lawCommitteeHistoricId)
-  | .constitutionAndLaw => some (.organization constitutionLawCommitteeId)
-  | .finance => some (.organization financeCommitteeId)
-  | .educationScienceCultureHealth => some (.organization educationCommitteeId)
-  | .foreignAffairs => some (.organization foreignAffairsCommitteeId)
-  | .overseasChinese => some (.organization overseasChineseCommitteeId)
+@[legal_model] def specialtyRef : Specialty → Option CnLaw.Objects.ObjectRef
+  | .ethnic => some (.object ethnicCommitteeId)
+  | .law => some (.object lawCommitteeHistoricId)
+  | .constitutionAndLaw => some (.object constitutionLawCommitteeId)
+  | .finance => some (.object financeCommitteeId)
+  | .educationScienceCultureHealth => some (.object educationCommitteeId)
+  | .foreignAffairs => some (.object foreignAffairsCommitteeId)
+  | .overseasChinese => some (.object overseasChineseCommitteeId)
   | .other => none
 
 @[legal_model, legal_organization_use] def specialtyRefs2018 : OrganizationReferences specialtyMapping2018 :=

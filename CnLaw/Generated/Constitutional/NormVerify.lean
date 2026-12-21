@@ -532,13 +532,14 @@ namespace CnLaw.Semantics.Constitution.CouncilFunctions
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 原文术语映射 -/
 
+@[legal_auxiliary "解码独立抽取的职权条目文字"]
 private def readActions : String → Option (List Function)
   | "根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令" =>
     some [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders]
   | "向全国人民代表大会或者全国人民代表大会常务委员会提出议案" =>
-    some [.submitBill npcOrgId,.submitBill npcscOrgId]
+    some [.submitBill CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id,.submitBill CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution.id]
   | "向全国人民代表大会常务委员会或者全国人民代表大会提出议案" =>
-    some [.submitBill npcscOrgId,.submitBill npcOrgId]
+    some [.submitBill CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution.id,.submitBill CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id]
   | "规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作" =>
     some [.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,.leadNationalAdministrationOutsideDepartments]
   | "统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分" =>
@@ -566,11 +567,13 @@ private def readActions : String → Option (List Function)
   | _ => none
 
 /-- 将经核对的表述解码为动作，项号只用于查询模型。未知表述保留待定。 -/
+@[legal_auxiliary "区分抽取职权与独立反例的表示"]
 private inductive ObservedAction where
   | council (action : Function)
   | enactLaw | ratifyForeignInstrument | commandArmedForces
   deriving DecidableEq
 
+@[legal_auxiliary "解码独立抽取及反例"]
 private def observed : String → Option (List ObservedAction)
   | "最终制定法律" => some [.enactLaw]
   | "管理对外事务，批准同外国缔结的条约和重要协定" => some [.council .manageForeignAffairs,.ratifyForeignInstrument]
@@ -580,6 +583,7 @@ private def observed : String → Option (List ObservedAction)
 /-! ## Norm–Semantics 对照接口
 输入为指定版本锚定记录及待比较记录。 -/
 
+@[legal_auxiliary "比较独立抽取与已有职权模型"]
 private def compareExtracted (edition : Edition) (i : Nat) (base r : Norm) : Option Bool := do
   guard (r == {base with who := r.who, what := r.what} && r.kind == .power)
   guard (["国务院","中华人民共和国主席","全国人民代表大会"].contains r.who)
@@ -593,9 +597,10 @@ private def compareExtracted (edition : Edition) (i : Nat) (base r : Norm) : Opt
 /-! ## 真实抽取回归（参数化） -/
 open NormSemanticsPilot (lookup)
 
+@[legal_auxiliary "执行各版原文和独立职权抽取回归"]
 def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
     (text1982 text2004 text2018 amendment2018 : String) : List Bool :=
-  let art := lookup ⟨.registered constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
+  let art := lookup ⟨.registered constitution.law,constitution.edition,.ordinary 89,"1"⟩ constitution
   let lines89 (text : String) :=
     (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 12
   let current := lines89 text2018
@@ -611,7 +616,7 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
     let base ← selected i
     compareExtracted (CnLaw.Edition.select .amended2018) i base (edit base)
   let corroborates (edition : String) : Option Bool := do
-    let [r] ← (lookup ⟨.registered legislation2023.law,edition,⟨72,0⟩,"1"⟩ legislation2023).decode some | none
+    let [r] ← (lookup ⟨.registered legislation2023.law,edition,.ordinary 72,"1"⟩ legislation2023).decode some | none
     return r.kind == .power && r.who == "国务院" && r.what == "根据宪法和法律，制定行政法规" &&
       r.quote == "国务院根据宪法和法律，制定行政法规。" && comparison 0 id == some true
   [history text1982,
@@ -631,7 +636,7 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
    comparison 0 (fun r => {r with cond := ["未经核验的依据"]}) == none,
    comparison 1 (fun r => {r with who := ""}) == none,
    item (CnLaw.Edition.select .amended2004) stateCouncilOrgId .leadAndManageEcologicalCivilization == none,
-   item (CnLaw.Edition.select .amended2018) npcOrgId .makeAdministrativeRegulations == none,
+   item (CnLaw.Edition.select .amended2018) CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id .makeAdministrativeRegulations == none,
    item (CnLaw.Edition.select .amended2018) stateCouncilOrgId (.submitBill stateCouncilOrgId) == none,
    firstItemBasis stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
    comparison 7 (fun r => {r with what := r.what.replace "司法行政等" "司法行政和监察等"}) == some false,
@@ -643,13 +648,14 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
    eighthItemScope (CnLaw.Edition.select .amended2004) .leadManageSupervision (fun _ _ => .undetermined) == .established,
    eighthItemScope (CnLaw.Edition.select .amended2018) .leadManageSupervision (fun _ _ => .undetermined) == .undetermined,
    eighthItemScope (CnLaw.Edition.select .amended2018) .leadManageEducation (fun _ _ => .undetermined) == .undetermined,
-   lookup ⟨.registered constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition,
+   lookup ⟨.registered constitution.law,"2004-03-14",.ordinary 89,"1"⟩ constitution == .unavailableEdition,
    corroborates "2023-03-13" == some true,
    corroborates "2023-03-15" == none,
    corroborates "2004-03-14" == none]
 
 
 /-- 同一 Function 建模全集按版本及条文解释过滤；真实2018抽取不得读入旧版监察。 -/
+@[legal_auxiliary "执行第八项职权和历史监察范围的对照"]
 def functionBinding8Review (model : CnLaw.LegalModel (List Function))
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool :=
@@ -675,6 +681,7 @@ def functionBinding8Review (model : CnLaw.LegalModel (List Function))
    eighthItemScopeBinding.expected .leadManageSupervision (fun _ _ => .undetermined) == .undetermined]
 
 /-- 同一第一项原文的职权与具体依据是独立方面；配套法内联来源实际核对。 -/
+@[legal_auxiliary "核对第一项依据与配套法的独立抽取"]
 def firstItemBasisBindingReview (model : CnLaw.LegalModel (CnLaw.Objects.ObjectId → Function → FactStatus → FactStatus))
     (constitution legislation : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
@@ -696,7 +703,7 @@ def firstItemBasisBindingReview (model : CnLaw.LegalModel (CnLaw.Objects.ObjectI
    compare {legislation with edition := "wrong-edition"} id == none,
    compare {legislation with items := []} id == none,
    model.expected stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
-   model.expected npcOrgId .makeAdministrativeRegulations .established == .negated]
+   model.expected CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id .makeAdministrativeRegulations .established == .negated]
 
 end CnLaw.Semantics.Constitution.CouncilFunctions
 end

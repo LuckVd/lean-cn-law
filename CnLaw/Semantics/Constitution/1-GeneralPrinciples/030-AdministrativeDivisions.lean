@@ -1,4 +1,3 @@
-import CnLaw.Semantics.Constitution.Shared.AdministrativeDivisionTypes
 import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Objects
@@ -48,14 +47,32 @@ formalized_article article30
       -- AI 层级原文：动词短语｜划分如下
       | VERB
         | VERB "划分" =>
-            model_word categorization : ObjectId := ⟨"cn.constitution.art30.statutoryDivision"⟩ =>
-              { explanation := "引出下列明文分类，不执行某个具体变更。", value := .term categorization }
+            model system : ObjectId := ⟨"cn.classification.administrative-division"⟩ =>
+              { explanation := "登记本条的行政区划体系；各处分为引出该体系的具体规则。", value := .term system }
         | ADV "如下" =>
             model_word root_field heading : NKind := .definition =>
               { explanation := "引出本款三个印刷编号，不是另一个区划类别。", value := .term heading }
         , { formalization := fun node =>
+              model classificationBasis :
+                  (Edition → CnLaw.LegalModel.ConceptReading →
+                    Option (CnLaw.LegalModel.ConceptReading × CnLaw.TemporalValidity.ProvisionWindow)) :=
+                (fun edition original => do
+                  let reference ← editionFamily.reference? edition
+                  let window ← editionFamily.windowFor? articleEditionDefaults.windows reference
+                  let source := CnLaw.LawSource.SourceText.inEdition reference original.source.provision.article
+                    original.source.provision.paragraph original.source.quotation
+                  return ({ original with source := source }, window)) =>
+              model establishesSystem : (Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
+                  Edition → Option (RelationClaims.DatedClaim Instant CnLaw.LawSource.SourceText) :=
+                (fun _ clock edition =>
+                  (divisionOutline.classificationBasis edition divisionOutline.reading).map fun (reading, window) =>
+                    RelationClaims.existenceRecord ⟨"cn.relation.administrative-division.establishment"⟩
+                      divisionOutline.system
+                      ⟨fun instant => window.statusAtInstant clock instant == .inForce &&
+                        article30.retainedWindow.statusAtInstant clock instant == .inForce⟩
+                      (.interpreted reading) true) =>
               model_phrase targetTerritories : (ObjectId × ObjectId × ObjectId × ObjectId) :=
-                (divisionOutline.categorization, divisionOutline.state, divisionOutline.territories,
+                (divisionOutline.system, divisionOutline.state, divisionOutline.territories,
                   divisionOutline.administrative) => node }
       | PUNCT "："
     -- AI 层级原文：从句｜（一）全国分为省、自治区、直辖市；
@@ -76,22 +93,21 @@ formalized_article article30
         -- AI 层级原文：名词短语｜省、自治区、直辖市
         | NOUN collect_selected nationalUnits
           | NOUN "省" =>
-              model_word kindProvince : LocalOrgans.Unit := .province =>
+              model_word kindProvince : ObjectId := ⟨"cn.category.administrative-division.province"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindProvince }
           | PUNCT "、"
           | NOUN "自治区" .conj export_term autonomousRegionTerm =>
-              model_word kindAutonomousRegion : LocalOrgans.Unit := .autonomousRegion =>
+              model_word kindAutonomousRegion : ObjectId := ⟨"cn.category.administrative-division.autonomous-region"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousRegion }
           | PUNCT "、"
           | NOUN "直辖市" .conj export_term municipalityTerm =>
-              model_word kindMunicipality : LocalOrgans.Unit := .municipality =>
+              model_word kindMunicipality : ObjectId := ⟨"cn.category.administrative-division.municipality"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindMunicipality }
           , { description := "这里登记全国直接划分的普通行政区划类型；特别行政区由第31条另行规定。",
               formalization := fun node =>
                 model_phrase nationalPartition :
-                  (Nat × ObjectId × ObjectId × List LocalOrgans.Unit) :=
-                  (divisionOutline.firstPart, divisionOutline.wholeCountry, divisionOutline.nationalDivision, divisionOutline.nationalUnits) =>
-                node }
+                  (Nat × ObjectId × ObjectId × List ObjectId) :=
+                  (divisionOutline.firstPart, divisionOutline.wholeCountry, divisionOutline.nationalDivision, divisionOutline.nationalUnits) => node }
       | PUNCT "；"
     -- AI 层级原文：从句｜（二）省、自治区分为自治州、县、自治县、市；
     | S
@@ -103,11 +119,11 @@ formalized_article article30
       -- AI 层级原文：名词短语｜省、自治区
       | NOUN collect_selected provincialParents
         | NOUN "省" =>
-            model_word kindProvince1 : LocalOrgans.Unit := divisionOutline.kindProvince =>
+            model_word kindProvince1 : ObjectId := divisionOutline.kindProvince =>
               { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindProvince1 }
         | PUNCT "、"
         | NOUN "自治区" .conj =>
-            model_word kindAutonomousRegion1 : LocalOrgans.Unit := divisionOutline.kindAutonomousRegion =>
+            model_word kindAutonomousRegion1 : ObjectId := divisionOutline.kindAutonomousRegion =>
               { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousRegion1 }
       -- AI 层级原文：动词短语｜分为自治州、县、自治县、市
       | VERB
@@ -117,24 +133,24 @@ formalized_article article30
         -- AI 层级原文：名词短语｜自治州、县、自治县、市
         | NOUN collect_selected provincialUnits
           | NOUN "自治州" export_term autonomousPrefectureTerm =>
-              model_word kindAutonomousPrefecture : LocalOrgans.Unit := .autonomousPrefecture =>
+              model_word kindAutonomousPrefecture : ObjectId := ⟨"cn.category.administrative-division.autonomous-prefecture"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousPrefecture }
           | PUNCT "、"
           | NOUN "县" .conj =>
-              model_word kindCounty : LocalOrgans.Unit := .county =>
+              model_word kindCounty : ObjectId := ⟨"cn.category.administrative-division.county"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindCounty }
           | PUNCT "、"
           | NOUN "自治县" .conj export_term autonomousCountyTerm =>
-              model_word kindAutonomousCounty : LocalOrgans.Unit := .autonomousCounty =>
+              model_word kindAutonomousCounty : ObjectId := ⟨"cn.category.administrative-division.autonomous-county"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousCounty }
           | PUNCT "、"
           | NOUN "市" .conj =>
-              model_word kindCity : LocalOrgans.Unit := .city =>
+              model_word kindCity : ObjectId := ⟨"cn.category.administrative-division.city"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindCity }
           , { description := "省和自治区分别可以划分为这四种类别，不证明某个具体市的上下级关系。",
               formalization := fun node =>
                 model_phrase provincialPartition :
-                  (Nat × ObjectId × List LocalOrgans.Unit × List LocalOrgans.Unit) :=
+                  (Nat × ObjectId × List ObjectId × List ObjectId) :=
                   (divisionOutline.secondPart, divisionOutline.provinceDivision, divisionOutline.provincialParents, divisionOutline.provincialUnits) => node }
       | PUNCT "；"
     -- AI 层级原文：从句｜（三）县、自治县分为乡、民族乡、镇。
@@ -147,11 +163,11 @@ formalized_article article30
       -- AI 层级原文：名词短语｜县、自治县
       | NOUN collect_selected countyParents
         | NOUN "县" =>
-            model_word kindCounty1 : LocalOrgans.Unit := divisionOutline.kindCounty =>
+            model_word kindCounty1 : ObjectId := divisionOutline.kindCounty =>
               { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindCounty1 }
         | PUNCT "、"
         | NOUN "自治县" .conj =>
-            model_word kindAutonomousCounty1 : LocalOrgans.Unit := divisionOutline.kindAutonomousCounty =>
+            model_word kindAutonomousCounty1 : ObjectId := divisionOutline.kindAutonomousCounty =>
               { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousCounty1 }
       -- AI 层级原文：动词短语｜分为乡、民族乡、镇
       | VERB
@@ -161,18 +177,18 @@ formalized_article article30
         -- AI 层级原文：名词短语｜乡、民族乡、镇
         | NOUN collect_selected countyUnits
           | NOUN "乡" =>
-              model_word kindTownship : LocalOrgans.Unit := .township =>
+              model_word kindTownship : ObjectId := ⟨"cn.category.administrative-division.township"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindTownship }
           | PUNCT "、"
           | NOUN "民族乡" .conj export_term ethnicTownshipTerm =>
-              model_word kindEthnicTownship : LocalOrgans.Unit := .ethnicTownship =>
+              model_word kindEthnicTownship : ObjectId := ⟨"cn.category.administrative-division.ethnic-township"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindEthnicTownship }
           | PUNCT "、"
           | NOUN "镇" .conj =>
-              model_word kindTown : LocalOrgans.Unit := .town =>
+              model_word kindTown : ObjectId := ⟨"cn.category.administrative-division.town"⟩ =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindTown }
           , { formalization := fun node =>
-                model_phrase countyPartition : (Nat × ObjectId × List LocalOrgans.Unit × List LocalOrgans.Unit) :=
+                model_phrase countyPartition : (Nat × ObjectId × List ObjectId × List ObjectId) :=
                   (divisionOutline.thirdPart, divisionOutline.countyDivision, divisionOutline.countyParents, divisionOutline.countyUnits) => node }
       | PUNCT "。"
 
@@ -181,7 +197,7 @@ formalized_article article30
     -- AI 层级原文：名词短语｜直辖市和较大的市
     | NOUN
       | NOUN "直辖市" =>
-          model_word municipalityKind : LocalOrgans.Unit := divisionOutline.kindMunicipality =>
+          model_word municipalityKind : ObjectId := divisionOutline.kindMunicipality =>
             { explanation := "本句第一类市，复用同条首款的类型。", value := .term municipalityKind }
       | CCONJ "和",
         { explanation := "两类市均可划分区、县。", value := .term cityDivision.parents }
@@ -198,11 +214,11 @@ formalized_article article30
           | PART "的",
             { explanation := "只修饰第二类市。", value := .term cityDivision.cityKind }
         | NOUN "市" =>
-            model_word cityKind : LocalOrgans.Unit := divisionOutline.kindCity =>
+            model_word cityKind : ObjectId := divisionOutline.kindCity =>
               { explanation := "须有「较大的市」的法定资格，不由同名推定。", value := .term cityKind }
       , { description := "「较大的」只限定后项「市」，其法律资格不能由市名或人口阈值自行确定。",
           formalization := fun node =>
-            model_phrase root_field parents : List LocalOrgans.Unit := [cityDivision.municipalityKind, cityDivision.cityKind] => node }
+            model_phrase root_field parents : List ObjectId := [cityDivision.municipalityKind, cityDivision.cityKind] => node }
     -- AI 层级原文：动词短语｜分为区、县
     | VERB
       | VERB "分为" =>
@@ -211,18 +227,18 @@ formalized_article article30
       -- AI 层级原文：名词短语｜区、县
       | NOUN collect_selected units
         | NOUN "区" =>
-            model_word district : LocalOrgans.Unit := .municipalDistrict =>
+            model_word district : ObjectId := ⟨"cn.category.administrative-division.municipal-district"⟩ =>
               { explanation := "按本款语境解释为市辖区。", value := .term district }
         | PUNCT "、"
         | NOUN "县" .conj =>
-            model_word countyKind : LocalOrgans.Unit := divisionOutline.kindCounty =>
+            model_word countyKind : ObjectId := divisionOutline.kindCounty =>
               { explanation := "是本款明列的另一单位类型。", value := .term countyKind }
         , { description := "此句的「区」按市辖区理解，参照第95条；不把其他上下文的「区」一概认作市辖区。",
             formalization := fun node =>
-              model_phrase municipalRule : (ObjectId × List LocalOrgans.Unit) := (cityDivision.divide, cityDivision.units) =>
+              model_phrase municipalRule : (ObjectId × List ObjectId) := (cityDivision.divide, cityDivision.units) =>
               model_phrase jurisdictionFor :
-                (ObjectId → LocalOrgans.Unit → ObjectId → LocalOrgans.Unit → (ObjectId → ObjectId → FactStatus) →
-                  (ObjectId → LocalOrgans.Unit → ObjectId → ObjectId → LocalOrgans.Unit → FactStatus) → FactStatus) :=
+                (ObjectId → ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
+                  (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
                 (fun parent kind child category qualification belongs =>
                   if !cityDivision.parents.contains kind || !cityDivision.units.contains category then .undetermined
                   else
@@ -234,28 +250,28 @@ formalized_article article30
   -- AI 层级原文：句子｜自治州分为县、自治县、市。
   | S prefectureDivision source 30 "2"
     | NOUN "自治州" =>
-        model_word prefectureKind : LocalOrgans.Unit := divisionOutline.kindAutonomousPrefecture =>
-          { explanation := "本句设定的唯一上位类别。", value := .term prefectureKind }
+        model_word prefectureKind : ObjectId := divisionOutline.kindAutonomousPrefecture =>
+          { explanation := "本句限定被划分的地域类型。", value := .term prefectureKind }
     -- AI 层级原文：动词短语｜分为县、自治县、市
     | VERB
       | VERB "分为" =>
           model_word divide : ObjectId := ⟨"cn.constitution.art30.prefectureSubdivision"⟩ =>
-            { explanation := "按本项明文建立类型层级。", value := .term divide }
+            { explanation := "限定自治州可划分的下级地域类别。", value := .term divide }
       -- AI 层级原文：名词短语｜县、自治县、市
       | NOUN collect_selected units
         | NOUN "县" =>
-            model_word countyKind : LocalOrgans.Unit := divisionOutline.kindCounty =>
+            model_word countyKind : ObjectId := divisionOutline.kindCounty =>
               { explanation := "自治州可划分的类型之一。", value := .term countyKind }
         | PUNCT "、"
         | NOUN "自治县" .conj =>
-            model_word autonomousCountyKind : LocalOrgans.Unit := divisionOutline.kindAutonomousCounty =>
+            model_word autonomousCountyKind : ObjectId := divisionOutline.kindAutonomousCounty =>
               { explanation := "与县分开的自治类别。", value := .term autonomousCountyKind }
         | PUNCT "、"
         | NOUN "市" .conj =>
-            model_word cityKind : LocalOrgans.Unit := divisionOutline.kindCity =>
+            model_word cityKind : ObjectId := divisionOutline.kindCity =>
               { explanation := "另列市，不说明某个具体城市已隶属某州。", value := .term cityKind }
         , { formalization := fun node =>
-              model_phrase prefectureRule : (ObjectId × LocalOrgans.Unit × List LocalOrgans.Unit) :=
+              model_phrase prefectureRule : (ObjectId × ObjectId × List ObjectId) :=
                 (prefectureDivision.divide, prefectureDivision.prefectureKind, prefectureDivision.units) => node }
     | PUNCT "。"
 
@@ -264,15 +280,15 @@ formalized_article article30
     -- AI 层级原文：名词短语｜自治区、自治州、自治县
     | NOUN collect_selected units
       | NOUN "自治区" =>
-          model_word regionKind : LocalOrgans.Unit := divisionOutline.kindAutonomousRegion =>
+          model_word regionKind : ObjectId := divisionOutline.kindAutonomousRegion =>
             { explanation := "本段民族自治地方之一。", value := .term regionKind }
       | PUNCT "、"
       | NOUN "自治州" .conj =>
-          model_word prefectureKind : LocalOrgans.Unit := divisionOutline.kindAutonomousPrefecture =>
+          model_word prefectureKind : ObjectId := divisionOutline.kindAutonomousPrefecture =>
             { explanation := "本段单列自治州。", value := .term prefectureKind }
       | PUNCT "、"
       | NOUN "自治县" .conj =>
-          model_word countyKind : LocalOrgans.Unit := divisionOutline.kindAutonomousCounty =>
+          model_word countyKind : ObjectId := divisionOutline.kindAutonomousCounty =>
             { explanation := "本段单列自治县。", value := .term countyKind }
       , { description := "本款列明三类民族自治地方，民族乡不属于此列举。" }
     -- AI 层级原文：动词短语｜都是民族自治地方
@@ -295,8 +311,20 @@ formalized_article article30
         , { formalization := fun node =>
               model_phrase placeKind : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                 ⟨autonomousAreas.place, (autonomousAreas.ethnic, autonomousAreas.autonomy)⟩ =>
-              model_phrase classificationFor : (LocalOrgans.Unit → Option (PropertyAttribution ObjectId (ObjectId × ObjectId))) :=
-                (fun kind => if autonomousAreas.units.contains kind then some placeKind else none) => node }
+              model_phrase classificationFor : (ObjectId → Option (PropertyAttribution ObjectId (ObjectId × ObjectId))) :=
+                (fun kind => if autonomousAreas.units.contains kind then some placeKind else none) =>
+              model hierarchy : (Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
+                  Edition → List (RelationClaims.DatedClaim Instant CnLaw.LawSource.SourceText) :=
+                (fun instantType clock edition =>
+                  (show Option (List (RelationClaims.DatedClaim instantType CnLaw.LawSource.SourceText)) from do
+                  let (reading, window) ← divisionOutline.classificationBasis edition autonomousAreas.reading
+                  return autonomousAreas.units.map fun (category : ObjectId) =>
+                    RelationClaims.subcategoryRecord
+                      (ObjectId.ofString ("cn.relation.ethnic-autonomous-locality." ++ category.key))
+                      divisionOutline.system category autonomousAreas.place
+                      ⟨fun instant => window.statusAtInstant clock instant == .inForce &&
+                        article30.retainedWindow.statusAtInstant clock instant == .inForce⟩
+                      (.interpreted reading) true).getD []) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -314,6 +342,10 @@ private def sentences := article30.reviewProjection.sentences
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1.1")).length == 0
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
+#guard divisionOutline.system.key == "cn.classification.administrative-division"
+#guard divisionOutline.nationalUnits.map CnLaw.Objects.ObjectId.key ==
+  ["cn.category.administrative-division.province", "cn.category.administrative-division.autonomous-region",
+   "cn.category.administrative-division.municipality"]
 #guard firstLevelUnits == [.province, .autonomousRegion, .municipality]
 #guard firstParagraphEdges.length == 17
 #guard secondParagraphEdges.expected.length == 7
@@ -344,8 +376,8 @@ private def sentences := article30.reviewProjection.sentences
 #guard divisionOutline.provincialPartition.1 == 2
 #guard divisionOutline.countyPartition.1 == 3
 #guard divisionOutline.targetTerritories.2.1 == divisionOutline.nationalPartition.2.1
-#guard cityDivision.municipalRule.2 == [.municipalDistrict, .county]
-#guard prefectureDivision.prefectureRule.2.1 == .autonomousPrefecture
+#guard cityDivision.municipalRule.2 == [cityDivision.district, divisionOutline.kindCounty]
+#guard prefectureDivision.prefectureRule.2.1 == divisionOutline.kindAutonomousPrefecture
 #guard autonomousAreas.placeKind.property.1 == autonomousAreas.ethnic
 
 #guard sentences.all fun row =>
@@ -363,12 +395,12 @@ private def sentences := article30.reviewProjection.sentences
   | _ => false
 
 open divisionOutline in
-#guard nationalPartition.2.2.2 == [.province, .autonomousRegion, .municipality] &&
-  provincialPartition.2.2 == ([.province, .autonomousRegion], [.autonomousPrefecture, .county, .autonomousCounty, .city]) &&
-  countyPartition.2.2 == ([.county, .autonomousCounty], [.township, .ethnicTownship, .town]) &&
+#guard nationalPartition.2.2.2 == [divisionOutline.kindProvince, divisionOutline.kindAutonomousRegion, divisionOutline.kindMunicipality] &&
+  provincialPartition.2.2 == ([divisionOutline.kindProvince, divisionOutline.kindAutonomousRegion], [divisionOutline.kindAutonomousPrefecture, divisionOutline.kindCounty, divisionOutline.kindAutonomousCounty, divisionOutline.kindCity]) &&
+  countyPartition.2.2 == ([divisionOutline.kindCounty, divisionOutline.kindAutonomousCounty], [divisionOutline.kindTownship, divisionOutline.kindEthnicTownship, divisionOutline.kindTown]) &&
   provincialPartition.2.1 != countyPartition.2.1 &&
-  prefectureDivision.prefectureRule.2.2 == [.county, .autonomousCounty, .city] &&
-  cityDivision.parents == [.municipality, .city] &&
+  prefectureDivision.prefectureRule.2.2 == [divisionOutline.kindCounty, divisionOutline.kindAutonomousCounty, divisionOutline.kindCity] &&
+  cityDivision.parents == [divisionOutline.kindMunicipality, divisionOutline.kindCity] &&
   ethnicAutonomousAreas == [.autonomousRegion, .autonomousPrefecture, .autonomousCounty]
 
 #guard firstParagraphEdges.eraseDups.length == 17 && firstParagraphEdges.all fun (parent, child) =>
@@ -376,11 +408,11 @@ open divisionOutline in
   | none => firstLevelUnits.contains child
   | some above => directSubdivision above child .undetermined == .established
 
-#guard [Unit.autonomousRegion, .autonomousPrefecture, .autonomousCounty].all fun kind =>
+#guard [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty].all fun kind =>
   (autonomousAreas.classificationFor kind).any fun relation =>
     relation.subject == autonomousAreas.place &&
       relation.property == (autonomousAreas.ethnic, autonomousAreas.autonomy)
-#guard [Unit.ethnicTownship, .specialAdministrativeRegion, .municipality, .county].all fun kind =>
+#guard [divisionOutline.kindEthnicTownship, ⟨"cn.category.administrative-division.special-administrative-region"⟩, divisionOutline.kindMunicipality, divisionOutline.kindCounty].all fun kind =>
   (autonomousAreas.classificationFor kind).isNone
 
 open cityDivision in
@@ -392,19 +424,69 @@ open cityDivision in
     jurisdictionFor parent kind child category
       (fun who key => if who == city && key == qualifiedCity then status else .undetermined)
       (fun who level op what unit =>
-        if who == city && level == .city && op == divide && what == county && unit == .county then .established
-        else if who == other && level == .municipality && op == divide && what == county && unit == .county then .established
+        if who == city && level == divisionOutline.kindCity && op == divide && what == county && unit == divisionOutline.kindCounty then .established
+        else if who == other && level == divisionOutline.kindMunicipality && op == divide && what == county && unit == divisionOutline.kindCounty then .established
         else .undetermined)
-  query city .city county .county .established == .established &&
-    query city .city county .county .negated == .negated &&
-    query city .city county .county .undetermined == .undetermined &&
-    query other .city county .county .established == .undetermined &&
-    query city .city other .county .established == .undetermined &&
-    query city .city county .autonomousCounty .established == .undetermined &&
-    query other .municipality county .county .negated == .established &&
-    query city .municipality county .county .established == .undetermined &&
-    query city .city county .municipalDistrict .established == .undetermined &&
-    query city .autonomousPrefecture county .county .established == .undetermined
+  query city divisionOutline.kindCity county divisionOutline.kindCounty .established == .established &&
+    query city divisionOutline.kindCity county divisionOutline.kindCounty .negated == .negated &&
+    query city divisionOutline.kindCity county divisionOutline.kindCounty .undetermined == .undetermined &&
+    query other divisionOutline.kindCity county divisionOutline.kindCounty .established == .undetermined &&
+    query city divisionOutline.kindCity other divisionOutline.kindCounty .established == .undetermined &&
+    query city divisionOutline.kindCity county divisionOutline.kindAutonomousCounty .established == .undetermined &&
+    query other divisionOutline.kindMunicipality county divisionOutline.kindCounty .negated == .established &&
+    query city divisionOutline.kindMunicipality county divisionOutline.kindCounty .established == .undetermined &&
+    query city divisionOutline.kindCity county cityDivision.district .established == .undetermined &&
+    query city divisionOutline.kindAutonomousPrefecture county divisionOutline.kindCounty .established == .undetermined
+
+open CnLaw.Objects CnLaw.Objects.RelationClaims in
+#guard
+  let clock : CnLaw.TemporalValidity.EditionClock Bool := ⟨fun after => if after then 19821204 else 19821203⟩
+  let source := autonomousAreas.model.reading.source
+  let system := divisionOutline.system
+  let area : ObjectId := ⟨"fixture.area"⟩
+  let period : CnLaw.LegalModel.PropertyPeriod Bool := ⟨fun _ => true⟩
+  let existence := existenceRecord ⟨"fixture.exists"⟩ area period (.recorded source) true
+  let apply := fun (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText) (_ : Bool) =>
+    reading.source.provision.edition == "1982-12-04"
+  let query := fun edition kind after =>
+    let membership := classificationRecord ⟨"fixture.membership"⟩ system area kind
+      period (.recorded source) true
+    classificationAt (existence :: membership :: autonomousAreas.hierarchy Bool clock edition)
+      apply system area autonomousAreas.place after
+  query .enacted1982 divisionOutline.kindAutonomousRegion true == some true &&
+    query .amended2018 divisionOutline.kindAutonomousRegion true == none &&
+    query .enacted1982 divisionOutline.kindAutonomousCounty true == some true &&
+    query .enacted1982 divisionOutline.kindEthnicTownship true == none &&
+    query .enacted1982 divisionOutline.kindAutonomousRegion false == none &&
+    classificationAt (existence :: autonomousAreas.hierarchy Bool clock .enacted1982) apply
+      system area autonomousAreas.place true == none &&
+    classificationAt
+      (existence :: classificationRecord ⟨"fixture.other-membership"⟩ ⟨"fixture.other-system"⟩
+        area divisionOutline.kindAutonomousRegion period (.recorded source) true ::
+        autonomousAreas.hierarchy Bool clock .enacted1982)
+      apply ⟨"fixture.other-system"⟩ area autonomousAreas.place true == none &&
+    query .enacted1982 cityDivision.divide true == none &&
+    query .enacted1982 ⟨"fixture.concrete-county"⟩ true == none &&
+    source.provision.article == 30 && source.provision.paragraph == "3"
+
+open CnLaw.Objects CnLaw.Objects.RelationClaims in
+#guard
+  let clock : CnLaw.TemporalValidity.EditionClock Bool := ⟨fun after => if after then 19821204 else 19821203⟩
+  let accepts := fun (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText) (_ : Bool) =>
+    reading.source.provision.article == 30 && reading.source.provision.paragraph == "1" &&
+      reading.source.provision.edition == "1982-12-04"
+  (divisionOutline.establishesSystem Bool clock .enacted1982).any fun declaration =>
+    let system := divisionOutline.system
+    let metaSystem : ObjectId := ⟨"fixture.classification-of-systems"⟩
+    let admin : ObjectId := ⟨"fixture.administrative-classification"⟩
+    let metaMembership := classificationRecord ⟨"fixture.system-membership"⟩ metaSystem system admin
+      ⟨fun _ => true⟩ (.recorded divisionOutline.model.reading.source) true
+    existenceAt [declaration] accepts system true == some true &&
+      existenceAt [declaration] accepts system false == none &&
+      classificationAt [declaration] accepts metaSystem system admin true == none &&
+      classificationAt [declaration, metaMembership] accepts metaSystem system admin true == some true &&
+      ((divisionOutline.establishesSystem Bool clock .amended2018).any fun other =>
+        (existenceAt [other] accepts system true).isSome) == false
 
 section AdministrativeDivisionExamples
 open CnLaw.Organization CnLaw.Semantics.Constitution.LocalOrgans

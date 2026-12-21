@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Shared.AdministrativeDivisionTypes
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 
@@ -11,15 +12,28 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline)
 -- Legacy proofs opening LocalOrgans use the predecessor form of natural-number bounds.
 attribute [scoped simp] Nat.lt_succ_iff
 
-@[simp, legal_auxiliary "Normalize the existing list for legacy simplification."]
-private theorem nationalUnits_for_legacy_simp :
-    divisionOutline.nationalUnits = [.province, .autonomousRegion, .municipality] := rfl
-
 end CnLaw.Semantics.Constitution.LocalOrgans
 
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
 open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline cityDivision prefectureDivision autonomousAreas)
+
+/-- Compatibility conversion. The formal category IDs are owned by their source nodes. -/
+@[legal_auxiliary "Translate the current typed categories to the legacy subdivision API."]
+private def legacyUnits (categories : List ObjectId) : List Unit :=
+  let table : List (ObjectId × Unit) :=
+    [(divisionOutline.kindProvince, .province), (divisionOutline.kindAutonomousRegion, .autonomousRegion),
+     (divisionOutline.kindMunicipality, .municipality), (divisionOutline.kindAutonomousPrefecture, .autonomousPrefecture),
+     (divisionOutline.kindCounty, .county), (divisionOutline.kindAutonomousCounty, .autonomousCounty),
+     (divisionOutline.kindCity, .city), (cityDivision.district, .municipalDistrict),
+     (divisionOutline.kindTownship, .township), (divisionOutline.kindEthnicTownship, .ethnicTownship),
+     (divisionOutline.kindTown, .town)]
+  categories.filterMap fun category =>
+    (table.find? (fun entry => entry.1 == category)).map Prod.snd
+
+@[simp, legal_auxiliary "Preserve the existing list for legacy simplification."]
+private theorem nationalUnits_for_legacy_simp :
+    legacyUnits divisionOutline.nationalUnits = [.province, .autonomousRegion, .municipality] := rfl
 
 namespace History
 
@@ -46,7 +60,7 @@ def printedDivisionParts : List String :=
     String.join ((ClauseTree.components part).map (·.text)))
 
 /-- 全国直接划分的三类；不是所有地域名称的全集。 -/
-@[legal_model] def firstLevelUnits : List Unit := divisionOutline.nationalUnits
+@[legal_model] def firstLevelUnits : List Unit := legacyUnits divisionOutline.nationalUnits
 
 @[legal_model] def firstLevelBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "1.1" (printedDivisionParts[1]?.getD "")
@@ -58,7 +72,7 @@ def printedDivisionParts : List String :=
   { entries := [("省",[.province]),("自治区",[.autonomousRegion]),("直辖市",[.municipality])] }
 
 /-- 省、自治区下的四类单位。直接层级关系的具体地域身份另查。 -/
-@[legal_model] def provincialChildren : List Unit := divisionOutline.provincialUnits
+@[legal_model] def provincialChildren : List Unit := legacyUnits divisionOutline.provincialUnits
 
 @[legal_model] def provincialChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "1.2" (printedDivisionParts[2]?.getD "")
@@ -69,7 +83,7 @@ def printedDivisionParts : List String :=
 @[legal_model] def provincialChildrenMapping : LegalModel.EnumerationMapping provincialChildrenBinding :=
   { entries := [("自治州",[.autonomousPrefecture]),("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])] }
 
-@[legal_model] def countyChildren : List Unit := divisionOutline.countyUnits
+@[legal_model] def countyChildren : List Unit := legacyUnits divisionOutline.countyUnits
 
 @[legal_model] def countyChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "1.3" (printedDivisionParts[3]?.getD "")
@@ -88,9 +102,9 @@ def printedDivisionParts : List String :=
 
 @[legal_model] def firstParagraphEdges : List (Option Unit × Unit) :=
   firstLevelUnits.map (fun child => (none,child)) ++
-  (divisionOutline.provincialParents.flatMap (fun parent =>
+  ((legacyUnits divisionOutline.provincialParents).flatMap (fun parent =>
     provincialChildren.map (fun child => (some parent,child)))) ++
-  (divisionOutline.countyParents.flatMap (fun parent =>
+  ((legacyUnits divisionOutline.countyParents).flatMap (fun parent =>
     countyChildren.map (fun child => (some parent,child))))
 
 @[legal_model] def firstParagraphEdgesBinding : LegalModel (List (Option Unit × Unit)) :=
@@ -145,7 +159,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
 /-! ## 第30条第二款：直辖市、较大的市及自治州 -/
 
 /-- “区”在本款直辖市及较大的市的上下文表达市辖区；不是无条件将所有“区”或“市”归为同一层级。 -/
-@[legal_model] def cityChildren : List Unit := cityDivision.units
+@[legal_model] def cityChildren : List Unit := legacyUnits cityDivision.units
 
 @[legal_model] def cityChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "2"
@@ -158,7 +172,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
 @[legal_model] def cityChildrenMapping : LegalModel.EnumerationMapping cityChildrenBinding :=
   { entries := [("区",[.municipalDistrict]),("县",[.county])] }
 
-@[legal_model] def prefectureChildren : List Unit := prefectureDivision.units
+@[legal_model] def prefectureChildren : List Unit := legacyUnits prefectureDivision.units
 
 @[legal_model] def prefectureChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "2"
@@ -199,7 +213,7 @@ def subdivisionFor (parent child : Unit) (evidence : ObjectId → FactStatus) : 
 较大的市的资格是外部事实，不能由同为“市”而自动确定。 -/
 @[legal_model] def secondParagraphEdges : LegalModel (List (Unit × Unit × FactStatus)) :=
   ⟨{ cityChildrenBinding.reading with conclusion := "直辖市及较大的市划分区县；自治州划分县、自治县和市。" },
-    (cityDivision.parents.flatMap fun parent => cityChildren.map fun child =>
+    ((legacyUnits cityDivision.parents).flatMap fun parent => cityChildren.map fun child =>
       (parent,child,directSubdivision parent child .established)) ++
     (prefectureChildren.map fun child => (.autonomousPrefecture,child,directSubdivision .autonomousPrefecture child .established))⟩
 
@@ -215,7 +229,7 @@ def subdivisionFor (parent child : Unit) (evidence : ObjectId → FactStatus) : 
 
 /-! ## 第30条第三款：民族自治地方 -/
 
-@[legal_model] def ethnicAutonomousAreas : List Unit := autonomousAreas.units
+@[legal_model] def ethnicAutonomousAreas : List Unit := legacyUnits autonomousAreas.units
 
 @[legal_model] def ethnicAutonomousAreasBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "3" autonomousAreas.model.quotation

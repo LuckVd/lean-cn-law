@@ -411,7 +411,8 @@ example : item (CnLaw.Edition.select .amended2018) stateCouncilOrgId .leadAndMan
 
 /-- 两个历史版本保留同一计算与各自第六、八项法源。 -/
 @[legal_model] def historicFunctions1982 : LegalModel
-    ((OrgId → Function → Option Nat) × (Function → (Edition → Function → FactStatus) → FactStatus)) :=
+    ((CnLaw.Objects.ObjectId → Function → Option Nat) ×
+      (Function → (Edition → Function → FactStatus) → FactStatus)) :=
   ⟨{ source := historicalFunctions1982Item6.reading.source, methods := [.literal,.historical]
      conclusion := "1982版第六项未列生态文明，第八项明列监察；其他事项不能无证扩张。"
      scopeNote := "两处变动分别核对；其他十项也有各版正文的独立绑定和映射，历史 Norm 尚待接入。"
@@ -420,7 +421,8 @@ example : item (CnLaw.Edition.select .amended2018) stateCouncilOrgId .leadAndMan
 
 
 @[legal_model] def historicFunctions2004 : LegalModel
-    ((OrgId → Function → Option Nat) × (Function → (Edition → Function → FactStatus) → FactStatus)) :=
+    ((CnLaw.Objects.ObjectId → Function → Option Nat) ×
+      (Function → (Edition → Function → FactStatus) → FactStatus)) :=
   ⟨{ source := historicalFunctions2004Item6.reading.source, methods := [.literal,.historical]
      conclusion := "2004版第六项未列生态文明，第八项明列监察；其他事项不能无证扩张。"
      scopeNote := "两处变动分别核对，虽原文同1982版仍保留本版法源；其它十项也有各版绑定。"

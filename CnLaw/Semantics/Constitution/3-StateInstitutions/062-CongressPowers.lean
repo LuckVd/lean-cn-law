@@ -18,7 +18,7 @@ namespace CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans stateNature)
 open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.GeneralPrinciple (establishSpecialRegion)
+open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
 open CnLaw.Semantics.Constitution.CongressStatus (highest)
 
 formalized_article article62
@@ -49,7 +49,7 @@ formalized_article article62
           (ClauseOperand (LegislativePowers.Function ⊕ Personnel.Action ⊕ ListedPowers.Action)
             (LegislativePowers.BasicLawClass ⊕ Personnel.Office ⊕ Personnel.Nominator ⊕
               ObjectRef ⊕ ListedPowers.Subject ⊕ (FactStatus → FactStatus) ⊕
-              CongressPowerSelection.ResidualQualifier ⊕ LocalOrgans.Unit ⊕ ObjectId)
+              CongressPowerSelection.ResidualQualifier ⊕ ObjectId)
             ListedPowers.ResidualPowerBasis)
         -- AI 层级原文：动词短语｜（一）修改宪法；
         | VERB source 62 "1[1].1"
@@ -551,7 +551,8 @@ formalized_article article62
               | NOUN .adjunction
                 | NOUN "特别行政区" =>
                     use_term establishSpecialRegion.specialRegionTerm =>
-                      model_word specialRegionKind : LocalOrgans.Unit := establishSpecialRegion.region =>
+                      model specialRegionKind : ObjectRef :=
+                        (.category divisionOutline.system establishSpecialRegion.region) =>
                         { explanation := "沿用第三十一条的特别行政区类别，共同限定设立与制度。", value := .term specialRegionKind }
                 | PART "的" []
               -- AI 层级原文：名词短语｜设立及其制度

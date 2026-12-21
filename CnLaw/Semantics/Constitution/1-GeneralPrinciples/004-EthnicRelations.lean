@@ -546,16 +546,16 @@ formalized_article article4
                     ⟨fun isPlace => if isPlace then .inl regionalAutonomy.place else .inr object, action⟩
                   else none) =>
             model candidateTypes :
-              (Edition → CnLaw.Semantics.Constitution.LocalOrgans.Unit → Option (List OrgType)) :=
+              (Edition → ObjectId → Option (List OrgType)) :=
               (fun edition area => do
                 let role ← regionalAutonomy.exerciseByRole
                 guard (edition == .amended2018 &&
                   role.participants true == .inl autonomousComposition.autonomyOrganRole)
                 return autonomousComposition.membersFor area) =>
             model exerciseRequest :
-              (Edition → CnLaw.Semantics.Constitution.LocalOrgans.Unit → OrgType →
+              (Edition → ObjectId → OrgType →
                 TemporalOrganization → ObjectId → Option (CnLaw.LegalModel.ScopeCondition
-                  (CnLaw.LegalModel.ConceptReading × CnLaw.Semantics.Constitution.LocalOrgans.Unit ×
+                  (CnLaw.LegalModel.ConceptReading × ObjectId ×
                     OrgType × ObjectId × ObjectRelation Bool (TemporalOrganization ⊕ ObjectId) ObjectId))) :=
               (fun edition area category institution event =>
                 match regionalAutonomy.candidateTypes edition area, regionalAutonomy.exerciseByRole,
@@ -589,14 +589,14 @@ formalized_article article4
               model areaSystem : ObjectId := regionalAutonomy.autonomy =>
                 { explanation := "在地域上适用的自治制度，不以聚居事实代替法定设立。", value := .term areaSystem }
         | NOUN "地方" =>
-            model lawfulAreas : (List CnLaw.Semantics.Constitution.LocalOrgans.Unit) :=
+            model lawfulAreas : (List ObjectId) :=
               autonomousAreas.units =>
                 { explanation := "中心词指法定民族自治地方类别，不指自治机关或任何聚居地。",
                   value := .term lawfulAreas }
         , { description := "复用第三十条第三款的法定类别；不以聚居事实代替设立认定。"
             formalization := fun node =>
               model root_field classifiedAreas :
-                (List CnLaw.Semantics.Constitution.LocalOrgans.Unit) :=
+                (List ObjectId) :=
                 autonomousAreasInState.lawfulAreas => node }
     -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
     | VERB
@@ -645,7 +645,7 @@ formalized_article article4
       , { description := "把法定民族自治地方与国家整体相连，保留「不可」的否定，不自动生成处罚规范。"
           formalization := fun node =>
             model partOfState :
-              (Option (ObjectRelation Bool (List CnLaw.Semantics.Constitution.LocalOrgans.Unit ⊕ TemporalOrganization)
+              (Option (ObjectRelation Bool (List ObjectId ⊕ TemporalOrganization)
                 (ObjectId × ObjectId × Bool))) :=
               (if autonomousAreasInState.allAreas == .universal &&
                    autonomousAreasInState.classification == .definition &&
@@ -851,6 +851,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 
 open CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline)
 
 /-! Edition, scope and semantic boundary regressions for Article 4. -/
 namespace CnLaw.ConstitutionArticle4Checks
@@ -1101,8 +1102,8 @@ private theorem equalStandingRequiresMembership
   relation.property == (constituentState.relation, autonomousAreasInState.separation, false))
 #guard constituentState.state == ethnicEquality.state
 #guard constituentState.classifiedAreas ==
-  [Unit.autonomousRegion, Unit.autonomousPrefecture, Unit.autonomousCounty]
-#guard !(constituentState.classifiedAreas.contains Unit.ethnicTownship)
+  [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
+#guard !(constituentState.classifiedAreas.contains divisionOutline.kindEthnicTownship)
 #guard autonomy.organRole == autonomousOrganRole.expected
 #guard autonomy.establish != autonomy.autonomyPower
 #guard retained.all fun edition =>
@@ -1120,10 +1121,10 @@ private theorem equalStandingRequiresMembership
 -- The systematic reading of the omitted subject has a pinned Article 112
 -- classifier only for 2018. Earlier versions still have the Article 4 text.
 #guard retained.dropLast.all fun e =>
-  (regionalAutonomy.candidateTypes e .autonomousCounty).isNone
+  (regionalAutonomy.candidateTypes e divisionOutline.kindAutonomousCounty).isNone
 #guard constituentState.classifiedAreas.all fun area =>
   regionalAutonomy.candidateTypes .amended2018 area == some [localCongressType, localGovernmentType]
-#guard regionalAutonomy.candidateTypes .amended2018 .ethnicTownship == some []
+#guard regionalAutonomy.candidateTypes .amended2018 divisionOutline.kindEthnicTownship == some []
 
 private def institution : TemporalOrganization := ⟨⟨"fixture.institution"⟩⟩
 open ethnicConductBans in
@@ -1142,21 +1143,29 @@ example (force : FactStatus) (facts : ObjectId → ObjectId → FactStatus) :
 
 open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
 open CnLaw.Semantics.Constitution.StateInstitution in
+private def classificationOfLegacyArea : LocalOrgans.Unit → ObjectId
+  | .autonomousRegion => divisionOutline.kindAutonomousRegion
+  | .autonomousPrefecture => divisionOutline.kindAutonomousPrefecture
+  | .autonomousCounty => divisionOutline.kindAutonomousCounty
+  | _ => ⟨"fixture.other-area-category"⟩
+
+open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
+open CnLaw.Semantics.Constitution.StateInstitution in
 example (area : LocalOrgans.Unit) (category : OrgType) (institution : TemporalOrganization) (event : ObjectId) :
-    regionalAutonomy.exerciseRequest .amended2018 area category institution event =
+    regionalAutonomy.exerciseRequest .amended2018 (classificationOfLegacyArea area) category institution event =
       if (autonomousOrganTypesBinding.expected area).contains category then
         (autonomousComposition.retainedSource.readingAt .amended2018).map (fun reading =>
-          .requires (reading, area, category, event,
+          .requires (reading, classificationOfLegacyArea area, category, event,
           ⟨fun actor => if actor then .inl institution else .inr regionalAutonomy.autonomyPower,
             regionalAutonomy.exercise⟩))
-      else some .excluded := by rfl
+      else some .excluded := by cases area <;> rfl
 
-private def request := regionalAutonomy.exerciseRequest .amended2018 .autonomousCounty
+private def request := regionalAutonomy.exerciseRequest .amended2018 divisionOutline.kindAutonomousCounty
 private def event : ObjectId := ⟨"fixture.event"⟩
 #guard (request localGovernmentType institution event).any fun result =>
   match result with
   | .requires (reading, area, kind, occurrence, link) =>
-    reading.source.provision.article == 112 && area == .autonomousCounty &&
+    reading.source.provision.article == 112 && area == divisionOutline.kindAutonomousCounty &&
     kind == localGovernmentType && occurrence == event &&
     link.participants true == .inl institution && link.participants false == .inr autonomy.autonomyPower &&
     link.property == autonomy.exercise

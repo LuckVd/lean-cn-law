@@ -49,23 +49,23 @@ formalized_article article31
             model_word root_field specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
               { explanation := "特区的类别性质，不适用一般行政分类的当然推定。" }
         | NOUN "行政区" =>
-            model_word region : LocalOrgans.Unit := .specialAdministrativeRegion =>
+            model_word region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>
               { explanation := "特别行政区类别，不是某个具体地区的设立决定。" }
       , { formalization := fun node =>
             model_phrase root_field modality : NKind := establishSpecialRegion.power =>
             model_phrase root_field establishment :
-              (ObjectId → LocalOrgans.Unit → (ObjectId → FactStatus) → FactStatus) :=
+              (ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region evidence =>
                 if who == establishSpecialRegion.state && region == establishSpecialRegion.region
                 then establishSpecialRegion.necessity (evidence establishSpecialRegion.requirement) else .negated) =>
             model_phrase establishmentOn :
-              (ObjectId → LocalOrgans.Unit → ObjectId → (ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) →
+              (ObjectId → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun who category proposed qualify necessary =>
                 (qualify proposed category establishSpecialRegion.specialCategory).and
                   (establishment who category (fun need => necessary proposed establishSpecialRegion.establish need))) =>
         model_phrase establishedOn :
-            (ObjectId → (ObjectId → ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) → FactStatus) :=
+            (ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
           (fun regionId evidence =>
             evidence establishSpecialRegion.state establishSpecialRegion.establish
               establishSpecialRegion.region regionId) =>
@@ -88,7 +88,7 @@ formalized_article article31
                 model_word specialCategory : ObjectId := establishSpecialRegion.specialCategory =>
                   { explanation := "沿用首句的特区类别性质，不确认制度已经实施。" }
             | NOUN "行政区" =>
-                model_word root_field region : LocalOrgans.Unit := establishSpecialRegion.region =>
+                model_word root_field region : ObjectId := establishSpecialRegion.region =>
                   { explanation := "复用首句类别；这里限定区内实行的制度。" }
             , { formalization := fun node => use_term establishSpecialRegion.specialRegionTerm => node }
           | ADP "内",
@@ -143,7 +143,7 @@ formalized_article article31
               (FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun (npc, law, circumstances) => (npc.and law).and circumstances) =>
             model_phrase root_field legislativePath :
-              (CnLaw.Objects.ObjectRef → LocalOrgans.Unit → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
+              (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ObjectId → FactStatus) → FactStatus) :=
               (fun who region form evidence =>
                 if region == prescribeSpecialRegionSystem.region then
                   prescribeSpecialRegionSystem.path
@@ -152,8 +152,8 @@ formalized_article article31
                      prescribeSpecialRegionSystem.accordingTo evidence prescribeSpecialRegionSystem.circumstances)
                 else .negated) =>
             model_phrase legislationOn :
-              (CnLaw.Objects.ObjectRef → LocalOrgans.Unit → ObjectId → ObjectId → ObjectId →
-               (ObjectId → LocalOrgans.Unit → ObjectId → FactStatus) →
+              (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId →
+               (ObjectId → ObjectId → ObjectId → FactStatus) →
                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
                FactStatus) :=
               (fun who region form regionId proposal classify context =>
@@ -185,7 +185,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 open CnLaw CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.LocalOrgans
-open CnLaw.Semantics.Constitution.GeneralPrinciple (article31 establishSpecialRegion prescribeSpecialRegionSystem)
+open CnLaw.Semantics.Constitution.GeneralPrinciple (article31 divisionOutline establishSpecialRegion prescribeSpecialRegionSystem)
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
 
 private def sentences := article31.reviewProjection.sentences
@@ -194,7 +194,7 @@ private def sentences := article31.reviewProjection.sentences
 #guard sentences.all (·.source.provision.paragraph == "1")
 
 #guard establishSpecialRegion.model.expected.modality == .power
-#guard establishSpecialRegion.region == .specialAdministrativeRegion
+#guard establishSpecialRegion.region == ⟨"cn.category.administrative-division.special-administrative-region"⟩
 #guard prescribeSpecialRegionSystem.model.expected.region == establishSpecialRegion.region
 #guard prescribeSpecialRegionSystem.legislator == .organization npcOrgId
 
@@ -214,20 +214,20 @@ private def related31 (sources : List LawSource.SourceText) :=
 #guard related31 constitutionalLevelBinding.supporting == related31 [specialRegion.reading.source]
 #guard related31 requiredLocalClassBinding.supporting == related31 [specialRegion.reading.source]
 private def establishment := establishSpecialRegion.model.expected.establishment
-#guard establishment establishSpecialRegion.state .specialAdministrativeRegion
+#guard establishment establishSpecialRegion.state establishSpecialRegion.region
   (fun basis => if basis == establishSpecialRegion.requirement then .undetermined else .negated)
   == .undetermined
-#guard establishment establishSpecialRegion.state .province (fun _ => .established) == .negated
-#guard establishment ⟨"other"⟩ .specialAdministrativeRegion (fun _ => .established) == .negated
+#guard establishment establishSpecialRegion.state divisionOutline.kindProvince (fun _ => .established) == .negated
+#guard establishment ⟨"other"⟩ establishSpecialRegion.region (fun _ => .established) == .negated
 
 private def regimePath := prescribeSpecialRegionSystem.model.expected.legislativePath
-#guard regimePath (.organization npcOrgId) .specialAdministrativeRegion prescribeSpecialRegionSystem.law
+#guard regimePath (.organization npcOrgId) establishSpecialRegion.region prescribeSpecialRegionSystem.law
   (fun key => if key == prescribeSpecialRegionSystem.circumstances then .established else .negated)
   == .established
-#guard regimePath (.organization npcOrgId) .specialAdministrativeRegion prescribeSpecialRegionSystem.law
+#guard regimePath (.organization npcOrgId) establishSpecialRegion.region prescribeSpecialRegionSystem.law
   (fun key => if key == establishSpecialRegion.requirement then .established else .undetermined)
   == .undetermined
-#guard regimePath (.organization npcOrgId) .county prescribeSpecialRegionSystem.law (fun _ => .established)
+#guard regimePath (.organization npcOrgId) divisionOutline.kindCounty prescribeSpecialRegionSystem.law (fun _ => .established)
   == .negated
 #guard establishSpecialRegion.termEntries.any (fun e => e.declaresTerm && e.spelling == "特别行政区")
 #guard prescribeSpecialRegionSystem.termEntries.any (fun e =>
@@ -237,15 +237,15 @@ private def proposedRegion : ObjectId := ⟨"case.proposed-region"⟩
 private def anotherRegion : ObjectId := ⟨"case.other-region"⟩
 private def draftRegime : ObjectId := ⟨"case.proposed-regime"⟩
 
-#guard establishSpecialRegion.establishmentOn establishSpecialRegion.state .specialAdministrativeRegion proposedRegion
-  (fun id category qualifier => if id == proposedRegion && category == .specialAdministrativeRegion &&
+#guard establishSpecialRegion.establishmentOn establishSpecialRegion.state establishSpecialRegion.region proposedRegion
+  (fun id category qualifier => if id == proposedRegion && category == establishSpecialRegion.region &&
     qualifier == establishSpecialRegion.specialCategory then .established else .negated)
   (fun id _ _ => if id == anotherRegion then .established else .undetermined) == .undetermined
 
 private def proposedLaw (scope : ObjectId) :=
-  prescribeSpecialRegionSystem.legislationOn prescribeSpecialRegionSystem.legislator .specialAdministrativeRegion
+  prescribeSpecialRegionSystem.legislationOn prescribeSpecialRegionSystem.legislator establishSpecialRegion.region
     prescribeSpecialRegionSystem.law proposedRegion draftRegime
-    (fun id category qualifier => if id == proposedRegion && category == .specialAdministrativeRegion &&
+    (fun id category qualifier => if id == proposedRegion && category == establishSpecialRegion.region &&
       qualifier == establishSpecialRegion.specialCategory then .established else .negated)
     (fun id proposal condition kind => if id == scope && proposal == draftRegime &&
       condition == prescribeSpecialRegionSystem.circumstances && kind == prescribeSpecialRegionSystem.particular
@@ -264,7 +264,7 @@ private def enactedIn (region proposal : ObjectId) (status : FactStatus) :=
 #guard enactedIn anotherRegion draftRegime .established == .undetermined
 #guard enactedIn proposedRegion ⟨"case.other-regime"⟩ .established == .undetermined
 
-#guard regimePath (.organization npcOrgId) .specialAdministrativeRegion ⟨"not-a-law"⟩
+#guard regimePath (.organization npcOrgId) establishSpecialRegion.region ⟨"not-a-law"⟩
   (fun _ => .established) == .negated
 
 #guard sentences.all fun row =>
@@ -280,7 +280,7 @@ private def enactedIn (region proposal : ObjectId) (status : FactStatus) :=
 private def establishmentFact (region : ObjectId) (status : FactStatus) :=
   establishSpecialRegion.establishedOn region fun actor act kind target =>
     if actor == GeneralPrinciple.stateNature.subject.id && act == establishSpecialRegion.establish &&
-       kind == .specialAdministrativeRegion && target == proposedRegion then status else .undetermined
+       kind == establishSpecialRegion.region && target == proposedRegion then status else .undetermined
 
 private def prescriptionFact (region : ObjectId) (status : FactStatus) :=
   prescribeSpecialRegionSystem.prescribedOn region draftRegime fun who act form target proposal =>
@@ -289,7 +289,7 @@ private def prescriptionFact (region : ObjectId) (status : FactStatus) :=
         proposal == draftRegime then status else .undetermined
 
 #guard establishSpecialRegion.establishmentOn GeneralPrinciple.stateNature.subject.id
-  .specialAdministrativeRegion proposedRegion (fun _ _ _ => .established)
+  establishSpecialRegion.region proposedRegion (fun _ _ _ => .established)
   (fun id act need => .ofBool (id == proposedRegion && act == establishSpecialRegion.establish &&
     need == establishSpecialRegion.requirement)) == .established
 #guard [.established, .negated, .undetermined].all fun status =>
@@ -298,5 +298,5 @@ private def prescriptionFact (region : ObjectId) (status : FactStatus) :=
 #guard establishmentFact anotherRegion .established == .undetermined
 #guard prescriptionFact anotherRegion .established == .undetermined
 #guard regimePath (.organization CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
-  .specialAdministrativeRegion prescribeSpecialRegionSystem.law (fun _ => .established) == .negated
+  establishSpecialRegion.region prescribeSpecialRegionSystem.law (fun _ => .established) == .negated
 CNLAW-END-TESTS -/

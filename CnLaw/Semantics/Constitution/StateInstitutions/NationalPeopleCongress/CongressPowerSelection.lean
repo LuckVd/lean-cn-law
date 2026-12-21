@@ -35,7 +35,7 @@ namespace CnLaw.Semantics.Constitution.CongressPowerSelection
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.CongressStatus (highest standing)
 open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.GeneralPrinciple (establishSpecialRegion powerOrgans)
+open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion powerOrgans)
 open CnLaw.Semantics.Constitution.StateInstitution (PowerAction PowerDetail)
 
 @[legal_auxiliary "为旧接口读取正式树已分类的对象与条件"]
@@ -47,7 +47,6 @@ private inductive Operand where
   | subject (value : ListedPowers.Subject)
   | constraint (evaluate : FactStatus → FactStatus)
   | qualifier (value : ResidualQualifier)
-  | region (value : LocalOrgans.Unit)
   | object (value : ObjectId)
 
 private def detail : PowerDetail → Operand
@@ -58,8 +57,7 @@ private def detail : PowerDetail → Operand
   | .inr (.inr (.inr (.inr (.inl item)))) => .subject item
   | .inr (.inr (.inr (.inr (.inr (.inl item))))) => .constraint item
   | .inr (.inr (.inr (.inr (.inr (.inr (.inl item)))))) => .qualifier item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl item))))))) => .region item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr item))))))) => .object item
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inr item)))))) => .object item
 
 private def details (tree : RoseTree (SelectedNode PowerDetail)) : RoseTree (SelectedNode Operand) :=
   tree.map fun node =>
@@ -195,7 +193,7 @@ private def clauseEffect (actor : CnLaw.Objects.ObjectId)
     guard (!subjects.isEmpty && subjects.eraseDups.length == subjects.length)
     if subjects.any (fun subject => [.sarEstablishment, .sarSystem].contains subject) then
       guard (targetFields.any fun (_, value) => match value with
-        | .region unit => unit == establishSpecialRegion.region
+        | .organ ref => ref == .category divisionOutline.system establishSpecialRegion.region
         | _ => false)
     return .listed (subjects.flatMap fun subject => (first :: next).map (·, subject)) check
   | _ => none

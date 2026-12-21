@@ -35,8 +35,8 @@ formalized_article article59
          scopeNote := "本款列名不证明具体选举，也不排除其他法源的独立证据。",
          value := do
            guard (units.eraseDups.length == units.length)
-           let electedAt := fun (event person : ObjectId) (unit : Sum LocalOrgans.Unit ObjectId)
-               (proof : ObjectId → ObjectId → Sum LocalOrgans.Unit ObjectId → ObjectId →
+           let electedAt := fun (event person : ObjectId) (unit : ObjectRef)
+               (proof : ObjectId → ObjectId → ObjectRef → ObjectId →
                  ObjectId → CnLaw.Objects.ObjectRef → FactStatus) =>
              (units.contains unit, proof event person unit elect deputy congress)
            return (congress, units, compose, electedAt) })
@@ -59,27 +59,27 @@ formalized_article article59
               -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
               | NOUN collect_selected units
                 | NOUN "省" =>
-                    model province : (Sum LocalOrgans.Unit ObjectId) := (.inl divisionOutline.kindProvince) =>
+                    model province : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindProvince) =>
                       { explanation := "列为代表选出单位，不在此分配名额。", value := .term province }
                 | PUNCT "、"
                 | NOUN "自治区" .conj =>
                     use_term divisionOutline.autonomousRegionTerm =>
-                      model autonomousRegion : (Sum LocalOrgans.Unit ObjectId) := (.inl divisionOutline.kindAutonomousRegion) =>
+                      model autonomousRegion : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindAutonomousRegion) =>
                         { explanation := "列为代表选出单位，不在此分配名额。", value := .term autonomousRegion }
                 | PUNCT "、"
                 | NOUN "直辖市" .conj =>
                     use_term divisionOutline.municipalityTerm =>
-                      model municipality : (Sum LocalOrgans.Unit ObjectId) := (.inl divisionOutline.kindMunicipality) =>
+                      model municipality : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindMunicipality) =>
                         { explanation := "列为代表选出单位，不在此分配名额。", value := .term municipality }
                 | PUNCT "、" retained_from .amended2004
                 | NOUN "特别行政区" .conj retained_from .amended2004 =>
                     use_term establishSpecialRegion.specialRegionTerm =>
-                      model region : (Sum LocalOrgans.Unit ObjectId) := (.inl establishSpecialRegion.region) =>
+                      model region : (ObjectRef) := (.category divisionOutline.system establishSpecialRegion.region) =>
                         { explanation := "列为代表选出单位，不在此分配名额。", value := .term region }
                 | CCONJ "和" =>
                     ClauseTree.word { explanation := "军队与之前各单位同为选出代表的主体。", value := .term composition.elect }
                 | NOUN "军队" .conj =>
-                    model forces : (Sum LocalOrgans.Unit ObjectId) := (.inr ⟨"cn.constitution.art59.armedForces"⟩) =>
+                    model forces : (ObjectRef) := (.object ⟨"cn.constitution.art59.armedForces"⟩) =>
                       { explanation := "列为代表选出单位，不在此分配名额。", value := .term forces }
               | VERB "选出" =>
                   model elect : ObjectId := ⟨"cn.constitution.art59.elect"⟩ =>
@@ -238,6 +238,7 @@ import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressComposition
+open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
 private def sentences := article59.reviewProjection.sentences
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -247,10 +248,13 @@ open CnLawNational.N.Constitution.S001
 private def editions59 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
 private def added59 (e : Edition) := e == .amended2004 || e == .amended2018
-private def units59 (e : Edition) : List (Sum LocalOrgans.Unit ObjectId) :=
-  [.inl .province,.inl .autonomousRegion,.inl .municipality] ++
-    (if added59 e then [.inl .specialAdministrativeRegion] else []) ++
-    [.inr ⟨"cn.constitution.art59.armedForces"⟩]
+private def units59 (e : Edition) : List (ObjectRef) :=
+  let system : ObjectId := ⟨"cn.classification.administrative-division"⟩
+  [.category system ⟨"cn.category.administrative-division.province"⟩,
+   .category system ⟨"cn.category.administrative-division.autonomous-region"⟩,
+   .category system ⟨"cn.category.administrative-division.municipality"⟩] ++
+    (if added59 e then [.category system ⟨"cn.category.administrative-division.special-administrative-region"⟩] else []) ++
+    [.object ⟨"cn.constitution.art59.armedForces"⟩]
 private def national59 := i_127.rules ++ i_128.rules ++ i_129.rules
 #guard editions59.all fun e =>
   (editionFamily.reference? e).any fun ref =>
@@ -280,7 +284,7 @@ private def person59 : ObjectId := ⟨"person"⟩
 private def other59 : ObjectId := ⟨"other"⟩
 #guard editions59.all fun e => (composition.modelAt e).any fun model =>
   let (_,_,_,query) := model.expected
-  let unit := Sum.inl (β := ObjectId) GeneralPrinciple.establishSpecialRegion.region
+  let unit := ObjectRef.category divisionOutline.system establishSpecialRegion.region
   let fact := fun ev person u act role body =>
     if ev == event59 && person == person59 && u == unit &&
       act == (⟨"cn.constitution.art59.elect"⟩ : ObjectId) &&
@@ -289,7 +293,11 @@ private def other59 : ObjectId := ⟨"other"⟩
   query event59 person59 unit fact == (added59 e,.established) &&
   query other59 person59 unit fact == (added59 e,.undetermined) &&
   query event59 other59 unit fact == (added59 e,.undetermined) &&
-  query event59 person59 (.inl .province) fact == (true,.undetermined)
+  query event59 person59 (.category divisionOutline.system divisionOutline.kindProvince) fact == (true,.undetermined) &&
+  query event59 person59 (.category ⟨"fixture.other-system"⟩ establishSpecialRegion.region)
+    (fun _ _ _ _ _ _ => .established) == (false,.established) &&
+  query event59 person59 (.object establishSpecialRegion.region)
+    (fun _ _ _ _ _ _ => .established) == (false,.established)
 
 #guard minoritySeats.model.expected.standard ==
   (.duty,.universal,EthnicRelations.protectionAndRelations.minority,⟨"cn.constitution.art59.seats"⟩,
@@ -333,12 +341,12 @@ private def sample59 : QuantitySample :=
     Congress.reservedElectionMatters.expected.map fun x =>
       (x,if x == item then .established else .undetermined)
 
-private def convert59 : Congress.ElectingUnit → Sum LocalOrgans.Unit ObjectId
-  | .province => .inl .province
-  | .autonomousRegion => .inl .autonomousRegion
-  | .municipality => .inl .municipality
-  | .specialAdministrativeRegion => .inl .specialAdministrativeRegion
-  | .armedForces => .inr ⟨"cn.constitution.art59.armedForces"⟩
+private def convert59 : Congress.ElectingUnit → ObjectRef
+  | .province => .category divisionOutline.system divisionOutline.kindProvince
+  | .autonomousRegion => .category divisionOutline.system divisionOutline.kindAutonomousRegion
+  | .municipality => .category divisionOutline.system divisionOutline.kindMunicipality
+  | .specialAdministrativeRegion => .category divisionOutline.system establishSpecialRegion.region
+  | .armedForces => .object ⟨"cn.constitution.art59.armedForces"⟩
 #guard (composition.modelAt .amended2018).any fun m =>
   i_127.rules.head?.any fun r =>
     (Congress.electingUnitsProjection.decode r.what).map (·.map convert59) == some m.expected.2.1

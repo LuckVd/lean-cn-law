@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Shared.AdministrativeDivisionTypes
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -32,10 +33,11 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (establishSpecialRegion presc
      methods := [.literal]
      conclusion := "可在必要时设立特别行政区，区内制度由全国人大以法律规定。"
      scopeNote := "不将普通行政区的层级和权限默认适用于特别行政区。" },
-   [establishSpecialRegion.region]⟩
+   if establishSpecialRegion.region == ⟨"cn.category.administrative-division.special-administrative-region"⟩
+   then [.specialAdministrativeRegion] else []⟩
 
 @[legal_model] def specialRegionMapping : LegalModel.EnumerationMapping specialRegion :=
-  { entries := [("特别行政区",[establishSpecialRegion.region])] }
+  { entries := [("特别行政区",[.specialAdministrativeRegion])] }
 
 end CnLaw.Semantics.Constitution.LocalOrgans
 
@@ -76,9 +78,9 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   { entries := [("是最高国家权力机关",[.highest npcOrgId]),
     ("它的常设机关是全国人民代表大会常务委员会",[.standingOf npcscOrgId npcOrgId])] }
 
-@[legal_model] def statePowerRelationRef : StatePowerRelation → Option OrgRef
-  | .highest id => some (.organization id)
-  | .standingOf id _ => some (.organization id)
+@[legal_model] def statePowerRelationRef : StatePowerRelation → Option CnLaw.Objects.ObjectRef
+  | .highest id => some (.object id)
+  | .standingOf id _ => some (.object id)
 
 @[legal_model, legal_organization_use] def statePowerRelationRefs :
     OrganizationReferences statePowerRelationsMapping := ⟨statePowerRelationRef⟩
