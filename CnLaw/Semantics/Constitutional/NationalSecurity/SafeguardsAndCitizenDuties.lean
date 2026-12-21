@@ -17,7 +17,7 @@ import CnLaw.Kernel.Interpretation
   4. 单位内部教育动员、企业事业组织配合安全措施与公民批评建议/申诉控告检举双轨监督权（第 78、79、82 条）
 - 共用计算口径与边界：
   - 所有需外部认定的事实均采用三态 `CnLaw.Organization.FactStatus`，各条定理均同时刻画 `= .established` 与 `= .negated` 充要条件以数学锁定 `.undetermined` 不塌缩。
-  - 第 77 条第 1 款（“公民和组织”）与第 2 款（“任何个人和组织”）对境内非中国籍自然人的适用存在真实文义边界；模块在 `(actor, physicallyInPrcTerritory)` 上并列严格文义读法与结合宪法第 32 条的属地法域体系读法（二者对境外外国自然人均返回 `false`，均非重言式 `True`），并全称证明其精确分歧域当且仅当 `⟨.foreignIndividualInChina, true⟩`。
+  - 第 77 条第 1 款（“公民和组织”）与第 2 款（“任何个人和组织”）对境内非中国籍自然人的适用存在真实文义边界；模块在 `(actor, physicallyInPrcTerritory)` 上并列严格文义读法与结合宪法第 32 条的属地法域体系读法（二者对境外外国自然人均返回 `false`，均非重言式 `True`），并全称证明其精确分歧域当且仅当 `⟨.foreignIndividual, true⟩`。
 -/
 
 namespace CnLaw.Semantics.Constitutional.NationalSecurity.SafeguardsAndCitizenDuties
