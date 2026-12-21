@@ -13,7 +13,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 个案的实际区划、机关身份和组织权限仍须查明。
 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans.History
-open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 
 /-! ## 1954、1975、1978、1979年的特有组织类别 -/
@@ -68,7 +68,7 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 /-- 同一种派出机构名称不表示设立机关的职权来源不变。1979年修正
 将第三十四条第三款中的省革命委员会改为省人民政府；1980年未再修改。
 这是法定类别及设立权限的有限投影，不是具体行政公署的存续证明。 -/
-@[legal_model] def administrativeOfficeFounder (category : OrgType) : OrgRef := .organizationType category
+@[legal_model] def administrativeOfficeFounder (category : OrgType) : ObjectRef := .organizationType category
 
 @[legal_versioned_model] def administrativeOfficeFounders :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily administrativeOfficeFounder [
@@ -88,7 +88,7 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 直接提供同一具体设立事项的原授权主体与新授权主体。
 这里的解释只确认宪法上的设立权归属变化；实际机关改组日期、既有公署的
 存续以及其他具体权限是否承继均不能据此推断。 -/
-@[legal_model] def administrativeOfficeFounderChange : LegalModel (OrgRef × OrgRef) :=
+@[legal_model] def administrativeOfficeFounderChange : LegalModel (ObjectRef × ObjectRef) :=
   let prior := LegalModel.Versioned.caseAt administrativeOfficeFounders 0
   let revised := LegalModel.Versioned.caseAt administrativeOfficeFounders 1
   ⟨{ source := revised.reading.source
@@ -106,7 +106,7 @@ example : administrativeOfficeFounderChange.expected.1 ≠
     communeCommitteeIdentity, administrativeOfficeIdentity]
 
 @[legal_auxiliary "从已绑定版别派生权限主体；未绑定的版别不采用最近规则"]
-def administrativeOfficeFounderAt? (edition : Edition) : Option OrgRef :=
+def administrativeOfficeFounderAt? (edition : Edition) : Option ObjectRef :=
   LegalModel.expectedAtEdition? constitutionFamily administrativeOfficeFounders.rules edition
 
 example : administrativeOfficeFounderAt? .enacted1978 = some (.organizationType revolutionaryCommitteeType) ∧

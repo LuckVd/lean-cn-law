@@ -10,7 +10,6 @@ open CnLawNormVerify
 open CnLaw CnLaw.Syntax CnLaw.Objects
 open CnLaw.Semantics.Constitution.EthnicRelations
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.LocalOrgans (Unit)
 open CnLawNormVerify.ArticleAlignment
 
 def equality := ethnicEqualityHistory.ruleAt ⟨.amended2018, by decide⟩
@@ -62,7 +61,10 @@ private def assistanceEffect : Option NKind := do
 private def areaEffect : Option NKind := do
   let m := areas.expected
   let link ← autonomousAreasInState.partOfState
-  guard (m.classifiedAreas == [Unit.autonomousRegion, Unit.autonomousPrefecture, Unit.autonomousCounty] &&
+  guard (m.classifiedAreas ==
+      [⟨"cn.category.administrative-division.autonomous-region"⟩,
+       ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,
+       ⟨"cn.category.administrative-division.autonomous-county"⟩] &&
     m.quantifier == .universal && m.state == stateNature.subject &&
     link.participants true == .inl m.classifiedAreas && link.participants false == .inr m.state &&
     link.property == (id4 "inseparablePartOfState", id4 "territorialSeparation", false) &&
