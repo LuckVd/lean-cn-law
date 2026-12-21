@@ -932,8 +932,8 @@ example :
 @[legal_model] def cownArt46R0Model : LegalModel (List CopyrightOwnershipNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 46 "1"
     "广播电台、电视台播放他人未发表的作品，应当取得著作权人许可，并支付报酬。").literalModel
-    "第46条第1款规定：广播电台、电视台——取得著作权人许可，并支付报酬。"
-    "仅核对第46条第1款该规范分句的法定要件与法律效果，不替代具体个案事实核定。"
+    "第46条第1款：广播电台、电视台播放他人未发表的作品，应当取得著作权人许可，并支付报酬。"
+    "限广播电台、电视台播放他人未发表作品情形，须同时取得著作权人许可并支付报酬；不替代具体个案事实核定，许可与付酬义务的独立核验见 broadcast 与 broadcast_fee。"
     [.art46_r0]
 
 @[legal_model] def cownArt46R0Mapping : LegalModel.EnumerationMapping cownArt46R0Model :=
@@ -948,8 +948,8 @@ example :
 @[legal_model] def cownArt46R1Model : LegalModel (List CopyrightOwnershipNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 46 "2"
     "广播电台、电视台播放他人已发表的作品，可以不经著作权人许可，但应当按照规定支付报酬。").literalModel
-    "第46条第2款规定：广播电台、电视台——可以不经著作权人许可，但应当按照规定支付报酬。"
-    "仅核对第46条第2款该规范分句的法定要件与法律效果，不替代具体个案事实核定。"
+    "第46条第2款：广播电台、电视台播放他人已发表的作品，可以不经著作权人许可，但仍应当按照规定支付报酬（仅免除许可，不免除付酬义务）。"
+    "限广播电台、电视台播放他人已发表作品情形；上游抽取将该款归类为 .permission 以对齐免许可授权，但按规定支付报酬义务仍然有效，需区分许可与付酬两项后果时应直接指向 broadcast 及 broadcast_fee 第二分量，勿仅按 .duty 筛选而漏掉付酬义务。"
     [.art46_r1]
 
 @[legal_model] def cownArt46R1Mapping : LegalModel.EnumerationMapping cownArt46R1Model :=

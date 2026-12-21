@@ -217,8 +217,8 @@ example :
 @[legal_model] def cpressArt35R0Model : LegalModel (List PressSubmissionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 35 "1"
     "著作权人向报社、期刊社投稿的，自稿件发出之日起十五日内未收到报社通知决定刊登的，或者自稿件发出之日起三十日内未收到期刊社通知决定刊登的，可以将同一作品向其他报社、期刊社投稿。").literalModel
-    "第35条第1款规定：著作权人——将同一作品向其他报社、期刊社投稿。"
-    "仅核对第35条第1款该规范分句的法定要件与法律效果，不替代具体个案事实核定。"
+    "第35条第1款：著作权人向报社、期刊社投稿的，自稿件发出之日起十五日内未收到报社通知决定刊登的，或者自稿件发出之日起三十日内未收到期刊社通知决定刊登的，可以将同一作品向其他报社、期刊社投稿；双方另有约定的除外。"
+    "仅核对第35条第1款默认另投规则：报社适用十五日、期刊社适用三十日等待期，且双方另有约定排除本款默认路径；期间计算与临界边界见 windowRule、submissionRule 与 ordinary_windows。"
     [.art35_r0]
 
 @[legal_model] def cpressArt35R0Mapping : LegalModel.EnumerationMapping cpressArt35R0Model :=
@@ -235,8 +235,8 @@ example :
 @[legal_model] def cpressArt35R1Model : LegalModel (List PressSubmissionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 35 "2"
     "作品刊登后，除著作权人声明不得转载、摘编的外，其他报刊可以转载或者作为文摘、资料刊登").literalModel
-    "第35条第2款规定：其他报刊——转载或者作为文摘、资料刊登作品。"
-    "仅核对第35条第2款该规范分句的法定要件与法律效果，不替代具体个案事实核定。"
+    "第35条第2款：作品刊登后，除著作权人声明不得转载、摘编的外，其他报刊可以转载或者作为文摘、资料刊登（实际使用须按后句规定支付报酬）。"
+    "仅核对第35条第2款法定转载与摘编许可分句，以作品刊登且无禁止声明为前提；依该许可实际使用的付酬义务见 cpressArt35R2Model 及 reuseRule。"
     [.art35_r1]
 
 @[legal_model] def cpressArt35R1Mapping : LegalModel.EnumerationMapping cpressArt35R1Model :=
@@ -252,7 +252,7 @@ example :
 @[legal_model] def cpressArt35R2Model : LegalModel (List PressSubmissionsNormClause) :=
   (LawSource.SourceText.inEdition ⟨"cn_03_004", "2020-11-11"⟩ 35 "2"
     "但应当按照规定向著作权人支付报酬。").literalModel
-    "第35条第2款规定：其他报刊——按照规定向著作权人支付报酬。"
+    "第35条第2款：其他报刊依前句转载或者作为文摘、资料刊登作品的，应当按照规定向著作权人支付报酬。"
     "仅核对第35条第2款该规范分句的法定要件与法律效果，不替代具体个案事实核定。"
     [.art35_r2]
 
