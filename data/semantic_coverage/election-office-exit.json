@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_02_002",
+    "article": "54",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.office_effect_by_basis"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "55",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.submission_by_group"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "55",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.majority_iff"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "55",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.even_split"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "55",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.disclosure_by_group"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "56",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.office_evidence"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "54",
+    "module": "CnLaw.Semantics.Constitutional.Election.OfficeExit",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.OfficeExit.announcement_has_referent"
+  }
+]

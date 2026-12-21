@@ -74,6 +74,10 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,3],[4,9],[32,37]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",54,0,"1","县级以上的各级人民代表大会常务委员会组成人员，县级以上的各级人民代表大会专门委员会成员的代表职务被罢免的，其常务委员会组成人员或者专门委员会成员的职务相应撤销，由主席团或者常务委员会予以公告。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[44,51],[54,72],[81,84]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_002","2020-10-17",55,0,"1","全国人民代表大会代表，省、自治区、直辖市、设区的市、自治州的人民代表大会代表，可以向选举他的人民代表大会的常务委员会书面提出辞职。"],"owners":["CnLaw.Semantics.Constitutional.Election.OfficeExit"],"spans":[[0,38],[42,58]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",3,0,"2","居民委员会的设立、撤销、规模调整，由街道办事处提出，报不设区的市、市辖区的人民政府批准。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[17,25],[26,43]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",3,0,"2","由街道办事处提出，报不设区的市、市辖区的人民政府批准。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[0,8],[9,26]],"unmappedClauses":[]}
