@@ -435,7 +435,7 @@ formalized_article article89
                 | NOUN "体育" .conj =>
                     model sportsBinding86 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.sports"⟩⟩ =>
                       { explanation := "此处限定本分句的体育。" }
-                | CCONJ "和" [],
+                | CCONJ "和",
                   { explanation := "六个领域共同限定工作。" }
                 | NOUN "计划生育" .conj =>
                     model familyPlanningBinding88 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.familyPlanning"⟩⟩ =>
@@ -944,7 +944,7 @@ formalized_article article89
               | VERB "考核" .conj =>
                   model assessBinding204 : (ClauseKey `action) := ⟨⟨"cn.action.assess"⟩⟩ =>
                     { explanation := "本分句的行为为考核。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "所列行为同受法律限定。" }
               | VERB "奖惩" .conj =>
                   model rewardDisciplineBinding206 : (ClauseKey `action) := ⟨⟨"cn.action.rewardDiscipline"⟩⟩ =>

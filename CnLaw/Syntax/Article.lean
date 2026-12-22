@@ -3418,16 +3418,19 @@ private partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bo
     window.isNone && children.any hasStablePrinting
   | _ => !containsVersionedNode line.raw
 
-/-- A direct sibling alone does not establish a connector's scope.
-Require precisely two operands around it. Shared heads, lists, chains of
-connectors and optional operands need an explicit choice. -/
+/-- A single group has one head and explicitly attached direct conjuncts.
+Only the final separator may be a coordinator. No surface token determines
+grouping or legal meaning. A shared head must stay outside this group. -/
 private def simpleCoordination (children : Array (TSyntax `articleIndentedLine)) : Bool :=
-  match children with
-  | #[first, link, last] =>
-    link.raw[1].getId == `CCONJ && !directConjunct first && directConjunct last &&
-      ![`CCONJ, `PUNCT].contains first.raw[1].getId &&
-      hasStablePrinting first && hasStablePrinting last
-  | _ => false
+  children.size >= 3 && children.size % 2 == 1 &&
+    children.toList.zipIdx.all fun (child, index) =>
+      let pos := child.raw[1].getId
+      if index % 2 == 0 then
+        ![`CCONJ, `PUNCT].contains pos && directConjunct child == (index != 0) &&
+          hasStablePrinting child
+      else
+        pos == (if index + 2 == children.size then `CCONJ else `PUNCT) &&
+          !containsVersionedNode child.raw
 
 /-- Only structural words marked by the direct phrase's attachment
 can omit a grammatical link. A named projection or pair is a different

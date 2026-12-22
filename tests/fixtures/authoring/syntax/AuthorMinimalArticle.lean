@@ -154,6 +154,30 @@ run_cmd do
     | CCONJ "+"
     | NOUN "B" .conj
     | NOUN "head")
+  let list ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | PUNCT "/"
+    | NOUN "B" .conj
+    | CCONJ "+"
+    | NOUN "C" .conj)
+  let detached ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | PUNCT "/"
+    | NOUN "B"
+    | CCONJ "+"
+    | NOUN "C" .conj)
+  let mixed ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | CCONJ "&"
+    | NOUN "B" .conj
+    | CCONJ "+"
+    | NOUN "C" .conj)
+  unless directGrammarMarker list.raw `CCONJ && !directGrammarMarker detached.raw `CCONJ &&
+      !directGrammarMarker mixed.raw `CCONJ do
+    throwError "only a single explicit group can inherit its coordinator"
   if directGrammarMarker shared.raw `CCONJ || directGrammarMarker optional.raw `CCONJ || directGrammarMarker projection.raw `PART then
     throwError "a dated alternative or an explicit projection cannot supply an implicit link"
 
