@@ -21,7 +21,7 @@ private def isAdjunct (tree : Tree) : Bool :=
 
 private def isSeparator (tree : Tree) : Bool :=
   match tree.value with
-  | .terminal cat word => cat.linguistic == some (.lex .PUNCT) && ["，", "、", ","].contains word
+  | .terminal cat word => cat.linguistic == some (.lex .PUNCT) && sharedAdjunctSeparator word
   | _ => false
 
 -- A coordinated bare verb is a predicate occurrence, but it is not a

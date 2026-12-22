@@ -72,11 +72,11 @@ formalized_article article42
         model government : ObjectId := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term government }
     -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
-    | VERB
+    | VERB collect_selected measures
       -- AI 层级原文：介词短语·修饰｜通过各种途径
-      | ADP .adjunction
+      | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
         | ADP "通过",
-          { explanation := "开放的途径用于下列三项。", value := .term employmentMeasures.channels }
+          { explanation := "引出采用的途径。", value := .term employmentMeasures.channelScope.subject }
         -- AI 层级原文：名词短语｜各种途径
         | NOUN
           | DET "各种" =>
@@ -85,13 +85,11 @@ formalized_article article42
           | NOUN "途径" =>
               model channels : ObjectId := ⟨"cn.constitution.art42.channels"⟩ =>
                 { explanation := "核对具体措施采用的途径，不能用来判定义务是否存在。", value := .term channels }
-          , { formalization := fun node => model channelScope : (PropertyAttribution ObjectId ObjectId) :=
-                ⟨employmentMeasures.channels, employmentMeasures.openChannelScope⟩ => node }
         , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
             adjunctDistribution := .distributive }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜创造劳动就业条件，加强劳动保护，改善劳动条件
-      | VERB collect_selected measures
+      | VERB
         -- AI 层级原文：动词短语｜创造劳动就业条件
         | VERB
           | VERB "创造" =>
@@ -138,22 +136,22 @@ formalized_article article42
             | NOUN "条件" =>
                 model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
                   { explanation := "这里是从事劳动的工作条件。", value := .term workingConditions }
-        , { formalization := fun node =>
-            model root_field measureDuty : NKind := .duty =>
-            model root_field unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
-              { applies := fun (scope, actor) => scope.and (actor employmentMeasures.government)
-                blocked := fun _ => .negated
-                effect := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2)) } =>
-            model root_field measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun target evidence => if unconditionalMeasures.effect.2.contains target then
-                  evidence target employmentMeasures.channels
-                else .undetermined) =>
-            model measuresAt :=
-              (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
-                  (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                let duty := unconditionalMeasures.activeStatus (scope, actor)
-                employmentMeasures.measures.map fun (action, _, object) =>
-                  (object, duty, measureMethodStatus object (evidence event government action))) => node }
+      , { formalization := fun node =>
+          model root_field measureDuty : NKind := .duty =>
+          model root_field unconditionalMeasures : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
+            { applies := fun (scope, actor) => scope.and (actor employmentMeasures.government)
+              blocked := fun _ => .negated
+              effect := (employmentMeasures.measureDuty, employmentMeasures.measures.map (·.2.2)) } =>
+          model root_field measureMethodStatus : (ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
+            (fun target evidence => if unconditionalMeasures.effect.2.contains target then
+                evidence target employmentMeasures.channelScope.subject
+              else .undetermined) =>
+          model measuresAt :=
+            (fun (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+                (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
+              let duty := unconditionalMeasures.activeStatus (scope, actor)
+              employmentMeasures.measures.map fun (action, _, object) =>
+                (object, duty, measureMethodStatus object (evidence event government action))) => node }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
     | VERB
@@ -596,9 +594,14 @@ private def evidenceStates : List FactStatus := [.established, .negated, .undete
     if object == target && channel == employmentMeasures.channels then status else .negated) == status))
 #guard base.effect.2.all (fun target => methodStatus target
   (fun _ channel => if channel == employmentMeasures.channels then .negated else .established) == .negated)
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all (fun row =>
-  row.sharedAdjunctAttachments.length == 3 &&
-    row.sharedAdjunctAttachments.all (·.distribution == .distributive))
+#guard qualified.effect.2.all fun target =>
+  methodStatus target (fun _ _ => .established) == .undetermined
+#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
+  row.sharedAdjunctAttachments.map (fun edge =>
+    ((row.tree.atPath? edge.source).map (String.join ∘ Tree.tokens),
+      (row.tree.atPath? edge.target).map (String.join ∘ Tree.tokens), edge.distribution)) ==
+    ["创造劳动就业条件", "加强劳动保护", "改善劳动条件"].map fun phrase =>
+      (some "通过各种途径", some phrase, .distributive)
 #guard employmentMeasures.channelScope.subject == employmentMeasures.channels
 
 #guard capableLabor.capacityDuty.activeStatus (.established, .established, fun _ => .negated) == .negated
@@ -712,6 +715,9 @@ private def fact42 (b : Bool) : FactStatus := if b then .established else .undet
     l == laborRights.labor && k == capableLabor.capacity)) == .established
 #guard capableLabor.capacityFor firm42 .established (fun _ _ => .established)
   (fun p _ _ _ => fact42 (p == worker42)) == .undetermined
+#guard employmentMeasures.measuresAt event42 .established state
+  (fun _ _ _ _ _ => .undetermined) ==
+  targets42.map (fun o => (o, FactStatus.established, FactStatus.undetermined))
 #guard employmentMeasures.measuresAt event42 .established state
   (fun e g a o c => fact42 (e == event42 && g == employmentMeasures.government &&
     c == employmentMeasures.channels && [(employmentMeasures.create, targets42[0]),

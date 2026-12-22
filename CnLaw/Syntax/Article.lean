@@ -3496,9 +3496,31 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
   if members.size < 2 then Macro.throwErrorAt id "expected at least two coordinated members"
   `([$members,*])
 
+/-- Separators admitted between the adjunct and its predicate group. -/
+def sharedAdjunctSeparator (word : String) : Bool := ["，", "、", ","].contains word
+
+/-- A fixed predicate collection can include one named, distributive
+modifier and a coordinated predicate directly beside it. The modifier is
+then a typed input to the same sentence, not a separately authored list. -/
+private def scopedCoordination (tag : TSyntax `ident)
+    (children : Array (TSyntax `articleIndentedLine)) :
+    Option (Array (TSyntax `articleIndentedLine)) := do
+  guard (tag.getId == `VERB)
+  let parts := children.filter fun line => match line with
+    | `(articleIndentedLine| | $pos:ident $word:str) =>
+      !(pos.getId == `PUNCT && sharedAdjunctSeparator word.getString)
+    | _ => true
+  let #[first, predicate] := parts | none
+  let `(articleIndentedLine| | $_:ident . $mark:ident
+      ($_name:ident := $_:term) $_:articleIndentedLine* , $_:term) := first | none
+  guard (mark.getId == `adjunction)
+  let `(articleIndentedLine| | $pos:ident $members:articleIndentedLine* $[, $_:term]?) := predicate | none
+  guard (pos.getId == tag.getId)
+  return members
+
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
-    (path : Name := `inheritedRelation) :
+    (path : Name := `inheritedRelation) (shared : Bool := false) :
     MacroM (TSyntax `labelledTree) := do
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [- $depth:num]
@@ -3610,6 +3632,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       | _ => none
     if collections.size > 1 then
       Macro.throwErrorAt line "expected one collection per coordination"
+    let governed := if collections.isEmpty then none else scopedCoordination tag children
     let native ← children.mapIdxM fun index (child : TSyntax `articleIndentedLine) => do
       if let `(articleIndentedLine| | $pos:ident $text:str []) := child then
         if !collections.isEmpty && pos.getId == `CCONJ && name.isNone && pair.isNone then
@@ -3618,10 +3641,17 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
           return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
             { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
       lowerIndentedLine (← inheritParentRelation parent child) mapping (parent :: ancestors) (path.num index)
+        (governed.isSome && (directPhraseRelation child).isSome)
     let tree ← lowerPhraseTags tag marks native
     let child ← attachPhraseReview tree review
     let child ← match name, relation with
-      | some name, some relation => `(model $name:ident := ($relation:term) => $child:term)
+      | some name, some relation =>
+        if shared then
+          let some note := review | Macro.throwErrorAt name "expected a distribution reading"
+          `(model root_field $name : (type_of% $relation) :=
+              (let _ : ($note : PhraseReview).adjunctDistribution = AdjunctDistribution.distributive := by rfl
+               $relation) => $child)
+        else `(model $name:ident := ($relation:term) => $child:term)
       | _, _ => pure child
     let mut child := child
     if (exports.filterMap phraseSource?).size > 1 then
@@ -3641,7 +3671,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         child ← `(export_term $id => $child)
       | `(articlePhraseExport| collect_selected $id:ident) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
-        let values ← fixedCoordination mapping id children
+        let values ← fixedCoordination mapping id (governed.getD children)
         child ← `(model root_field $id : (type_of% $values) := $values => $child)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
     `(labelledTree| ($child))
