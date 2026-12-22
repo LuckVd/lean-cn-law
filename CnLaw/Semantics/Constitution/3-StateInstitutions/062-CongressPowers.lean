@@ -106,7 +106,7 @@ formalized_article article62
                     model criminalBinding : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.criminal"⟩⟩ =>
                       { explanation := "受共同中心语基本法律限定。" }
                 | PUNCT "、"
-                | NOUN "民事" =>
+                | NOUN "民事" .conj =>
                     model civilBinding : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.civil"⟩⟩ =>
                       { explanation := "受共同中心语基本法律限定。" }
                 | PUNCT "、"
@@ -116,7 +116,7 @@ formalized_article article62
                       model governmentLaw : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.stateInstitutions"⟩⟩ =>
                         { explanation := "受共同中心语基本法律限定。" }
                   | PART "的"
-                | CCONJ "和" []
+                | CCONJ "和"
                 -- AI 层级原文：名词短语｜其他的
                 | NOUN .conj .adjunction
                   | NOUN "其他" =>

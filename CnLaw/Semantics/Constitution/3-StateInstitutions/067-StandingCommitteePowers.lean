@@ -430,10 +430,10 @@ formalized_article article67
                     model administrativeRegulationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeRegulation"⟩⟩ =>
                       { explanation := "国务院所制定的行政法规。" }
                 | PUNCT "、"
-                | NOUN "决定" =>
+                | NOUN "决定" .conj =>
                     model stateCouncilDecisionBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateCouncilDecision"⟩⟩ =>
                       { explanation := "国务院所制定的决定。" }
-                | CCONJ "和" []
+                | CCONJ "和"
                   , { explanation := "并列国务院的决定和命令。" }
                 | NOUN "命令" .conj =>
                     model stateCouncilOrderBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateCouncilOrder"⟩⟩ =>
@@ -489,11 +489,11 @@ formalized_article article67
                             model constitution8_1 := constitutionalSupremacy.constitution =>
                               { explanation := "此处引用宪法。" }
                       | PUNCT "、"
-                      | NOUN "法律" =>
+                      | NOUN "法律" .conj =>
                           use_term constitutionalSupremacy.nationalLawTerm =>
                             model nationalLaw8_2 := constitutionalSupremacy.nationalLaw =>
                               { explanation := "此处引用法律，保留本项对范围的限定。" }
-                      | CCONJ "和" []
+                      | CCONJ "和"
                         , { explanation := "行政法规与宪法和法律并列。" }
                       | NOUN "行政法规" .conj =>
                           model administrativeRegulation2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeRegulation"⟩⟩ =>
@@ -739,19 +739,19 @@ formalized_article article67
                     model supremeCourtDeputyPresidentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtDeputyPresident"⟩⟩ =>
                       { explanation := "最高人民法院副院长。" }
               | PUNCT "、"
-              | NOUN "审判员" =>
+              | NOUN "审判员" .conj =>
                   model supremeCourtJudgeBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtJudge"⟩⟩ =>
                     { explanation := "最高人民法院审判员。" }
               | PUNCT "、"
               -- AI 层级原文：名词短语｜审判委员会委员
-              | NOUN
+              | NOUN .conj
                 | NOUN "审判委员会" =>
                     model supremeCourtJudicialCommitteeBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtJudicialCommittee"⟩⟩ =>
                       { explanation := "限定随后所列委员的委员会。" }
                 | NOUN "委员" =>
                     model supremeCourtJudicialCommitteeMemberBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeCourtJudicialCommitteeMember"⟩⟩ =>
                       { explanation := "最高人民法院审判委员会委员。" }
-              | CCONJ "和" []
+              | CCONJ "和"
                 , { explanation := "军事法院院长与前列最高人民法院职位同属这一任免分句。" }
               -- AI 层级原文：名词短语｜军事法院院长
               | NOUN .conj
@@ -805,19 +805,19 @@ formalized_article article67
                     model procuratorDeputy : ObjectId := ⟨"cn.constitution.art67.procuratorDeputy"⟩ =>
                       { explanation := "最高人民检察院副检察长。" }
               | PUNCT "、"
-              | NOUN "检察员" =>
+              | NOUN "检察员" .conj =>
                   model procurator : ObjectId := ⟨"cn.constitution.art67.procurator"⟩ =>
                     { explanation := "本项明列检察员。" }
               | PUNCT "、"
               -- AI 层级原文：名词短语｜检察委员会委员
-              | NOUN
+              | NOUN .conj
                 | NOUN "检察委员会" =>
                     model supremeProcuratorateCommitteeBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.supremeProcuratorateCommittee"⟩⟩ =>
                       { explanation := "限定随后所列委员的委员会。" }
                 | NOUN "委员" =>
                     model procuratorialCommittee : ObjectId := ⟨"cn.constitution.art67.procuratorialCommittee"⟩ =>
                       { explanation := "最高人民检察院检察委员会委员。" }
-              | CCONJ "和" []
+              | CCONJ "和"
                 , { explanation := "军事检察院检察长与前列职位同属直接任免路线。" }
               -- AI 层级原文：名词短语｜军事检察院检察长
               | NOUN .conj

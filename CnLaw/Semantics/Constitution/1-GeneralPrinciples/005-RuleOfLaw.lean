@@ -62,9 +62,8 @@ formalized_article article5
         -- AI 层级原文：名词短语｜社会主义法治国家
         | NOUN export_term socialistRuleOfLawStateTerm
           | NOUN "社会主义" =>
-              use_term stateNature.socialismTerm =>
-                model root_field socialist : ObjectId := stateNature.ideology =>
-                  { explanation := "复用第一条的社会主义术语；不额外推定法治目标已实现。" }
+              use_term stateNature.socialismTerm as root_field socialist =>
+                { explanation := "复用第一条的社会主义术语；不额外推定法治目标已实现。" }
           -- AI 层级原文：名词短语｜法治国家
           | NOUN
             | NOUN "法治" =>
@@ -339,9 +338,8 @@ formalized_article article5
       -- AI 层级原文：名词短语｜宪法和法律
       | NOUN
         | NOUN "宪法" =>
-            use_term constitutionalSupremacy.constitutionTerm =>
-              model root_field constitution : ObjectId := constitutionalSupremacy.constitution =>
-                { explanation := "复用前句的宪法术语；这里是遵守义务的对象之一。" }
+            use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
+              { explanation := "复用前句的宪法术语；这里是遵守义务的对象之一。" }
         | CCONJ "和" =>
             model sources : (ObjectId → ObjectId → List ObjectId) :=
               legalUnity.coordinate =>
@@ -521,9 +519,8 @@ formalized_article article5
           -- AI 层级原文：名词短语｜宪法和法律
           | NOUN
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm =>
-                  model root_field constitution : ObjectId := constitutionalSupremacy.constitution =>
-                    { explanation := "宪法是这里的规范边界之一。" }
+                use_term constitutionalSupremacy.constitutionTerm as root_field constitution =>
+                  { explanation := "宪法是这里的规范边界之一。" }
             | CCONJ "和" =>
                 model boundaries : (ObjectId → ObjectId → List ObjectId) :=
                   complianceDuty.sources =>
