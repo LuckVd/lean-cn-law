@@ -68,7 +68,7 @@ formalized_article article25
                   | NOUN "经济" =>
                       model economicScope := publicOwnershipFoundation.economicDomain =>
                         { explanation := "发展计划的经济维度之一。" }
-                  | CCONJ "和" []
+                  | CCONJ "和"
                   | NOUN "社会" .conj =>
                       model socialScope : ObjectId := ⟨"cn.constitution.art25.socialDevelopmentDomain"⟩ =>
                         { explanation := "发展计划的社会维度，不能由经济维度代替。" }

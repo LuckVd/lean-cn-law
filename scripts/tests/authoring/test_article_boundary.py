@@ -19,6 +19,32 @@ CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
 
 
 class ArticleBoundary(unittest.TestCase):
+    def test_collection_link_stays_on_its_direct_parent(self):
+        fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
+        source = fixture.read_text(encoding="utf8")
+        marker = '      | CCONJ "&"'
+        self.assertEqual(source.count(marker), 1)
+        with tempfile.TemporaryDirectory() as folder:
+            candidate = Path(folder) / "Link.lean"
+            for header, expected in [("| NOUN collect members", 0),
+                                     ("| NOUN collect members collect other", 1),
+                                     ("| NOUN", 1)]:
+                candidate.write_text(source.replace("| NOUN collect members", header), encoding="utf8")
+                result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                         "--bindings", str(candidate)], cwd=ROOT, text=True,
+                                        capture_output=True, check=True)
+                self.assertEqual(result.stdout.count("[CCONJ] &"), expected, result.stdout)
+            nested = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
+            candidate.write_text(nested, encoding="utf8")
+            result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                     "--bindings", str(candidate)], cwd=ROOT, text=True,
+                                    capture_output=True, check=True)
+            self.assertIn("[CCONJ] &", result.stdout)
+            result = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("expected one initial member", result.stdout)
+
     def test_legacy_is_exact_and_single_use(self):
         row = dict(path="A.lean", line=12, command="def old := 1")
         legacy = {row["path"]: [fingerprint(row)]}

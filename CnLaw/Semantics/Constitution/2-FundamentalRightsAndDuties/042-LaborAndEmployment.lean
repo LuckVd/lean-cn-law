@@ -195,7 +195,7 @@ formalized_article article42
             | NOUN "报酬" =>
                 model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
                   { explanation := "劳动报酬，独立于福利待遇。" }
-          | CCONJ "和" []
+          | CCONJ "和"
           -- AI 层级原文：名词短语｜福利待遇
           | NOUN .conj
             | NOUN "福利" =>
@@ -437,7 +437,7 @@ formalized_article article42
         | NOUN "劳动模范" =>
             model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
               { explanation := "奖励所列主体之一。" }
-        | CCONJ "和" []
+        | CCONJ "和"
         | NOUN "先进工作者" .conj =>
             model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
               { explanation := "独立并列，不要求兼为劳动模范。" }

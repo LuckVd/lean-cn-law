@@ -118,7 +118,7 @@ formalized_article article37
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
                       { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。"
                         value := .term procuratorateApproval  }
-              | CCONJ "或者" []
+              | CCONJ "或者"
               | VERB "决定" .conj condition_input =>
                   model root_field procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>

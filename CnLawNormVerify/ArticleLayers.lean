@@ -72,7 +72,7 @@ run_cmd do
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
     (owner : Option (Nat × String) := none) (windows : List (String × Option String) := [])
-    (directSourceTerm : Bool := false) : List Json :=
+    (directSourceTerm : Bool := false) (parent : Syntax := .missing) : List Json :=
   let owner := if [`CnLaw.Syntax.articleIndentedPhrase, `CnLaw.Syntax.articleIndentedTerm,
       `CnLaw.Syntax.articleSourceAddressInForce, `CnLaw.Syntax.articleSourceAddressAtRoot,
       `CnLaw.Syntax.articleSourceAtRoot].contains s.getKind then
@@ -86,6 +86,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
         ("versionWindows", toJson (windows.reverse.map fun (first, last) =>
           Json.mkObj [("from", toJson first), ("through", toJson last)]))]]
   if s.isOfKind `CnLaw.Syntax.articleWrittenLeaf then
+    if (collectionLink? ⟨parent⟩ ⟨s⟩).isSome then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with
@@ -111,7 +112,10 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
         if directSourceTerm then
           finding ((tag.raw.reprint.getD "").trimAscii.toString.splitOn "." |>.getLast!) word.getString "spelling-only"
         else []
-      | _ => s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows)
+      | _ =>
+        -- Only transparent parser containers may separate the two lines.
+        let direct := if s.isOfKind nullKind then parent else s
+        s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows false direct)
 
 /-- The body of a scoped command remains subject to the same layer audit. -/
 private partial def scopedCommandBody (command : Syntax) : Syntax :=

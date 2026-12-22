@@ -65,7 +65,7 @@ formalized_article article24
               | NOUN "纪律" =>
                   model discipline : ObjectId := ⟨"cn.constitution.art24.discipline"⟩ =>
                       { explanation := "与法制共享教育中心语。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | NOUN "法制" .conj =>
                   model legalEducation : ObjectId := ⟨"cn.constitution.art24.legalEducation"⟩ =>
                       { explanation := "是法制教育，不是个人守法违法判定。" }
@@ -111,7 +111,7 @@ formalized_article article24
           | VERB "制定" =>
               model enact : ObjectId := ⟨"cn.constitution.art24.enact"⟩ =>
                   { explanation := "制定并不证明已经执行。" }
-          | CCONJ "和" []
+          | CCONJ "和"
           | VERB "执行" .conj =>
               model implement : ObjectId := ⟨"cn.constitution.art24.implement"⟩ =>
                   { explanation := "执行不由制定自动推出。" }

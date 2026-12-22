@@ -38,7 +38,7 @@ formalized_article article20
               | NOUN "科学" =>
                   model naturalScience : ObjectId := ⟨"cn.constitution.art20.naturalScience"⟩ =>
                     { explanation := "发展对象之一，与社会科学共享中心词「事业」。" }
-            | CCONJ "和" []
+            | CCONJ "和"
             -- AI 层级原文：名词短语｜社会科学
             | NOUN .conj export_term socialScienceTerm
               | ADJ "社会" =>
@@ -63,7 +63,7 @@ formalized_article article20
             | NOUN "科学" =>
                 model scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
                   { explanation := "科学知识是普及对象，不限于前半句的某一个学科。" }
-            | CCONJ "和" []
+            | CCONJ "和"
             | NOUN "技术" .conj =>
                 model technicalKnowledge : ObjectId := ⟨"cn.constitution.art20.technicalKnowledge"⟩ =>
                   { explanation := "技术与科学共享中心词「知识」，不把知识当作获奖成果。" }
@@ -93,7 +93,7 @@ formalized_article article20
             | NOUN "成果" =>
                 model researchResult : ObjectId := ⟨"cn.constitution.art20.researchResult"⟩ =>
                   { explanation := "奖励对象之一，具体成果须另证。" }
-          | CCONJ "和" []
+          | CCONJ "和"
           -- AI 层级原文：名词短语｜技术发明创造
           | NOUN .conj export_term technicalInventionTerm
             | NOUN "技术" =>

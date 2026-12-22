@@ -141,7 +141,7 @@ formalized_article article36
               | NOUN "宗教" =>
                   model coercedBelief : ObjectId := ⟨"cn.constitution.art36.coercedBelief"⟩ =>
                     { explanation := "一项禁止分支：强制公民信仰宗教。" }
-            | CCONJ "或者" []
+            | CCONJ "或者"
             -- AI 层级原文：动词短语｜不信仰宗教
             | VERB .conj
               | ADV "不",
@@ -212,7 +212,7 @@ formalized_article article36
                 use_term protectListedOwnership.citizenTerm =>
                   model religiousCitizen := protectListedOwnership.citizen =>
                     { explanation := "对象为公民；不得用行为证据代替公民身份。" }
-          | CCONJ "和" []
+          | CCONJ "和"
           -- AI 层级原文：名词短语｜不信仰宗教的公民
           | NOUN .conj
             -- AI 层级原文：动词短语·修饰｜不信仰宗教的
@@ -476,7 +476,7 @@ formalized_article article36
         | NOUN "团体" =>
             model religiousGroup : ObjectId := ⟨"cn.constitution.art36.religiousGroup"⟩ =>
               { explanation := "受保护对象之一，不指具体团体。" }
-      | CCONJ "和" []
+      | CCONJ "和"
       -- AI 层级原文：名词短语｜宗教事务
       | NOUN .conj
         | NOUN "宗教" =>

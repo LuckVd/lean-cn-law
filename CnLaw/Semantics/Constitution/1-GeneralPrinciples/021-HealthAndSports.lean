@@ -81,7 +81,7 @@ formalized_article article21
           | VERB "鼓励" =>
               model encourageFacilities : ObjectId := ⟨"cn.constitution.art21.encourageFacilities"⟩ =>
                 { explanation := "政策上的鼓励；不从此认定设施审批。" }
-          | CCONJ "和" []
+          | CCONJ "和"
           | VERB "支持" .conj =>
               model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
                 { explanation := "与鼓励共用举办设施的从句。" }

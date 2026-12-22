@@ -94,7 +94,7 @@ formalized_article article27
               | NOUN "培训" =>
                   model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
                     { explanation := "制度对工作人员的培训方面。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | NOUN "考核" .conj =>
                   model evaluation : ObjectId := ⟨"cn.constitution.art27.evaluation"⟩ =>
                     { explanation := "同一制度还涵盖考核方面。" }
@@ -120,7 +120,7 @@ formalized_article article27
             | NOUN "质量" =>
                 model quality : ObjectId := ⟨"cn.constitution.art27.quality"⟩ =>
                   { explanation := "提高工作质量，不以效率证据替代。" }
-          | CCONJ "和" []
+          | CCONJ "和"
           -- AI 层级原文：名词短语｜工作效率
           | NOUN .conj
             | NOUN "工作" =>
@@ -284,7 +284,7 @@ formalized_article article27
               | NOUN "意见" =>
                   model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩ =>
                     { explanation := "倾听的对象之一。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | NOUN "建议" .conj =>
                   model suggestions : ObjectId := ⟨"cn.constitution.art27.suggestions"⟩ =>
                     { explanation := "倾听的另一对象，不从中推定采纳义务。" }

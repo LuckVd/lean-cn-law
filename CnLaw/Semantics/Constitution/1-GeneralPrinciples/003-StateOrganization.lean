@@ -98,7 +98,7 @@ formalized_article article3
               { explanation := "「全国人民代表大会」复用第二条第二款的具名机关身份。"
                 value := .term npcOrgans
                 scopeFacets := [⟨"机关身份", "不复核某一届的组成或现实履职记录。"⟩] }
-      | CCONJ "和" []
+      | CCONJ "和"
       -- AI 层级原文：名词短语｜地方各级人民代表大会
       | NOUN .conj
         -- AI 层级原文：名词短语·修饰｜地方各级

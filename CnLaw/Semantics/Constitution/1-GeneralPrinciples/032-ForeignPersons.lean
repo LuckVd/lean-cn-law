@@ -68,7 +68,7 @@ formalized_article article32
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art32.protectedRight"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | NOUN "利益" .conj =>
                   model protectedInterest : ObjectId := ⟨"cn.constitution.art32.protectedInterest"⟩ =>
                     { explanation := "独立核证的受保护对象类别。" }

@@ -90,4 +90,22 @@ example : (mixed.model Bool).expected.dependent true = true := rfl
 example : (mixed.model Nat).expected.dependent 7 = 7 := rfl
 example : (mixed.model Bool).expected.ordinary 7 = 8 := rfl
 
+/- A coordinator inherits the direct collection, even with an unrelated
+spelling. A separate explicit review in the same group keeps its own value. -/
+formalized_article collectionExample retained_from .enacted2020 where
+  | S grouped source 5 "1"
+    | NOUN collect members
+      | NOUN "A" =>
+          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "&"
+      | NOUN "B" .conj =>
+          model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | CCONJ "or" , { explanation := "Explicit.", value := .term grouped.first }
+      | NOUN "C" .conj =>
+          model third : ObjectId := ⟨"fixture.c"⟩ => { explanation := "Third." }
+
+example : ((grouped.components.filter fun word =>
+    ["&", "or"].contains word.text).map (·.value)) =
+    [.term grouped.members, .term grouped.first] := rfl
+
 end CnLaw.AuthorMinimalArticle

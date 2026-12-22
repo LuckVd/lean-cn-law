@@ -154,7 +154,7 @@ formalized_article article33
         | VERB "尊重" =>
             model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。" }
-        | CCONJ "和" []
+        | CCONJ "和"
         | VERB "保障" .conj =>
             model protect : ObjectId := ⟨"cn.constitution.art33.protectHumanRights"⟩ =>
               { explanation := "国家负有独立的保障职责。" }
@@ -211,7 +211,7 @@ formalized_article article33
                   use_term constitutionalSupremacy.constitutionTerm =>
                     model rightConstitution := constitutionalSupremacy.constitution =>
                       { explanation := "宪法作为规定依据。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
                     model rightLaw := constitutionalSupremacy.nationalLaw =>
@@ -270,7 +270,7 @@ formalized_article article33
                   use_term constitutionalSupremacy.constitutionTerm =>
                     model dutyConstitution := constitutionalSupremacy.constitution =>
                       { explanation := "宪法作为规定依据。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
                     model dutyLaw := constitutionalSupremacy.nationalLaw =>

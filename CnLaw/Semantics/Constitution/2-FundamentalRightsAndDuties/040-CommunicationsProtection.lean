@@ -49,7 +49,7 @@ formalized_article article40
           | NOUN "自由" =>
               model freedom : ObjectId := ⟨"cn.constitution.art40.freedom"⟩ =>
                 { explanation := "通信自由是一项独立权利，不同于通信秘密。" }
-        | CCONJ "和" []
+        | CCONJ "和"
         -- AI 层级原文：名词短语｜通信秘密
         | NOUN .conj export_term communicationSecrecyTerm
           | NOUN "通信" =>
@@ -201,7 +201,7 @@ formalized_article article40
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
               { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。" }
-        | CCONJ "或者" []
+        | CCONJ "或者"
         | NOUN "个人" .conj =>
             model individual : ObjectId := ⟨"cn.constitution.art40.individual"⟩ =>
               { explanation := "一般禁止同样适用于个人。" }
@@ -246,7 +246,7 @@ formalized_article article40
                 model freedom := protectCommunication.freedom =>
                   { explanation := "复用首句的自由。" }
             , { formalization := fun node => use_term protectCommunication.communicationFreedomTerm => node }
-          | CCONJ "和" []
+          | CCONJ "和"
           -- AI 层级原文：名词短语｜通信秘密
           | NOUN .conj
             | NOUN "通信" =>

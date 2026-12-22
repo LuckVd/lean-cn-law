@@ -3702,6 +3702,29 @@ private def fixedNominalGroup (mapping : Name) (id tag : TSyntax `ident)
           return ← `(($members, $qualifier))
   fixedCoordination mapping id children
 
+private partial def containsVersionedNode (stx : Syntax) : Bool :=
+  stx.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
+    stx.isOfKind `CnLaw.Syntax.articleNodeWindowThrough ||
+    stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
+    stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
+
+/-- A bare coordinator can refer only to the unique fixed collection
+on its immediate parent. Never search through a nested or versioned phrase.
+The source audit uses the same decision as the model expander. -/
+def collectionLink? (parent child : TSyntax `articleIndentedLine) :
+    Option (TSyntax `ident × TSyntax `ident × TSyntax `str) := do
+  let (pos, text) ← match child with
+    | `(articleIndentedLine| | $pos:ident $text:str)
+    | `(articleIndentedLine| | $pos:ident $text:str []) => some (pos, text)
+    | _ => none
+  guard (pos.getId == `CCONJ)
+  let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := parent | none
+  let #[id] := exports.filterMap (fun spec => match spec with
+    | `(articlePhraseExport| collect $id:ident) => some id
+    | _ => none) | none
+  guard (!containsVersionedNode parent.raw && children.any directConjunct)
+  return (id, pos, text)
+
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
     (path : Name := `inheritedRelation) (shared : Bool := false) :
@@ -3818,12 +3841,10 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       Macro.throwErrorAt line "expected one collection per coordination"
     let governed := if collections.isEmpty then none else scopedCoordination tag children
     let native ← children.mapIdxM fun index (child : TSyntax `articleIndentedLine) => do
-      if let `(articleIndentedLine| | $pos:ident $text:str []) := child then
-        if !collections.isEmpty && pos.getId == `CCONJ && name.isNone && pair.isNone then
-          let id := collections[0]!
-          let members := mkIdentFrom id (mapping ++ id.getId)
-          return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
-            { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
+      if let some (id, pos, text) := collectionLink? line child then
+        let members := mkIdentFrom id (mapping ++ id.getId)
+        return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
+          { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
       lowerIndentedLine (← inheritParentRelation parent child) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome)
     let tree ← lowerPhraseTags tag marks native
@@ -3888,12 +3909,6 @@ private partial def lowerNestedIndentedTerms (tree : Syntax) : MacroM Syntax := 
     | .node info kind children =>
       return .node info kind (← children.mapM lowerNestedIndentedTerms)
     | other => pure other
-
-private partial def containsVersionedNode (stx : Syntax) : Bool :=
-  stx.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
-    stx.isOfKind `CnLaw.Syntax.articleNodeWindowThrough ||
-    stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
-    stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
 
 -- A changed descendant does not make its direct parent optional. Require a
 -- stable printed child so a phrase made entirely of optional words cannot
