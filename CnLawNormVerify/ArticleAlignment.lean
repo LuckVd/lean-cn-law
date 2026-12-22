@@ -51,16 +51,47 @@ inductive Result where
 
 /-- The inputs are a typed effect from the author model and the already
 compiled sentence. Only the supported simple case is projected: exactly one
-subject, one predicate, and a sentence terminator. No normative kind is
+nominal subject and one verbal or adjectival predicate, optionally followed
+by a terminal punctuation leaf. No normative kind is
 inferred from spelling, and a predicate with additional semantic roles must
 use a richer projection instead of pretending those roles are absent. -/
 def simplePredication (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [subject, predicate, stop] := sentence.tree.children | none
-  guard (String.join (Tree.tokens stop) == "。")
+  guard (sentence.tree.value.cat.linguistic == some .S)
+  let subject :: predicate :: tail := sentence.tree.children | none
+  guard (subject.value.cat.linguistic == some (.lex .NOUN) ||
+    subject.value.cat.linguistic == some (.lex .PROPN))
+  guard (predicate.value.cat.linguistic == some (.lex .VERB) ||
+    predicate.value.cat.linguistic == some (.lex .ADJ))
+  let ending ← match tail with
+    | [] => pure ""
+    | [.node (.terminal cat mark) []] => do
+      guard (cat.linguistic == some (.lex .PUNCT) && cat.dependency.isNone && !mark.isEmpty)
+      pure mark
+    | _ => none
   let who := String.join (Tree.tokens subject)
   let what := String.join (Tree.tokens predicate)
-  guard (!who.isEmpty && !what.isEmpty && who ++ what ++ "。" == sentence.source.quotation)
+  guard (!who.isEmpty && !what.isEmpty && who ++ what ++ ending == sentence.source.quotation)
   return { kind, who, what, quote := sentence.source.quotation }
+
+section
+private def sampleSentence (tail : List Tree) (quote : String) : SentenceProjection :=
+  { key := `sample, legacyDeclarationKey := `sample, fieldUses := []
+    source := ⟨⟨.registered "sample", "v", .ordinary 1, "1"⟩, quote⟩
+    tree := PhraseStructure.Tree.node { linguistic := some .S }
+      (PhraseStructure.Tree.terminal { linguistic := some (.lex .NOUN) } "A" ::
+       PhraseStructure.Tree.terminal { linguistic := some (.lex .VERB) } "B" :: tail) }
+
+#guard (simplePredication (sampleSentence [] "AB") .definition).isSome
+#guard [".", "।", "።", "..."].all fun mark =>
+  let leaf := fun (cat : ReviewCategory) => PhraseStructure.Tree.terminal cat mark
+  let stop := leaf { linguistic := some (.lex .PUNCT) }
+  let query := fun nodes => simplePredication (sampleSentence nodes ("AB" ++ mark)) .definition
+  (query [stop]).any (fun r => r.who == "A" && r.what == "B" && r.quote == "AB" ++ mark) &&
+  (query [leaf { linguistic := some (.lex .NOUN) }]).isNone &&
+  (query [leaf { linguistic := some (.lex .PUNCT), dependency := some .punct }]).isNone &&
+  (query [PhraseStructure.Tree.node {} [stop]]).isNone &&
+  (simplePredication (sampleSentence [stop] "AB") .definition).isNone
+end
 
 /-- Compare complete records for the supported shape, including empty fields.
 An unmatched source or a non-singleton independent result is not agreement. -/
