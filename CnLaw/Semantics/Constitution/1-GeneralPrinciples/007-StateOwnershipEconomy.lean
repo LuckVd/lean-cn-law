@@ -155,13 +155,9 @@ formalized_article article7
         -- AI 层级原文：名词短语·修饰｜国营经济的
         | NOUN .adjunction
           -- AI 层级原文：名词短语｜国营经济
-          | NOUN through .amended1988 collect operated use_term economicRole.stateRunEconomyTerm
-            | NOUN "国营" []
-            | NOUN "经济" []
+          | NOUN "国营经济" through .amended1988 use_term economicRole.stateRunEconomyTerm
           -- AI 层级原文：名词短语｜国有经济
-          | NOUN retained_from .amended1993 collect owned use_term economicRole.stateOwnedEconomyTerm
-            | NOUN "国有" []
-            | NOUN "经济" []
+          | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm
           | PART "的" =>
               model protectedAspects :
                 (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
@@ -308,6 +304,7 @@ private def beforeChange (e : Edition) := e == .enacted1982 || e == .amended1988
       directParts t [3, 1] ["国民经济中的", "主导力量"] &&
       directParts u [] ["国家", "保障" ++ economy ++ "的巩固和发展", "。"] &&
       directParts u [1, 1] [economy ++ "的", "巩固和发展"] &&
+      directParts u [1, 1, 0, 0] [if old then "国营" else "国有", "经济"] &&
       directParts u [1, 1, 1] ["巩固", "和", "发展"] &&
       (u.atPath? [1, 1, 1]).any (fun n => match n.value with
         | .phrase _ .projection => true

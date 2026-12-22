@@ -148,8 +148,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
           namesSyntax `withPosition cmd)) ||
         (category == `articleNodeRole && ["root_field", "root_time_field"].contains keyword) ||
         (category == `articlePhraseExport &&
-          (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term" ||
-           (keyword == "use_term" && cmd[7].getArgs.size == 2 && namesSyntax `ident cmd[7][1]))) ||
+          (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term")) ||
         (category == `command && keyword == "formalized_article") ||
         (category == `term && (namesSyntax `articleIndentedTerm cmd ||
           namesSyntax `articleNodeModel cmd || ["node_version", "owned_organization_word%", "index_shared_organization%",

@@ -3145,6 +3145,8 @@ syntax (name := articleNodeWindowRetainedFrom)
 syntax (name := articleNodeWindowThrough) &" through " term:max : articleNodeWindow
 syntax (name := articleWindowedLeaf) "|" ident str ("." ident)?
   articleNodeWindow (" => " term)? : articleIndentedLine
+syntax (name := articleCollectedTerm) "|" ident str (articleNodeWindow)? " use_term " ident
+  (colGt "," term:max)? : articleIndentedLine
 syntax (name := articleWrittenLeaf) "|" ident str ("." ident)? : articleIndentedLine
 syntax (name := articleWrittenReviewedLeaf) "|" ident str ("." ident)?
   (&" export_term " ident)? (&" condition_input")? " => " term : articleIndentedLine
@@ -3179,7 +3181,6 @@ syntax (name := articleSourceParagraphWindows) atomic(
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
-syntax "use_term " ident : articlePhraseExport
 syntax "bind_selected " ident " := " term:max : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
@@ -3343,7 +3344,8 @@ private partial def supplyWordReviewText (text : TSyntax `str) (tree : Syntax) :
 /-- AI: Read only explicit terminal spellings, not strings appearing in a
 review, model, or proof. The mapping still verifies the compiled yield. -/
 private partial def writtenQuotation (stx : Syntax) : String :=
-  if stx.isOfKind `CnLaw.Syntax.articleWrittenLeaf ||
+  if stx.isOfKind `CnLaw.Syntax.articleCollectedTerm ||
+      stx.isOfKind `CnLaw.Syntax.articleWrittenLeaf ||
       stx.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf ||
       stx.isOfKind `CnLaw.Syntax.articleWrittenFieldsLeaf ||
       stx.isOfKind `CnLaw.Syntax.articleWrittenLinkedLeaf ||
@@ -4020,35 +4022,35 @@ private structure CollectedSource where
 
 private def inheritCollectedWords (sources : Array CollectedSource)
     (scope : Option (TSyntax `articleEditionScope)) (termId tag : TSyntax `ident)
-    (window : Option (TSyntax `articleNodeWindow)) (children : Array (TSyntax `articleIndentedLine)) :
-    MacroM (Array (TSyntax `articleIndentedLine)) := do
+    (window : Option (TSyntax `articleNodeWindow)) (spelling : TSyntax `str) :
+    MacroM (TSyntax `ident × Array (TSyntax `articleIndentedLine)) := do
   let mut matchesFound := #[]
   for src in sources do
     let `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]?
-        collect $_:ident export_term $key:ident $words:articleIndentedLine*) := src.line | continue
+        collect $collection:ident export_term $key:ident $words:articleIndentedLine*) := src.line | continue
     unless termExportName src.owner key.getId == termId.getId do continue
     unless root.getId == tag.getId && src.scope == scope && range == window do
       Macro.throwErrorAt termId "collected term has a different category or edition window"
-    matchesFound := matchesFound.push (src.owner, words)
-  let #[(owner, words)] := matchesFound |
+    matchesFound := matchesFound.push (src.owner, collection, words)
+  let #[(owner, collection, words)] := matchesFound |
     Macro.throwErrorAt termId "expected one earlier exported collection in this article"
-  unless words.size == children.size && !words.isEmpty do
-    Macro.throwErrorAt termId "collected term requires every member exactly once"
+  let mut printed := ""
   let mut inherited := #[]
-  for word in words, child in children do
+  for word in words do
     let `(articleIndentedLine| | $pos:ident $text:str => $render:term) := word |
-      Macro.throwErrorAt child "expected a direct typed member in the exported collection"
-    let `(articleIndentedLine| | $localPos:ident $localText:str []) := child |
-      Macro.throwErrorAt child "use [] at the corresponding collected member"
-    unless pos.getId == localPos.getId && text.getString == localText.getString do
-      Macro.throwErrorAt child "collected member differs in position, spelling or category"
+      Macro.throwErrorAt word "expected a direct typed member in the exported collection"
+    printed := printed ++ text.getString
+    let localPos := mkIdentFrom tag pos.getId
+    let localText : TSyntax `str := ⟨Syntax.mkStrLit text.getString (info := spelling.raw.getHeadInfo)⟩
     let `(model $id:ident : $ty:term := $_:term => { $fields:structInstField,* }) := render |
-      Macro.throwErrorAt child "expected a single plain model on the exported member"
+      Macro.throwErrorAt word "expected a single plain model on the exported member"
     let ref := mkIdentFrom localPos (owner ++ id.getId)
     let localId := mkIdentFrom localPos id.getId
     inherited := inherited.push (← `(articleIndentedLine| | $localPos $localText =>
       model $localId:ident : $ty:term := $ref:ident => { $fields:structInstField,* }))
-  return inherited
+  unless !words.isEmpty && printed == spelling.getString do
+    Macro.throwErrorAt spelling "collected term differs from its exported spelling"
+  return (mkIdentFrom termId collection.getId, inherited)
 
 /-- Collect phrase bindings in dependency order before lowering the native tree.
 A collection owns its lexical children, including version-specific alternatives. -/
@@ -4057,23 +4059,24 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
     (scope : Option (TSyntax `articleEditionScope))
     (windows : Array (Option (TSyntax `term) × Option (TSyntax `term)) := #[]) :
     MacroM (TSyntax `articleIndentedLine × Array SelectedPhrase) := do
+  let line ← match line with
+    | `(articleIndentedLine| | $tag:ident $spelling:str $[$window:articleNodeWindow]?
+        use_term $termId:ident $[, $note:term]?) => do
+      unless inlineModel && windows.isEmpty do
+        Macro.throwErrorAt termId "expected an inline model without an enclosing edition window"
+      let (collection, words) ← inheritCollectedWords sources scope termId tag window spelling
+      let field := mkIdentFrom termId `formalization
+      let review ← if let some note := note then
+        let `({ $key:ident := $description:str }) := note |
+          Macro.throwErrorAt note "only a local description is allowed on a collected term"
+        unless key.getId == `description do
+          Macro.throwErrorAt key "only a local description is allowed on a collected term"
+        `({ $key:ident := $description:str, $field:ident := fun node => use_term $termId => node })
+      else
+        `({ $field:ident := fun node => use_term $termId => node })
+      `(articleIndentedLine| | $tag:ident $[$window:articleNodeWindow]? collect $collection:ident $words:articleIndentedLine* , $review:term)
+    | _ => pure line
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) := line | return (line, bindings)
-  let uses := exports.filterMap fun spec => match spec with
-    | `(articlePhraseExport| use_term $id:ident) => some id
-    | _ => none
-  let mut children := children
-  let mut review := review
-  if !uses.isEmpty then
-    let #[termId] := uses | Macro.throwErrorAt line "expected one collected term"
-    unless inlineModel && windows.isEmpty && marks.isEmpty && review.isNone &&
-        name.isNone && pair.isNone && exports.size == 2 &&
-        exports.any (fun spec => match spec with
-          | `(articlePhraseExport| collect $_:ident) => true
-          | _ => false) do
-      Macro.throwErrorAt termId "expected a single plain collection and a local term reference"
-    children ← inheritCollectedWords sources scope termId tag window children
-    let field := mkIdentFrom termId `formalization
-    review := some (← `({ $field:ident := fun node => use_term $termId => node }))
   let windows ← match window with
     | none => pure windows
     | some window => do pure (windows.push (← nodeWindowBounds window))
@@ -4105,7 +4108,6 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
     | `(articlePhraseExport| bind_selected $id:ident := $value:term) =>
       let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)
       bindings := bindings.push ⟨id, some value, members, windows, false, none⟩
-    | `(articlePhraseExport| use_term $_:ident) => pure ()
     | _ => keep := keep.push spec
   let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $nested:articleIndentedLine* $[, $review:term]?)
   return (result, bindings)

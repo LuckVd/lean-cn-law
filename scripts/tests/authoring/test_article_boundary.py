@@ -208,24 +208,32 @@ formalized_article demo retained_from .amended2004 where
           model secondPart : CnLaw.Objects.ObjectId := ⟨"b"⟩ => { explanation := "乙" }
     | PUNCT "。"
   | S reused source 1 "2" ({ conclusion := "复用", scopeNote := "示例", value := some parts })
-    | NOUN retained_from .amended2004 collect parts use_term origin.exampleTerm
-      | NOUN "甲" []
-      | NOUN "乙" []
+    | NOUN "甲乙" retained_from .amended2004 use_term origin.exampleTerm
     | PUNCT "。"
 #guard [Edition.amended2004, .amended2018].all fun e =>
   (reused.modelAt e).any (·.expected == [⟨"a"⟩, ⟨"b"⟩])
 '''
         for old, new, expected in [
             ("", "", None),
-            ("2004 collect parts use_term", "2018 collect parts use_term", "different category or edition window"),
-            ('NOUN "甲" []', 'VERB "甲" []', "position, spelling or category"),
-            ('      | NOUN "乙" []', "", "every member exactly once"),
-            ('NOUN "乙" []', 'NOUN "甲" []', "position, spelling or category"),
+            ("2004 use_term", "2018 use_term", "different category or edition window"),
+            ('NOUN "甲乙"', 'VERB "甲乙"', "different category or edition window"),
+            ('"甲乙"', '"甲"', "differs from its exported spelling"),
+            ('"甲乙"', '"甲甲"', "differs from its exported spelling"),
+            ('"甲乙"', '"乙甲"', "differs from its exported spelling"),
+            ("origin.exampleTerm", 'origin.exampleTerm, { model := "替换" }', "only a local description"),
+            ("origin.exampleTerm", 'origin.exampleTerm, { description := "此处的用法" }', None),
             ("origin.exampleTerm", "origin.missing", "one earlier exported collection"),
         ]:
             with self.subTest(change=new):
+                fixture = source.replace(old, new)
+                if "此处的用法" in new:
+                    fixture += r'''
+#guard demo.reviewProjection.sentences.any fun row =>
+  row.tree.children.any fun node =>
+    (node.value.cat.review.any (·.description == "此处的用法")) && node.children.length == 2
+'''
                 result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
-                                        input=source.replace(old, new), capture_output=True, encoding="utf-8")
+                                        input=fixture, capture_output=True, encoding="utf-8")
                 if expected is None:
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 else:

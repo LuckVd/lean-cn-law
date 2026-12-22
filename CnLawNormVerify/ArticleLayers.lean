@@ -1,6 +1,7 @@
 import CnLaw.Syntax.Article
 open Lean Elab Command CnLaw.Syntax
 private def leaves := [
+  `CnLaw.Syntax.articleCollectedTerm,
   `CnLaw.Syntax.articleWrittenLeaf, `CnLaw.Syntax.articleWrittenReviewedLeaf,
   `CnLaw.Syntax.articleWrittenFieldsLeaf, `CnLaw.Syntax.articleWrittenLinkedLeaf,
   `CnLaw.Syntax.articleWrittenBoundLeaf,
