@@ -117,14 +117,13 @@ formalized_article article37
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。",
                     value := .term procuratorateOrganization }
             -- AI 层级原文：动词短语｜批准或者决定
-            | VERB
+            | VERB collect_selected procuratorateRoutes
               | VERB "批准" condition_input =>
                   model root_field procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>
                       { explanation := "人民检察院批准逮捕这一授权路径；具体批准行为另证。"
                         value := .term procuratorateApproval  }
-              | CCONJ "或者",
-                { explanation := "检察院的批准、决定择一。", value := .term arrestProtection.authorizationRoutes }
+              | CCONJ "或者" []
               | VERB "决定" .conj condition_input =>
                   model root_field procuratorateDecision : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateDecision"⟩ =>
@@ -148,9 +147,7 @@ formalized_article article37
               conditionGrouping := some .any,
               formalization := fun node =>
                 model authorizationRoutes : List ObjectId :=
-                  [arrestProtection.procuratorateApproval,
-                    arrestProtection.procuratorateDecision,
-                    arrestProtection.courtDecision] => node }
+                  (arrestProtection.procuratorateRoutes ++ [arrestProtection.courtDecision]) => node }
         | PUNCT "，"
         -- AI 层级原文：动词短语｜并由公安机关执行
         | VERB
@@ -564,6 +561,9 @@ private def secondSentence := arrestProtection.model.expected
   (⟨"cn.constitution.art37.publicSecurityExecution"⟩ : CnLaw.Objects.ObjectId)
 #guard secondSentence.arrest ==
   (⟨"cn.constitution.art37.arrest"⟩ : CnLaw.Objects.ObjectId)
+#guard arrestProtection.procuratorateRoutes ==
+  [secondSentence.procuratorateApproval, secondSentence.procuratorateDecision] &&
+  !arrestProtection.procuratorateRoutes.contains secondSentence.courtDecision
 #guard arrestProtection.authorizationRoutes ==
   [secondSentence.procuratorateApproval, secondSentence.procuratorateDecision,
     secondSentence.courtDecision]
