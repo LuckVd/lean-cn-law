@@ -47,7 +47,9 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPT_VERSION = "review-rerank.v1"
 DEFAULT_LLM_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_LLM_BATCH_SIZE = 20
-DEFAULT_LLM_TIMEOUT = 60.0
+# Thinking-mode endpoints (e.g. GLM with reasoning enabled) answer a 20-item
+# batch in ~200s, so a 60s read timeout times out every batch. 300s fits them.
+DEFAULT_LLM_TIMEOUT = 300.0
 
 # Fields the prioritizer is allowed to add to a brief row. Anything else — in
 # particular every human adjudication field — is off-limits by construction.
