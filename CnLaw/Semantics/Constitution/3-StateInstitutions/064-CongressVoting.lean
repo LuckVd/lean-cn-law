@@ -2,7 +2,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Kernel.VotingThreshold
+import CnLaw.Kernel.VotingEvidence
 
 /-!
 # 全国人大修宪提议与表决
@@ -50,8 +50,9 @@ formalized_article article64
             use_term standing.npcscTerm =>
               model committee : CnLaw.Objects.ObjectRef := standing.committee =>
                 { explanation := "实际提出修宪提议的机关。", value := .term committee }
-          | CCONJ "或者",
-            { explanation := "两条提议路径择一即可。", value := .term amendment.propose }
+          | CCONJ "或者" =>
+              model eitherRoute := FactStatus.or =>
+                { explanation := "两条提议路径择一即可。", value := .term eitherRoute }
           -- AI 层级原文：名词短语｜五分之一以上的全国人民代表大会代表
           | NOUN .conj
             -- AI 层级原文：名词短语·修饰｜五分之一以上的
@@ -83,12 +84,7 @@ formalized_article article64
           model root_field proposalThreshold : RatioThreshold :=
             ⟨amendment.proposalRatio.1, amendment.proposalRatio.2, amendment.proposalComparator⟩ =>
           model proposalFrom :=
-            (fun (byCommittee : FactStatus) (signatures : Option (Nat × Nat)) =>
-              byCommittee.or (match signatures with
-                | some (count, total) =>
-                  if total > 0 && count ≤ total then FactStatus.ofBool (proposalThreshold.meets count total)
-                  else .undetermined
-                | none => .undetermined)) =>
+            (fun byCommittee signatures => amendment.eitherRoute byCommittee (proposalThreshold.status signatures)) =>
           model proposalAt :=
             (fun (matter : ObjectId)
                 (byCommittee : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -152,15 +148,12 @@ formalized_article article64
           model root_field voteThreshold : RatioThreshold :=
             ⟨amendment.voteRatio.1, amendment.voteRatio.2, amendment.voteComparator⟩ =>
           model meetsVote :=
-            (fun (yes total : Nat) => total > 0 && yes ≤ total && voteThreshold.meets yes total) =>
+            (fun yes total => voteThreshold.status (some (yes, total)) == .established) =>
           model voteAt :=
             (fun (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef)
                 (tally : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
               if actor != amendment.congress then FactStatus.negated
-              else match tally matter actor amendment.adopt amendment.revision amendment.voteDeputy amendment.allDeputies with
-              | some (yes, total) =>
-                if total > 0 && yes ≤ total then FactStatus.ofBool (meetsVote yes total) else .undetermined
-              | none => .undetermined) => node }
+              else voteThreshold.status (tally matter actor amendment.adopt amendment.revision amendment.voteDeputy amendment.allDeputies)) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜法律和其他议案由全国人民代表大会以全体代表的过半数通过。
   | S ordinaryMotion source 64 "2"
@@ -217,16 +210,13 @@ formalized_article article64
       , { formalization := fun node =>
           model root_field threshold : RatioThreshold := ordinaryMotion.voteThreshold =>
           model meetsVote :=
-            (fun (yes total : Nat) => total > 0 && yes ≤ total && threshold.meets yes total) =>
+            (fun yes total => threshold.status (some (yes, total)) == .established) =>
           model voteAt :=
             (fun (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef) (category : ObjectId)
                 (tally : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) =>
               if actor != ordinaryMotion.congress then FactStatus.negated
               else if category != ordinaryMotion.nationalLaw && category != ordinaryMotion.otherBill then .undetermined
-              else match tally matter actor ordinaryMotion.adopt category ordinaryMotion.voteDeputy ordinaryMotion.allDeputies with
-              | some (yes, total) =>
-                if total > 0 && yes ≤ total then FactStatus.ofBool (meetsVote yes total) else .undetermined
-              | none => .undetermined) => node }
+              else threshold.status (tally matter actor ordinaryMotion.adopt category ordinaryMotion.voteDeputy ordinaryMotion.allDeputies)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CongressVoting
@@ -275,6 +265,12 @@ private def tallies64 (key category : ObjectId) (record : Option (Nat × Nat))
   if matter == key && body == legislature64 && action == ⟨"cn.constitution.art64.adoptMotion"⟩ &&
       actualCategory == category && role == ⟨"cn.constitution.art59.deputy"⟩ && decide (denominator = .universal)
   then record else none
+
+#guard [none, some (0, 0), some (11, 10)].all fun record =>
+  amendment.proposalAt motion64 (committeeProof64 motion64 .negated) (signatures64 motion64 record) ==
+    .undetermined &&
+  amendment.proposalAt motion64 (committeeProof64 motion64 .established) (signatures64 motion64 record) ==
+    .established
 
 #guard amendment.proposalAt motion64 (committeeProof64 motion64 .established) (signatures64 motion64 none) ==
   .established

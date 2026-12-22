@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Kernel.NumericBounds
-import CnLaw.Kernel.VotingThreshold
+import CnLaw.Kernel.VotingEvidence
 
 /-!
 # 全国人大会议的召集与主持
@@ -89,8 +89,9 @@ formalized_article article61
               model necessity : ObjectId := ⟨"cn.constitution.art61.necessity"⟩ =>
                 { explanation := "须认定本次临时会议必要。", value := .term necessity }
       | PUNCT "，"
-      | CCONJ "或者",
-        { explanation := "两条路径择一即可。", value := .term extraordinary.proposal }
+      | CCONJ "或者" =>
+          model eitherRoute := FactStatus.or =>
+            { explanation := "两条路径择一即可。", value := .term eitherRoute }
       -- AI 层级原文：动词短语｜有五分之一以上的全国人民代表大会代表提议
       | VERB .conj
         | VERB "有",
@@ -157,12 +158,8 @@ formalized_article article61
                 (proposed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → Option (Nat × Nat)) =>
               let (mode, chair, need, action, special, body, target, proposal, threshold) := authority
               let byCommittee := necessary event chair need action special target
-              let byDeputies := match proposed event body deputy proposal target with
-                | some (count, total) =>
-                  if total > 0 && count ≤ total then FactStatus.ofBool (threshold.meets count total)
-                  else .undetermined
-                | none => .undetermined
-              (mode, byCommittee.or byDeputies)) => node }
+              let byDeputies := threshold.status (proposed event body deputy proposal target)
+              (mode, extraordinary.eitherRoute byCommittee byDeputies)) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜全国人民代表大会举行会议的时候，选举主席团主持会议。
   | S chairing source 61 "2"
