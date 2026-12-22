@@ -47,7 +47,7 @@ formalized_article article112
           | NOUN "人民代表大会" =>
               model congress : OrgType := powerOrgans.localCongressHead =>
                 { explanation := "所列自治地方的人大。" }
-          | CCONJ "和" [], { explanation := "两类机关共同组成自治机关。" }
+          | CCONJ "和", { explanation := "两类机关共同组成自治机关。" }
           | NOUN "人民政府" .conj =>
               model government : OrgType := ⟨"prc.local_people_government"⟩ =>
                 { explanation := "所列自治地方的人民政府。" }

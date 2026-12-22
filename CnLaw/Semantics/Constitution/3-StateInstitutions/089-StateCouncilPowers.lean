@@ -60,7 +60,7 @@ formalized_article article89
                   use_term constitutionalSupremacy.constitutionTerm =>
                     model constitution2 := constitutionalSupremacy.constitution =>
                       { explanation := "引用同一法律概念。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "宪法和法律都是依据。" }
               | NOUN "法律" .conj =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
@@ -100,7 +100,7 @@ formalized_article article89
               | NOUN "决定" =>
                   model decisionBinding10 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
                     { explanation := "此处限定本分句的决定。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种同级文书。" }
               | NOUN "命令" .conj =>
                   model orderBinding12 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
@@ -121,7 +121,7 @@ formalized_article article89
                     use_term powerOrgans.npcTerm =>
                       model npc14 := powerOrgans.npc =>
                         { explanation := "引用同一法律概念。" }
-                | CCONJ "或者" [],
+                | CCONJ "或者",
                   { explanation := "两机关分别可以为议案相对方。" }
                 | PROPN "全国人民代表大会常务委员会" .conj =>
                     use_term standing.npcscTerm =>
@@ -154,7 +154,7 @@ formalized_article article89
                       use_term departmentResponsibility.ministryTerm =>
                         model ministry20 : OrgType := departmentResponsibility.ministry =>
                           { explanation := "引用同一法律概念。" }
-                  | CCONJ "和" [],
+                  | CCONJ "和",
                     { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm =>
@@ -165,7 +165,7 @@ formalized_article article89
               | NOUN "任务" =>
                   model taskBinding24 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.task"⟩⟩ =>
                     { explanation := "此处限定本分句的任务。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "任务和职责都由前置部委限定。" }
               | NOUN "职责" .conj =>
                   model dutyBinding26 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.duty"⟩⟩ =>
@@ -191,7 +191,7 @@ formalized_article article89
                       use_term departmentResponsibility.ministryTerm =>
                         model ministry29 : OrgType := departmentResponsibility.ministry =>
                           { explanation := "引用同一法律概念。" }
-                  | CCONJ "和" [],
+                  | CCONJ "和",
                     { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm =>
@@ -203,7 +203,7 @@ formalized_article article89
                   model workBinding33 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "，"
-          | CCONJ "并且" [],
+          | CCONJ "并且",
             { explanation := "后句另指部委范围以外的全国性行政工作。" }
           -- AI 层级原文：动词短语｜领导不属于各部和各委员会的全国性的行政工作
           | VERB .conj
@@ -223,7 +223,7 @@ formalized_article article89
                       use_term departmentResponsibility.ministryTerm =>
                         model ministry37 : OrgType := departmentResponsibility.ministry =>
                           { explanation := "引用同一法律概念。" }
-                  | CCONJ "和" [],
+                  | CCONJ "和",
                     { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
                       use_term departmentResponsibility.commissionTerm =>
@@ -293,7 +293,7 @@ formalized_article article89
                         | NOUN "中央" =>
                             model centralBinding51 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.central"⟩⟩ =>
                               { explanation := "此处限定本分句的中央。" }
-                        | CCONJ "和" [],
+                        | CCONJ "和",
                           { explanation := "中央与后列地方层级构成划分两侧。" }
                         -- AI 层级原文：名词短语｜省、自治区、直辖市
                         | NOUN .conj
@@ -337,7 +337,7 @@ formalized_article article89
               | VERB "编制" =>
                   model prepareBinding63 : (ClauseKey `action) := ⟨⟨"cn.action.prepare"⟩⟩ =>
                     { explanation := "本分句的行为为编制。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种行动共用后置对象。" }
               | VERB "执行" .conj =>
                   model implementBinding65 : (ClauseKey `action) := ⟨⟨"cn.action.implement"⟩⟩ =>
@@ -351,7 +351,7 @@ formalized_article article89
                   | NOUN "国民经济" =>
                       model nationalEconomyBinding66 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalEconomy"⟩⟩ =>
                         { explanation := "此处限定本分句的国民经济。" }
-                  | CCONJ "和" [],
+                  | CCONJ "和",
                     { explanation := "共同修饰发展计划。" }
                   | NOUN "社会" .conj =>
                       model societyBinding68 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.society"⟩⟩ =>
@@ -359,7 +359,7 @@ formalized_article article89
                 | NOUN "发展计划" =>
                     model developmentPlanBinding69 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.developmentPlan"⟩⟩ =>
                       { explanation := "此处限定本分句的发展计划。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "计划与国家预算同为编制和执行的对象。" }
               | NOUN "国家预算" .conj =>
                   model stateBudgetBinding71 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateBudget"⟩⟩ =>
@@ -375,7 +375,7 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding72 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding74 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
@@ -385,7 +385,7 @@ formalized_article article89
               | NOUN "经济工作" =>
                   model economicWorkBinding75 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.economicWork"⟩⟩ =>
                     { explanation := "此处限定本分句的经济工作。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "连接经济工作和建设领域。" }
               -- AI 层级原文：名词短语｜城乡建设
               | NOUN .conj
@@ -407,7 +407,7 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding79 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding81 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
@@ -435,7 +435,7 @@ formalized_article article89
                 | NOUN "体育" .conj =>
                     model sportsBinding86 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.sports"⟩⟩ =>
                       { explanation := "此处限定本分句的体育。" }
-                | CCONJ "和" [],
+                | CCONJ "和",
                   { explanation := "六个领域共同限定工作。" }
                 | NOUN "计划生育" .conj =>
                     model familyPlanningBinding88 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.familyPlanning"⟩⟩ =>
@@ -454,7 +454,7 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding90 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding92 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
@@ -515,7 +515,7 @@ formalized_article article89
               | NOUN "条约" =>
                   model treatyBinding105 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.treaty"⟩⟩ =>
                     { explanation := "此处限定本分句的条约。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种可缔结的文书。" }
               | NOUN "协定" .conj =>
                   model agreementBinding107 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.agreement"⟩⟩ =>
@@ -531,7 +531,7 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding108 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding110 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
@@ -552,7 +552,7 @@ formalized_article article89
               | VERB "领导" =>
                   model leadBinding112 : (ClauseKey `action) := ⟨⟨"cn.action.lead"⟩⟩ =>
                     { explanation := "本分句的行为为领导。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "两种行动共用后置对象。" }
               | VERB "管理" .conj =>
                   model manageBinding114 : (ClauseKey `action) := ⟨⟨"cn.action.manage"⟩⟩ =>
@@ -582,7 +582,7 @@ formalized_article article89
                 | NOUN "平等权利" =>
                     model equalRightsBinding119 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.equalRights"⟩⟩ =>
                       { explanation := "此处限定本分句的平等权利。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "连接具有不同权利主体的两类权利。" }
               -- AI 层级原文：名词短语｜民族自治地方的自治权利
               | NOUN .conj
@@ -624,7 +624,7 @@ formalized_article article89
               | NOUN "权利" =>
                   model rightBinding129 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
                     { explanation := "此处限定本分句的权利。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "保护同时及于权利和利益。" }
               | NOUN "利益" .conj =>
                   model interestBinding131 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
@@ -644,7 +644,7 @@ formalized_article article89
                   | NOUN "归侨" =>
                       model returnedOverseasChineseBinding133 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.returnedOverseasChinese"⟩⟩ =>
                         { explanation := "此处限定本分句的归侨。" }
-                  | CCONJ "和" [],
+                  | CCONJ "和",
                     { explanation := "归侨和侨眷的权利利益同受保护。" }
                   | NOUN "侨眷" .conj =>
                       model relativesOfOverseasChineseBinding135 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.relativesOfOverseasChinese"⟩⟩ =>
@@ -661,7 +661,7 @@ formalized_article article89
               | NOUN "权利" =>
                   model rightBinding139 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
                     { explanation := "此处限定本分句的权利。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "连接两个保护对象。" }
               | NOUN "利益" .conj =>
                   model interestBinding141 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
@@ -677,7 +677,7 @@ formalized_article article89
               | VERB "改变" =>
                   model alterBinding142 : (ClauseKey `action) := ⟨⟨"cn.action.alter"⟩⟩ =>
                     { explanation := "本分句的行为为改变。" }
-              | CCONJ "或者" [],
+              | CCONJ "或者",
                 { explanation := "改变与撤销是不同处置方式。" }
               | VERB "撤销" .conj =>
                   model revokeBinding144 : (ClauseKey `action) := ⟨⟨"cn.action.revoke"⟩⟩ =>
@@ -718,7 +718,7 @@ formalized_article article89
               | NOUN "指示" .conj =>
                   model instructionBinding152 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.instruction"⟩⟩ =>
                     { explanation := "此处限定本分句的指示。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "列举同源三类文书。" }
               | NOUN "规章" .conj =>
                   model ruleBinding154 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.rule"⟩⟩ =>
@@ -734,7 +734,7 @@ formalized_article article89
               | VERB "改变" =>
                   model alterBinding155 : (ClauseKey `action) := ⟨⟨"cn.action.alter"⟩⟩ =>
                     { explanation := "本分句的行为为改变。" }
-              | CCONJ "或者" [],
+              | CCONJ "或者",
                 { explanation := "改变与撤销是不同处置方式。" }
               | VERB "撤销" .conj =>
                   model revokeBinding157 : (ClauseKey `action) := ⟨⟨"cn.action.revoke"⟩⟩ =>
@@ -765,7 +765,7 @@ formalized_article article89
               | NOUN "决定" =>
                   model decisionBinding163 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
                     { explanation := "此处限定本分句的决定。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "地方行政机关分支只列决定和命令。" }
               | NOUN "命令" .conj =>
                   model orderBinding165 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
@@ -833,7 +833,7 @@ formalized_article article89
               | NOUN "建置" =>
                   model establishmentBinding178 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.establishment"⟩⟩ =>
                     { explanation := "此处限定本分句的建置。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "批准事项为建置和区域划分。" }
               | NOUN "区域划分" .conj =>
                   model territorialDivisionBinding180 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
@@ -944,7 +944,7 @@ formalized_article article89
               | VERB "考核" .conj =>
                   model assessBinding204 : (ClauseKey `action) := ⟨⟨"cn.action.assess"⟩⟩ =>
                     { explanation := "本分句的行为为考核。" }
-              | CCONJ "和" [],
+              | CCONJ "和",
                 { explanation := "所列行为同受法律限定。" }
               | VERB "奖惩" .conj =>
                   model rewardDisciplineBinding206 : (ClauseKey `action) := ⟨⟨"cn.action.rewardDiscipline"⟩⟩ =>
@@ -968,7 +968,7 @@ formalized_article article89
                     use_term powerOrgans.npcTerm =>
                       model npc208 := powerOrgans.npc =>
                         { explanation := "引用同一法律概念。" }
-                | CCONJ "和" [],
+                | CCONJ "和",
                   { explanation := "两个机关并列为授权来源。" }
                 | PROPN "全国人民代表大会常务委员会" .conj =>
                     use_term standing.npcscTerm =>

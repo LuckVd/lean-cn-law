@@ -3406,7 +3406,19 @@ private def hasGrammarRelation (marks : Array (TSyntax `ident))
 /-- Compile an inherited marker to the same typed projection as an explicitly
 named reference, preserving its existing anchor and its own source token. -/
 private def inheritParentRelation (parent : Option IndentedParentRelation)
-    (line : TSyntax `articleIndentedLine) : MacroM (TSyntax `articleIndentedLine) := do
+    (line : TSyntax `articleIndentedLine) (coordinated := false) :
+    MacroM (TSyntax `articleIndentedLine) := do
+  -- A description alone does not replace the grammatical link. Normalize
+  -- only a direct coordinator with stable siblings, never an explicit value.
+  let line ← match line with
+    | `(articleIndentedLine| | $tag:ident $text:str , { explanation := $note:term }) => do
+      if tag.getId != `CCONJ then pure line else
+        let some (.grammatical _) := parent |
+          Macro.throwErrorAt tag "a description alone needs an unambiguous coordination"
+        unless coordinated do
+          Macro.throwErrorAt tag "expected a direct conjunct for the coordinator"
+        `(articleIndentedLine| | $tag $text [] , { explanation := $note })
+    | _ => pure line
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [] $[at_slot $slot:ident]? $[, $note:term]?) =>
     match parent with
@@ -3840,12 +3852,13 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     if collections.size > 1 then
       Macro.throwErrorAt line "expected one collection per coordination"
     let governed := if collections.isEmpty then none else scopedCoordination tag children
+    let coordinated := children.any directConjunct
     let native ← children.mapIdxM fun index (child : TSyntax `articleIndentedLine) => do
       if let some (id, pos, text) := collectionLink? line child then
         let members := mkIdentFrom id (mapping ++ id.getId)
         return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
           { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
-      lowerIndentedLine (← inheritParentRelation parent child) mapping (parent :: ancestors) (path.num index)
+      lowerIndentedLine (← inheritParentRelation parent child coordinated) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome)
     let tree ← lowerPhraseTags tag marks native
     let child ← attachPhraseReview tree review
@@ -4486,6 +4499,7 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
     -- The parent quotation itself depends on the selected edition.
     let stable := children.filter hasStablePrinting
     let parent : Option IndentedParentRelation := if hasGrammarRelation marks stable then some (.grammatical none) else none
+    let coordinated := stable.any directConjunct
     let retained ← children.mapM fun child => do
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
@@ -4493,7 +4507,7 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
         let inherited ← inheritParentRelation parent plain
         restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
       else
-        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child)
+        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child coordinated)
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
     if let some (article, address) := sources[0]? then
       let family := mkIdent (← MonadQuotation.addMacroScope `sourceFamily)

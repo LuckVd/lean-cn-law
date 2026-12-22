@@ -108,4 +108,19 @@ example : ((grouped.components.filter fun word =>
     ["&", "or"].contains word.text).map (·.value)) =
     [.term grouped.members, .term grouped.first] := rfl
 
+/- The author can explain a connector without restating its direct syntax
+relation. The surrounding phrase must still have a direct conjunct. -/
+formalized_article reviewedExample retained_from .enacted2020 where
+  | S described source 6 "1"
+    | NOUN collect names
+      | NOUN "A" =>
+          model left : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | CCONJ "+", { explanation := "Together." }
+      | NOUN "B" .conj =>
+          model right : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+
+#guard described.components.any fun word =>
+  word.text == "+" && word.explanation == "Together." &&
+    word.scopeFacets.any (fun facet => facet.description == "A+B")
+
 end CnLaw.AuthorMinimalArticle

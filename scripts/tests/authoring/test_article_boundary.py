@@ -44,6 +44,14 @@ class ArticleBoundary(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("expected one initial member", result.stdout)
+            marker = '      | CCONJ "+",'
+            self.assertEqual(source.count(marker), 1)
+            misplaced = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
+            candidate.write_text(misplaced, encoding="utf8")
+            result = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("expected a direct conjunct", result.stdout)
 
     def test_legacy_is_exact_and_single_use(self):
         row = dict(path="A.lean", line=12, command="def old := 1")
