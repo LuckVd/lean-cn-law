@@ -2765,7 +2765,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 "reports/national_300_semantic_audit/survived_candidates.jsonl",
                 cid,
                 "analysis",
-                str(row.get("analysis") or "").strip(),
+                str(row.get("analysis") or ""),
             )
             summary_zh = str(analysis_zh or row.get("skeptic_reason") or title_zh).strip()
             if "scope_title" in pinfo:

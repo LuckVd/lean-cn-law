@@ -1008,6 +1008,13 @@ class SecuritiesArt181ErrataTests(unittest.TestCase):
         self.assertEqual(matched["summary_zh"], entry["corrected"])
         self.assertEqual(matched["skeptic_reason_zh"], "反方理由保持可回查。")
 
+        for padded in (" " + self.ORIGINAL_ANALYSIS, self.ORIGINAL_ANALYSIS + "\n"):
+            with self.subTest(padded=repr(padded[:16] + "..." + padded[-16:])):
+                not_matched = build_with_analysis(padded)
+                self.assertEqual(not_matched["summary_zh"], self.ORIGINAL_ANALYSIS)
+                self.assertNotIn("上下限同步倒挂", not_matched["summary_zh"])
+                self.assertEqual(not_matched["skeptic_reason_zh"], "反方理由保持可回查。")
+
         changed = "上游另行改写的全新分析文本。"
         mismatched = build_with_analysis(changed)
         self.assertEqual(mismatched["summary_zh"], changed)
