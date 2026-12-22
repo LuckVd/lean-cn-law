@@ -284,7 +284,7 @@ formalized_article article41
           model dutyModality : NKind := .duty =>
             { explanation := "依法承担查清事实及负责处理两项义务。", value := .term dutyModality }
       -- AI 层级原文：动词短语｜查清事实，负责处理
-      | VERB
+      | VERB collect_selected predicates
         -- AI 层级原文：动词短语｜查清事实
         | VERB
           | VERB "查清" =>
@@ -299,17 +299,20 @@ formalized_article article41
           | VERB "负责" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art41.responsibility"⟩ =>
                 { explanation := "由相关机关对处理负责。", value := .term responsibility }
-          | VERB "处理" =>
+          | VERB "处理" .xcomp =>
               model handle : ObjectId := ⟨"cn.constitution.art41.handle"⟩ =>
-                { explanation := "处理本次投诉，不预先认定投诉实体上成立。", value := .term handle }
+                { explanation := "此处读作同一机关负责去处理，本身不认定投诉成立。", value := .term handle }
       , { formalization := fun node =>
+          model root_field performanceKeys : List (ObjectId × ObjectId) :=
+            (handlePetitions.predicates.map fun (head, relation, dependent) =>
+              if relation == UD.DepRel.xcomp then (dependent, head) else (head, dependent)) =>
           model root_field handlingRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, responsible, submitted) =>
                 let eligible := FactStatus.any (handlePetitions.petitions.map submitted)
                 scope.and (citizen.and (responsible.and eligible))
               blocked := fun _ => .negated
-              effect := (handlePetitions.dutyModality, [handlePetitions.investigate, handlePetitions.handle]) } =>
+              effect := (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst) } =>
           model dutiesAt :=
             (fun (who event organ : ObjectId) (scope : FactStatus)
                 (classify : ObjectId → ObjectId → FactStatus)
@@ -319,9 +322,8 @@ formalized_article article41
               let responsible := (classify organ handlingOrgan).and (related organ event relevant)
               let duty := handlingRule.activeStatus (scope, classify who applicant, responsible,
                 submitted who event organ)
-              handlingRule.effect.2.map fun action =>
-                let object := if action == investigate then submittedFacts else responsibility
-                (action, duty, performed organ event who action object)) => node }
+              handlePetitions.performanceKeys.map fun (action, basis) =>
+                (action, duty, performed organ event who action basis)) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜任何人不得压制和打击报复。
   | S prohibitRetaliation source 41 "2"
@@ -668,6 +670,24 @@ private def abuse41 (who event item : ObjectId) (other : FactStatus) :=
   abuse41 author41 factB factA .established == .undetermined &&
   abuse41 official41 case41 factA .established == .undetermined &&
   states41.all fun status => abuse41 author41 case41 factA status == status
+
+open handlePetitions in
+#guard predicates == [(investigate, UD.DepRel.obj, submittedFacts),
+    (responsibility, UD.DepRel.xcomp, handle)] &&
+  handlingRule.effect.2 == [investigate, handle]
+
+open handlePetitions in
+#guard states41.all fun investigated => states41.all fun handled =>
+  let run := fun record =>
+    dutiesAt author41 case41 organ41 .established classify41 related41
+      (fun _ _ _ _ => .established)
+      (fun actor event who act basis =>
+        if (actor, event, who) != (organ41, record, author41) then .undetermined
+        else if (act, basis) == (investigate, submittedFacts) then investigated
+        else if (act, basis) == (handle, responsibility) then handled
+        else .undetermined)
+  run case41 == [(investigate, .established, investigated), (handle, .established, handled)] &&
+  run factB == [(investigate, .established, .undetermined), (handle, .established, .undetermined)]
 
 open handlePetitions in
 #guard petitions.all fun form =>

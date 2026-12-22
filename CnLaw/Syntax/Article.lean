@@ -3476,22 +3476,38 @@ private def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :
     [`PUNCT, `CCONJ].contains tag.getId
   | _ => false
 
-/-- Recognize a bare head or one local dependent, in surface order.
-A modifier precedes its noun, an object follows its verb. Reject ambiguous
-heads even when their Lean types happen to agree. -/
+private def localWord (kind : Name) (node : TSyntax `articleIndentedLine)
+    (relation : Option Name := none) : Bool :=
+  match node with
+  | `(articleIndentedLine| | $pos:ident $_text:str $[. $dep:ident]? $[export_term $_id:ident]?
+      $[condition_input%$_input]? => $_val:term) =>
+    pos.getId == kind && (dep.map (·.getId)) == relation && (selectedWordIds node.raw).size == 1
+  | _ => false
+
+private def localPair? (category : Name) (line : TSyntax `articleIndentedLine) :
+    Option (TSyntax `articleIndentedLine × TSyntax `articleIndentedLine) := do
+  let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
+  if marks.any (·.getId != `conj) || window.isSome || !exports.isEmpty || name.isSome || pair.isSome then failure
+  if pos.getId != category || children.any directConjunct then failure
+  let #[first, second] := children | none
+  return (first, second)
+
+/-- A second verb requires explicit control. A noun in the same position
+is the object unless a different dependency was supplied. -/
+private def localComplement? (line : TSyntax `articleIndentedLine) : Option UD.DepRel := do
+  let (head, dependent) ← localPair? `VERB line
+  guard (localWord `VERB head)
+  if localWord `NOUN dependent || localWord `NOUN dependent (some `obj) then return .obj
+  guard (localWord `VERB dependent (some `xcomp))
+  return .xcomp
+
+/-- A modifier precedes its noun, an object follows its verb. -/
 private def localMemberShape (category : Name) (line : TSyntax `articleIndentedLine) : Bool :=
-  let word := fun (kind : Name) (node : TSyntax `articleIndentedLine) => match node with
-    | `(articleIndentedLine| | $pos:ident $_text:str $[. $dep:ident]? $[export_term $_id:ident]?
-        $[condition_input%$_input]? => $_val:term) => pos.getId == kind &&
-          dep.all (·.getId == `conj) && (selectedWordIds node.raw).size == 1
-    | _ => false
-  if word category line then true else Id.run do
-    let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | return false
-    if marks.any (·.getId != `conj) || window.isSome || !exports.isEmpty || name.isSome || pair.isSome then return false
-    if pos.getId != category || children.any directConjunct then return false
-    let #[adj, head] := children | return false
-    if category == `VERB then return word `VERB adj && word `NOUN head
-    if !word `NOUN head || (selectedWordIds adj.raw).size != 1 then return false
+  if localWord category line || localWord category line (some `conj) then true
+  else if category == `VERB then localComplement? line == some .obj
+  else Id.run do
+    let some (adj, head) := localPair? category line | return false
+    if !localWord `NOUN head || (selectedWordIds adj.raw).size != 1 then return false
     match adj with
     | `(articleIndentedLine| | $tag:ident $_:str => $_:term) => return tag.getId == `ADJ
     | `(articleIndentedLine| | $tag:ident . $mark:ident $_:articleIndentedLine* $[, $_:term]?) =>
@@ -3509,12 +3525,25 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
   let mixed := bindings.any (·.size == 1) && bindings.any (·.size == 2)
   let nominal := mixed && parts.all (localMemberShape `NOUN)
   let verbal := mixed && parts.all (localMemberShape `VERB)
+  -- If controlled and nominal complements occur together, retain the
+  -- actual relation of each member for the caller's legal interpretation.
+  let relations := parts.map localComplement?
+  let controlled := relations.contains (some .xcomp)
   let mut arity := 0
-  for line in parts, keys in bindings do
+  for line in parts, keys in bindings, relation in relations do
     if directConjunct line == members.isEmpty then
       Macro.throwErrorAt line "expected one initial member followed by .conj members"
     let values := keys.map fun key =>
       if mapping.isAnonymous then key else mkIdentFrom key (mapping ++ key.getId)
+    if controlled then
+      let #[head, complement] := values |
+        Macro.throwErrorAt line "expected one head and one complement per predicate"
+      let dep ← match relation with
+        | some .obj => `(UD.DepRel.obj)
+        | some .xcomp => `(UD.DepRel.xcomp)
+        | _ => Macro.throwErrorAt line "expected an object or a controlled complement"
+      members := members.push (← `(($head, $dep, $complement)))
+      continue
     if nominal || verbal then
       match values with
       | #[head] => members := members.push (← `(($head, none)))
