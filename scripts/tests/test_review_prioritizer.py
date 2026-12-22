@@ -1039,6 +1039,64 @@ class PromptV3AnchorTests(unittest.TestCase):
             self.assertEqual(sent, ["national_semantic_300:a"])
             self.assertEqual(meta2["cache_hits"], 1)
 
+    def test_conflicting_duplicate_with_missing_or_blank_focus_isolated_both_orders(self):
+        for invalid_kind in ("missing", "blank"):
+            for reverse in (False, True):
+                with self.subTest(invalid_kind=invalid_kind, reverse=reverse):
+                    items = [ledger_item("a", counterexample="c-a", articles=[1]),
+                             ledger_item("b", counterexample="c-b", articles=[2])]
+
+                    def reply(batch):
+                        a = next(row for row in batch if row["item_id"].endswith(":a"))
+                        b = next(row for row in batch if row["item_id"].endswith(":b"))
+                        valid_a = make_entry(a, verifiability_score=10, impact_score=10,
+                                             specificity_score=5)
+                        invalid_a = make_entry(a, verifiability_score=30, impact_score=30,
+                                               specificity_score=20)
+                        if invalid_kind == "missing":
+                            invalid_a.pop("focus_question")
+                        else:
+                            invalid_a["focus_question"] = "   "
+                        b_entry = make_entry(b, verifiability_score=25, impact_score=30,
+                                             specificity_score=15)
+                        ordered = ([invalid_a, b_entry, valid_a] if reverse
+                                   else [valid_a, b_entry, invalid_a])
+                        return json.dumps({"items": ordered}, ensure_ascii=False)
+
+                    with tempfile.TemporaryDirectory() as td:
+                        cache = Path(td) / "cache.json"
+                        transport = FakeTransport(reply=reply)
+                        prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+                            model="mock", api_key="k", batch_size=10, cache_path=cache,
+                            transport=transport, retry_delay=0))
+                        meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+                        by_key = {row["id"].split(":")[-1]: row for row in rows}
+                        a_row = by_key["a"]
+                        b_row = by_key["b"]
+                        self.assertEqual(a_row["llm_rerank"]["status"], "duplicate_conflict")
+                        self.assertTrue(a_row["llm_rerank"].get("provisional"))
+                        self.assertNotIn("llm_score", a_row["llm_rerank"])
+                        self.assertEqual(a_row["final_score"],
+                                         rp.stage1_normalized(a_row["score"]))
+                        self.assertEqual(b_row["llm_rerank"]["status"], "ok")
+                        self.assertNotIn("provisional", b_row["llm_rerank"])
+                        self.assertAlmostEqual(
+                            b_row["final_score"],
+                            rp.LLM_WEIGHT * 70
+                            + rp.STAGE1_WEIGHT * rp.stage1_normalized(b_row["score"]),
+                            places=9)
+                        self.assertTrue(meta["degraded"])
+                        self.assertEqual(meta["status"], "degraded_duplicate_conflict")
+                        self.assertEqual(meta["duplicate_conflict"], 1)
+                        self.assertEqual(meta["fallback_items"], 1)
+                        self.assertEqual(meta["provisional_items"], 1)
+                        self.assertEqual(meta["evaluated_fresh"], 1)
+                        self.assertEqual(meta["batches"], 1)
+                        saved = json.loads(cache.read_text(encoding="utf-8"))
+                        self.assertEqual(len(saved["entries"]), 1)
+                        cached_entry = next(iter(saved["entries"].values()))["entry"]
+                        self.assertEqual(cached_entry["impact_score"], 30)  # B only
+
     def test_identical_duplicate_entries_are_deduplicated(self):
         row = {"item_id": "national_semantic_300:a", "law_articles": "《示例法》第1条"}
         entry = make_entry(row, verifiability_score=21, impact_score=18,

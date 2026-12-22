@@ -710,14 +710,19 @@ class LlmReranker:
             data = data.get("items")
         if not isinstance(data, list):
             raise ValueError("LLM 返回的不是 JSON 数组或含 items 数组的对象")
-        parsed: dict[str, dict[str, Any]] = {}
-        conflicts: set[str] = set()
+        # Group recognizable ids before schema validation: a conflicting duplicate
+        # whose extra copy is malformed (e.g. blank focus_question) must only
+        # invalidate that id, never fail the whole batch or drop normal peers.
+        grouped: dict[str, list[dict[str, Any]]] = {}
         for entry in data:
             if not isinstance(entry, dict):
                 raise ValueError("LLM 返回的 items 元素不是对象")
             item_id = entry.get("item_id")
             if item_id not in expected_ids:
                 continue  # stray id: ignore rather than fail the whole batch
+            grouped.setdefault(item_id, []).append(entry)
+
+        def validate_entry(entry: dict[str, Any], item_id: Any) -> dict[str, Any]:
             bounds = (
                 ("verifiability_score", VERIFIABILITY_MAX),
                 ("impact_score", IMPACT_MAX),
@@ -738,22 +743,34 @@ class LlmReranker:
             focus = entry.get("focus_question")
             if not isinstance(focus, str) or not focus.strip():
                 raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 focus_question")
-            normalized = {
+            return {
                 **scores,
                 "llm_score": scores["verifiability_score"] + scores["impact_score"] + scores["specificity_score"],
                 "evidence_quote": quote.strip(),
                 "one_line_reason": reason.strip(),
                 "focus_question": focus.strip(),
             }
-            previous = parsed.get(item_id)
-            if previous is None:
-                parsed[item_id] = normalized
-            elif canonical(previous) != canonical(normalized):
-                conflicts.add(item_id)
-        for item_id in conflicts:
-            # Conflicting duplicates never overwrite or cache: mark only that id
-            # for a stage-1 fallback; other valid entries in the same batch stay.
-            parsed[item_id] = {"status": "duplicate_conflict"}
+
+        parsed: dict[str, dict[str, Any]] = {}
+        for item_id, entries in grouped.items():
+            if len(entries) == 1:
+                # Single entries stay strict: any schema violation fails the batch.
+                parsed[item_id] = validate_entry(entries[0], item_id)
+                continue
+            normalized_entries: list[dict[str, Any]] = []
+            invalid_duplicate = False
+            for entry in entries:
+                try:
+                    normalized_entries.append(validate_entry(entry, item_id))
+                except ValueError:
+                    invalid_duplicate = True
+                    break
+            if invalid_duplicate or len({canonical(e) for e in normalized_entries}) > 1:
+                # Conflicting duplicates never overwrite or cache: mark only that
+                # id for a stage-1 fallback; same-batch peers stay unaffected.
+                parsed[item_id] = {"status": "duplicate_conflict"}
+            else:
+                parsed[item_id] = normalized_entries[0]
         return parsed
 
     # ---- orchestration ----
