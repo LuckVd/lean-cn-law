@@ -15,7 +15,7 @@ def _imports(lines: list[str]) -> list[str]:
     names = []
     for index, line in enumerate(lines):
         text = line.strip()
-        if not text:
+        if not text or text.startswith("--"):
             continue
         if not text.startswith("import "):
             break

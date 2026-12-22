@@ -54,7 +54,7 @@ class EmbeddedPreviewTests(unittest.TestCase):
             root = Path(directory)
             (root / "CnLaw").mkdir()
             helpers = {
-                "Bridge": "import CnLaw.Live\nimport CnLaw.Unrelated\ndef bridge := 1\n",
+                "Bridge": "-- @audit-support\nimport CnLaw.Live\n-- import CnLaw.Decoy\nimport CnLaw.Unrelated\ndef bridge := 1\n",
                 "First": "import CnLaw.Bridge\ndef first := bridge\n",
                 "Second": "import CnLaw.Bridge\ndef second := bridge",
             }
@@ -63,7 +63,8 @@ class EmbeddedPreviewTests(unittest.TestCase):
             imports, extra = _test_imports(root, "CnLaw.Live", ["CnLaw.First", "CnLaw.Second"])
             self.assertEqual(imports, ["CnLaw.Unrelated"])
             self.assertEqual([line for line in "".join(extra).splitlines() if line.strip()],
-                             ["def bridge := 1", "def first := bridge", "def second := bridge"])
+                             ["-- @audit-support", "-- import CnLaw.Decoy", "def bridge := 1",
+                              "def first := bridge", "def second := bridge"])
 
     def test_only_registered_and_well_formed_blocks(self):
         from embedded_test_preview import with_tests, START, END, REGISTERED
