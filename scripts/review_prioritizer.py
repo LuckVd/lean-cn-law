@@ -43,6 +43,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -212,14 +213,23 @@ def llm_score_line(llm: Any) -> str | None:
     return f"LLM 评分 {status}（该条回退确定性排序）" + provisional
 
 
-_QUOTE_PUNCT_RE = re.compile(
-    r"[\s\u3000，。、；：？！…—\-_·,.;:?!\"'“”‘’()（）\[\]【】{}《》〈〉<>|/\\~`=+]+"
-)
+# Only discard typographic separators. Decimal points, signs, comparison
+# operators and other numeric punctuation carry meaning in a quotation.
+_QUOTE_PUNCT_RE = re.compile(r"""[\s，。、；：？！…;?"'“”‘’()（）\[\]【】{}《》〈〉]+""")
+_QUOTE_NUMBER_RE = re.compile(r"[<>!=≤≥≠＜＞＝]*[+\-−＋－]?\d+(?:[.,，．]\d+)*(?:[%％‰])?")
 
 
 def clean_quote_text(text: Any) -> str:
-    """Drop whitespace and common punctuation for verbatim-quote comparison."""
-    return _QUOTE_PUNCT_RE.sub("", str(text or ""))
+    """Ignore typography without joining adjacent numbers such as 第1、2条."""
+    source = str(text or "")
+
+    def separator(match: re.Match[str]) -> str:
+        left, right = match.span()
+        if source[left - 1:left].isdigit() and source[right:right + 1].isdigit():
+            return match.group()
+        return ""
+
+    return _QUOTE_PUNCT_RE.sub(separator, source)
 
 
 def evidence_quote_matches(quote: Any, digest: dict[str, Any]) -> bool:
@@ -227,9 +237,19 @@ def evidence_quote_matches(quote: Any, digest: dict[str, Any]) -> bool:
     cleaned = clean_quote_text(quote)
     if len(cleaned) < MIN_EVIDENCE_QUOTE_CHARS:
         return False
-    return any(
-        cleaned in clean_quote_text(digest.get(field, "")) for field in EVIDENCE_MATERIAL_FIELDS
-    )
+    for field in EVIDENCE_MATERIAL_FIELDS:
+        text = clean_quote_text(digest.get(field, ""))
+        offset = text.find(cleaned)
+        if offset < 0:
+            continue
+        # Neither boundary may cut through a number or its sign/comparator.
+        interior = {pos for token in _QUOTE_NUMBER_RE.finditer(text)
+                    for pos in range(token.start() + 1, token.end())}
+        while offset >= 0:
+            if offset not in interior and offset + len(cleaned) not in interior:
+                return True
+            offset = text.find(cleaned, offset + 1)
+    return False
 
 
 # Fixed calibration anchors shipped inside the stage-2 prompt so every batch is
@@ -539,6 +559,10 @@ class ReviewPrioritizer:
         """Stage 2. Mutates rows ONLY via allowlisted keys (`llm_rerank`,
         `final_score`), never any human adjudication field."""
         if self.llm is None:
+            for row in rows:
+                if "llm_rerank" in row:
+                    row.pop("llm_rerank")
+                    row["final_score"] = stage1_normalized(row.get("score", 0))
             return {"mode": "deterministic", "degraded": False, "llm": None}
         meta = self.llm.run(rows, items_by_id)
         for row in rows:
@@ -581,26 +605,44 @@ class LlmReranker:
 
     # ---- cache ----
     @staticmethod
-    def _load_cache(path: Path) -> dict[str, dict[str, Any]]:
+    def _read_cache(path: Path) -> dict[str, Any]:
+        """Only files written in this cache format may be replaced."""
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except FileNotFoundError:
+            return {}
+        except ValueError as exc:
+            raise OSError(f"not a review cache: {path}") from exc
+        if not (isinstance(raw, dict) and set(raw) == {"prompt_version", "entries"}
+                and isinstance(raw["prompt_version"], str) and raw["prompt_version"].startswith("review-rerank.")
+                and isinstance(raw["entries"], dict)):
+            raise OSError(f"not a review cache: {path}")
+        return raw
+
+    @classmethod
+    def _load_cache(cls, path: Path) -> dict[str, dict[str, Any]]:
+        try:
+            raw = cls._read_cache(path)
+        except OSError:
             return {}
         if raw.get("prompt_version") != PROMPT_VERSION:
             return {}
-        entries = raw.get("entries")
-        return dict(entries) if isinstance(entries, dict) else {}
+        return raw["entries"]
 
     def _save_cache(self) -> None:
         if self.cache_path is None:
             return
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        self._read_cache(self.cache_path)  # Recheck the destination immediately before writing.
         payload = {"prompt_version": PROMPT_VERSION, "entries": self._cache}
-        tmp = self.cache_path.with_suffix(self.cache_path.suffix + ".tmp")
-        tmp.write_text(
-            json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8"
-        )
-        tmp.replace(self.cache_path)
+        tmp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.cache_path.parent, delete=False)
+        try:
+            with tmp:
+                json.dump(payload, tmp, ensure_ascii=False, sort_keys=True, indent=1)
+                tmp.write("\n")
+            Path(tmp.name).replace(self.cache_path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
 
     def cache_key(self, item_id: str, digest: str) -> str:
         return sha256_hex("\x00".join((item_id, digest, self.model, PROMPT_VERSION)))
@@ -699,6 +741,36 @@ class LlmReranker:
         raise RuntimeError(f"LLM 调用失败：{last_error}")
 
     @staticmethod
+    def _validate_entry(entry: dict[str, Any], item_id: Any) -> dict[str, Any]:
+        bounds = (
+            ("verifiability_score", VERIFIABILITY_MAX),
+            ("impact_score", IMPACT_MAX),
+            ("specificity_score", SPECIFICITY_MAX),
+        )
+        scores: dict[str, int] = {}
+        for key, top in bounds:
+            value = entry.get(key)
+            if isinstance(value, bool) or not isinstance(value, int) or not (0 <= value <= top):
+                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 的 {key} 越界")
+            scores[key] = value
+        reason = entry.get("one_line_reason")
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 one_line_reason")
+        quote = entry.get("evidence_quote")
+        if not isinstance(quote, str) or not quote.strip():
+            raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 evidence_quote")
+        focus = entry.get("focus_question")
+        if not isinstance(focus, str) or not focus.strip():
+            raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 focus_question")
+        return {
+            **scores,
+            "llm_score": scores["verifiability_score"] + scores["impact_score"] + scores["specificity_score"],
+            "evidence_quote": quote.strip(),
+            "one_line_reason": reason.strip(),
+            "focus_question": focus.strip(),
+        }
+
+    @staticmethod
     def parse_response(content: str, expected_ids: set[str]) -> dict[str, dict[str, Any]]:
         """Strictly parse and validate the fixed schema; return {item_id: entry}."""
         text = content.strip()
@@ -722,46 +794,17 @@ class LlmReranker:
                 continue  # stray id: ignore rather than fail the whole batch
             grouped.setdefault(item_id, []).append(entry)
 
-        def validate_entry(entry: dict[str, Any], item_id: Any) -> dict[str, Any]:
-            bounds = (
-                ("verifiability_score", VERIFIABILITY_MAX),
-                ("impact_score", IMPACT_MAX),
-                ("specificity_score", SPECIFICITY_MAX),
-            )
-            scores: dict[str, int] = {}
-            for key, top in bounds:
-                value = entry.get(key)
-                if isinstance(value, bool) or not isinstance(value, int) or not (0 <= value <= top):
-                    raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 的 {key} 越界")
-                scores[key] = value
-            reason = entry.get("one_line_reason")
-            if not isinstance(reason, str) or not reason.strip():
-                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 one_line_reason")
-            quote = entry.get("evidence_quote")
-            if not isinstance(quote, str) or not quote.strip():
-                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 evidence_quote")
-            focus = entry.get("focus_question")
-            if not isinstance(focus, str) or not focus.strip():
-                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 focus_question")
-            return {
-                **scores,
-                "llm_score": scores["verifiability_score"] + scores["impact_score"] + scores["specificity_score"],
-                "evidence_quote": quote.strip(),
-                "one_line_reason": reason.strip(),
-                "focus_question": focus.strip(),
-            }
-
         parsed: dict[str, dict[str, Any]] = {}
         for item_id, entries in grouped.items():
             if len(entries) == 1:
                 # Single entries stay strict: any schema violation fails the batch.
-                parsed[item_id] = validate_entry(entries[0], item_id)
+                parsed[item_id] = LlmReranker._validate_entry(entries[0], item_id)
                 continue
             normalized_entries: list[dict[str, Any]] = []
             invalid_duplicate = False
             for entry in entries:
                 try:
-                    normalized_entries.append(validate_entry(entry, item_id))
+                    normalized_entries.append(LlmReranker._validate_entry(entry, item_id))
                 except ValueError:
                     invalid_duplicate = True
                     break
@@ -776,6 +819,10 @@ class LlmReranker:
     # ---- orchestration ----
     def run(self, rows, items_by_id) -> dict[str, Any]:
         """Rerank ALL given rows in batches; every failure falls back silently."""
+        targets = list(rows)
+        # Reusing a report must never carry old scores into an unprocessed row.
+        for row in targets:
+            row.pop("llm_rerank", None)
         meta: dict[str, Any] = {
             "model": self.model,
             "prompt_version": PROMPT_VERSION,
@@ -798,7 +845,6 @@ class LlmReranker:
             print(f"[review-prioritizer] LLM 精排未启用（已回退确定性排序）：{self.disabled_reason}", file=sys.stderr)
             return meta
 
-        targets = list(rows)
         if self.max_items > 0:
             targets = targets[: self.max_items]
         meta["requested"] = len(targets)
@@ -818,11 +864,20 @@ class LlmReranker:
         for row in targets:
             item_id = str(row.get("id", ""))
             cached = self._cache.get(keys[item_id])
-            if cached and cached.get("status") == "ok":
-                row["llm_rerank"] = {**cached["entry"], "status": "cached"}
-                meta["cache_hits"] += 1
-            else:
-                pending.append(item_id)
+            if isinstance(cached, dict) and cached.get("status") == "ok" and isinstance(cached.get("entry"), dict):
+                raw = cached["entry"]
+                try:
+                    entry = self._validate_entry(raw, item_id)
+                except ValueError:
+                    pass
+                else:
+                    if (type(raw.get("llm_score")) is int and raw["llm_score"] == entry["llm_score"]
+                            and evidence_quote_matches(entry["evidence_quote"], digests[item_id])):
+                        row["llm_rerank"] = {**entry, "status": "cached"}
+                        meta["cache_hits"] += 1
+                        continue
+            self._cache.pop(keys[item_id], None)
+            pending.append(item_id)
 
         batches = [pending[i : i + self.batch_size] for i in range(0, len(pending), self.batch_size)] if pending else []
         meta["batches"] = len(batches)
@@ -996,6 +1051,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.llm_rerank and args.ledger and args.llm_cache:
+        cache, ledger = Path(args.llm_cache), Path(args.ledger)
+        if cache.resolve() == ledger.resolve() or (cache.exists() and ledger.exists() and cache.samefile(ledger)):
+            parser.error("--llm-cache must be separate from the input --ledger")
     root = Path(args.root).resolve() if args.root else ROOT
     registry = load_noise_registry(root)
     items = load_ledger_items(args)
