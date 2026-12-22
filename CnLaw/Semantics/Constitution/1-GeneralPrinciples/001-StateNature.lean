@@ -981,7 +981,8 @@ private def identityAnswer (organization restricted : Bool) (recorded : Option B
 -- Independent 2018 snapshot. Source alignment alone cannot satisfy these checks.
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature
 private def snapshot : Snapshot :=
-  ⟨"cn_01_001", "2018-03-11", CnLawNational.N.Constitution.S001.items, []⟩
+  { law := "cn_01_001", edition := "2018-03-11",
+    items := CnLawNational.N.Constitution.S001.items }
 private def compiled : List CompiledArticle := normverify_compiled_articles
 private def modalities : List CompiledModality := normverify_modalities
 private def results (base : Snapshot) (values : List CompiledModality) :=
