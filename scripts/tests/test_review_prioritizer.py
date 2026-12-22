@@ -705,6 +705,240 @@ class Stage2MockLlmTests(unittest.TestCase):
             self.assertEqual(meta2["cache_hits"], 1)
 
 
+class QuoteVerificationTests(unittest.TestCase):
+    REVIEWER_CASES = (
+        ("amount10x", "应当支付1.5万元罚款", "应当支付15万元罚款", False),
+        ("direction", "违法所得金额<5000元", "违法所得金额>5000元", False),
+        ("unrelated", "应当支付1.5万元罚款", "应当支付25万元罚款", False),
+        ("exact", "应当支付1.5万元罚款", "应当支付1.5万元罚款", True),
+        ("no_comma", "应当支付1.5万元，罚款", "应当支付1.5万元罚款", True),
+    )
+
+    def test_quote_matching_preserves_numeric_meaning_and_tolerates_typography(self):
+        cases = (
+            ("应当支付1.5万元罚款", "应当支付15万元罚款", False),
+            ("违法所得金额<5000元", "违法所得金额>5000元", False),
+            ("应当支付1.5万元罚款", "应当支付25万元罚款", False),
+            ("应当支付1.5万元罚款", "应当支付1.5万元罚款", True),
+            ("应当支付1.5万元，罚款", "应当支付1.5万元罚款", True),
+            # 数字边界：不得从 15 万/1.5 万/15% 中截取 5 万或 5%。
+            ("违法所得金额15万元", "违法所得金额5万元", False),
+            ("违法所得金额1.5万元", "违法所得金额5万元", False),
+            ("违法所得金额15%以上", "违法所得金额5%以上", False),
+            ("违法所得金额第15条", "违法所得金额第5条", False),
+            ("违法所得金额1.5万元", "违法所得金额1.5万元", True),
+            # 正负号、百分号与比较符必须保留。
+            ("违法所得金额-5000元", "违法所得金额5000元", False),
+            ("违法所得金额-5000元", "违法所得金额-5000元", True),
+            ("违法所得金额+5000元", "违法所得金额5000元", False),
+            ("违法所得金额5%以上", "违法所得金额5以上", False),
+            ("违法所得金额5%以上", "违法所得金额5%以上", True),
+            ("违法所得金额≥5万元", "违法所得金额>5万元", False),
+            ("违法所得金额≥5万元", "违法所得金额≥5万元", True),
+            ("违法所得金额<=5000元", "违法所得金额<5000元", False),
+            # 书名号与普通中文逗号属于允许的排版差异。
+            ("依据《中华人民共和国民事诉讼法》第268条", "民事诉讼法第268条", True),
+            ("依据中华人民共和国民事诉讼法第268条", "民事诉讼法第268条", True),
+            ("依据中华人民共和国民事诉讼法第268条", "依据《中华人民共和国民事诉讼法》第268条", True),
+        )
+        for material, quote, expected in cases:
+            with self.subTest(material=material, quote=quote):
+                self.assertEqual(rp.evidence_quote_matches(quote, {"claim": material}), expected)
+        self.assertFalse(rp.evidence_quote_matches(
+            "应当支付1.5万元罚款", {"claim": "应当支付1.5万元", "summary": "罚款"}))
+
+    def _quote_only_items(self):
+        return [
+            ledger_item(key, title=material, summary="", counterexample="",
+                        citation="", quote="")
+            for key, material, _, _ in self.REVIEWER_CASES
+        ]
+
+    def _reviewer_reply(self, batch):
+        quotes = {key: quote for key, _, quote, _ in self.REVIEWER_CASES}
+        entries = [
+            make_entry(row, verifiability_score=35, impact_score=40, specificity_score=25,
+                       evidence_quote=quotes[row["item_id"].split(":")[-1]])
+            for row in batch
+        ]
+        return json.dumps({"items": entries}, ensure_ascii=False)
+
+    def test_reviewer_five_cases_fresh_and_cache_rebuild(self):
+        items = self._quote_only_items()
+        items_by_id = {item["id"]: item for item in items}
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            transport = FakeTransport(reply=self._reviewer_reply)
+            prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport, retry_delay=0))
+            meta = prioritizer.rerank(rows, items_by_id)["llm"]
+            by_key = {row["id"].split(":")[-1]: row for row in rows}
+            self.assertEqual(len(transport.calls), 1)
+            self.assertEqual(meta["cache_hits"], 0)
+            self.assertEqual(meta["evaluated_fresh"], 2)
+            self.assertEqual(meta["suspect_mismatch"], 3)
+            self.assertEqual(meta["fallback_items"], 3)
+            self.assertEqual(meta["provisional_items"], 3)
+            self.assertTrue(meta["degraded"])
+            self.assertEqual(meta["status"], "degraded_suspect_mismatch")
+            fresh_scores = {}
+            for key, _, _, expected_ok in self.REVIEWER_CASES:
+                row = by_key[key]
+                llm = row["llm_rerank"]
+                if expected_ok:
+                    self.assertEqual(llm["status"], "ok")
+                    self.assertNotIn("provisional", llm)
+                    self.assertAlmostEqual(
+                        row["final_score"],
+                        rp.LLM_WEIGHT * 100
+                        + rp.STAGE1_WEIGHT * rp.stage1_normalized(row["score"]),
+                        places=9)
+                else:
+                    self.assertEqual(llm["status"], "suspect_mismatch")
+                    self.assertTrue(llm.get("provisional"))
+                    self.assertIsNone(llm.get("llm_score"))
+                    self.assertNotIn("verifiability_score", llm)
+                    self.assertEqual(row["final_score"],
+                                     rp.stage1_normalized(row["score"]))
+                fresh_scores[key] = row["final_score"]
+            self.assertEqual(len(json.loads(cache.read_text(encoding="utf-8"))["entries"]), 2)
+
+            # 重建排序器再次运行：正确的 2 条命中缓存；错误 3 条不缓存，仍回退。
+            transport2 = FakeTransport(reply=self._reviewer_reply)
+            prioritizer2, rows2 = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport2, retry_delay=0))
+            meta2 = prioritizer2.rerank(rows2, items_by_id)["llm"]
+            by_key2 = {row["id"].split(":")[-1]: row for row in rows2}
+            sent = {
+                row["item_id"].split(":")[-1]
+                for call in transport2.calls
+                for row in json.loads(call["messages"][1]["content"].split("：\n", 1)[1])
+            }
+            self.assertEqual(sent, {"amount10x", "direction", "unrelated"})
+            self.assertEqual(meta2["cache_hits"], 2)
+            self.assertEqual(meta2["evaluated_fresh"], 0)
+            self.assertEqual(meta2["suspect_mismatch"], 3)
+            self.assertEqual(meta2["fallback_items"], 3)
+            self.assertEqual(meta2["provisional_items"], 3)
+            for key, _, _, expected_ok in self.REVIEWER_CASES:
+                row = by_key2[key]
+                if expected_ok:
+                    self.assertEqual(row["llm_rerank"]["status"], "cached")
+                else:
+                    self.assertEqual(row["llm_rerank"]["status"], "suspect_mismatch")
+                    self.assertTrue(row["llm_rerank"].get("provisional"))
+                self.assertEqual(row["final_score"], fresh_scores[key])
+
+    def test_preset_old_wrong_cache_is_rejected_while_valid_cache_reused(self):
+        items = self._quote_only_items()
+        items_by_id = {item["id"]: item for item in items}
+        rows = make_rows(items)
+        llm0 = rp.LlmReranker(model="mock", api_key="k", transport=FakeTransport(), retry_delay=0)
+        old_entries = {}
+        for row, item, (key, _, quote, _) in zip(rows, items, self.REVIEWER_CASES):
+            digest = rp.canonical(llm0.item_digest(item, row))
+            cache_key = llm0.cache_key(row["id"], digest)
+            old_entries[cache_key] = {
+                "status": "ok",
+                "entry": {
+                    "verifiability_score": 35,
+                    "impact_score": 40,
+                    "specificity_score": 25,
+                    "llm_score": 100,
+                    "evidence_quote": quote,
+                    "one_line_reason": "旧缓存理由",
+                    "focus_question": "旧缓存焦点",
+                },
+            }
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            cache.write_text(json.dumps({
+                "prompt_version": rp.PROMPT_VERSION, "entries": old_entries,
+            }, ensure_ascii=False), encoding="utf-8")
+            transport = FakeTransport(reply=self._reviewer_reply)
+            prioritizer, rows2 = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport, retry_delay=0))
+            meta = prioritizer.rerank(rows2, items_by_id)["llm"]
+            by_key = {row["id"].split(":")[-1]: row for row in rows2}
+            sent = {
+                row["item_id"].split(":")[-1]
+                for call in transport.calls
+                for row in json.loads(call["messages"][1]["content"].split("：\n", 1)[1])
+            }
+            self.assertEqual(sent, {"amount10x", "direction", "unrelated"})
+            self.assertEqual(meta["cache_hits"], 2)  # only exact + no_comma
+            self.assertEqual(meta["evaluated_fresh"], 0)
+            self.assertEqual(meta["suspect_mismatch"], 3)
+            self.assertEqual(meta["fallback_items"], 3)
+            self.assertEqual(meta["provisional_items"], 3)
+            for key, _, _, expected_ok in self.REVIEWER_CASES:
+                row = by_key[key]
+                llm = row["llm_rerank"]
+                if expected_ok:
+                    self.assertEqual(llm["status"], "cached")
+                    self.assertAlmostEqual(
+                        row["final_score"],
+                        rp.LLM_WEIGHT * 100
+                        + rp.STAGE1_WEIGHT * rp.stage1_normalized(row["score"]),
+                        places=9)
+                else:
+                    self.assertEqual(llm["status"], "suspect_mismatch")
+                    self.assertTrue(llm.get("provisional"))
+                    self.assertIsNone(llm.get("llm_score"))
+                    self.assertEqual(row["final_score"],
+                                     rp.stage1_normalized(row["score"]))
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved["entries"]), 2)
+
+    def test_stale_cache_entry_can_be_replaced_by_corrected_fresh_response(self):
+        items = self._quote_only_items()[:1]  # 金额十倍错误样例
+        items_by_id = {item["id"]: item for item in items}
+        rows = make_rows(items)
+        llm0 = rp.LlmReranker(model="mock", api_key="k", transport=FakeTransport(), retry_delay=0)
+        digest = rp.canonical(llm0.item_digest(items[0], rows[0]))
+        cache_key = llm0.cache_key(rows[0]["id"], digest)
+        old_entry = {
+            "verifiability_score": 35, "impact_score": 40, "specificity_score": 25,
+            "llm_score": 100, "evidence_quote": "应当支付15万元罚款",
+            "one_line_reason": "旧缓存错误", "focus_question": "旧缓存焦点",
+        }
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            cache.write_text(json.dumps({
+                "prompt_version": rp.PROMPT_VERSION,
+                "entries": {cache_key: {"status": "ok", "entry": old_entry}},
+            }, ensure_ascii=False), encoding="utf-8")
+
+            def reply(batch):
+                return json.dumps({"items": [
+                    make_entry(row, verifiability_score=10, impact_score=10,
+                               specificity_score=5,
+                               evidence_quote="应当支付1.5万元罚款")
+                    for row in batch]}, ensure_ascii=False)
+
+            transport = FakeTransport(reply=reply)
+            prioritizer, rows2 = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport, retry_delay=0))
+            meta = prioritizer.rerank(rows2, items_by_id)["llm"]
+            row = rows2[0]
+            self.assertEqual(len(transport.calls), 1)  # stale cache not a hit
+            self.assertEqual(meta["cache_hits"], 0)
+            self.assertEqual(meta["evaluated_fresh"], 1)
+            self.assertEqual(meta["fallback_items"], 0)
+            self.assertEqual(meta["provisional_items"], 0)
+            self.assertEqual(row["llm_rerank"]["status"], "ok")
+            self.assertEqual(row["llm_rerank"]["llm_score"], 25)
+            self.assertAlmostEqual(
+                row["final_score"],
+                rp.LLM_WEIGHT * 25
+                + rp.STAGE1_WEIGHT * rp.stage1_normalized(row["score"]),
+                places=9)
+
+
 class CompositeScoreTests(unittest.TestCase):
     def _pair(self):
         low = ledger_item("low", topic="conflicting_definition", priority="standard")

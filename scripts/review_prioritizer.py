@@ -911,8 +911,14 @@ class LlmReranker:
                     continue
                 if not evidence_quote_matches(entry.get("evidence_quote", ""), digests[item_id]):
                     # Suspected cross-talk: the verbatim quote is not from this
-                    # item's own material. Never cache it; fall back to stage 1.
-                    rows_by_id[item_id]["llm_rerank"] = {**entry, "status": "suspect_mismatch"}
+                    # item's own material. Never cache or expose its scores; fall
+                    # back to stage 1 with only diagnostic text.
+                    rows_by_id[item_id]["llm_rerank"] = {
+                        "status": "suspect_mismatch",
+                        "evidence_quote": entry.get("evidence_quote", ""),
+                        "one_line_reason": entry.get("one_line_reason", ""),
+                        "focus_question": entry.get("focus_question", ""),
+                    }
                     meta["degraded"] = True
                     meta["suspect_mismatch"] += 1
                     if meta["status"] == "ok":
