@@ -4,9 +4,11 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import json
+import os
 import sys
 
 import build_review
+import review_prioritizer
 from build_defect_ledger import build_ledger
 from practice_portal import matched_verdicts, read_verdicts
 
@@ -36,25 +38,37 @@ def rank(row):
             row["priority"] != "high", not row["proof"], row["id"])
 
 
-def brief(ledger, data, verdicts, department=None, queue=None, limit=100):
+def brief(ledger, data, verdicts, department=None, queue=None, limit=100, prioritizer=None):
     if limit < 0:
         raise ValueError("limit must be nonnegative")
     if department and not any(i["department"] == department for i in ledger["items"]):
         raise ValueError(f"Unknown department: {department}")
     questions = {q["id"]: q for group in data["groups"] for q in group}
     matches = matched_verdicts(ledger, verdicts)
+    annotations = prioritizer.annotate(ledger["items"], matches) if prioritizer else None
     rows = []
     for item in ledger["items"]:
         key = item["primary_id"]
         if department and item["department"] != department:
             continue
         if build_review.available(questions[key]):
-            rows.append(candidate(item, matches.get(key)))
+            row = candidate(item, matches.get(key))
+            if annotations is not None:
+                prioritizer.attach_row(row, annotations[item["id"]])
+            rows.append(row)
     counts = Counter(row["queue"] for row in rows)
-    selected = sorted((r for r in rows if not queue or r["queue"] == queue), key=rank)
+    if prioritizer is None:
+        selected = sorted((r for r in rows if not queue or r["queue"] == queue), key=rank)
+        return dict(edition=data["edition"], department=department, queue=queue,
+                    available=len(rows), counts={k: counts[k] for k in QUEUES},
+                    matched=len(selected), items=selected[:limit or None])
+    rerank_meta = prioritizer.rerank(rows, {item["id"]: item for item in ledger["items"]})
+    selected = sorted((r for r in rows if not queue or r["queue"] == queue), key=prioritizer.row_sort_key)
+    prioritization = {"enabled": True, "noise_folded": sum(1 for r in rows if r.get("noise")), **rerank_meta}
     return dict(edition=data["edition"], department=department, queue=queue,
                 available=len(rows), counts={k: counts[k] for k in QUEUES},
-                matched=len(selected), items=selected[:limit or None])
+                matched=len(selected), prioritization=prioritization,
+                items=selected[:limit or None])
 
 
 def render(report):
@@ -68,6 +82,16 @@ def render(report):
         yield f"待核主张　{row['title']}"
         proof = "有 Lean 记录" if row["proof"] else "无 Lean 记录"
         yield f"{row['topic']} · {row['priority']} · {proof} · {row['question_url']}"
+        if report.get("prioritization"):
+            yield f"排序分 {row['score']} · {row['rank_reason']}"
+            if row.get("noise"):
+                yield f"降噪标注　{row['noise_reason']}（仅折叠沉底，不删除线索）"
+            llm = row.get("llm_rerank")
+            if isinstance(llm, dict) and llm.get("status") in {"ok", "cached"}:
+                focus = f" · 复核焦点 {llm['focus_question']}" if llm.get("focus_question") else ""
+                yield f"LLM 精排　T{llm.get('tier')} · {llm.get('one_line_reason')}{focus}"
+            elif isinstance(llm, dict) and llm.get("status"):
+                yield f"LLM 精排　{llm.get('status')}（该条回退确定性排序）"
         if row["reference_check"]:
             yield "核对引用版本、适用时点和替代依据。"
         if p := row["practice"]:
@@ -77,22 +101,54 @@ def render(report):
             yield "未匹配实务初筛记录。"
 
 
-def main():
-    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--department", help="Exact Chinese department name")
     parser.add_argument("--queue", choices=QUEUES)
     parser.add_argument("--limit", type=int, default=100, help="0 for all matching questions")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--prioritize", action="store_true",
+                        help="Stage 1: deterministic noise annotation + ranking (tracking #3060)")
+    stage2 = parser.add_argument_group("stage 2: optional full-coverage LLM rerank")
+    stage2.add_argument("--llm-rerank", action="store_true",
+                        help="Stage 2 over ALL filtered leads; implies --prioritize; any failure falls back to stage 1")
+    stage2.add_argument("--llm-model", default=os.environ.get("OPENAI_MODEL", ""))
+    stage2.add_argument("--llm-batch-size", type=review_prioritizer.positive_int,
+                        default=review_prioritizer.DEFAULT_LLM_BATCH_SIZE)
+    stage2.add_argument("--llm-max-items", type=review_prioritizer.nonnegative_int, default=0,
+                        help="Cap for debugging; 0 = evaluate ALL leads")
+    stage2.add_argument("--llm-cache", help="Incremental cache file keyed by (item, content, model, prompt version)")
+    stage2.add_argument("--llm-timeout", type=review_prioritizer.positive_float,
+                        default=review_prioritizer.DEFAULT_LLM_TIMEOUT)
+    stage2.add_argument("--llm-base-url",
+                        default=os.environ.get("OPENAI_BASE_URL", review_prioritizer.DEFAULT_LLM_BASE_URL))
+    stage2.add_argument("--llm-api-key", default="", help="Default: OPENAI_API_KEY environment variable")
+    return parser
+
+
+def main():
+    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = build_parser()
     args = parser.parse_args()
     if args.limit < 0:
         parser.error("--limit must be nonnegative")
+    prioritizer = None
+    if args.prioritize or args.llm_rerank:
+        llm = None
+        if args.llm_rerank:
+            llm = review_prioritizer.LlmReranker(
+                model=args.llm_model, api_key=args.llm_api_key, base_url=args.llm_base_url,
+                batch_size=args.llm_batch_size, max_items=args.llm_max_items,
+                cache_path=args.llm_cache, timeout=args.llm_timeout,
+            )
+        prioritizer = review_prioritizer.ReviewPrioritizer(
+            registry=review_prioritizer.load_noise_registry(build_review.ROOT), llm=llm)
     ledger = build_ledger(include_source_proofs=True)
     data = build_review.collect(ledger=ledger)
     try:
         report = brief(ledger, data, read_verdicts(build_review.ROOT),
-                       args.department, args.queue, args.limit)
+                       args.department, args.queue, args.limit, prioritizer=prioritizer)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(report, ensure_ascii=False) if args.json else "\n".join(render(report)))
