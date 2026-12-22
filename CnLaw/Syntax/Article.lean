@@ -3467,6 +3467,15 @@ private partial def selectedWordIds (s : Syntax) : Array (TSyntax `ident) :=
 private def selectedWords (s : Syntax) : Array Name :=
   (selectedWordIds s).map (·.getId)
 
+private def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $tag:ident $_text:str)
+  | `(articleIndentedLine| | $tag:ident $_text:str => $_binding:term)
+  | `(articleIndentedLine| | $tag:ident $_text:str , $_annotation:term)
+  | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) =>
+    [`PUNCT, `CCONJ].contains tag.getId
+  | _ => false
+
 /-- In a fixed coordination each direct member contributes its own typed words,
 in printing order. Preserve the member boundary even when a member is itself
 a phrase. Never infer a head from a spelling or silently drop a bare member. -/
@@ -3475,13 +3484,7 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
   let mut members : Array (TSyntax `term) := #[]
   let mut arity := 0
   for line in children do
-    match line with
-    | `(articleIndentedLine| | $tag:ident $_text:str)
-    | `(articleIndentedLine| | $tag:ident $_text:str => $_binding:term)
-    | `(articleIndentedLine| | $tag:ident $_text:str , $_annotation:term)
-    | `(articleIndentedLine| | $tag:ident $_text:str [] $[, $_note:term]?) =>
-      if [`PUNCT, `CCONJ].contains tag.getId then continue
-    | _ => pure ()
+    if coordinationSeparator line then continue
     if directConjunct line == members.isEmpty then
       Macro.throwErrorAt line "expected one initial member followed by .conj members"
     let values := (selectedWordIds line.raw).map fun key =>
@@ -3510,13 +3513,38 @@ private def scopedCoordination (tag : TSyntax `ident)
     | `(articleIndentedLine| | $pos:ident $word:str) =>
       !(pos.getId == `PUNCT && sharedAdjunctSeparator word.getString)
     | _ => true
-  let #[first, predicate] := parts | none
+  let (first, predicate) ← match parts with
+    | #[first, predicate] => some (first, predicate)
+    | #[first, predicate, complement] => do
+      -- The object belongs to the predicate, never to its verb list.
+      let `(articleIndentedLine| | $pos:ident $_:articleIndentedLine* $[, $_:term]?) := complement | none
+      guard (pos.getId == `NOUN)
+      some (first, predicate)
+    | _ => none
   let `(articleIndentedLine| | $_:ident . $mark:ident
       ($_name:ident := $_:term) $_:articleIndentedLine* , $_:term) := first | none
   guard (mark.getId == `adjunction)
   let `(articleIndentedLine| | $pos:ident $members:articleIndentedLine* $[, $_:term]?) := predicate | none
   guard (pos.getId == tag.getId)
   return members
+
+/-- In a nominal coordination a single prenominal adjunct can qualify
+the group. Return the members and the qualifier together, without mixing
+the qualifier into the list or selecting a head among multiple bindings. -/
+private def fixedNominalGroup (mapping : Name) (id tag : TSyntax `ident)
+    (children : Array (TSyntax `articleIndentedLine)) : MacroM (TSyntax `term) := do
+  if tag.getId == `NOUN then
+    if let some first := children.toList.head? then
+      if let `(articleIndentedLine| | $_:ident . $mark:ident $_:articleIndentedLine* $[, $_:term]?) := first then
+        -- In “A 的、B 的” both adjuncts are members. Look past the separator.
+        let next := children.toList.tail.find? (fun line => !coordinationSeparator line)
+        if mark.getId == `adjunction && !next.any directConjunct then
+          let #[key] := selectedWordIds first.raw |
+            Macro.throwErrorAt first "a shared modifier needs exactly one typed value"
+          let qualifier := mkIdentFrom key (mapping ++ key.getId)
+          let members ← fixedCoordination mapping id (children.extract 1 children.size)
+          return ← `(($members, $qualifier))
+  fixedCoordination mapping id children
 
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     (mapping : Name := .anonymous) (ancestors : List (Option IndentedParentRelation) := [])
@@ -3671,7 +3699,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         child ← `(export_term $id => $child)
       | `(articlePhraseExport| collect_selected $id:ident) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
-        let values ← fixedCoordination mapping id (governed.getD children)
+        let values ← fixedNominalGroup mapping id tag (governed.getD children)
         child ← `(model root_field $id : (type_of% $values) := $values => $child)
       | _ => Macro.throwErrorAt spec "invalid phrase term export"
     `(labelledTree| ($child))

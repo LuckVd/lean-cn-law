@@ -38,7 +38,7 @@ formalized_article article42
           model links : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
             { explanation := "同一劳动概念分别承载权利和义务。", value := .term links }
       -- AI 层级原文：名词短语｜劳动的权利和义务
-      | NOUN
+      | NOUN collect_selected laborScope
         -- AI 层级原文：名词短语·修饰｜劳动的
         | NOUN .adjunction
           | NOUN "劳动" export_term laborTerm =>
@@ -58,7 +58,7 @@ formalized_article article42
           model root_field rightAndDuty : (CnLaw.RulePair.Rule (FactStatus × FactStatus) (List NKind × ObjectId) FactStatus) :=
             { applies := fun (scope, citizen) => laborRights.links scope citizen
               blocked := fun _ => .negated
-              effect := ([laborRights.laborRight, laborRights.laborDuty], laborRights.labor) } =>
+              effect := laborRights.laborScope } =>
           model statusFor :=
             (fun (who : ObjectId) (scope : FactStatus) (identity : ObjectId → ObjectId → ObjectId → FactStatus)
                 (evidence : ObjectId → NKind → ObjectId → FactStatus) =>
@@ -570,6 +570,7 @@ private def sentences := article42.reviewProjection.sentences
 
 
 private def firstRule := laborRights.model.expected.rightAndDuty
+#guard laborRights.laborScope == ([NKind.right, NKind.duty], laborRights.labor)
 #guard firstRule.effect.1 == [.right, .duty]
 #guard firstRule.activeStatus (.established, .established) == .established
 #guard firstRule.activeStatus (.established, .undetermined) == .undetermined

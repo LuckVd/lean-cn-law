@@ -95,7 +95,7 @@ formalized_article article90
           | CCONJ "或者",
             { explanation := "与各委员会采用的会议形式相区别。", value := .term departments.commission }
         -- AI 层级原文：名词短语｜委员会会议、委务会议
-        | NOUN .conj
+        | NOUN .conj collect_selected commissionMeetings
           | NOUN "委员会会议" =>
               model commissionMeeting : ObjectId := ⟨"cn.constitution.art90.commissionMeeting"⟩ =>
                 { explanation := "委员会的会议。", value := .term commissionMeeting }
@@ -142,7 +142,7 @@ formalized_article article90
               departments.heads.contains (kind, office) && departments.meetingActions.contains act &&
                 ((kind == departments.ministry && meeting == departments.ministryMeeting) ||
                   (kind == departments.commission &&
-                    [departments.commissionMeeting, departments.commissionWorkMeeting].contains meeting))) => node }
+                    departments.commissionMeetings.contains meeting))) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。
   | S publication source 90 "2"
@@ -175,7 +175,7 @@ formalized_article article90
           | CCONJ "和",
             { explanation := "法律与国务院文书共同处于依据范围。", value := .term publication.statute }
           -- AI 层级原文：名词短语｜国务院的行政法规、决定、命令
-          | NOUN .conj
+          | NOUN .conj collect_selected cabinetActs
             -- AI 层级原文：名词短语·修饰｜国务院的
             | NOUN .adjunction
               | PROPN "国务院" =>
@@ -239,8 +239,8 @@ formalized_article article90
       , { formalization := fun node =>
           model root_field rule :
             (List OrgType × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) :=
-            (publication.publishers, publication.cabinet, publication.statute,
-              [publication.regulationBasis, publication.decisionBasis, publication.orderBasis],
+            (publication.publishers, publication.cabinetActs.2, publication.statute,
+              publication.cabinetActs.1,
               publication.scope, publication.instruments) =>
           model appliesAt :=
             (fun (publisher : CnLaw.Objects.ObjectRef) (kind : OrgType) (event form : ObjectId)
@@ -248,10 +248,10 @@ formalized_article article90
                 (within : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
                 (basedOn : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → List ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (publication.publishers.contains kind && publication.instruments.contains form),
-                belongs publisher publication.cabinet kind,
+                belongs publisher publication.cabinetActs.2 kind,
                 within publisher event publication.scope form,
-                basedOn publisher event publication.statute publication.cabinet
-                  [publication.regulationBasis, publication.decisionBasis, publication.orderBasis]]) => node }
+                basedOn publisher event publication.statute publication.cabinetActs.2
+                  publication.cabinetActs.1]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
@@ -280,9 +280,15 @@ private def first : ObjectId := ⟨"publication-one"⟩
 private def other : ObjectId := ⟨"publication-two"⟩
 #guard departments.heads == [(ministry,⟨⟨"cn.office.minister"⟩⟩),(commission,⟨⟨"cn.office.commissionDirector"⟩⟩)]
 #guard departments.canLeadMeeting ministry ⟨⟨"cn.office.minister"⟩⟩ departments.convene departments.ministryMeeting
+#guard departments.commissionMeetings == [departments.commissionMeeting, departments.commissionWorkMeeting]
+#guard departments.canLeadMeeting commission ⟨⟨"cn.office.commissionDirector"⟩⟩ departments.chair departments.commissionMeeting
+#guard !departments.canLeadMeeting commission ⟨⟨"cn.office.commissionDirector"⟩⟩ departments.chair departments.ministryMeeting
 #guard departments.canLeadMeeting commission ⟨⟨"cn.office.commissionDirector"⟩⟩ departments.chair departments.commissionWorkMeeting
 #guard !departments.canLeadMeeting ministry ⟨⟨"cn.office.minister"⟩⟩ departments.convene departments.commissionMeeting
 #guard !departments.canLeadMeeting ministry ⟨⟨"cn.office.commissionDirector"⟩⟩ departments.convene departments.ministryMeeting
+#guard publication.cabinetActs ==
+  ([publication.regulationBasis, publication.decisionBasis, publication.orderBasis], ⟨"cn-state-council"⟩) &&
+  !publication.cabinetActs.1.contains publication.statute
 #guard publication.instruments == [publication.order,publication.instruction,publication.departmentalRule] &&
   publication.order != publication.orderBasis
 #guard states.all fun state =>

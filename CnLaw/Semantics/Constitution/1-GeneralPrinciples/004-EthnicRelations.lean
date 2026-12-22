@@ -197,10 +197,10 @@ formalized_article article4
                       value := .term protectedCommunity }
           | PART "的" =>
               model targets : (List (PropertyAttribution ObjectId ObjectId)) :=
-                ([ethnicConductBans.discrimination, ethnicConductBans.oppression].map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
+                (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
                 { explanation := "两个行为都以同一范围的民族为对象。", value := .term targets }
         -- AI 层级原文：名词短语｜歧视和压迫
-        | NOUN
+        | NOUN collect_selected targetedActions
           | NOUN "歧视" condition_input =>
               model root_field discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。",
@@ -689,7 +689,7 @@ formalized_article article4
           -- AI 层级原文：动词短语·修饰｜使用和发展自己的语言文字的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜使用和发展
-            | VERB
+            | VERB collect_selected languageActions
               | VERB "使用" =>
                   model root_field useLanguage : ObjectId := ⟨"cn.constitution.art4.useLanguageScript"⟩ =>
                     { explanation := "语言文字自由的行动之一；不把场景限缩为第一百三十九条的诉讼。",
@@ -727,7 +727,7 @@ formalized_article article4
                         ⟨"cn.constitution.art4.languageScript"⟩ => node }
             | PART "的" =>
                 model languageContent : (PropertyAttribution ObjectId (List ObjectId)) :=
-                  ⟨culturalFreedoms.languageFreedom, [culturalFreedoms.useLanguage, culturalFreedoms.developLanguage]⟩ =>
+                  ⟨culturalFreedoms.languageFreedom, culturalFreedoms.languageActions⟩ =>
                   { explanation := "明确自由的内容，不能把两个行为当作义务。", value := .term languageContent }
           | NOUN "自由" =>
               model root_field languageFreedom : ObjectId := ⟨"cn.constitution.art4.languageScriptFreedom"⟩ =>
@@ -749,7 +749,7 @@ formalized_article article4
           -- AI 层级原文：动词短语·修饰｜保持或者改革自己的风俗习惯的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜保持或者改革
-            | VERB
+            | VERB collect_selected customsActions
               | VERB "保持" =>
                   model root_field retainCustoms : ObjectId := ⟨"cn.constitution.art4.retainCustoms"⟩ =>
                     { explanation := "保持风俗习惯是自由的一种行使方式，不是一项必须保持的义务。",
@@ -787,7 +787,7 @@ formalized_article article4
                         ⟨"cn.constitution.art4.customaryPractice"⟩ => node }
             | PART "的" =>
                 model customsContent : (PropertyAttribution ObjectId (List ObjectId)) :=
-                  ⟨culturalFreedoms.customsFreedom, [culturalFreedoms.retainCustoms, culturalFreedoms.reformCustoms]⟩ =>
+                  ⟨culturalFreedoms.customsFreedom, culturalFreedoms.customsActions⟩ =>
                   { explanation := "明确自由的内容，不能把两个行为当作义务。", value := .term customsContent }
           | NOUN "自由" =>
               model root_field customsFreedom : ObjectId := ⟨"cn.constitution.art4.customsFreedom"⟩ =>

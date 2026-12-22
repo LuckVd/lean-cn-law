@@ -157,9 +157,9 @@ formalized_article article12
                   model person : ObjectId := ⟨"cn.constitution.art12.person"⟩ =>
                     { explanation := "本禁令的法定主体类别之一。", value := .term person }
         -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
-        | VERB
+        | VERB collect_selected actions
           -- AI 层级原文：介词短语·修饰｜用任何手段
-          | ADP .adjunction
+          | ADP .adjunction (coveredMeans := prohibitPropertyHarm.byMeans prohibitPropertyHarm.means prohibitPropertyHarm.anyMeans prohibitPropertyHarm.actions)
             | ADP "用" =>
                 model byMeans :
                   (ObjectId → ScopeQuantifier → List ObjectId →
@@ -233,22 +233,18 @@ formalized_article article12
                       (prohibitPropertyHarm.ownershipAlternative stateAsset collectiveAsset)))
                 blocked := fun _ => .negated
                 effect := prohibitPropertyHarm.prohibitionKind } =>
-            model root_field coveredMeans :
-              (PropertyAttribution ObjectId (ScopeQuantifier × List ObjectId)) :=
-              (prohibitPropertyHarm.byMeans prohibitPropertyHarm.means prohibitPropertyHarm.anyMeans
-                [prohibitPropertyHarm.encroach, prohibitPropertyHarm.destroy]) =>
             model root_field decision :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → FactStatus) → Option (FactStatus × NKind)) :=
               (fun inScope actor conduct ownership => do
+                let means := prohibitPropertyHarm.coveredMeans
                 guard (prohibitPropertyHarm.anyActor == .universal &&
-                  (coveredMeans).subject == prohibitPropertyHarm.means &&
-                  (coveredMeans).property.1 == .universal &&
-                  (coveredMeans).property.2 == [prohibitPropertyHarm.encroach, prohibitPropertyHarm.destroy])
+                  means.subject == prohibitPropertyHarm.means && means.property.1 == .universal)
+                let [first, second] := means.property.2 | none
                 let rule := prohibitPropertyHarm.rule
                 return (rule.activeStatus
                   (inScope, actor prohibitPropertyHarm.organization, actor prohibitPropertyHarm.person,
-                   conduct prohibitPropertyHarm.encroach, conduct prohibitPropertyHarm.destroy,
+                   conduct first, conduct second,
                    ownership (prohibitPropertyHarm.ownershipObject).property.1,
                    ownership (prohibitPropertyHarm.ownershipObject).property.2),
                   rule.effect)) =>

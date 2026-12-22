@@ -372,9 +372,9 @@ formalized_article article9
                   model root_field person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
                     { explanation := "个人分支；不以组织条件代替。", value := .term person }
         -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
-        | VERB
+        | VERB collect_selected actions
           -- AI 层级原文：介词短语·修饰｜用任何手段
-          | ADP .adjunction
+          | ADP .adjunction (prohibitedMeans := prohibitEncroachment.byMeans prohibitEncroachment.meansScope prohibitEncroachment.actions)
             | ADP "用" =>
                 model byMeans :
                   (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
@@ -427,25 +427,22 @@ formalized_article article9
                     ((prohibitEncroachment.eitherAction encroaches damages).and resource))
                 blocked := fun _ => .negated
                 effect := .prohibition } =>
-            model prohibitedMeans : (PropertyAttribution ObjectId (List ObjectId)) :=
-              (prohibitEncroachment.byMeans prohibitEncroachment.meansScope
-                [prohibitEncroachment.encroach, prohibitEncroachment.damage]) =>
             model prohibitionFor :
               (FactStatus → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
                 (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun force subject resource action =>
-                if prohibitEncroachment.modality == .prohibition &&
-                   prohibitEncroachment.anyone == .universal &&
-                   prohibitEncroachment.anyMeans == .universal &&
-                   prohibitedMeans.subject == prohibitEncroachment.meansScope &&
-                   prohibitedMeans.property ==
-                     [prohibitEncroachment.encroach, prohibitEncroachment.damage] then
-                  rule.activeStatus
-                    (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
-                     action prohibitEncroachment.encroach prohibitEncroachment.resources,
-                     action prohibitEncroachment.damage prohibitEncroachment.resources,
-                     resource prohibitEncroachment.resources)
-                else .undetermined) => node }
+                match prohibitEncroachment.prohibitedMeans.property with
+                | [first, second] =>
+                  if prohibitEncroachment.modality == .prohibition &&
+                     prohibitEncroachment.anyone == .universal &&
+                     prohibitEncroachment.anyMeans == .universal &&
+                     prohibitEncroachment.prohibitedMeans.subject == prohibitEncroachment.meansScope then
+                    rule.activeStatus
+                      (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
+                       action first prohibitEncroachment.resources, action second prohibitEncroachment.resources,
+                       resource prohibitEncroachment.resources)
+                  else .undetermined
+                | _ => .undetermined) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NaturalResources
