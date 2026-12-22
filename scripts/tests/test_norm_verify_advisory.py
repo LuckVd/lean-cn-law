@@ -1247,6 +1247,12 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             article.write_text("@[norm_projection] def fixture := 1", encoding="utf-8")
             tree = article.with_name("004-Tree.lean")
             tree.write_text("formalized_article tree", encoding="utf-8")
+            article.with_name("Comment.lean").write_text(
+                '/-\nformalized_article pretend\n@[norm_projection]\n-/\n'
+                'def label := "formalized_article"\n', encoding="utf-8")
+            second = verifier.ROOT / "CnLaw/Semantics/Other/Unnumbered.lean"
+            second.parent.mkdir(parents=True)
+            second.write_text("formalized_article unrelated where\n", encoding="utf-8")
             imports = []
             def scan(modules):
                 imports.extend(modules)
@@ -1260,6 +1266,12 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             reviewer_module = "CnLaw.Semantics.Fixture.Tests.Norm.Reviewer"
             verifier.discover_bindings({"groups": [{"imports": [reviewer_module],
                                                      "discover_reviewers": [reviewer_module]}]}, scan=scan)
+            from verification.check_architecture_imports import formalized_modules
+            trees = formalized_modules(verifier.ROOT)
+            self.assertCountEqual(trees, [owner.replace("003-Article", "004-Tree"),
+                                          "CnLaw.Semantics.Other.Unnumbered"])
+        self.assertNotIn(owner.rsplit(".", 1)[0] + ".Comment", imports)
+        self.assertTrue(set(trees).issubset(imports))
         self.assertNotIn("CnLaw.Semantics.Fixture.Tests.Syntax.FakeArticle", imports)
         self.assertIn(reviewer_module, imports)
         self.assertIn(owner.replace("003-Article", "004-Tree"), imports)

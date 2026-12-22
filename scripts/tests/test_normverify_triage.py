@@ -525,6 +525,26 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
         self.assertEqual(cr2["missing_paragraphs"], ["2"])
         self.assertEqual(cr2["triage_tier"], "tier_d_needs_reextraction")
 
+    def test_tree_ownership_does_not_imply_a_law_or_a_verified_projection(self):
+        folder = self.root / "CnLaw/Semantics/Fixture/2-Part"
+        folder.mkdir(parents=True)
+        tree = folder / "017-Rule.lean"
+        tree.write_text("formalized_article rule where\n", encoding="utf-8")
+        fake = folder / "Tests/Copy.lean"
+        fake.parent.mkdir()
+        fake.write_text(tree.read_text(), encoding="utf-8")
+        name = "CnLaw.Semantics.Fixture.«2-Part».«017-Rule»"
+        law = dict(law_id="example", short_title="AB", department_en="Fixture")
+        modules, _ = triage._scan_semantics_modules(self.root, [law], {})
+        found = [m for m in modules if m["department"] == "Fixture"]
+        self.assertEqual([m["module"] for m in found], [name])
+        self.assertTrue(found[0]["migrated"])
+        self.assertFalse(found[0]["has_norm_projection"])
+        self.assertFalse(triage._file_mentions_statute(found[0], law))
+        linked, _ = triage._scan_semantics_modules(self.root, [law], {name: {"example"}}, only_statute=law)
+        self.assertIn(name, [m["module"] for m in linked])
+        self.assertFalse(next(m for m in linked if m["module"] == name)["bound_articles"])
+
     def test_high_yield_and_unmigrated_semantics_cli_and_json(self) -> None:
         # High-yield prioritizes full-corpus laws with ready articles ahead of partial-corpus laws
         hy = triage.rank_high_yield(top=10, root=self.root)

@@ -363,10 +363,8 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     # Explicit projection metadata is an import hint only. Discovery reads the
     # compiled attribute and source binding, so authors do not edit a manual
     # imports list when introducing a new reviewed aspect.
-    projection_candidates = {module_name_for_path(p.relative_to(ROOT))
-                             for p in (ROOT / "CnLaw/Semantics").rglob("*.lean")
-                             if "norm_projection" in (text := p.read_text(encoding="utf-8"))
-                             or "formalized_article" in text}
+    from verification.check_architecture_imports import formalized_modules
+    projection_candidates = set(formalized_modules(ROOT, include_projections=True))
     from sync_registry import is_semantics_test
     inferred = (set(model_modules) | edition_owner_candidates(ROOT) | organization_owner_candidates(ROOT)
                 | projection_candidates | set(extra_modules or []))

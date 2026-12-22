@@ -39,6 +39,25 @@ def module_roles(path: Path, contents: str) -> tuple[bool, bool]:
     return False, bool(ARCHIVE.search(contents) or (in_semantics and LEGACY.search(source)))
 
 
+def formalized_modules(root: Path, *, include_projections: bool = False) -> list[str]:
+    """Production tree entry points, plus explicit legacy projection candidates on request.
+
+    Source inspection only selects imports. Compiled declarations determine
+    the law, editions, address and any actual projection.
+    """
+    modules = []
+    for path in sorted((root / "CnLaw/Semantics").rglob("*.lean")):
+        if is_semantics_test(path, root):
+            continue
+        text = path.read_text(encoding="utf-8")
+        relative = path.relative_to(root)
+        if ("formalized_article" in text and module_roles(relative, text)[0]) or (
+            include_projections and "norm_projection" in text and "norm_projection" in mask_lean_source(text)
+        ):
+            modules.append(module_name_for_path(relative))
+    return modules
+
+
 def paths_to_legacy(graph: dict[str, set[str]], modern: set[str], legacy: set[str]):
     """Return actual shortest paths and direct edges leading to legacy modules."""
     reachable, direct = {}, set()

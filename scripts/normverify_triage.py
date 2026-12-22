@@ -37,6 +37,8 @@ if str(SCRIPTS_DIR) not in sys.path:
 import corpus_checksums  # noqa: E402
 from generation import build_norm_verify as bnv  # noqa: E402
 import parsers  # noqa: E402
+from lean_module_path import module_name_for_path
+from verification.check_architecture_imports import module_roles
 from semantic_mutation_check import mask_lean_source  # noqa: E402
 import statute_catalog  # noqa: E402
 import sync_registry  # noqa: E402
@@ -996,11 +998,9 @@ def _raw_mentions_statute(raw: str, dept: str, statute: dict[str, Any], linked_l
             return True
         if len(short_title) >= 4 and short_title in raw:
             return True
-        if short_title == "宪法" and dept == "Constitution":
-            return True
-        if short_title == "民法典" and "民法典" in raw:
-            return True
-        if short_title == "刑法" and dept == "Criminal" and "刑法" in raw:
+        # A department alone is never evidence of a law. Short names
+        # outside title brackets need corroboration from the catalogue.
+        if short_title in raw and dept == statute.get("department_en"):
             return True
     return False
 
@@ -1043,10 +1043,10 @@ def _scan_semantics_modules(
 
     for path in sorted(sem_dir.rglob("*.lean")):
         rel_sem = path.relative_to(sem_dir)
-        if len(rel_sem.parts) < 2 or sync_registry.is_advisory_norm_module(path):
+        if sync_registry.is_semantics_test(path, root) or sync_registry.is_advisory_norm_module(path):
             continue
         dept = rel_sem.parts[0]
-        mod_name = ".".join(path.relative_to(root).with_suffix("").parts)
+        mod_name = module_name_for_path(path.relative_to(root))
         raw = path.read_text(encoding="utf-8")
         if only_statute is not None and "legal_edition_family" not in raw:
             if not _raw_mentions_statute(raw, dept, only_statute, mod_to_laws.get(mod_name, set())):
@@ -1090,7 +1090,8 @@ def _scan_semantics_modules(
 
     modules: list[dict[str, Any]] = []
     for path, dept, mod_name, raw, clean, masked in raw_cache:
-        has_legal_model = bool(clean and LEGAL_MODEL_ATTR_RE.search(clean))
+        has_tree = "formalized_article" in raw and module_roles(path.relative_to(root), raw)[0]
+        has_legal_model = has_tree or bool(clean and LEGAL_MODEL_ATTR_RE.search(clean))
         has_norm_projection = bool(clean and NORM_PROJECTION_ATTR_RE.search(clean))
         has_support_attr = bool(clean and SUPPORT_LEGAL_ATTR_RE.search(clean))
         has_enum_mapping = bool(clean and ENUM_MAPPING_TOKEN_RE.search(clean))

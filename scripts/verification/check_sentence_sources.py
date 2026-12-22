@@ -13,17 +13,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lean_module_path import module_name_for_path
-from sync_registry import is_semantics_test
-from verification.check_architecture_imports import module_roles
+from verification.check_architecture_imports import formalized_modules
 from verification.verify import lean_cmd
-
-
-def formal_modules() -> list[str]:
-    return [module_name_for_path(path.relative_to(ROOT))
-            for path in sorted((ROOT / "CnLaw/Semantics").rglob("*.lean"))
-            if not is_semantics_test(path, ROOT)
-            and module_roles(path.relative_to(ROOT), path.read_text(encoding="utf-8"))[0]]
 
 
 def formal_rows(modules: list[str], law: str | None, articles: list[str]) -> list[dict]:
@@ -174,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.article and not args.law:
         parser.error("--article requires --law when multiple laws have archived address adapters")
 
-    modules = formal_modules()
+    modules = formalized_modules(ROOT)
     if not modules:
         raise ValueError("No formal article modules found")
     rows = formal_rows(modules, args.law, args.article or [])

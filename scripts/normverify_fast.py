@@ -1955,7 +1955,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--module",
         required=True,
-        help="Target Semantics module name (e.g. CnLaw.Semantics.Constitution....) or .lean file path",
+        help="Target Semantics module name under CnLaw.Semantics or .lean file path",
     )
     parser.add_argument(
         "--articles",
