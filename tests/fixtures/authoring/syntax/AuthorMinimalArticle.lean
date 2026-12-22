@@ -55,4 +55,22 @@ example : ((nesting.components.filter fun word =>
     [nesting.innerRef.review, nesting.outerRef.review, nesting.outerRef.review,
       nesting.outerRef.review] := rfl
 
+/-! A default review exposes the full typed payload. An explicit projection
+must survive even when the two words have the same underlying value. -/
+formalized_article projectionExample retained_from .enacted2020 where
+  -- AI 层级原文：句子｜甲乙。
+  | S showFields source 3 "1"
+    | NOUN "甲" =>
+        model root_field pair : (ObjectId × ObjectId) :=
+          (⟨"fixture.left"⟩, ⟨"fixture.right"⟩) =>
+            { explanation := "两端。" }
+    | NOUN "乙" =>
+        model root_field selected := showFields.pair =>
+          { explanation := "仅第二端。", value := .term selected.2 }
+    | PUNCT "。"
+
+example : ((showFields.components.filter fun word =>
+    ["甲", "乙"].contains word.text).map (·.value)) =
+    [.term showFields.pair, .term (⟨"fixture.right"⟩ : ObjectId)] := rfl
+
 end CnLaw.AuthorMinimalArticle

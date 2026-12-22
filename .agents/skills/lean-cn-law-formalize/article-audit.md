@@ -111,7 +111,9 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 ### 自定义语法逐项核查
 
-本表按仓库 `264b6faa3` 和锁定的 Linglib `38d5d882a15ffb8c6158692683228daed20533ab` 核对。检查 Git 跟踪的 Lean 源文件时忽略注释和字符串，区分定义与调用。九个文件中有 60 条 `syntax`、15 条 `elab`、3 条 `macro`、1 条局部作用域记法，另有 15 个解析类别。多种上下文可以共享一个关键字。解析类别、展开规则、Lean 原有连接词与字段名都不单算作者关键字。
+[通用最小例](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean) 分别检查了三种边界。普通 Lean 变量仍可命名为 `model`。同一棵树上 `[]` 取得直接父关系，`[-1]`、`[-2]`、`[-3]` 可在不同深度指向同一外层关系。值相同的两个词可以展示不同字段，`showFields` 中删掉第二个词的 `value := .term selected.2` 应使最后的等式失败。
+
+本表按仓库 `264b6faa3` 和锁定的 Linglib `38d5d882a15ffb8c6158692683228daed20533ab` 核对。检查 Git 跟踪的 Lean 源文件时忽略注释和字符串，区分定义与调用。九个文件中有 60 条 `syntax`、15 条 `elab`、3 条 `macro`、1 条局部作用域记法，另有 15 个解析类别。多种上下文可以共享一个关键字。解析类别、展开规则、Lean 原有的 `where`、`in`、`for` 等连接词与字段名都不单算作者关键字。
 
 先看三个问题。删掉后能否由选中版的同一棵树唯一恢复？若不能，Lean 的类型或已有绑定能否唯一恢复？两者均不能时，保留最小的法律判断或接口选择。表中“候选”仍需正反对照，通过前沿用现行语法。
 
