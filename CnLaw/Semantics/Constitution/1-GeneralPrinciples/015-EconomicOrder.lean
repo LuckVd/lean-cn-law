@@ -187,7 +187,7 @@ formalized_article article15
             | NOUN "比例" =>
                 model proportion : ObjectId := ⟨"cn.constitution.art15.proportionality"⟩ =>
                   { explanation := "比例限定协调发展的方式，未制定比例数值。" }
-            | PART "地" []
+            | PART "地"
           | ADV "协调" =>
               model coordinatedDevelopment : ObjectId := ⟨"cn.constitution.art15.coordinatedDevelopment"⟩ =>
                 { explanation := "所保证的发展受协调限定；不能以一般增长替代。" }

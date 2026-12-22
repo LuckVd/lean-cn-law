@@ -114,7 +114,7 @@ formalized_article article63
               | NOUN "主席" =>
                   model militaryChairOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.militaryChair"⟩⟩) =>
                     { explanation := "罢免权所列职位。" }
-            | CCONJ "和" []
+            | CCONJ "和"
             -- AI 层级原文：名词短语｜中央军事委员会其他组成人员
             | NOUN .conj
               | PROPN "中央军事委员会" =>

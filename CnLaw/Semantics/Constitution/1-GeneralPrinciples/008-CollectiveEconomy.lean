@@ -218,7 +218,7 @@ formalized_article article8
             | NOUN "主" =>
                 model priority : ObjectId := ⟨"cn.constitution.art8.historicPrimaryMethod"⟩ =>
                     { explanation := "1993 年的为主不等于排除其他合作形式。" }
-            | PART "的" []
+            | PART "的"
           | NOUN "责任制" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art8.householdContractResponsibility"⟩ =>
                 { explanation := "只在 1993 年原句作为并列成分，不替代 1999 年的双层体制。" }

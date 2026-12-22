@@ -93,7 +93,7 @@ formalized_article article65
               { explanation := "名额义务的机关。" }
       | NOUN "组成人员",
         { explanation := "适当性认定以该届常委会实际组成为范围。", value := .term representation.requirement }
-      | ADP "中" []
+      | ADP "中"
     | PUNCT "，"
     -- AI 层级原文：动词短语｜应当有适当名额的少数民族代表
     | VERB
@@ -111,7 +111,7 @@ formalized_article article65
                 { explanation := "不填具体数值；须有对本届常委会名额的适当性认定。" }
           | NOUN "名额",
             { explanation := "应核定实际代表名额是否适当；本款未定数值。", value := .term representation.standard }
-          | PART "的" []
+          | PART "的"
         -- AI 层级原文：名词短语｜少数民族代表
         | NOUN
           | NOUN "少数民族" =>
@@ -160,7 +160,7 @@ formalized_article article65
               use_term standing.npcscTerm =>
                 model committee := standing.committee =>
                   { explanation := "共同宾语所属机关。" }
-          | PART "的" []
+          | PART "的"
         | NOUN "组成人员",
           { explanation := "选举和罢免共用本常委会组成人员这一对象。", value := .term personnel.authority }
       , { formalization := fun node =>
@@ -186,7 +186,7 @@ formalized_article article65
             use_term standing.npcscTerm =>
               model committee := standing.committee =>
                 { explanation := "限定主体是具体成员，不是该机关。" }
-        | PART "的" []
+        | PART "的"
       | NOUN "组成人员" =>
           model membership : ((ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus) → ObjectId → Int → FactStatus) :=
             (fun verified person instant => verified person instant incompatibility.committee) =>
@@ -233,7 +233,7 @@ formalized_article article65
             | NOUN "检察机关" .conj =>
                 model procuratorates : OrgType := stateOrganAccountability.procuratorate =>
                   { explanation := "职务所属机关类别，不是某一个具名人民检察院。" }
-          | PART "的" []
+          | PART "的"
         | NOUN "职务" =>
             model officeHeld :
                 ((ObjectId → Int → ObjectId → Option OrgType → FactStatus) →

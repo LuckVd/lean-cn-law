@@ -38,7 +38,7 @@ formalized_article article62
       -- AI 层级原文：名词短语｜下列职权
       | NOUN
         | DET .adjunction
-          | DET "下列" []
+          | DET "下列"
         | NOUN "职权" =>
             model modality : NKind := .power =>
               { explanation := "统领各项职权。" }
@@ -79,7 +79,7 @@ formalized_article article62
                     use_term constitutionalSupremacy.constitutionTerm =>
                       model oversightConstitution := constitutionalSupremacy.constitution =>
                         { explanation := "实施所指的法源。" }
-                | PART "的" []
+                | PART "的"
               | NOUN "实施" =>
                   model implementation : ObjectId := ⟨"cn.constitution.art62.constitutionalImplementation"⟩ =>
                     { explanation := "监督所指为宪法的实施，不是修改宪法。" }
@@ -94,7 +94,7 @@ formalized_article article62
               | VERB "制定" =>
                   model enact : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.enactBasicLaw"⟩⟩ =>
                     { explanation := "制定各类基本法律。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | VERB "修改" .conj =>
                   model amendBasic : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.amendBasicLaw"⟩⟩ =>
                     { explanation := "修改各类基本法律。" }
@@ -115,14 +115,14 @@ formalized_article article62
                   | NOUN "国家机构" =>
                       model governmentLaw : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.stateInstitutions"⟩⟩ =>
                         { explanation := "受共同中心语基本法律限定。" }
-                  | PART "的" []
+                  | PART "的"
                 | CCONJ "和" []
                 -- AI 层级原文：名词短语｜其他的
                 | NOUN .conj .adjunction
                   | NOUN "其他" =>
                       model otherBasic : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.otherBasicLaw"⟩⟩ =>
                         { explanation := "受共同中心语基本法律限定。" }
-                  | PART "的" []
+                  | PART "的"
               -- AI 层级原文：名词短语｜基本法律
               | NOUN
                 | ADJ "基本" .amod =>
@@ -166,7 +166,7 @@ formalized_article article62
           | VERB
             -- AI 层级原文：介词短语·修饰｜根据中华人民共和国主席的提名
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
               -- AI 层级原文：名词短语｜中华人民共和国主席的提名
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜中华人民共和国主席的
@@ -174,7 +174,7 @@ formalized_article article62
                   | NOUN "中华人民共和国主席" =>
                       model nomPresident : (ClauseKey `nominator) := ⟨⟨"cn.office.president"⟩⟩ =>
                         { explanation := "明文要求的提名机关或职位。" }
-                  | PART "的" []
+                  | PART "的"
                 | NOUN "提名" export_term nominationTerm =>
                     model presidentNomination : ObjectId := ⟨"cn.constitution.art62.nomination"⟩ =>
                       { explanation := "本次总理人选须有国家主席提名。" }
@@ -194,7 +194,7 @@ formalized_article article62
                   | NOUN "总理" =>
                       model premierBinding : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
                         { explanation := "该项指明的职位。" }
-                | PART "的" []
+                | PART "的"
               | NOUN "人选" export_term candidateTerm =>
                   model premierCandidate : ObjectId := ⟨"cn.constitution.art62.candidateForOffice"⟩ =>
                     { explanation := "决定的对象是人选，实际任命另行查证。" }
@@ -203,7 +203,7 @@ formalized_article article62
           | VERB
             -- AI 层级原文：介词短语·修饰｜根据国务院总理的提名
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
               -- AI 层级原文：名词短语｜国务院总理的提名
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜国务院总理的
@@ -211,7 +211,7 @@ formalized_article article62
                   | NOUN "国务院总理" =>
                       model nomPremier : (ClauseKey `nominator) := ⟨⟨"cn.office.premier"⟩⟩ =>
                         { explanation := "明文要求的提名机关或职位。" }
-                  | PART "的" []
+                  | PART "的"
                 | NOUN "提名" =>
                     use_term powers.nominationTerm =>
                       model premierNomination := powers.presidentNomination =>
@@ -252,7 +252,7 @@ formalized_article article62
                   | NOUN "秘书长" =>
                       model secretaryGeneralBinding : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
                         { explanation := "该项指明的职位。" }
-                | PART "的" []
+                | PART "的"
               | NOUN "人选" =>
                   use_term powers.candidateTerm =>
                     model cabinetCandidate := powers.premierCandidate =>
@@ -279,7 +279,7 @@ formalized_article article62
           | VERB
             -- AI 层级原文：介词短语·修饰｜根据中央军事委员会主席的提名
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
               -- AI 层级原文：名词短语｜中央军事委员会主席的提名
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜中央军事委员会主席的
@@ -287,7 +287,7 @@ formalized_article article62
                   | NOUN "中央军事委员会主席" =>
                       model nomMilitary : (ClauseKey `nominator) := ⟨⟨"cn.office.militaryChair"⟩⟩ =>
                         { explanation := "明文要求的提名机关或职位。" }
-                  | PART "的" []
+                  | PART "的"
                 | NOUN "提名" =>
                     use_term powers.nominationTerm =>
                       model militaryNomination := powers.presidentNomination =>
@@ -308,7 +308,7 @@ formalized_article article62
                   | NOUN "其他组成人员" =>
                       model militaryMemberBinding : (ClauseKey `office) := ⟨⟨"cn.office.militaryMember"⟩⟩ =>
                         { explanation := "该项指明的职位。" }
-                | PART "的" []
+                | PART "的"
               | NOUN "人选" =>
                   use_term powers.candidateTerm =>
                     model militaryCandidate := powers.premierCandidate =>
@@ -381,7 +381,7 @@ formalized_article article62
               | VERB "审查" =>
                   model examinePlan : (ClauseKey `disposition) := ⟨⟨"cn.action.examine"⟩⟩ =>
                     { explanation := "本项明列的动作。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | VERB "批准" .conj =>
                   model approvePlan : (ClauseKey `disposition) := ⟨⟨"cn.action.approve"⟩⟩ =>
                     { explanation := "本项明列的动作。" }
@@ -394,14 +394,14 @@ formalized_article article62
                   | NOUN "国民经济" =>
                       model nationalEconomy : ObjectId := ⟨"cn.constitution.art62.nationalEconomy"⟩ =>
                         { explanation := "与社会发展共同限定同一个发展计划。" }
-                  | CCONJ "和" []
+                  | CCONJ "和"
                   | NOUN "社会发展" .conj =>
                       model socialDevelopment : ObjectId := ⟨"cn.constitution.art62.socialDevelopment"⟩ =>
                         { explanation := "与国民经济共同限定同一个发展计划。" }
                 | NOUN "计划" =>
                     model plan : (ClauseKey `subject) := ⟨⟨"cn.subject.developmentPlan"⟩⟩ =>
                       { explanation := "该并列组的具体事项。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               -- AI 层级原文：名词短语｜计划执行情况的报告
               | NOUN .conj
                 -- AI 层级原文：名词短语·修饰｜计划执行情况的
@@ -414,7 +414,7 @@ formalized_article article62
                     | NOUN "执行情况" export_term implementationStatusTerm =>
                         model planImplementationStatus : ObjectId := ⟨"cn.constitution.art62.implementationStatus"⟩ =>
                           { explanation := "报告所载的是计划执行情况，报告与计划分别列举。" }
-                  | PART "的" []
+                  | PART "的"
                 | NOUN "报告" =>
                     model planReport : (ClauseKey `subject) := ⟨⟨"cn.subject.planExecutionReport"⟩⟩ =>
                       { explanation := "该并列组的具体事项。" }
@@ -431,7 +431,7 @@ formalized_article article62
               | VERB "审查" =>
                   model examineBudget : (ClauseKey `disposition) := ⟨⟨"cn.action.examine"⟩⟩ =>
                     { explanation := "本项明列的动作。" }
-              | CCONJ "和" []
+              | CCONJ "和"
               | VERB "批准" .conj =>
                   model approveBudget : (ClauseKey `disposition) := ⟨⟨"cn.action.approve"⟩⟩ =>
                     { explanation := "本项明列的动作。" }
@@ -443,13 +443,13 @@ formalized_article article62
                     use_term stateNature.prcTerm =>
                       model stateOfBudget := stateNature.subject.id =>
                         { explanation := "限定本项预算的归属。" }
-                | PART "的" []
+                | PART "的"
               -- AI 层级原文：名词短语｜预算和预算执行情况的报告
               | NOUN
                 | NOUN "预算" =>
                     model stateBudgetBinding : (ClauseKey `subject) := ⟨⟨"cn.subject.stateBudget"⟩⟩ =>
                       { explanation := "该并列组的具体事项。" }
-                | CCONJ "和" []
+                | CCONJ "和"
                 -- AI 层级原文：名词短语｜预算执行情况的报告
                 | NOUN .conj
                   -- AI 层级原文：名词短语·修饰｜预算执行情况的
@@ -463,7 +463,7 @@ formalized_article article62
                           use_term powers.implementationStatusTerm =>
                             model budgetImplementationStatus := powers.planImplementationStatus =>
                               { explanation := "报告所载的是预算执行情况，报告与预算分别列举。" }
-                    | PART "的" []
+                    | PART "的"
                   | NOUN "报告" =>
                       model budgetReport : (ClauseKey `subject) := ⟨⟨"cn.subject.budgetExecutionReport"⟩⟩ =>
                         { explanation := "该并列组的具体事项。" }
@@ -480,7 +480,7 @@ formalized_article article62
               | VERB "改变" =>
                   model changeBinding : (ClauseKey `disposition) := ⟨⟨"cn.action.change"⟩⟩ =>
                     { explanation := "本项明列的动作。" }
-              | CCONJ "或者" []
+              | CCONJ "或者"
               | VERB "撤销" .conj =>
                   model revokeBinding : (ClauseKey `disposition) := ⟨⟨"cn.action.revoke"⟩⟩ =>
                     { explanation := "本项明列的动作。" }
@@ -499,7 +499,7 @@ formalized_article article62
                   | ADJ "不适当" =>
                       model impropriety : FactStatus → FactStatus := id =>
                         { explanation := "只按本次受核决定的不适当证据判断，缺证仍为待定。" }
-                  | PART "的" []
+                  | PART "的"
                 | NOUN "决定" =>
                     model decision : (ClauseKey `subject) := ⟨⟨"cn.subject.standingCommitteeDecision"⟩⟩ =>
                       { explanation := "该并列组的具体事项。" }
@@ -529,7 +529,7 @@ formalized_article article62
                 | NOUN "直辖市" .conj =>
                     model municipality : (ClauseKey `subject) := ⟨⟨"cn.subject.municipalityEstablishment"⟩⟩ =>
                       { explanation := "该并列组的具体事项。" }
-                | PART "的" []
+                | PART "的"
               | NOUN "建置" =>
                   model divisionEstablishment : ObjectId := ⟨"cn.constitution.art62.divisionEstablishment"⟩ =>
                     { explanation := "共同限定三个省级类别的建置事项。" }
@@ -553,13 +553,13 @@ formalized_article article62
                       model specialRegionKind : ObjectRef :=
                         (.category divisionOutline.system establishSpecialRegion.region) =>
                         { explanation := "沿用第三十一条的特别行政区类别，共同限定设立与制度。" }
-                | PART "的" []
+                | PART "的"
               -- AI 层级原文：名词短语｜设立及其制度
               | NOUN
                 | NOUN "设立" =>
                     model establishRegion : (ClauseKey `subject) := ⟨⟨"cn.subject.sarEstablishment"⟩⟩ =>
                       { explanation := "该并列组的具体事项。" }
-                | CCONJ "及" []
+                | CCONJ "及"
                 -- AI 层级原文：名词短语｜其制度
                 | NOUN .conj
                   | PRON "其"
@@ -586,11 +586,11 @@ formalized_article article62
                   | NOUN "战争" =>
                       model warMatter : ObjectId := ⟨"cn.constitution.art62.war"⟩ =>
                         { explanation := "与和平并列，共同限定本项的决定事项。" }
-                  | CCONJ "和" []
+                  | CCONJ "和"
                   | NOUN "和平" .conj =>
                       model peaceMatter : ObjectId := ⟨"cn.constitution.art62.peace"⟩ =>
                         { explanation := "与战争并列，共同限定本项的决定事项。" }
-                | PART "的" []
+                | PART "的"
               | NOUN "问题" =>
                   model warAndPeaceBinding : (ClauseKey `subject) := ⟨⟨"cn.subject.warAndPeace"⟩⟩ =>
                     { explanation := "该并列组的具体事项。" }
@@ -604,12 +604,12 @@ formalized_article article62
           | NOUN
             -- AI 层级原文：动词短语·修饰｜应当由最高国家权力机关行使的
             | VERB .adjunction
-              | AUX "应当" []
+              | AUX "应当"
               -- AI 层级原文：动词短语｜由最高国家权力机关行使
               | VERB
                 -- AI 层级原文：介词短语·修饰｜由最高国家权力机关
                 | ADP .adjunction
-                  | ADP "由" []
+                  | ADP "由"
                   -- AI 层级原文：名词短语｜最高国家权力机关
                   | NOUN
                     | ADJ "最高" .amod =>
@@ -628,11 +628,11 @@ formalized_article article62
                     use_term powers.exerciseAuthorityTerm =>
                       model exerciseResidual := powers.exerciseListed =>
                         { explanation := "限定其他职权也须属于最高国家权力机关应当行使的范围。" }
-              | PART "的" []
+              | PART "的"
             -- AI 层级原文：名词短语｜其他职权
             | NOUN
               | DET .adjunction
-                | DET "其他" []
+                | DET "其他"
               | NOUN "职权" =>
                   model residual : (ClauseKey `delegation) := ⟨⟨"cn.delegation.highestStatePowerOrganMatter"⟩⟩ =>
                     { explanation := "仅限有依据应由最高国家权力机关行使的其他职权。" }

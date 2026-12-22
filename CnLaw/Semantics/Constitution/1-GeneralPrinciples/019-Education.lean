@@ -160,7 +160,7 @@ formalized_article article19
             | NOUN "教育" =>
                 model vocational : ObjectId := ⟨"cn.constitution.art19.vocationalEducation"⟩ =>
                   { explanation := "发展共有三类列举对象之一：职业教育。" }
-          | CCONJ "和"
+          | CCONJ "和" []
           -- AI 层级原文：名词短语｜高等教育
           | NOUN .conj export_term higherEducationTerm
             | ADJ "高等" =>

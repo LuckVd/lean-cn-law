@@ -56,7 +56,7 @@ formalized_article article16
                 | NOUN "国家" =>
                     model leader := stateNature.subject.id =>
                       { explanation := "旧版服从的是国家的统一领导。" }
-                | PART "的" []
+                | PART "的"
               | ADJ "统一" =>
                   model unity : ObjectId := ⟨"cn.constitution.art16.unifiedLeadership"⟩ =>
                     { explanation := "限定被服从的领导的统一性。" }
@@ -83,7 +83,7 @@ formalized_article article16
               | NOUN "计划" =>
                   model plan : ObjectId := ⟨"cn.constitution.art16.statePlan"⟩ =>
                     { explanation := "另一旧版前提要求全面完成国家计划。" }
-          | PART "的" []
+          | PART "的"
         | NOUN "前提" =>
             model precondition : ObjectId := ⟨"cn.constitution.art16.historicalPreconditions"⟩ =>
               { explanation := "旧版并列的两个前提，不能只查其一。" }
@@ -177,7 +177,7 @@ formalized_article article16
             | VERB "管理" =>
                 model oldManagement : ObjectId := ⟨"cn.constitution.art16.enterpriseManagement"⟩ =>
                   { explanation := "旧版自主权的管理方面。" }
-            | PART "的" []
+            | PART "的"
           | NOUN "自主权" =>
               model oldRight : NKind := .right =>
                 { explanation := "旧版以名词「自主权」明示权利；条件仍由原文限定。" }

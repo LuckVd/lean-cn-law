@@ -165,7 +165,7 @@ formalized_article article41
             | NOUN "控告" .conj export_term accusationTerm =>
                 model accusation : ObjectId := ⟨"cn.constitution.art41.accusation"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
-            | CCONJ "或者"
+            | CCONJ "或者" []
             | NOUN "检举" .conj export_term reportTerm =>
                 model report : ObjectId := ⟨"cn.constitution.art41.report"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
@@ -263,7 +263,7 @@ formalized_article article41
               use_term oversight.accusationTerm =>
                 model petitionAccusation := oversight.accusation =>
                   { explanation := "所列提交方式之一，分别判断。" }
-          | CCONJ "或者"
+          | CCONJ "或者" []
           | NOUN "检举" .conj =>
               use_term oversight.reportTerm =>
                 model petitionReport := oversight.report =>

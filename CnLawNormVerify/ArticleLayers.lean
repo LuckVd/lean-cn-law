@@ -86,7 +86,12 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
         ("versionWindows", toJson (windows.reverse.map fun (first, last) =>
           Json.mkObj [("from", toJson first), ("through", toJson last)]))]]
   if s.isOfKind `CnLaw.Syntax.articleWrittenLeaf then
-    if (collectionLink? ⟨parent⟩ ⟨s⟩).isSome then [] else
+    -- An unresolved collection must never fall back to grammar-only coverage.
+    let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "collect")
+    let covered := if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
+      else s[3].getArgs.isEmpty && directGrammarMarker parent s[1].getId
+    if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with

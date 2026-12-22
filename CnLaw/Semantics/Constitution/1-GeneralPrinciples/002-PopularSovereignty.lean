@@ -39,13 +39,10 @@ formalized_article article2
       -- AI 层级原文：名词短语·修饰｜中华人民共和国的
       | NOUN .adjunction
         | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model root_field state : CnLaw.Organization.TemporalOrganization :=
-                stateNature.subject =>
+            use_term stateNature.prcTerm as root_field state =>
                   { explanation := "复用第一条对中华人民共和国的组织标识；这里只标识权力归属所系的国家。"
-                    value := .term state
                     scopeFacets := [⟨"主体", "只标识同一国家，不另认定成立、存续或其具体职权。"⟩] }
-        | PART "的" []
+        | PART "的"
       -- AI 层级原文：名词短语｜一切权力
       | NOUN export_term allPowerTerm
         | DET "一切" =>
@@ -85,10 +82,8 @@ formalized_article article2
       -- AI 层级原文：名词短语·修饰｜人民行使国家权力的
       | NOUN .adjunction
         | NOUN "人民" =>
-            use_term popularSovereignty.peopleTerm =>
-              model root_field actor : CnLaw.Objects.ObjectId := popularSovereignty.holder =>
+            use_term popularSovereignty.peopleTerm as root_field actor =>
                 { explanation := "本款「人民」沿用前款同一政治主体身份，不另设人民或公民名单。"
-                  value := .term actor
                   scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不由此认定具体个人或组织可直接行使国家权力。"⟩] }
         | VERB "行使" =>
             model root_field action : CnLaw.Objects.ObjectId :=
@@ -107,7 +102,7 @@ formalized_article article2
                   { explanation := "「国家权力」是本款行使关系的对象，区别于前款概括的「一切权力」。"
                     value := .term statePower
                     scopeFacets := [⟨"对象范围", "本款说明其行使机关，不另列举权力的具体内容或配置。"⟩] }
-        | PART "的" []
+        | PART "的"
       | NOUN "机关" =>
           model organKind : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.statePowerOrgan"⟩ =>
@@ -125,7 +120,7 @@ formalized_article article2
             { explanation := "全国人民代表大会是具名中央机关；「全国人民代表大会」沿用既有机关身份。"
               value := .term npcInstitution
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
-      | CCONJ "和" []
+      | CCONJ "和"
       -- AI 层级原文：名词短语｜地方各级人民代表大会
       | NOUN .conj export_term localCongressTerm
         -- AI 层级原文：名词短语·修饰｜地方各级
@@ -169,10 +164,8 @@ formalized_article article2
   -- AI 层级原文：句子｜人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。
   | S publicManagement source 2 "3"
     | NOUN "人民" =>
-        use_term popularSovereignty.peopleTerm =>
-          model root_field actor : CnLaw.Objects.ObjectId := popularSovereignty.holder =>
+        use_term popularSovereignty.peopleTerm as root_field actor =>
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
-              value := .term actor
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
     | VERB
@@ -206,16 +199,18 @@ formalized_article article2
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
                 { explanation := "限定整个「途径和形式」组合为开放范围，不豁免法律对具体方式的要求。" }
-          | NOUN "途径" =>
-              model channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩ =>
-                { explanation := "表示人民参与管理的途径，不替代法律依据。" }
-          | CCONJ "和" []
-          | NOUN "形式" .conj condition_input =>
-              model root_field channels : CnLaw.Objects.ObjectId :=
-                ⟨"cn.constitution.channelsAndForms"⟩ =>
-                  { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
-                    value := .term channels
-                    scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
+          -- AI 层级原文：名词短语｜途径和形式
+          | NOUN
+            | NOUN "途径" =>
+                model channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩ =>
+                  { explanation := "表示人民参与管理的途径，不替代法律依据。" }
+            | CCONJ "和"
+            | NOUN "形式" .conj condition_input =>
+                model root_field channels : CnLaw.Objects.ObjectId :=
+                  ⟨"cn.constitution.channelsAndForms"⟩ =>
+                    { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
+                      value := .term channels
+                      scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
         , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
       | PUNCT "，" .punct
@@ -249,13 +244,15 @@ formalized_article article2
                 { explanation := "" }
           -- AI 层级原文：名词短语｜经济和文化事业
           | NOUN export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
-            | NOUN "经济" =>
-                model economyFacet : ObjectId := ⟨"cn.constitution.art2.economicAffairsFacet"⟩ =>
-                  { explanation := "有别于文化方面，共用事业的中心词。" }
-            | CCONJ "和" []
-            | NOUN "文化" .conj =>
-                model cultureFacet : ObjectId := ⟨"cn.constitution.art2.culturalAffairsFacet"⟩ =>
-                  { explanation := "有别于经济方面，共用事业的中心词。" }
+            -- AI 层级原文：名词短语·修饰｜经济和文化
+            | NOUN .adjunction collect domains
+              | NOUN "经济" =>
+                  model economyFacet : ObjectId := ⟨"cn.constitution.art2.economicAffairsFacet"⟩ =>
+                    { explanation := "有别于文化方面，共用事业的中心词。" }
+              | CCONJ "和"
+              | NOUN "文化" .conj =>
+                  model cultureFacet : ObjectId := ⟨"cn.constitution.art2.culturalAffairsFacet"⟩ =>
+                    { explanation := "有别于经济方面，共用事业的中心词。" }
             | NOUN "事业" =>
                 model root_field economyCulture : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.economyCultureAffairs"⟩ =>
@@ -305,7 +302,7 @@ formalized_article article2
                 then some (managementContext (fun _ => evidence matter) (fun _ => evidence matter))
                 else none) =>
             model affairsDomains :=
-              [(publicManagement.economyCulture, [publicManagement.economyFacet, publicManagement.cultureFacet]),
+              [(publicManagement.economyCulture, publicManagement.domains),
                (publicManagement.socialAffairs, [publicManagement.socialFacet])] => node }
     | PUNCT "。"
 
@@ -387,8 +384,11 @@ private def coordinated (tree : Tree) (path : ChildPath) (parts : List String)
       coordinated t [2] ["全国人民代表大会", "和", "地方各级人民代表大会"] 2 &&
       modifierOf t [2, 2, 0] "地方各级" &&
       (t.atPath? [2, 2, 0, 1]).any (fun part => part.tokens == ["各", "级"])
-  | "3" => coordinated t [1, 2, 1] ["各种", "途径", "和", "形式"] 3 &&
-      coordinated t [1, 4, 2, 1] ["经济", "和", "文化", "事业"] 2
+  | "3" => coordinated t [1, 2, 1, 1] ["途径", "和", "形式"] 2 &&
+      coordinated t [1, 4, 2, 1, 0] ["经济", "和", "文化"] 2 &&
+      modifierOf t [1, 4, 2, 1, 0] "经济和文化" &&
+      (t.atPath? [1, 4, 2, 1, 1]).any (fun head => head.tokens == ["事业"]) &&
+      (t.atPath? [1, 2, 1, 0]).any (fun det => det.tokens == ["各种"])
   | _ => false
 
 private def managementGroup := "管理国家事务，管理经济和文化事业，管理社会事务"
@@ -407,8 +407,13 @@ private def inheritedSyntaxMarkers (tree : ClauseTree CnLaw.LegalModel.ReviewTyp
 #guard inheritedSyntaxMarkers powerOrgans.syntax ==
   [("的", "人民行使国家权力的"), ("和", "全国人民代表大会和地方各级人民代表大会")]
 #guard inheritedSyntaxMarkers publicManagement.syntax ==
-  [("和", "各种途径和形式"), ("，", managementGroup), ("和", "经济和文化事业"),
-    ("，", managementGroup)]
+  [("和", "途径和形式"), ("，", managementGroup), ("，", managementGroup)]
+
+example : publicManagement.domains =
+    [publicManagement.economyFacet, publicManagement.cultureFacet] := rfl
+
+example : ((publicManagement.components.filter (·.text == "和")).map (·.value)) =
+    [.fromSyntax, .term publicManagement.domains] := rfl
 
 
 private def managementScopeMatches (row : SentenceProjection) : Bool :=

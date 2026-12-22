@@ -50,7 +50,7 @@ formalized_article article3
                 { explanation := "复用第一条的中华人民共和国组织标识；本款只说明国家机构的组织原则。"
                   value := .term subject
                   scopeFacets := [⟨"主体", "只标识同一国家，不认定成立日期、存续或具体职权。"⟩] }
-        | PART "的" []
+        | PART "的"
       | NOUN "国家机构" export_term stateOrganTerm =>
           model root_field organs : ObjectId :=
             ⟨"cn.constitution.art3.stateOrgans"⟩ =>
@@ -75,7 +75,7 @@ formalized_article article3
                   { explanation := "「民主集中制」是本款实行的组织原则。"
                     value := .term principle
                     scopeFacets := [⟨"含义范围", "不直接推出具体表决规则，也不把它读成仅集中或仅民主。"⟩] }
-          | PART "的" []
+          | PART "的"
         | NOUN "原则" =>
             model principleHead := democraticCentralism.principle =>
               { explanation := "中心词「原则」承接民主集中制，不另设一项组织制度。" }
@@ -289,12 +289,12 @@ formalized_article article3
                 | NOUN "中央" =>
                     model centralTier : ObjectId := ⟨"cn.constitution.art3.centralTier"⟩ =>
                       { explanation := "中央是职权划分的一端，不是某个具名中央机关。" }
-                | CCONJ "和" []
+                | CCONJ "和"
                 | NOUN "地方" .conj =>
                     use_term powerOrgans.localLevelTerm =>
                       model localTier := powerOrgans.localLevel =>
                         { explanation := "复用第二条的地方层级；这里作为职权划分与中央相对的一端。" }
-              | PART "的" []
+              | PART "的"
             | NOUN "国家机构" =>
                 use_term democraticCentralism.stateOrganTerm =>
                   model organsInDivision := democraticCentralism.organs =>
@@ -306,7 +306,7 @@ formalized_article article3
           | NOUN "职权" =>
               model competence : ObjectId := ⟨"cn.constitution.art3.institutionalCompetence"⟩ =>
                 { explanation := "被划分的是这些机关的职权，不是机关身份或行政区域。" }
-        | PART "的" []
+        | PART "的"
       | NOUN "划分" =>
           model root_field division : ObjectId :=
             ⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩ =>
@@ -329,7 +329,7 @@ formalized_article article3
           | VERB
             -- AI 层级原文：介词短语·修饰｜在中央的统一领导下
             | ADP .adjunction
-              | ADP "在" []
+              | ADP "在"
                 , { explanation := "与「下」成对，引出后面行为所处的领导背景。" }
               -- AI 层级原文：名词短语｜中央的统一领导
               | NOUN
@@ -338,7 +338,7 @@ formalized_article article3
                   | NOUN "中央" =>
                       model leadingTier := centralLocalDivision.centralTier =>
                         { explanation := "复用本句的中央一端，是领导关系的主体。" }
-                  | PART "的" []
+                  | PART "的"
                 | NOUN "统一领导" =>
                     model root_field centralLeadership : ObjectId :=
                       ⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ =>
@@ -347,7 +347,7 @@ formalized_article article3
                     formalization := fun node =>
                       model leadership : (PropertyAttribution ObjectId ObjectId) :=
                         ⟨leadingTier, centralLeadership⟩ => node }
-              | ADP "下" []
+              | ADP "下"
                 , { explanation := "与「在」成对，闭合统摄「充分发挥」的领导背景。" }
               , { description := "默认直接限定「充分发挥」；不是独立的授权依据。"
                   syntaxCandidates := [{
@@ -372,7 +372,7 @@ formalized_article article3
                   | NOUN "地方" =>
                       model localActor := centralLocalDivision.localTier =>
                         { explanation := "复用本句的地方一端；主动性与积极性同属地方。" }
-                  | PART "的" []
+                  | PART "的"
                 -- AI 层级原文：名词短语｜主动性、积极性
                 | NOUN
                   | NOUN "主动性" =>
@@ -401,7 +401,7 @@ formalized_article article3
                 formalization := fun node =>
                   model leadershipScope : (PropertyAttribution ObjectId ObjectId) :=
                     ⟨localExercise, centralLeadership⟩ => node }
-          | PART "的" []
+          | PART "的"
         | NOUN "原则" =>
             model root_field divisionPrinciple : ObjectId :=
               ⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩ =>

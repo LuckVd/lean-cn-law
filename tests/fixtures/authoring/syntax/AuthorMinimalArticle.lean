@@ -91,18 +91,16 @@ example : (mixed.model Nat).expected.dependent 7 = 7 := rfl
 example : (mixed.model Bool).expected.ordinary 7 = 8 := rfl
 
 /- A coordinator inherits the direct collection, even with an unrelated
-spelling. A separate explicit review in the same group keeps its own value. -/
+spelling. An explicit review outside that collection keeps its own value. -/
 formalized_article collectionExample retained_from .enacted2020 where
   | S grouped source 5 "1"
     | NOUN collect members
       | NOUN "A" =>
-          model first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+          model root_field first : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
       | CCONJ "&"
       | NOUN "B" .conj =>
           model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
-      | CCONJ "or" , { explanation := "Explicit.", value := .term grouped.first }
-      | NOUN "C" .conj =>
-          model third : ObjectId := ⟨"fixture.c"⟩ => { explanation := "Third." }
+    | CCONJ "or" , { explanation := "Explicit.", value := .term grouped.first }
 
 example : ((grouped.components.filter fun word =>
     ["&", "or"].contains word.text).map (·.value)) =
@@ -122,5 +120,41 @@ formalized_article reviewedExample retained_from .enacted2020 where
 #guard described.components.any fun word =>
   word.text == "+" && word.explanation == "Together." &&
     word.scopeFacets.any (fun facet => facet.description == "A+B")
+
+/- Syntactic scope is local. It does not supply edition dates or a
+legal interpretation for a modifier. -/
+formalized_article modifierExample retained_from .enacted2020 where
+  | S qualified source 7 "1"
+    | NOUN
+      | NOUN .adjunction
+        | ADP "of"
+        | NOUN "A" =>
+            model root_field entity : ObjectId := ⟨"fixture.a"⟩ => { explanation := "Entity." }
+        | PART "x", { explanation := "Local modifier." }
+      | NOUN "B" =>
+          model root_field target : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Target." }
+
+#guard (qualified.components.filter fun w => ["of", "x"].contains w.text).map
+    (fun w => w.scopeFacets.map (·.description)) == [["ofAx"], ["ofAx"]]
+#guard qualified.components.any (fun w => w.text == "x" && w.explanation == "Local modifier.")
+
+open Lean in
+run_cmd do
+  let optional ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | CCONJ "+"
+    | NOUN "B" .conj retained_from .amended2018)
+  let projection ← `(articleIndentedLine|
+  | NOUN .adjunction (ref := someValue)
+    | PART "x")
+  let shared ← `(articleIndentedLine|
+  | NOUN
+    | NOUN "A"
+    | CCONJ "+"
+    | NOUN "B" .conj
+    | NOUN "head")
+  if directGrammarMarker shared.raw `CCONJ || directGrammarMarker optional.raw `CCONJ || directGrammarMarker projection.raw `PART then
+    throwError "a dated alternative or an explicit projection cannot supply an implicit link"
 
 end CnLaw.AuthorMinimalArticle

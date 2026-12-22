@@ -3403,21 +3403,59 @@ private def hasGrammarRelation (marks : Array (TSyntax `ident))
     (children : Array (TSyntax `articleIndentedLine)) : Bool :=
   marks.any (·.getId == `adjunction) || children.any directConjunct
 
+private partial def containsVersionedNode (stx : Syntax) : Bool :=
+  stx.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
+    stx.isOfKind `CnLaw.Syntax.articleNodeWindowThrough ||
+    stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
+    stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
+
+-- A changed descendant does not make its direct parent optional. Require a
+-- stable printed child so a phrase made entirely of optional words cannot
+-- supply a shared relation in editions where it has no text.
+private partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) =>
+    window.isNone && children.any hasStablePrinting
+  | _ => !containsVersionedNode line.raw
+
+/-- A direct sibling alone does not establish a connector's scope.
+Require precisely two operands around it. Shared heads, lists, chains of
+connectors and optional operands need an explicit choice. -/
+private def simpleCoordination (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  match children with
+  | #[first, link, last] =>
+    link.raw[1].getId == `CCONJ && !directConjunct first && directConjunct last &&
+      ![`CCONJ, `PUNCT].contains first.raw[1].getId &&
+      hasStablePrinting first && hasStablePrinting last
+  | _ => false
+
+/-- Only structural words marked by the direct phrase's attachment
+can omit a grammatical link. A named projection or pair is a different
+choice. A version-specific conjunct alone cannot license a stable link. -/
+def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
+  match (⟨owner⟩ : TSyntax `articleIndentedLine) with
+  | `(articleIndentedLine| | $_:ident $[. $marks:ident]* $[$_:articleNodeWindow]? $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
+    if pos == `CCONJ then simpleCoordination children
+    else [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
+  | _ => false
+
 /-- Compile an inherited marker to the same typed projection as an explicitly
 named reference, preserving its existing anchor and its own source token. -/
 private def inheritParentRelation (parent : Option IndentedParentRelation)
-    (line : TSyntax `articleIndentedLine) (coordinated := false) :
+    (line : TSyntax `articleIndentedLine) (owner : Syntax := .missing) :
     MacroM (TSyntax `articleIndentedLine) := do
-  -- A description alone does not replace the grammatical link. Normalize
-  -- only a direct coordinator with stable siblings, never an explicit value.
+  -- Reuse the explicit parent expansion, including its source and facets.
   let line ← match line with
+    | `(articleIndentedLine| | $tag:ident $text:str) => do
+      if directGrammarMarker owner tag.getId then
+        `(articleIndentedLine| | $tag $text [])
+      else pure line
     | `(articleIndentedLine| | $tag:ident $text:str , { explanation := $note:term }) => do
-      if tag.getId != `CCONJ then pure line else
-        let some (.grammatical _) := parent |
-          Macro.throwErrorAt tag "a description alone needs an unambiguous coordination"
-        unless coordinated do
-          Macro.throwErrorAt tag "expected a direct conjunct for the coordinator"
+      if directGrammarMarker owner tag.getId then
         `(articleIndentedLine| | $tag $text [] , { explanation := $note })
+      else if tag.getId == `CCONJ then
+        Macro.throwErrorAt tag "expected a direct conjunct for the coordinator"
+      else pure line
     | _ => pure line
   match line with
   | `(articleIndentedLine| | $tag:ident $text:str [] $[at_slot $slot:ident]? $[, $note:term]?) =>
@@ -3714,20 +3752,14 @@ private def fixedNominalGroup (mapping : Name) (id tag : TSyntax `ident)
           return ← `(($members, $qualifier))
   fixedCoordination mapping id children
 
-private partial def containsVersionedNode (stx : Syntax) : Bool :=
-  stx.isOfKind `CnLaw.Syntax.articleNodeWindowRetainedFrom ||
-    stx.isOfKind `CnLaw.Syntax.articleNodeWindowThrough ||
-    stx.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows ||
-    stx[0].getAtomVal == "node_version" || stx.getArgs.any containsVersionedNode
-
 /-- A bare coordinator can refer only to the unique fixed collection
 on its immediate parent. Never search through a nested or versioned phrase.
 The source audit uses the same decision as the model expander. -/
 def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     Option (TSyntax `ident × TSyntax `ident × TSyntax `str) := do
-  let (pos, text) ← match child with
-    | `(articleIndentedLine| | $pos:ident $text:str)
-    | `(articleIndentedLine| | $pos:ident $text:str []) => some (pos, text)
+  let (pos, text, explicit) ← match child with
+    | `(articleIndentedLine| | $pos:ident $text:str) => some (pos, text, false)
+    | `(articleIndentedLine| | $pos:ident $text:str []) => some (pos, text, true)
     | _ => none
   guard (pos.getId == `CCONJ)
   let `(articleIndentedLine| | $_:ident $[. $_:ident]* $exports:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) := parent | none
@@ -3735,6 +3767,7 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     | `(articlePhraseExport| collect $id:ident) => some id
     | _ => none) | none
   guard (!containsVersionedNode parent.raw && children.any directConjunct)
+  guard (explicit || simpleCoordination children)
   return (id, pos, text)
 
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
@@ -3852,13 +3885,12 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     if collections.size > 1 then
       Macro.throwErrorAt line "expected one collection per coordination"
     let governed := if collections.isEmpty then none else scopedCoordination tag children
-    let coordinated := children.any directConjunct
     let native ← children.mapIdxM fun index (child : TSyntax `articleIndentedLine) => do
       if let some (id, pos, text) := collectionLink? line child then
         let members := mkIdentFrom id (mapping ++ id.getId)
         return ← lowerIndentedLine (← `(articleIndentedLine| | $pos $text ,
           { explanation := "连接本短语内按原文顺序列举的成员。", value := .term $members })) mapping
-      lowerIndentedLine (← inheritParentRelation parent child coordinated) mapping (parent :: ancestors) (path.num index)
+      lowerIndentedLine (← inheritParentRelation parent child line.raw) mapping (parent :: ancestors) (path.num index)
         (governed.isSome && (directPhraseRelation child).isSome)
     let tree ← lowerPhraseTags tag marks native
     let child ← attachPhraseReview tree review
@@ -3922,15 +3954,6 @@ private partial def lowerNestedIndentedTerms (tree : Syntax) : MacroM Syntax := 
     | .node info kind children =>
       return .node info kind (← children.mapM lowerNestedIndentedTerms)
     | other => pure other
-
--- A changed descendant does not make its direct parent optional. Require a
--- stable printed child so a phrase made entirely of optional words cannot
--- supply a shared relation in editions where it has no text.
-private partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bool :=
-  match line with
-  | `(articleIndentedLine| | $_tag:ident $[. $_marks:ident]* $[$window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_relation:term)]? $[[$_pair:ident]]? $children:articleIndentedLine* $[, $_review:term]?) =>
-    window.isNone && children.any hasStablePrinting
-  | _ => !containsVersionedNode line.raw
 
 syntax (name := articleSourceAddressInForce) withPosition(
   "|" &"S" ident &" source " num articleSourceParagraph (articleEditionScope)?
@@ -4499,7 +4522,6 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
     -- The parent quotation itself depends on the selected edition.
     let stable := children.filter hasStablePrinting
     let parent : Option IndentedParentRelation := if hasGrammarRelation marks stable then some (.grammatical none) else none
-    let coordinated := stable.any directConjunct
     let retained ← children.mapM fun child => do
       if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
           $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
@@ -4507,7 +4529,7 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
         let inherited ← inheritParentRelation parent plain
         restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
       else
-        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child coordinated)
+        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child line.raw)
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
     if let some (article, address) := sources[0]? then
       let family := mkIdent (← MonadQuotation.addMacroScope `sourceFamily)

@@ -28,12 +28,25 @@ class ArticleBoundary(unittest.TestCase):
             candidate = Path(folder) / "Link.lean"
             for header, expected in [("| NOUN collect members", 0),
                                      ("| NOUN collect members collect other", 1),
-                                     ("| NOUN", 1)]:
+                                     # A grammatical link needs no collection, but it cannot
+                                     # substitute for the explicit typed output tested below.
+                                     ("| NOUN", 0)]:
                 candidate.write_text(source.replace("| NOUN collect members", header), encoding="utf8")
                 result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                          "--bindings", str(candidate)], cwd=ROOT, text=True,
                                         capture_output=True, check=True)
                 self.assertEqual(result.stdout.count("[CCONJ] &"), expected, result.stdout)
+                if header == "| NOUN":
+                    check = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+                                           capture_output=True, text=True)
+                    self.assertNotEqual(check.returncode, 0)
+                    self.assertIn("Invalid field `members`", check.stdout)
+            shared = source.replace(marker, marker + '\n      | NOUN "head"')
+            candidate.write_text(shared, encoding="utf8")
+            report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                     "--bindings", str(candidate)], cwd=ROOT, text=True,
+                                    capture_output=True, check=True)
+            self.assertIn("[CCONJ] &", report.stdout)
             nested = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
             candidate.write_text(nested, encoding="utf8")
             result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
@@ -52,6 +65,27 @@ class ArticleBoundary(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("expected a direct conjunct", result.stdout)
+
+    def test_modifier_does_not_borrow_an_ancestor_attachment(self):
+        source = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
+        marker = '        | ADP "of"'
+        self.assertEqual(source.count(marker), 1)
+        nested = source.replace(marker, '        | NOUN\n  ' + marker)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Modifier.lean"
+            for text, count in [(source, 0), (nested, 1)]:
+                path.write_text(text, encoding="utf8")
+                report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
+                                         "--bindings", str(path)], cwd=ROOT, text=True,
+                                        capture_output=True, check=True)
+                self.assertEqual(report.stdout.count("[ADP] of"), count, report.stdout)
+                result = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT,
+                                        capture_output=True, text=True)
+                if count:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("qualified.components", result.stdout)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_legacy_is_exact_and_single_use(self):
         row = dict(path="A.lean", line=12, command="def old := 1")

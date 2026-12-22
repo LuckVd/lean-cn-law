@@ -39,7 +39,7 @@ formalized_article article89
       | NOUN
         -- AI 层级原文：DET·修饰｜下列
         | DET .adjunction
-          | DET "下列" [],
+          | DET "下列",
             { explanation := "下位项依此列举。" }
         | NOUN "职权" =>
             model modality : NKind := .power =>
@@ -52,7 +52,7 @@ formalized_article article89
           | PUNCT "（一）"
           -- AI 层级原文：介词短语·修饰｜根据宪法和法律
           | ADP .adjunction
-            | ADP "根据" [],
+            | ADP "根据",
               { explanation := "引出并列制定依据。" }
             -- AI 层级原文：名词短语｜宪法和法律
             | NOUN
@@ -113,7 +113,7 @@ formalized_article article89
           | VERB
             -- AI 层级原文：介词短语·修饰｜向全国人民代表大会或者全国人民代表大会常务委员会
             | ADP .adjunction
-              | ADP "向" [],
+              | ADP "向",
                 { explanation := "引出可接收议案的两个机关。" }
               -- AI 层级原文：名词短语｜全国人民代表大会或者全国人民代表大会常务委员会
               | NOUN
@@ -160,12 +160,12 @@ formalized_article article89
                       use_term departmentResponsibility.commissionTerm =>
                         model commission22 : OrgType := departmentResponsibility.commission =>
                           { explanation := "引用同一法律概念。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | NOUN "任务" =>
                   model taskBinding24 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.task"⟩⟩ =>
                     { explanation := "此处限定本分句的任务。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "任务和职责都由前置部委限定。" }
               | NOUN "职责" .conj =>
                   model dutyBinding26 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.duty"⟩⟩ =>
@@ -197,13 +197,13 @@ formalized_article article89
                       use_term departmentResponsibility.commissionTerm =>
                         model commission31 : OrgType := departmentResponsibility.commission =>
                           { explanation := "引用同一法律概念。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | NOUN "工作" =>
                   model workBinding33 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
           | PUNCT "，"
-          | CCONJ "并且",
+          | CCONJ "并且" [],
             { explanation := "后句另指部委范围以外的全国性行政工作。" }
           -- AI 层级原文：动词短语｜领导不属于各部和各委员会的全国性的行政工作
           | VERB .conj
@@ -229,14 +229,14 @@ formalized_article article89
                       use_term departmentResponsibility.commissionTerm =>
                         model commission39 : OrgType := departmentResponsibility.commission =>
                           { explanation := "引用同一法律概念。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "排除已属于各部委的工作。" }
               -- AI 层级原文：形容词短语·修饰｜全国性的
               | ADJ .adjunction
                 | ADJ "全国性" =>
                     model nationalScopeBinding41 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalScope"⟩⟩ =>
                       { explanation := "此处限定本分句的全国性。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "限于全国性的工作。" }
               | NOUN "行政工作" =>
                   model administrativeWorkBinding43 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeWork"⟩⟩ =>
@@ -267,7 +267,7 @@ formalized_article article89
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding47 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localAdministrativeOrgan"⟩⟩ =>
                         { explanation := "此处限定本分句的国家行政机关。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | NOUN "工作" =>
                   model workBinding49 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
@@ -308,17 +308,17 @@ formalized_article article89
                           | NOUN "直辖市" =>
                               model municipalityBinding55 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.municipality"⟩⟩ =>
                                 { explanation := "此处限定本分句的直辖市。" }
-                      | PART "的" [],
+                      | PART "的",
                         { explanation := "scope" }
                     | NOUN "国家行政机关" =>
                         model stateAdministrativeOrganBinding57 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateAdministrativeOrgan"⟩⟩ =>
                           { explanation := "此处限定本分句的国家行政机关。" }
-                    | PART "的" [],
+                    | PART "的",
                       { explanation := "职权归属这些国家行政机关。" }
                   | NOUN "职权" =>
                       model competenceBinding59 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.competence"⟩⟩ =>
                         { explanation := "此处限定本分句的职权。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | ADJ "具体" =>
                   model specificBinding61 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.specific"⟩⟩ =>
@@ -435,7 +435,7 @@ formalized_article article89
                 | NOUN "体育" .conj =>
                     model sportsBinding86 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.sports"⟩⟩ =>
                       { explanation := "此处限定本分句的体育。" }
-                | CCONJ "和",
+                | CCONJ "和" [],
                   { explanation := "六个领域共同限定工作。" }
                 | NOUN "计划生育" .conj =>
                     model familyPlanningBinding88 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.familyPlanning"⟩⟩ =>
@@ -502,7 +502,7 @@ formalized_article article89
           | VERB .conj
             -- AI 层级原文：介词短语·修饰｜同外国
             | ADP .adjunction
-              | ADP "同" [],
+              | ADP "同",
                 { explanation := "条约和协定的相对方。" }
               | NOUN "外国" =>
                   model foreignStateBinding103 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignState"⟩⟩ =>
@@ -577,7 +577,7 @@ formalized_article article89
                   | NOUN "少数民族" =>
                       model ethnicMinoritiesBinding117 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ethnicMinorities"⟩⟩ =>
                         { explanation := "此处限定本分句的少数民族。" }
-                  | PART "的" [],
+                  | PART "的",
                     { explanation := "scope" }
                 | NOUN "平等权利" =>
                     model equalRightsBinding119 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.equalRights"⟩⟩ =>
@@ -591,7 +591,7 @@ formalized_article article89
                   | NOUN "民族自治地方" =>
                       model ethnicAutonomousAreasBinding121 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.ethnicAutonomousAreas"⟩⟩ =>
                         { explanation := "此处限定本分句的民族自治地方。" }
-                  | PART "的" [],
+                  | PART "的",
                     { explanation := "scope" }
                 | NOUN "自治权利" =>
                     model autonomyRightsBinding123 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.autonomyRights"⟩⟩ =>
@@ -612,19 +612,19 @@ formalized_article article89
                 | NOUN "华侨" =>
                     model overseasChineseBinding125 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.overseasChinese"⟩⟩ =>
                       { explanation := "此处限定本分句的华侨。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               -- AI 层级原文：形容词短语·修饰｜正当的
               | ADJ .adjunction
                 | ADJ "正当" =>
                     model properBinding127 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.proper"⟩⟩ =>
                       { explanation := "此处限定本分句的正当。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "共同限定华侨的权利和利益。" }
               | NOUN "权利" =>
                   model rightBinding129 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
                     { explanation := "此处限定本分句的权利。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "保护同时及于权利和利益。" }
               | NOUN "利益" .conj =>
                   model interestBinding131 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
@@ -649,19 +649,19 @@ formalized_article article89
                   | NOUN "侨眷" .conj =>
                       model relativesOfOverseasChineseBinding135 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.relativesOfOverseasChinese"⟩⟩ =>
                         { explanation := "此处限定本分句的侨眷。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               -- AI 层级原文：形容词短语·修饰｜合法的
               | ADJ .adjunction
                 | ADJ "合法" =>
                     model lawfulBinding137 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.lawful"⟩⟩ =>
                       { explanation := "此处限定本分句的合法。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "合法限定后面的权利和利益。" }
               | NOUN "权利" =>
                   model rightBinding139 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
                     { explanation := "此处限定本分句的权利。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "连接两个保护对象。" }
               | NOUN "利益" .conj =>
                   model interestBinding141 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
@@ -700,7 +700,7 @@ formalized_article article89
                 | VERB "发布" =>
                     model publicationBinding147 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.publication"⟩⟩ =>
                       { explanation := "此处限定本分句的发布。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "文书须由该组部委发布。" }
                 , { description := "发布机关限定并列的每一种文书。", adjunctDistribution := .distributive }
               -- AI 层级原文：形容词短语·修饰｜不适当的
@@ -708,7 +708,7 @@ formalized_article article89
                 | ADJ "不适当" =>
                     model inappropriateBinding149 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.inappropriate"⟩⟩ =>
                       { explanation := "此处限定本分句的不适当。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "不适当限定文书。" }
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
               | NOUN "命令" =>
@@ -718,7 +718,7 @@ formalized_article article89
               | NOUN "指示" .conj =>
                   model instructionBinding152 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.instruction"⟩⟩ =>
                     { explanation := "此处限定本分句的指示。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "列举同源三类文书。" }
               | NOUN "规章" .conj =>
                   model ruleBinding154 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.rule"⟩⟩ =>
@@ -751,7 +751,7 @@ formalized_article article89
                   | NOUN "国家行政机关" =>
                       model localAdministrativeOrganBinding159 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localAdministrativeOrgan"⟩⟩ =>
                         { explanation := "此处限定本分句的国家行政机关。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
                 , { description := "地方各级国家行政机关限定决定和命令。", adjunctDistribution := .distributive }
               -- AI 层级原文：形容词短语·修饰｜不适当的
@@ -759,13 +759,13 @@ formalized_article article89
                 | ADJ "不适当" =>
                     model inappropriateBinding161 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.inappropriate"⟩⟩ =>
                       { explanation := "此处限定本分句的不适当。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "不适当限定文书。" }
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
               | NOUN "决定" =>
                   model decisionBinding163 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
                     { explanation := "此处限定本分句的决定。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "地方行政机关分支只列决定和命令。" }
               | NOUN "命令" .conj =>
                   model orderBinding165 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
@@ -796,7 +796,7 @@ formalized_article article89
                   | NOUN "直辖市" =>
                       model municipalityBinding169 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.municipality"⟩⟩ =>
                         { explanation := "此处限定本分句的直辖市。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | NOUN "区域划分" =>
                   model territorialDivisionBinding171 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
@@ -828,12 +828,12 @@ formalized_article article89
                   | NOUN "市" =>
                       model cityBinding176 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.city"⟩⟩ =>
                         { explanation := "此处限定本分句的市。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | NOUN "建置" =>
                   model establishmentBinding178 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.establishment"⟩⟩ =>
                     { explanation := "此处限定本分句的建置。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "批准事项为建置和区域划分。" }
               | NOUN "区域划分" .conj =>
                   model territorialDivisionBinding180 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
@@ -846,7 +846,7 @@ formalized_article article89
           | VERB
             -- AI 层级原文：介词短语·修饰｜依照法律规定
             | ADP .adjunction retained_from .amended2004
-              | ADP "依照" [],
+              | ADP "依照",
                 { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
@@ -877,7 +877,7 @@ formalized_article article89
                     | NOUN "直辖市" =>
                         model municipalityBinding187 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.municipality"⟩⟩ =>
                           { explanation := "此处限定本分句的直辖市。" }
-                  | PART "的" [],
+                  | PART "的",
                     { explanation := "scope" }
                 | ADP "范围内" =>
                     model withinBinding189 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.within"⟩⟩ =>
@@ -912,7 +912,7 @@ formalized_article article89
                 | NOUN "行政机构" =>
                     model administrativeBodyBinding196 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.administrativeBody"⟩⟩ =>
                       { explanation := "此处限定本分句的行政机构。" }
-                | PART "的" [],
+                | PART "的",
                   { explanation := "scope" }
               | NOUN "编制" =>
                   model staffingBinding198 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.staffing"⟩⟩ =>
@@ -922,7 +922,7 @@ formalized_article article89
           | VERB .conj
             -- AI 层级原文：介词短语·修饰｜依照法律规定
             | ADP .adjunction
-              | ADP "依照" [],
+              | ADP "依照",
                 { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
@@ -944,7 +944,7 @@ formalized_article article89
               | VERB "考核" .conj =>
                   model assessBinding204 : (ClauseKey `action) := ⟨⟨"cn.action.assess"⟩⟩ =>
                     { explanation := "本分句的行为为考核。" }
-              | CCONJ "和",
+              | CCONJ "和" [],
                 { explanation := "所列行为同受法律限定。" }
               | VERB "奖惩" .conj =>
                   model rewardDisciplineBinding206 : (ClauseKey `action) := ⟨⟨"cn.action.rewardDiscipline"⟩⟩ =>
@@ -977,7 +977,7 @@ formalized_article article89
               | VERB "授予" =>
                   model delegateBinding211 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.delegate"⟩⟩ =>
                     { explanation := "此处限定本分句的授予。" }
-              | PART "的" [],
+              | PART "的",
                 { explanation := "确有授权是其他职权的依据。" }
             | DET "其他" =>
                 model otherBinding213 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.other"⟩⟩ =>

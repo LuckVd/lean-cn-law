@@ -124,7 +124,7 @@ formalized_article article38
         | VERB "诽谤" .conj =>
             model defamation : ObjectId := ⟨"cn.constitution.art38.defamation"⟩ =>
               { explanation := "独立禁止项，不以同时构成侮辱为必要条件。" }
-        | CCONJ "和"
+        | CCONJ "和" []
         | VERB "诬告陷害" .conj =>
             model falseAccusation : ObjectId :=
               ⟨"cn.constitution.art38.falseAccusation"⟩ =>

@@ -37,7 +37,7 @@ formalized_article article67
       | NOUN
         -- AI 层级原文：DET·修饰｜下列
         | DET .adjunction
-          | DET "下列" []
+          | DET "下列"
             , { explanation := "指向下文所列各项。" }
         | NOUN "职权" =>
             model modality : NKind := .power =>
@@ -72,7 +72,7 @@ formalized_article article67
                     use_term constitutionalSupremacy.constitutionTerm =>
                       model supervisedConstitution := constitutionalSupremacy.constitution =>
                         { explanation := "此处引用宪法。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "连接宪法与其实施。" }
               | NOUN "实施" =>
                   model implementation : ObjectId := ⟨"cn.constitution.art67.implementation"⟩ =>
@@ -88,7 +88,7 @@ formalized_article article67
               | VERB "制定" =>
                   model enactStatuteBinding : (ClauseKey `action) := ⟨⟨"cn.action.enactStatute"⟩⟩ =>
                     { explanation := "制定其他法律。" }
-              | CCONJ "和" []
+              | CCONJ "和"
                 , { explanation := "制定和修改共用后面的法律范围。" }
               | VERB "修改" .conj =>
                   model amendStatuteBinding : (ClauseKey `action) := ⟨⟨"cn.action.amendStatute"⟩⟩ =>
@@ -109,7 +109,7 @@ formalized_article article67
                           { explanation := "排除标准是法律要求由全国人大制定。" }
                     -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
                     | ADP .adjunction
-                      | ADP "由" []
+                      | ADP "由"
                         , { explanation := "引出应当制定法律的机关。" }
                       | PROPN "全国人民代表大会" =>
                           use_term powerOrgans.npcTerm =>
@@ -118,7 +118,7 @@ formalized_article article67
                     | VERB "制定" =>
                         model enactingBodyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
                           { explanation := "本分支所修饰的是既有规范的制定行为。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "把制定主体限定接到法律。" }
                   | NOUN "法律" =>
                       use_term constitutionalSupremacy.nationalLawTerm =>
@@ -127,7 +127,7 @@ formalized_article article67
                   | NOUN "以外" =>
                       model outsideReservedLegislationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.outsideReservedLegislation"⟩⟩ =>
                         { explanation := "专由全国人大制定的法律排除于此授权。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "把排除条件限定到其他法律。" }
               | DET "其他" =>
                   model otherLawsBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.otherLaws"⟩⟩ =>
@@ -144,7 +144,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
             | ADP .adjunction
-              | ADP "在" []
+              | ADP "在"
                 , { explanation := "引出闭会时间范围。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
@@ -175,7 +175,7 @@ formalized_article article67
                     | VERB "制定" =>
                         model enactingBody2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
                           { explanation := "本分支所修饰的是既有规范的制定行为。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "把制定主体接到法律。" }
                 | NOUN "法律" =>
                     use_term constitutionalSupremacy.nationalLawTerm =>
@@ -196,7 +196,7 @@ formalized_article article67
                   | VERB "补充" =>
                       model supplementEnactedLawPartBinding : (ClauseKey `action) := ⟨⟨"cn.action.supplementEnactedLawPart"⟩⟩ =>
                         { explanation := "仅补充全国人大制定的法律的一部分。" }
-                  | CCONJ "和" []
+                  | CCONJ "和"
                     , { explanation := "补充和修改共受部分与闭会限定。" }
                   | VERB "修改" .conj =>
                       model amendEnactedLawPartBinding : (ClauseKey `action) := ⟨⟨"cn.action.amendEnactedLawPart"⟩⟩ =>
@@ -212,7 +212,7 @@ formalized_article article67
                     { explanation := "抵触同一法律的基本原则的行为被禁止。" }
               -- AI 层级原文：介词短语·修饰｜同该法律的基本原则
               | ADP .adjunction
-                | ADP "同" []
+                | ADP "同"
                   , { explanation := "引出不得抵触的比较对象。" }
                 -- AI 层级原文：名词短语｜该法律的基本原则
                 | NOUN
@@ -225,7 +225,7 @@ formalized_article article67
                         use_term constitutionalSupremacy.nationalLawTerm =>
                           model nationalLaw3_2 := constitutionalSupremacy.nationalLaw =>
                             { explanation := "此处引用法律，保留本项对范围的限定。" }
-                    | PART "的" []
+                    | PART "的"
                       , { explanation := "把该法限定到其基本原则。" }
                   | ADJ "基本" =>
                       model basicPrinciplesBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.basicPrinciples"⟩⟩ =>
@@ -257,7 +257,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
             | ADP .adjunction
-              | ADP "在" []
+              | ADP "在"
                 , { explanation := "引出闭会时间范围。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
@@ -275,7 +275,7 @@ formalized_article article67
               | VERB "审查" =>
                   model reviewAdjustmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.reviewAdjustment"⟩⟩ =>
                     { explanation := "审查执行中必须作的部分调整。" }
-              | CCONJ "和" []
+              | CCONJ "和"
                 , { explanation := "审查和批准共用调整方案。" }
               | VERB "批准" .conj =>
                   model approveAdjustmentBinding : (ClauseKey `action) := ⟨⟨"cn.action.approveAdjustment"⟩⟩ =>
@@ -307,7 +307,7 @@ formalized_article article67
                 | VERB .adjunction
                   -- AI 层级原文：介词短语·修饰｜在执行过程中
                   | ADP .adjunction
-                    | ADP "在" []
+                    | ADP "在"
                       , { explanation := "引出计划或预算的执行过程。" }
                     -- AI 层级原文：名词短语·修饰｜执行过程中
                     | NOUN .adjunction
@@ -317,9 +317,9 @@ formalized_article article67
                       | NOUN "过程" =>
                           model courseOfImplementationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.courseOfImplementation"⟩⟩ =>
                             { explanation := "必须调整的需要出现在执行过程中。" }
-                      | ADP "中" []
+                      | ADP "中"
                         , { explanation := "在执行过程中发生。" }
-                  | PART "所" []
+                  | PART "所"
                     , { explanation := "引出所必须作的调整。" }
                   | AUX "必须" =>
                       model requiredAdjustmentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.requiredAdjustment"⟩⟩ =>
@@ -327,7 +327,7 @@ formalized_article article67
                   | VERB "作" =>
                       model makeAdjustmentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.makeAdjustment"⟩⟩ =>
                         { explanation := "所必须作的是后面的部分调整方案。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "把必要性修饰接到调整方案。" }
               | ADJ "部分" =>
                   model partialExtent2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.partialExtent"⟩⟩ =>
@@ -372,7 +372,7 @@ formalized_article article67
                   | PROPN "最高人民检察院" .conj =>
                       model procuratorInstitution : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                         { explanation := "此处明指最高人民检察院这一机关。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "所列机关共同限定工作。" }
               | NOUN "工作" =>
                   model institutionalWorkBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.institutionalWork"⟩⟩ =>
@@ -398,7 +398,7 @@ formalized_article article67
                   | VERB "制定" =>
                       model enactingBody3Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "制定机关限定待撤销的文件。" }
               -- AI 层级原文：名词短语·修饰｜同宪法、法律相抵触的
               | NOUN .adjunction
@@ -406,7 +406,7 @@ formalized_article article67
                 | VERB
                   -- AI 层级原文：介词短语·修饰｜同宪法、法律
                   | ADP .adjunction
-                    | ADP "同" []
+                    | ADP "同"
                       , { explanation := "引出抵触的对照规范。" }
                     -- AI 层级原文：名词短语｜宪法、法律
                     | NOUN
@@ -422,7 +422,7 @@ formalized_article article67
                   | VERB "相抵触" =>
                       model conflictingInstrumentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.conflictingInstrument"⟩⟩ =>
                         { explanation := "以国务院文件与宪法或法律相抵触为对象条件。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "抵触条件限定所列文件。" }
               -- AI 层级原文：名词短语｜行政法规、决定和命令
               | NOUN
@@ -472,7 +472,7 @@ formalized_article article67
                   | VERB "制定" =>
                       model enactingBody4Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.enactingBody"⟩⟩ =>
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "制定者限定后面的地方文件。" }
               -- AI 层级原文：名词短语·修饰｜同宪法、法律和行政法规相抵触的
               | NOUN .adjunction
@@ -480,7 +480,7 @@ formalized_article article67
                 | VERB
                   -- AI 层级原文：介词短语·修饰｜同宪法、法律和行政法规
                   | ADP .adjunction
-                    | ADP "同" []
+                    | ADP "同"
                       , { explanation := "引出上位规范。" }
                     -- AI 层级原文：名词短语｜宪法、法律和行政法规
                     | NOUN
@@ -501,14 +501,14 @@ formalized_article article67
                   | VERB "相抵触" =>
                       model conflictingInstrument2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.conflictingInstrument"⟩⟩ =>
                         { explanation := "以地方文件同宪法、法律或行政法规相抵触为对象条件。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "抵触条件限定地方文件。" }
               -- AI 层级原文：名词短语｜地方性法规和决议
               | NOUN
                 | NOUN "地方性法规" =>
                     model localRegulationBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localRegulation"⟩⟩ =>
                       { explanation := "第一类撤销对象为地方性法规。" }
-                | CCONJ "和" []
+                | CCONJ "和"
                   , { explanation := "地方性法规与决议并列。" }
                 | NOUN "决议" .conj =>
                     model localResolutionBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.localResolution"⟩⟩ =>
@@ -521,7 +521,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
             | ADP .adjunction
-              | ADP "在" []
+              | ADP "在"
                 , { explanation := "引出闭会条件。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
@@ -536,7 +536,7 @@ formalized_article article67
             | PUNCT "，"
             -- AI 层级原文：介词短语·修饰｜根据国务院总理的提名
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
                 , { explanation := "引出本次提名。" }
               -- AI 层级原文：名词短语｜国务院总理的提名
               | NOUN
@@ -550,7 +550,7 @@ formalized_article article67
                     | NOUN "总理" =>
                         model premierOffice : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
                           { explanation := "提名人是国务院总理。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "总理限定提名的来源。" }
                 | NOUN "提名" =>
                     model nominationForThisAppointmentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nominationForThisAppointment"⟩⟩ =>
@@ -578,7 +578,7 @@ formalized_article article67
                 | NOUN "秘书长" =>
                     model secretaryGeneralOffice : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
                       { explanation := "明列人选之一。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "共同限定人选的职位。" }
               | NOUN "人选" =>
                   model personToBeChosenBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.personToBeChosen"⟩⟩ =>
@@ -591,7 +591,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
             | ADP .adjunction
-              | ADP "在" []
+              | ADP "在"
                 , { explanation := "引出闭会条件。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
@@ -606,7 +606,7 @@ formalized_article article67
             | PUNCT "，"
             -- AI 层级原文：介词短语·修饰｜根据中央军事委员会主席的提名
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
                 , { explanation := "引出主席提名。" }
               -- AI 层级原文：名词短语｜中央军事委员会主席的提名
               | NOUN
@@ -620,7 +620,7 @@ formalized_article article67
                     | NOUN "主席" =>
                         model militaryChairOffice : (ClauseKey `office) := ⟨⟨"cn.office.militaryChair"⟩⟩ =>
                           { explanation := "提名人是中央军事委员会主席。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "军委主席限定提名来源。" }
                 | NOUN "提名" =>
                     model nominationForThisAppointment2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nominationForThisAppointment"⟩⟩ =>
@@ -642,7 +642,7 @@ formalized_article article67
                 | NOUN "组成人员" =>
                     model otherMilitaryMembers2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.otherMilitaryMembers"⟩⟩ =>
                       { explanation := "人选限军委其他组成人员。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "其他组成人员限定人选职位。" }
               | NOUN "人选" =>
                   model personToBeChosen2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.personToBeChosen"⟩⟩ =>
@@ -656,7 +656,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜根据国家监察委员会主任的提请
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
                 , { explanation := "引出国家监察委员会主任提请。" }
               -- AI 层级原文：名词短语｜国家监察委员会主任的提请
               | NOUN
@@ -670,7 +670,7 @@ formalized_article article67
                     | NOUN "主任" =>
                         model supervisionSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.supervisionDirector"⟩⟩ =>
                           { explanation := "提请主体是国家监察委员会主任。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "主任限定提请来源。" }
                 | NOUN "提请" =>
                     model supervisionSubmission : ObjectId := ⟨"cn.constitution.art67.supervisionSubmission"⟩ =>
@@ -705,7 +705,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜根据最高人民法院院长的提请
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
                 , { explanation := "引出最高人民法院院长的提请。" }
               -- AI 层级原文：名词短语｜最高人民法院院长的提请
               | NOUN
@@ -719,7 +719,7 @@ formalized_article article67
                     | NOUN "院长" =>
                         model courtSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.courtPresident"⟩⟩ =>
                           { explanation := "提请主体是最高人民法院院长。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "院长限定提请来源。" }
                 | NOUN "提请" =>
                     model courtSubmission : ObjectId := ⟨"cn.constitution.art67.courtSubmission"⟩ =>
@@ -771,7 +771,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜根据最高人民检察院检察长的提请
             | ADP .adjunction
-              | ADP "根据" []
+              | ADP "根据"
                 , { explanation := "引出最高人民检察院检察长提请。" }
               -- AI 层级原文：名词短语｜最高人民检察院检察长的提请
               | NOUN
@@ -785,7 +785,7 @@ formalized_article article67
                     | NOUN "检察长" =>
                         model procuratorSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.procuratorGeneral"⟩⟩ =>
                           { explanation := "第一分句明示最高人民检察院检察长，不是检察院或省级检察长。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "检察长限定提请的来源。" }
                 | NOUN "提请" =>
                     model procuratorSubmission : ObjectId := ⟨"cn.constitution.art67.procuratorSubmission"⟩ =>
@@ -855,7 +855,7 @@ formalized_article article67
                     | NOUN "直辖市" =>
                         model directMunicipality2Binding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.directMunicipality"⟩⟩ =>
                           { explanation := "地区范围之一为直辖市。" }
-                    | PART "的" []
+                    | PART "的"
                       , { explanation := "三个省级地区共同限定其人民检察院。" }
                   | NOUN "人民检察院" =>
                       model provincialProcuratorateBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.provincialProcuratorate"⟩⟩ =>
@@ -863,7 +863,7 @@ formalized_article article67
                   | NOUN "检察长" =>
                       model provincialProcuratorOffice : ObjectId := ⟨"cn.constitution.art67.provincialProcuratorOffice"⟩ =>
                         { explanation := "省、自治区、直辖市的人民检察院检察长，不能与军事检察院检察长互用。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "地方检察长限定批准所涉的任免。" }
               | NOUN "任免" =>
                   model underlyingProvincialAppointment : ObjectId := ⟨"cn.constitution.art67.underlyingProvincialAppointment"⟩ =>
@@ -886,7 +886,7 @@ formalized_article article67
                 | NOUN "驻外全权代表" =>
                     model plenipotentiaryRepresentativeAbroadBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩ =>
                       { explanation := "明列的驻外全权代表。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "代表限定所决定的任免对象。" }
               | NOUN "任免" =>
                   model underlyingAppointmentAndRemovalBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.underlyingAppointmentAndRemoval"⟩⟩ =>
@@ -914,7 +914,7 @@ formalized_article article67
                     | VERB
                       -- AI 层级原文：介词短语·修饰｜同外国
                       | ADP .adjunction
-                        | ADP "同" []
+                        | ADP "同"
                           , { explanation := "引出缔结相对方。" }
                         | NOUN "外国" =>
                             model foreignCounterpartyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignCounterparty"⟩⟩ =>
@@ -922,14 +922,14 @@ formalized_article article67
                       | VERB "缔结" =>
                           model concludedWithForeignStateBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ =>
                             { explanation := "共同限定条约和重要协定。" }
-                    | PART "的" []
+                    | PART "的"
                       , { explanation := "缔结条件限定条约和重要协定。" }
                   -- AI 层级原文：名词短语｜条约和重要协定
                   | NOUN
                     | NOUN "条约" =>
                         model treatyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.treaty"⟩⟩ =>
                           { explanation := "第一类缔约文书。" }
-                    | CCONJ "和" []
+                    | CCONJ "和"
                       , { explanation := "同一决定范围下的两种文书。" }
                     -- AI 层级原文：名词短语｜重要协定
                     | NOUN .conj
@@ -939,14 +939,14 @@ formalized_article article67
                       | NOUN "协定" =>
                           model agreementBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.agreement"⟩⟩ =>
                             { explanation := "第二类缔约文书是重要协定。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "所列文书共同限定批准和废除。" }
               -- AI 层级原文：名词短语｜批准和废除
               | NOUN
                 | NOUN "批准" =>
                     model approvalOfAgreementBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.approvalOfAgreement"⟩⟩ =>
                       { explanation := "决定事项之一是批准。" }
-                | CCONJ "和" []
+                | CCONJ "和"
                   , { explanation := "两项处理方式并列。" }
                 | NOUN "废除" .conj =>
                     model abrogationOfAgreementBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.abrogationOfAgreement"⟩⟩ =>
@@ -973,17 +973,17 @@ formalized_article article67
                     | NOUN "军人" =>
                         model militaryPersonnelBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.militaryPersonnel"⟩⟩ =>
                           { explanation := "衔级制度的第一类适用人员。" }
-                    | CCONJ "和" []
+                    | CCONJ "和"
                       , { explanation := "两类人员共同限定其衔级制度。" }
                     | NOUN "外交人员" .conj =>
                         model diplomaticPersonnelBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.diplomaticPersonnel"⟩⟩ =>
                           { explanation := "衔级制度的第二类适用人员。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "人员限定衔级制度。" }
                 | NOUN "衔级制度" =>
                     model rankSystemBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.rankSystem"⟩⟩ =>
                       { explanation := "为军人和外交人员规定的衔级制度。" }
-              | CCONJ "和" []
+              | CCONJ "和"
                 , { explanation := "连接明列衔级制度和其他专门制度。" }
               -- AI 层级原文：名词短语｜其他专门衔级制度
               | NOUN .conj
@@ -1009,7 +1009,7 @@ formalized_article article67
               | VERB "规定" =>
                   model prescribeAwardsBinding : (ClauseKey `action) := ⟨⟨"cn.action.prescribeAwards"⟩⟩ =>
                     { explanation := "规定国家勋章和荣誉称号的授予。" }
-              | CCONJ "和" []
+              | CCONJ "和"
                 , { explanation := "规定与决定共享授予对象。" }
               | VERB "决定" .conj =>
                   model decideAwardsBinding : (ClauseKey `action) := ⟨⟨"cn.action.decideAwards"⟩⟩ =>
@@ -1026,14 +1026,14 @@ formalized_article article67
                   | NOUN "国家" =>
                       model nationalAwardBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalAward"⟩⟩ =>
                         { explanation := "限定国家级勋章和荣誉称号。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "国家限定勋章及荣誉称号。" }
                 -- AI 层级原文：名词短语｜勋章和荣誉称号
                 | NOUN
                   | NOUN "勋章" =>
                       model nationalMedalBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalMedal"⟩⟩ =>
                         { explanation := "授予对象之一。" }
-                  | CCONJ "和" []
+                  | CCONJ "和"
                     , { explanation := "连接两类国家荣誉。" }
                   | NOUN "荣誉称号" .conj =>
                       model honoraryTitleBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.honoraryTitle"⟩⟩ =>
@@ -1062,7 +1062,7 @@ formalized_article article67
           | VERB
             -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
             | ADP .adjunction
-              | ADP "在" []
+              | ADP "在"
                 , { explanation := "引出必要的闭会条件。" }
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
@@ -1127,12 +1127,12 @@ formalized_article article67
                           | NOUN "侵略" =>
                               model aggressionBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.aggression"⟩⟩ =>
                                 { explanation := "共同防止的对象是侵略。" }
-                          | PART "的" []
+                          | PART "的"
                             , { explanation := "条约目的限定到条约。" }
                         | NOUN "条约" =>
                             model collectivePreventionTreatyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.collectivePreventionTreaty"⟩⟩ =>
                               { explanation := "只有本项指明的条约履行义务属于第二个触发情形。" }
-                  | PART "的" []
+                  | PART "的"
                     , { explanation := "两种触发条件限定这里的情况。" }
                 | NOUN "情况" =>
                     model qualifyingCircumstanceBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.qualifyingCircumstance"⟩⟩ =>
@@ -1148,7 +1148,7 @@ formalized_article article67
                 | NOUN "战争状态" =>
                     model stateOfWarBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.stateOfWar"⟩⟩ =>
                       { explanation := "决定对象是战争状态的宣布。" }
-                | PART "的" []
+                | PART "的"
                   , { explanation := "战争状态限定宣布的对象。" }
               | NOUN "宣布" =>
                   model declarationOfStateOfWarBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.declarationOfStateOfWar"⟩⟩ =>
@@ -1250,7 +1250,7 @@ formalized_article article67
                 | VERB "授予" =>
                     model grantByCongressBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.grantByCongress"⟩⟩ =>
                       { explanation := "其他职权须有全国人大的授予。" }
-              | PART "的" []
+              | PART "的"
                 , { explanation := "授予来源限定其他职权。" }
             | DET "其他" =>
                 model onlyDelegatedOtherPowersBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.onlyDelegatedOtherPowers"⟩⟩ =>

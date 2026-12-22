@@ -34,7 +34,7 @@ formalized_article article66
           { explanation := "常委会当届的任期长度。", value := .term duration.equalDuration }
       -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
       | ADP .adjunction
-        | ADP "同" []
+        | ADP "同"
         -- AI 层级原文：名词短语｜全国人民代表大会每届任期
         | NOUN
           | PROPN "全国人民代表大会" =>
@@ -59,7 +59,7 @@ formalized_article article66
         { explanation := "延续的是现有职权范围。", value := .term duration.continuesAt }
       -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出新的常务委员会为止
       | ADP .adjunction
-        | ADP "到" []
+        | ADP "到"
         -- AI 层级原文：动词短语｜下届全国人民代表大会选出新的常务委员会
         | VERB
           -- AI 层级原文：名词短语｜下届全国人民代表大会
@@ -79,12 +79,12 @@ formalized_article article66
             | ADJ .adjunction
               | ADJ "新",
                 { explanation := "新、旧常委会属同一制度机关的不同届次。", value := .term duration.continuesAt }
-              | PART "的" []
+              | PART "的"
             | NOUN "常务委员会" =>
                 use_term standing.npcscTerm =>
                   model root_field electedBody : CnLaw.Objects.ObjectRef := standing.committee =>
                     { explanation := "这一选举的目标是新一届全国人大常委会。" }
-        | PART "为止" []
+        | PART "为止"
       , { formalization := fun node =>
           model root_field continuesAt :
               (ObjectId → ObjectId → ObjectId → ObjectId →
