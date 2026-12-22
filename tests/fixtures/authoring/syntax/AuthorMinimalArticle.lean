@@ -140,6 +140,11 @@ formalized_article modifierExample retained_from .enacted2020 where
 
 open Lean in
 run_cmd do
+  -- Quoted identifiers carry macro scopes unlike tags in parsed author input.
+  let parsed := fun (line : TSyntax `articleIndentedLine) =>
+    line.raw.rewriteBottomUp fun
+      | .ident info raw id pre => .ident info raw id.eraseMacroScopes pre
+      | other => other
   let optional ← `(articleIndentedLine|
   | NOUN
     | NOUN "A"
@@ -175,10 +180,10 @@ run_cmd do
     | NOUN "B" .conj
     | CCONJ "+"
     | NOUN "C" .conj)
-  unless directGrammarMarker list.raw `CCONJ && !directGrammarMarker detached.raw `CCONJ &&
-      !directGrammarMarker mixed.raw `CCONJ do
+  unless directGrammarMarker (parsed list) `CCONJ && !directGrammarMarker (parsed detached) `CCONJ &&
+      !directGrammarMarker (parsed mixed) `CCONJ do
     throwError "only a single explicit group can inherit its coordinator"
-  if directGrammarMarker shared.raw `CCONJ || directGrammarMarker optional.raw `CCONJ || directGrammarMarker projection.raw `PART then
+  if directGrammarMarker (parsed shared) `CCONJ || directGrammarMarker (parsed optional) `CCONJ || directGrammarMarker (parsed projection) `PART then
     throwError "a dated alternative or an explicit projection cannot supply an implicit link"
 
 end CnLaw.AuthorMinimalArticle
