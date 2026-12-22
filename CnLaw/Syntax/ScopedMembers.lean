@@ -153,8 +153,12 @@ def GovernedClause.distributedTargets? (clause : GovernedClause Action Detail) :
   guard (!modifiers.isEmpty && modifiers.all fun
     | .node node rest => node.adjunctDistribution == .distributive &&
         (node.binding.isSome || rest.any fun child => child.values.any (·.binding.isSome)))
+  -- The entire coordinated group is the single sister of the modifiers.
+  -- Never flatten nested restrictions or neighboring document groups.
+  let [.node group members] := children.drop modifiers.length | none
+  guard (!group.isModifier && group.binding.isNone && !group.isPunctuation && !group.isCoordinator)
   let mut targets := #[]
-  for child in children.drop modifiers.length do
+  for child in members do
     let .node node rest := child
     guard (!node.isModifier && rest.isEmpty)
     if !node.isPunctuation && !node.isCoordinator then

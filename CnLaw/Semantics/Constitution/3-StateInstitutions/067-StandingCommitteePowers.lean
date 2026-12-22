@@ -288,14 +288,16 @@ formalized_article article67
                 | NOUN
                   -- AI 层级原文：名词短语｜国民经济和社会发展计划
                   | NOUN
-                    | NOUN "国民经济" =>
-                        model nationalEconomyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalEconomy"⟩⟩ =>
-                          { explanation := "共同限定所涉计划。" }
-                    | CCONJ "和" []
-                      , { explanation := "国民经济和社会发展共同限定计划。" }
-                    | NOUN "社会发展" .conj =>
-                        model socialDevelopmentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.socialDevelopment"⟩⟩ =>
-                          { explanation := "与国民经济并列限定计划。" }
+                    -- AI 层级原文：名词短语·修饰｜国民经济和社会发展
+                    | NOUN .adjunction
+                      | NOUN "国民经济" =>
+                          model nationalEconomyBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nationalEconomy"⟩⟩ =>
+                            { explanation := "共同限定所涉计划。" }
+                      | CCONJ "和"
+                        , { explanation := "国民经济和社会发展共同限定计划。" }
+                      | NOUN "社会发展" .conj =>
+                          model socialDevelopmentBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.socialDevelopment"⟩⟩ =>
+                            { explanation := "与国民经济并列限定计划。" }
                     | NOUN "计划" =>
                         model economicAndSocialDevelopmentPlanBinding : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.economicAndSocialDevelopmentPlan"⟩⟩ =>
                           { explanation := "调整的第一类依据是国民经济和社会发展计划。" }
@@ -1424,6 +1426,14 @@ private def emergencyAgrees (e : Edition) (model : Authority) : Bool :=
 
 private def material (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : List String :=
   tree.components.map (·.text)
+
+-- 计划是共同中心词，不能成为第三个并列对象。
+#guard editions.all fun edition =>
+  (powers.retainedSyntax edition).join.any fun tree =>
+    tree.subtrees.any fun phrase =>
+      phrase.children.map material == [["国民经济", "和", "社会发展"], ["计划"]] &&
+        phrase.children.any fun group =>
+          group.children.map material == [["国民经济"], ["和"], ["社会发展"]]
 
 private def numberedNodes (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) :
     List (Nat × String) :=

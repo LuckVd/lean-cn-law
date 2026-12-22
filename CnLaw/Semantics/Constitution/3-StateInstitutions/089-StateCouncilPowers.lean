@@ -162,14 +162,16 @@ formalized_article article89
                           { explanation := "引用同一法律概念。" }
                 | PART "的",
                   { explanation := "scope" }
-              | NOUN "任务" =>
-                  model taskBinding24 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.task"⟩⟩ =>
-                    { explanation := "此处限定本分句的任务。" }
-              | CCONJ "和" [],
-                { explanation := "任务和职责都由前置部委限定。" }
-              | NOUN "职责" .conj =>
-                  model dutyBinding26 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.duty"⟩⟩ =>
-                    { explanation := "此处限定本分句的职责。" }
+              -- AI 层级原文：名词短语｜任务和职责
+              | NOUN
+                | NOUN "任务" =>
+                    model taskBinding24 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.task"⟩⟩ =>
+                      { explanation := "此处限定本分句的任务。" }
+                | CCONJ "和",
+                  { explanation := "任务和职责都由前置部委限定。" }
+                | NOUN "职责" .conj =>
+                    model dutyBinding26 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.duty"⟩⟩ =>
+                      { explanation := "此处限定本分句的职责。" }
           | PUNCT "，"
           -- AI 层级原文：动词短语｜统一领导各部和各委员会的工作
           | VERB .conj
@@ -461,25 +463,29 @@ formalized_article article89
                     { explanation := "本分句的行为为管理。" }
             -- AI 层级原文：名词短语｜民政、公安、司法行政等工作
             | NOUN
-              | NOUN "民政" =>
-                  model civilAffairsBinding93 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.civilAffairs"⟩⟩ =>
-                    { explanation := "此处限定本分句的民政。" }
-              | PUNCT "、"
-              | NOUN "公安" .conj =>
-                  model publicSecurityBinding94 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.publicSecurity"⟩⟩ =>
-                    { explanation := "此处限定本分句的公安。" }
-              | PUNCT "、"
-              | NOUN "司法行政" .conj =>
-                  model judicialAdministrationBinding95 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.judicialAdministration"⟩⟩ =>
-                    { explanation := "此处限定本分句的司法行政。" }
-              | CCONJ "和" [] through .amended2004,
-                { explanation := "连接旧版工作范围的并列末项「监察」。" }
-              | NOUN "监察" .conj through .amended2004 =>
-                  model historicalAdministrativeSupervisionBinding97 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.historicalAdministrativeSupervision"⟩⟩ =>
-                    { explanation := "此处限定本分句的监察。" }
-              | PART "等" =>
-                  model nonExhaustiveBinding98 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nonExhaustive"⟩⟩ =>
-                    { explanation := "此处限定本分句的等。" }
+              -- AI 层级原文：名词短语·修饰｜民政、公安、司法行政等
+              | NOUN .adjunction
+                -- AI 层级原文：名词短语｜民政、公安、司法行政
+                | NOUN
+                  | NOUN "民政" =>
+                      model civilAffairsBinding93 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.civilAffairs"⟩⟩ =>
+                        { explanation := "此处限定本分句的民政。" }
+                  | PUNCT "、"
+                  | NOUN "公安" .conj =>
+                      model publicSecurityBinding94 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.publicSecurity"⟩⟩ =>
+                        { explanation := "此处限定本分句的公安。" }
+                  | PUNCT "、"
+                  | NOUN "司法行政" .conj =>
+                      model judicialAdministrationBinding95 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.judicialAdministration"⟩⟩ =>
+                        { explanation := "此处限定本分句的司法行政。" }
+                  | CCONJ "和" [] through .amended2004,
+                    { explanation := "连接旧版工作范围的并列末项「监察」。" }
+                  | NOUN "监察" .conj through .amended2004 =>
+                      model historicalAdministrativeSupervisionBinding97 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.historicalAdministrativeSupervision"⟩⟩ =>
+                        { explanation := "此处限定本分句的监察。" }
+                | PART "等" =>
+                    model nonExhaustiveBinding98 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.nonExhaustive"⟩⟩ =>
+                      { explanation := "此处限定本分句的等。" }
               | NOUN "工作" =>
                   model workBinding99 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.work"⟩⟩ =>
                     { explanation := "此处限定本分句的工作。" }
@@ -621,14 +627,16 @@ formalized_article article89
                       { explanation := "此处限定本分句的正当。" }
                 | PART "的",
                   { explanation := "共同限定华侨的权利和利益。" }
-              | NOUN "权利" =>
-                  model rightBinding129 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
-                    { explanation := "此处限定本分句的权利。" }
-              | CCONJ "和" [],
-                { explanation := "保护同时及于权利和利益。" }
-              | NOUN "利益" .conj =>
-                  model interestBinding131 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
-                    { explanation := "此处限定本分句的利益。" }
+              -- AI 层级原文：名词短语｜权利和利益
+              | NOUN
+                | NOUN "权利" =>
+                    model rightBinding129 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
+                      { explanation := "此处限定本分句的权利。" }
+                | CCONJ "和",
+                  { explanation := "保护同时及于权利和利益。" }
+                | NOUN "利益" .conj =>
+                    model interestBinding131 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
+                      { explanation := "此处限定本分句的利益。" }
           | PUNCT "，"
           -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
           | VERB .conj
@@ -658,14 +666,16 @@ formalized_article article89
                       { explanation := "此处限定本分句的合法。" }
                 | PART "的",
                   { explanation := "合法限定后面的权利和利益。" }
-              | NOUN "权利" =>
-                  model rightBinding139 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
-                    { explanation := "此处限定本分句的权利。" }
-              | CCONJ "和" [],
-                { explanation := "连接两个保护对象。" }
-              | NOUN "利益" .conj =>
-                  model interestBinding141 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
-                    { explanation := "此处限定本分句的利益。" }
+              -- AI 层级原文：名词短语｜权利和利益
+              | NOUN
+                | NOUN "权利" =>
+                    model rightBinding139 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.right"⟩⟩ =>
+                      { explanation := "此处限定本分句的权利。" }
+                | CCONJ "和",
+                  { explanation := "连接两个保护对象。" }
+                | NOUN "利益" .conj =>
+                    model interestBinding141 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.interest"⟩⟩ =>
+                      { explanation := "此处限定本分句的利益。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；
         | VERB source 89 "1[1].13"
@@ -711,18 +721,20 @@ formalized_article article89
                 | PART "的",
                   { explanation := "不适当限定文书。" }
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
-              | NOUN "命令" =>
-                  model orderBinding151 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
-                    { explanation := "此处限定本分句的命令。" }
-              | PUNCT "、"
-              | NOUN "指示" .conj =>
-                  model instructionBinding152 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.instruction"⟩⟩ =>
-                    { explanation := "此处限定本分句的指示。" }
-              | CCONJ "和" [],
-                { explanation := "列举同源三类文书。" }
-              | NOUN "规章" .conj =>
-                  model ruleBinding154 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.rule"⟩⟩ =>
-                    { explanation := "此处限定本分句的规章。" }
+              -- AI 层级原文：名词短语｜命令、指示和规章
+              | NOUN
+                | NOUN "命令" =>
+                    model orderBinding151 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
+                      { explanation := "此处限定本分句的命令。" }
+                | PUNCT "、"
+                | NOUN "指示" .conj =>
+                    model instructionBinding152 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.instruction"⟩⟩ =>
+                      { explanation := "此处限定本分句的指示。" }
+                | CCONJ "和",
+                  { explanation := "列举同源三类文书。" }
+                | NOUN "规章" .conj =>
+                    model ruleBinding154 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.rule"⟩⟩ =>
+                      { explanation := "此处限定本分句的规章。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；
         | VERB source 89 "1[1].14"
@@ -762,14 +774,16 @@ formalized_article article89
                 | PART "的",
                   { explanation := "不适当限定文书。" }
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
-              | NOUN "决定" =>
-                  model decisionBinding163 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
-                    { explanation := "此处限定本分句的决定。" }
-              | CCONJ "和" [],
-                { explanation := "地方行政机关分支只列决定和命令。" }
-              | NOUN "命令" .conj =>
-                  model orderBinding165 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
-                    { explanation := "此处限定本分句的命令。" }
+              -- AI 层级原文：名词短语｜决定和命令
+              | NOUN
+                | NOUN "决定" =>
+                    model decisionBinding163 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.decision"⟩⟩ =>
+                      { explanation := "此处限定本分句的决定。" }
+                | CCONJ "和",
+                  { explanation := "地方行政机关分支只列决定和命令。" }
+                | NOUN "命令" .conj =>
+                    model orderBinding165 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.order"⟩⟩ =>
+                      { explanation := "此处限定本分句的命令。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；
         | VERB source 89 "1[1].15"
@@ -830,14 +844,16 @@ formalized_article article89
                         { explanation := "此处限定本分句的市。" }
                 | PART "的",
                   { explanation := "scope" }
-              | NOUN "建置" =>
-                  model establishmentBinding178 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.establishment"⟩⟩ =>
-                    { explanation := "此处限定本分句的建置。" }
-              | CCONJ "和" [],
-                { explanation := "批准事项为建置和区域划分。" }
-              | NOUN "区域划分" .conj =>
-                  model territorialDivisionBinding180 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
-                    { explanation := "此处限定本分句的区域划分。" }
+              -- AI 层级原文：名词短语｜建置和区域划分
+              | NOUN
+                | NOUN "建置" =>
+                    model establishmentBinding178 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.establishment"⟩⟩ =>
+                      { explanation := "此处限定本分句的建置。" }
+                | CCONJ "和",
+                  { explanation := "批准事项为建置和区域划分。" }
+                | NOUN "区域划分" .conj =>
+                    model territorialDivisionBinding180 : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.territorialDivision"⟩⟩ =>
+                      { explanation := "此处限定本分句的区域划分。" }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区；
         | VERB source 89 "1[1].16"
@@ -1075,16 +1091,19 @@ open CnLaw.Objects.RelationClaims in
       match clausesAt model.expected ordinal with
       | [clause] =>
         match clause.distributedTargets?, clause.target with
-        | some ([issuer, restriction], documents), .node root [.node phrase (first :: rest)] =>
+        | some ([issuer, restriction], documents), .node root [.node phrase (first :: [restrictionNode, .node group members])] =>
           let .node label children := first
           let changed := { clause with target := .node root [.node phrase
-            (.node { label with adjunctDistribution := .collective } children :: rest)] }
+            (.node { label with adjunctDistribution := .collective } children :: [restrictionNode, .node group members])] }
+          let flat := { clause with target := .node root [.node phrase (first :: restrictionNode :: members)] }
           let keys := documents.filterMap fun | .inl k => some k.id | _ => none
           let missing := { clause with target := clause.target.map fun (node : SelectedNode CouncilDetailValue) =>
             match node.binding with
             | some (.inl k) =>
               if k.id == (⟨"cn.qualifier.order"⟩ : ObjectId) then { node with binding := none } else node
             | _ => node }
+          flat.distributedTargets?.isNone &&
+          String.join (flat.target.values.map (·.spelling)) == String.join (clause.target.values.map (·.spelling)) &&
           missing.distributedTargets?.isNone && changed.distributedTargets?.isNone &&
           changed.target.values.map (·.spelling) == clause.target.values.map (·.spelling) &&
           (details restriction).map (·.id) == [⟨"cn.qualifier.inappropriate"⟩] &&
@@ -1103,14 +1122,20 @@ open CnLaw.Objects.RelationClaims in
 -- 连词和助词只有挂在实际并列或修饰层级才继承该层关系。
 #guard article89.reviewProjection.sentences.all fun row =>
   let phrases := row.tree.subtrees.map fun phrase => phrase.children.map (String.join ∘ Tree.tokens)
-  phrases.contains ["宪法", "和", "法律"] &&
+  phrases.contains ["各部和各委员会的", "任务和职责"] &&
+    phrases.contains ["华侨的", "正当的", "权利和利益"] &&
+    phrases.contains ["归侨和侨眷的", "合法的", "权利和利益"] &&
+    phrases.contains ["建置", "和", "区域划分"] &&
+    phrases.contains ["宪法", "和", "法律"] &&
     phrases.contains ["根据", "宪法和法律"] &&
     phrases.contains ["教育、科学、文化、卫生、体育和计划生育", "工作"] &&
     phrases.contains ["教育", "、", "科学", "、", "文化", "、", "卫生", "、", "体育", "和", "计划生育"] &&
     phrases.contains ["中央和省、自治区、直辖市的", "国家行政机关", "的"] &&
     let oldWork := row.source.provision.edition != "2018-03-11"
     let oldMartialLaw := row.source.provision.edition != "2004-03-14" && oldWork
-    phrases.contains ["民政", "、", "公安", "、", "司法行政", "和", "监察", "等", "工作"] == oldWork &&
+    let fields := ["民政", "、", "公安", "、", "司法行政"] ++ (if oldWork then ["和", "监察"] else [])
+    phrases.contains fields && phrases.contains [String.join fields, "等"] &&
+    phrases.contains [String.join fields ++ "等", "工作"] &&
     phrases.contains ["省、自治区、直辖市的", "范围内", "部分地区", "的"] == oldMartialLaw
 private def reference := CnLawNational.N.Constitution.S001.i_191.rules
 #guard (article89.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map

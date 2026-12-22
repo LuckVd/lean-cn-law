@@ -518,17 +518,19 @@ formalized_article article62
             | NOUN
               -- AI 层级原文：名词短语·修饰｜省、自治区和直辖市的
               | NOUN .adjunction
-                | NOUN "省" =>
-                    model province : (ClauseKey `subject) := ⟨⟨"cn.subject.provinceEstablishment"⟩⟩ =>
-                      { explanation := "该并列组的具体事项。" }
-                | PUNCT "、"
-                | NOUN "自治区" =>
-                    model autonomousRegion : (ClauseKey `subject) := ⟨⟨"cn.subject.autonomousRegionEstablishment"⟩⟩ =>
-                      { explanation := "该并列组的具体事项。" }
-                | CCONJ "和" []
-                | NOUN "直辖市" .conj =>
-                    model municipality : (ClauseKey `subject) := ⟨⟨"cn.subject.municipalityEstablishment"⟩⟩ =>
-                      { explanation := "该并列组的具体事项。" }
+                -- AI 层级原文：名词短语｜省、自治区和直辖市
+                | NOUN
+                  | NOUN "省" =>
+                      model province : (ClauseKey `subject) := ⟨⟨"cn.subject.provinceEstablishment"⟩⟩ =>
+                        { explanation := "该并列组的具体事项。" }
+                  | PUNCT "、"
+                  | NOUN "自治区" .conj =>
+                      model autonomousRegion : (ClauseKey `subject) := ⟨⟨"cn.subject.autonomousRegionEstablishment"⟩⟩ =>
+                        { explanation := "该并列组的具体事项。" }
+                  | CCONJ "和"
+                  | NOUN "直辖市" .conj =>
+                      model municipality : (ClauseKey `subject) := ⟨⟨"cn.subject.municipalityEstablishment"⟩⟩ =>
+                        { explanation := "该并列组的具体事项。" }
                 | PART "的"
               | NOUN "建置" =>
                   model divisionEstablishment : ObjectId := ⟨"cn.constitution.art62.divisionEstablishment"⟩ =>
@@ -671,6 +673,9 @@ private def returns62 := article62.reviewProjection.sentences
       groups.contains ["根据中华人民共和国主席的提名","，","决定","国务院总理的人选"] &&
       groups.contains ["根据国务院总理的提名","，","决定",
         "国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选"] &&
+      groups.contains ["省", "、", "自治区", "和", "直辖市"] &&
+      groups.contains ["省、自治区和直辖市", "的"] &&
+      groups.contains ["省、自治区和直辖市的", "建置"] &&
       groups.contains ["选举","中央军事委员会主席"] &&
       groups.contains ["改变或者撤销","全国人民代表大会常务委员会不适当的决定"] &&
       groups.contains ["全国人民代表大会常务委员会","不适当的决定"] &&
