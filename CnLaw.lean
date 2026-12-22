@@ -842,7 +842,6 @@ import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
-import CnLaw.Semantics.Constitution.Shared.AdministrativeDivisionTypes
 import CnLaw.Semantics.Constitution.Shared.CongressPowerTypes
 import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission

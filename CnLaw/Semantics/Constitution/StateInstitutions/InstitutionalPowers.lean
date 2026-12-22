@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.Shared.AdministrativeDivisionTypes
+import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -78,9 +78,9 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   { entries := [("是最高国家权力机关",[.highest npcOrgId]),
     ("它的常设机关是全国人民代表大会常务委员会",[.standingOf npcscOrgId npcOrgId])] }
 
-@[legal_model] def statePowerRelationRef : StatePowerRelation → Option CnLaw.Objects.ObjectRef
-  | .highest id => some (.object id)
-  | .standingOf id _ => some (.object id)
+@[legal_model] def statePowerRelationRef : StatePowerRelation → Option CnLaw.Organization.OrgRef
+  | .highest id => some (.organization id)
+  | .standingOf id _ => some (.organization id)
 
 @[legal_model, legal_organization_use] def statePowerRelationRefs :
     OrganizationReferences statePowerRelationsMapping := ⟨statePowerRelationRef⟩

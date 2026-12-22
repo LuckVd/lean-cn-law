@@ -599,7 +599,7 @@ def EnumerationMapping.uniformOrgType {α : Type} {model : LegalModel (List α)}
 
 /-- 点号调用入口：`mapping.orgRefs referentFn`。 -/
 def EnumerationMapping.orgRefs {α : Type} {model : LegalModel (List α)}
-    (mapping : EnumerationMapping model) (referent : α → Option CnLaw.Objects.ObjectRef) :
+    (mapping : EnumerationMapping model) (referent : α → Option CnLaw.Organization.OrgRef) :
     CnLaw.Organization.OrganizationReferences mapping :=
   ⟨referent⟩
 

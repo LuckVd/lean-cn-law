@@ -1271,6 +1271,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
   let mut organizationModels : Std.HashSet Name := {}
   let mut organizationDefinitions : Std.HashSet Name := {}
   let mut organizationKeys : Std.HashMap (Name × String) (Name × Name) := {}
+  let normalizeLegacyRef : CnLaw.Organization.OrgRef → CnLaw.Objects.ObjectRef
+    | .organization id => .object id
+    | .organizationType kind => .organizationType kind
+    | .unidentified => .unidentified
   let mut organizationNames : Std.HashMap String (Array (CnLaw.Objects.ObjectRef × Name)) := {}
   let mut distinctions : List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) := []
   let mut organizationUses : Std.HashMap Name (Array Name) := {}
@@ -1438,12 +1442,16 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               pure (some (.organization (← Meta.evalExpr CnLaw.Objects.ObjectId (mkConst ``CnLaw.Organization.OrgId) value)))
             else if α.isConstOf ``CnLaw.Organization.OrgType then do
               pure (some (.organizationType (← Meta.evalExpr CnLaw.Organization.OrgType (mkConst ``CnLaw.Organization.OrgType) value)))
+            else if α.isConstOf ``CnLaw.Organization.OrgRef then do
+              pure (some (normalizeLegacyRef (← Meta.evalExpr CnLaw.Organization.OrgRef
+                (mkConst ``CnLaw.Organization.OrgRef) value)))
             else if α.isConstOf ``CnLaw.Objects.ObjectRef then do
               pure (some (← Meta.evalExpr CnLaw.Objects.ObjectRef (mkConst ``CnLaw.Objects.ObjectRef) value))
             else if let #[adapter] := organizationUses.getD decl #[] then
               let ref ← Meta.mkAppM ``CnLaw.Organization.OrganizationReferences.referent #[mkConst adapter, value]
-              Meta.evalExpr (Option CnLaw.Objects.ObjectRef)
-                (mkApp (mkConst ``Option [0]) (mkConst ``CnLaw.Objects.ObjectRef)) ref
+              let legacy ← Meta.evalExpr (Option CnLaw.Organization.OrgRef)
+                (mkApp (mkConst ``Option [0]) (mkConst ``CnLaw.Organization.OrgRef)) ref
+              pure (legacy.map normalizeLegacyRef)
             else pure none
           if !(resolved.any known.contains) then
             newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push

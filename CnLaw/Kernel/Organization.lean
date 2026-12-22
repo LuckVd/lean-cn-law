@@ -718,15 +718,18 @@ namespace CnLaw.Organization
 open CnLaw.Objects (ObjectId)
 open CnLaw.TemporalValidity
 
+/-- Source compatibility for legacy exhaustive patterns. New classifications
+require a system and therefore use ObjectRef directly. -/
 @[deprecated CnLaw.Objects.ObjectRef (since := "2026-12-21")]
-abbrev OrgRef := CnLaw.Objects.ObjectRef
+inductive OrgRef where
+  | organization (identity : ObjectId)
+  | organizationType (category : OrgType)
+  | unidentified
+  deriving DecidableEq, Repr, Inhabited
 
-namespace OrgRef
-@[deprecated CnLaw.Objects.ObjectRef.object (since := "2026-12-21"), match_pattern]
-abbrev organization := CnLaw.Objects.ObjectRef.object
-@[deprecated "Use ObjectRef.category with the source's classification system." (since := "2026-12-21")]
-abbrev organizationType := CnLaw.Objects.ObjectRef.organizationType
-end OrgRef
+attribute [deprecated CnLaw.Objects.ObjectRef.object (since := "2026-12-21")] OrgRef.organization
+attribute [deprecated "Use ObjectRef.category with the source’s classification system." (since := "2026-12-21")] OrgRef.organizationType
+attribute [deprecated CnLaw.Objects.ObjectRef.unidentified (since := "2026-12-21")] OrgRef.unidentified
 
 /-- Lifecycle and institutional-reform events for an organization. -/
 inductive OrgEventKind where

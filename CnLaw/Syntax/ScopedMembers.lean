@@ -83,7 +83,7 @@ def ListedOfficeHolders.exact [BEq (Owner × Member)] : ListedOfficeHolders Owne
 The context records the interpretation of the introductory phrase as well
 as the actor, modality and action at their actual anchors. -/
 instance : NumberedSentence
-    ((Anchor × OrgRef) × (Anchor × Mode) × (Anchor × Action) ×
+    ((Anchor × CnLaw.Objects.ObjectRef) × (Anchor × Mode) × (Anchor × Action) ×
       (Anchor × ListedOfficeHolders Owner Member) × Unit)
     (Owner ⊕ Member) (CnLaw.Objects.ObjectId × Mode × Action × List (List (Owner × Member))) where
   conclusion := "按统领句与各编号项的语法支配关系读取权限。"
@@ -91,7 +91,7 @@ instance : NumberedSentence
   evaluate
     | ((subject, actor), (_, mode), (verb, action), (target, holders), ()), items => do
       guard (subject.role == .sentence && verb.role == .predicate && target.role == .nominal)
-      let .organization actorId := actor | none
+      let .object actorId := actor | none
       let groups ← items.mapM fun (_, item) => do
         let members ← SelectedNode.ownedMembers id (fun _ _ => true) (fun _ _ => true) item
         guard (!members.isEmpty)
@@ -187,14 +187,14 @@ def SelectedNode.governedItem
   | _ => none
 
 instance : NumberedSentence
-    ((Anchor × OrgRef) × (Anchor × CnLaw.Objects.ObjectId) × (Anchor × Mode) × Unit)
+    ((Anchor × CnLaw.Objects.ObjectRef) × (Anchor × CnLaw.Objects.ObjectId) × (Anchor × Mode) × Unit)
     (ClauseOperand Action Detail Open) (NumberedAuthority Mode Action Detail Open) where
   conclusion := "从统领句与各编号项确定主体、行为、对象和分句条件。"
   scopeNote := "项内各分句分别读取；这里只确定职权，不判断具体行权。"
   evaluate
     | ((subject, actor), (predicate, exercise), (nominal, mode), ()), items => do
       guard (subject.role == .sentence && predicate.role == .predicate && nominal.role == .nominal)
-      let .organization identity := actor | none
+      let .object identity := actor | none
       return ⟨identity, exercise, mode,
         ← items.mapM fun (number, item) => (number, ·) <$> SelectedNode.governedItem item⟩
 

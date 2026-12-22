@@ -21,7 +21,7 @@ open CnLaw.Semantics.Constitutional.Legislation.Editions
   match actor with
   | .unidentified => .undetermined
   | .organization id => if id == npcscIdentity.expected then .established else .negated
-  | .category _ _ => .undetermined
+  | .organizationType _ => .undetermined
 
 @[legal_model] def statutoryCompetenceBinding : LegalModel (IssuerRef → Finding) :=
   ⟨{ source := legislationFamily.source .amended2023 (.ordinary 48) "1" "法律解释权属于全国人民代表大会常务委员会。"
@@ -41,11 +41,9 @@ open CnLaw.Semantics.Constitutional.Legislation.Editions
   | .organization id, .procuratorateApplication =>
       if id == supremeProcuratorateIdentity.expected then .established
       else if id == supremeCourtIdentity.expected then .negated else .undetermined
-  | .category system categoryId, .trialApplication
-  | .category system categoryId, .procuratorateApplication =>
-      if system == CnLaw.Objects.ObjectRef.legacyOrganizationSystem &&
-          (categoryId.key == localCourtIdentity.expected.key ||
-            categoryId.key == localProcuratorateIdentity.expected.key) then .negated
+  | .organizationType ty, .trialApplication
+  | .organizationType ty, .procuratorateApplication =>
+      if ty == localCourtIdentity.expected || ty == localProcuratorateIdentity.expected then .negated
       else .undetermined
   | _, _ => .undetermined
 

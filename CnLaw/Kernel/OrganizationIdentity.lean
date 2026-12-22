@@ -51,7 +51,7 @@ def IdentityNames.decode {α : Type} {model : CnLaw.LegalModel α}
 这一关联复用同一模型和原文，不新增平行名称表；未识别或非机关角色返回 none。 -/
 structure OrganizationReferences {α : Type} {model : CnLaw.LegalModel (List α)}
     (mapping : CnLaw.LegalModel.EnumerationMapping model) where
-  referent : α → Option CnLaw.Objects.ObjectRef
+  referent : α → Option CnLaw.Organization.OrgRef
 
 /-- 同一具名机构名称在不同历史或地域法源下确实指不同机关时，
 必须独立绑定该区别的法律依据与解释，不由字符串匹配自动合并。 -/

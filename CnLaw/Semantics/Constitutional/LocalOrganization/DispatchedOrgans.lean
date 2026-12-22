@@ -13,7 +13,7 @@ https://www.xinhuanet.com/politics/2022-03/12/c_1128462891.htm
 -/
 namespace CnLaw.Semantics.LocalOrganization
 
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization
 open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Constitution.LocalOrgans.History
 open CnLaw.Semantics.OrganizationAuthority
@@ -32,7 +32,7 @@ inductive Edition where | amended2022 deriving DecidableEq, Repr
 @[legal_model] structure DispatchRule where
   areas : List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)
   target : OrgType
-  approver : ObjectRef
+  approver : OrgRef
   approverAreas : List CnLaw.Semantics.Constitution.LocalOrgans.Unit
   immediateUpper : Bool
   needsNecessity : Bool
@@ -47,7 +47,7 @@ inductive Edition where | amended2022 deriving DecidableEq, Repr
   cityWithoutDistricts : FactStatus
   founderVerified : FactStatus
   necessity : FactStatus
-  approvalIdentity : Option ObjectId
+  approvalIdentity : Option OrgId
   approvalCategory : Option OrgType
   approvalArea : Option CnLaw.Semantics.Constitution.LocalOrgans.Unit
   approvalActorVerified : FactStatus
@@ -62,13 +62,10 @@ inductive Edition where | amended2022 deriving DecidableEq, Repr
   | none => .undetermined
   | some (_,requiresNoDistricts) =>
     let actorMatches := match rule.approver with
-      | .object id => facts.approvalIdentity.map (fun actual => FactStatus.ofBool (actual == id)) |>.getD .undetermined
-      | .category system categoryId =>
+      | .organization id => facts.approvalIdentity.map (fun actual => FactStatus.ofBool (actual == id)) |>.getD .undetermined
+      | .organizationType kind =>
         match facts.approvalIdentity, facts.approvalCategory with
-        | some _, some actual =>
-          if system == CnLaw.Objects.ObjectRef.legacyOrganizationSystem then
-            FactStatus.ofBool (actual.key == categoryId.key)
-          else .undetermined
+        | some _, some actual => FactStatus.ofBool (actual == kind)
         | _, _ => .undetermined
       | .unidentified => .undetermined
     let areaMatches := if rule.approverAreas.isEmpty then .established
@@ -105,7 +102,7 @@ def decodeDispatchTarget {model : LegalModel (List OrgType)}
 
 @[legal_model] def provincialDispatch : LegalModel DispatchRule :=
   ⟨dispatchedOrganClass.reading,
-   ⟨[(.province,false),(.autonomousRegion,false)],dispatchedOrganType,.object stateCouncilOrgId,[],false,true⟩⟩
+   ⟨[(.province,false),(.autonomousRegion,false)],dispatchedOrganType,.organization stateCouncilOrgId,[],false,true⟩⟩
 @[legal_model] def provincialPermission : LegalModel (DispatchFacts → FactStatus) :=
   ⟨provincialDispatch.reading, dispatchAllowed provincialDispatch.expected⟩
 @[legal_model] def provincialFounders : LegalModel (List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)) :=
@@ -144,7 +141,7 @@ def decodeDispatchTarget {model : LegalModel (List OrgType)}
 
 @[legal_model] def countyDispatch : LegalModel DispatchRule :=
   ⟨districtOfficeClass.reading,
-    ⟨[(.county,false),(.autonomousCounty,false)],districtOfficeType,.category ObjectRef.legacyOrganizationSystem (ObjectId.ofString localGovernmentType.key),
+    ⟨[(.county,false),(.autonomousCounty,false)],districtOfficeType,.organizationType localGovernmentType,
      [.province,.autonomousRegion,.municipality],false,true⟩⟩
 @[legal_model] def countyPermission : LegalModel (DispatchFacts → FactStatus) :=
   ⟨countyDispatch.reading, dispatchAllowed countyDispatch.expected⟩
@@ -183,7 +180,7 @@ def decodeDispatchTarget {model : LegalModel (List OrgType)}
 
 @[legal_model] def streetDispatch : LegalModel DispatchRule :=
   ⟨streetOfficeClass.reading,
-   ⟨[(.municipalDistrict,false),(.city,true)],streetOfficeType,.category ObjectRef.legacyOrganizationSystem (ObjectId.ofString localGovernmentType.key),[],true,false⟩⟩
+   ⟨[(.municipalDistrict,false),(.city,true)],streetOfficeType,.organizationType localGovernmentType,[],true,false⟩⟩
 @[legal_model] def streetPermission : LegalModel (DispatchFacts → FactStatus) :=
   ⟨streetDispatch.reading, dispatchAllowed streetDispatch.expected⟩
 @[legal_model] def streetFounders : LegalModel (List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)) :=
@@ -233,7 +230,7 @@ example :
     provincialPermission.expected {facts with targetKind := districtOfficeType} = .undetermined := by decide
 
 -- 同类别不足以证明具体地域及上一级批准机关；第三款没有必要性附加条件。
-example (id : ObjectId) :
+example (id : OrgId) :
     let facts : DispatchFacts := ⟨localGovernmentType,streetOfficeType,.city,.established,
       .established,.undetermined,some id,some localGovernmentType,none,.established,.established,.established⟩
     streetPermission.expected facts = .established ∧
@@ -241,7 +238,7 @@ example (id : ObjectId) :
     streetPermission.expected {facts with cityWithoutDistricts := .undetermined} = .undetermined := by
   exact ⟨rfl,rfl,rfl⟩
 
-example (id : ObjectId) :
+example (id : OrgId) :
     let facts : DispatchFacts := ⟨localGovernmentType,districtOfficeType,.county,.undetermined,
       .established,.established,some id,some localGovernmentType,some .province,.established,.undetermined,.established⟩
     countyPermission.expected facts = .established ∧

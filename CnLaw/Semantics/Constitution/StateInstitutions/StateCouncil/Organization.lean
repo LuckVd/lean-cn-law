@@ -48,8 +48,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     ("是最高国家权力机关的执行机关",[.executiveOf npcOrgId]),
     ("是最高国家行政机关",[.highestAdministration stateCouncilOrgId])] }
 
-@[legal_model] def councilStatusRef : CouncilStatus → Option CnLaw.Objects.ObjectRef
-  | .centralGovernment id | .highestAdministration id | .executiveOf id => some (.object id)
+@[legal_model] def councilStatusRef : CouncilStatus → Option CnLaw.Organization.OrgRef
+  | .centralGovernment id | .highestAdministration id | .executiveOf id => some (.organization id)
 
 @[legal_model, legal_organization_use] def councilStatusRefs :
     CnLaw.Organization.OrganizationReferences councilStatusMapping := ⟨councilStatusRef⟩

@@ -19,7 +19,7 @@ namespace CnLaw.InterpretiveAuthority
 open CnLaw.Interpretation
 
 /-- 解释主体复用通用组织身份或类别引用。 -/
-abbrev IssuerRef := CnLaw.Objects.ObjectRef
+abbrev IssuerRef := CnLaw.Organization.OrgRef
 
 /-- 解释事项 -/
 inductive InterpretiveMatter where

@@ -207,9 +207,9 @@ theorem localTerm_iff (d c n : Nat) :
   simp [directorTermWithinArt124]
 
 /-- 两种层级映射到已登记组织身份或类别，不重复定义机关。 -/
-@[legal_model] def supervisionLevelRef : Level → Option CnLaw.Objects.ObjectRef
-  | .national => some (.object nationalSupervisionCommissionOrgId)
-  | .local => some (.category CnLaw.Objects.ObjectRef.legacyOrganizationSystem ⟨localSupervisionType.key⟩)
+@[legal_model] def supervisionLevelRef : Level → Option CnLaw.Organization.OrgRef
+  | .national => some (.organization nationalSupervisionCommissionOrgId)
+  | .local => some (.organizationType localSupervisionType)
 
 @[legal_model, legal_organization_use] def supervisionLevelRefs :
     CnLaw.Organization.OrganizationReferences supervisionLevelMapping :=
