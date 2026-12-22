@@ -23,16 +23,16 @@ formalized_article article63
   | S removals source "1"
     | PROPN "全国人民代表大会" =>
         use_term powerOrgans.npcTerm =>
-          model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-            { explanation := "罢免权的机关。", value := .term congress }
+          model congress := powerOrgans.npc =>
+            { explanation := "罢免权的机关。" }
     -- AI 层级原文：动词短语｜有权罢免下列人员：（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）国家监察委员会主任；最高人民法院院长；最高人民检察院检察长。
     | VERB
       | AUX "有权" =>
           model authorityMode : NKind := .power =>
-            { explanation := "授予罢免职权。", value := .term authorityMode }
+            { explanation := "授予罢免职权。" }
       | VERB "罢免" =>
           model removeAction : (ClauseKey `personnelAction) := ⟨⟨"cn.action.remove"⟩⟩ =>
-            { explanation := "统领全部明列职位。", value := .term removeAction }
+            { explanation := "统领全部明列职位。" }
       -- AI 层级原文：名词短语｜下列人员
       | NOUN
         | DET "下列",
@@ -53,16 +53,16 @@ formalized_article article63
             | PROPN "中华人民共和国" =>
                 use_term stateNature.prcTerm =>
                   model countryOfPresidency : (ObjectId ⊕ (ClauseKey `office)) := (.inl stateNature.subject.id) =>
-                    { explanation := "主席和副主席所指国家。", value := .term countryOfPresidency }
+                    { explanation := "主席和副主席所指国家。" }
             -- AI 层级原文：名词短语｜主席、副主席
             | NOUN
               | NOUN "主席" =>
                   model presidentOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.president"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term presidentOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "副主席" =>
                   model vicePresidentOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.vicePresident"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term vicePresidentOffice }
+                    { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；
         | NOUN source 63 "1[1].2"
@@ -71,36 +71,36 @@ formalized_article article63
           | NOUN
             | PROPN "国务院" =>
                 model cabinet : (ObjectId ⊕ (ClauseKey `office)) := (.inl powers.premierInstitution) =>
-                  { explanation := "本项职务所属国务院。", value := .term cabinet }
+                  { explanation := "本项职务所属国务院。" }
             -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
             | NOUN
               | NOUN "总理" =>
                   model premierOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.premier"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term premierOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "副总理" =>
                   model vicePremierOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.vicePremier"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term vicePremierOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "国务委员" =>
                   model stateCouncillorOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.stateCouncillor"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term stateCouncillorOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "各部部长" =>
                   model ministerOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.minister"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term ministerOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "各委员会主任" =>
                   model commissionDirectorOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.commissionDirector"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term commissionDirectorOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "审计长" =>
                   model auditorGeneralOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.auditorGeneral"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term auditorGeneralOffice }
+                    { explanation := "罢免权所列职位。" }
               | PUNCT "、"
               | NOUN "秘书长" =>
                   model secretaryGeneralOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.secretaryGeneral"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term secretaryGeneralOffice }
+                    { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜（三）中央军事委员会主席和中央军事委员会其他组成人员；
         | NOUN source 63 "1[1].3"
@@ -111,19 +111,19 @@ formalized_article article63
             | NOUN
               | PROPN "中央军事委员会" =>
                   model militaryChairBody : (ObjectId ⊕ (ClauseKey `office)) := (.inl powers.militaryChairInstitution) =>
-                    { explanation := "军委主席所属机关。", value := .term militaryChairBody }
+                    { explanation := "军委主席所属机关。" }
               | NOUN "主席" =>
                   model militaryChairOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.militaryChair"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term militaryChairOffice }
+                    { explanation := "罢免权所列职位。" }
             | CCONJ "和" []
             -- AI 层级原文：名词短语｜中央军事委员会其他组成人员
             | NOUN .conj
               | PROPN "中央军事委员会" =>
                   model militaryMembersBody : (ObjectId ⊕ (ClauseKey `office)) := (.inl powers.militaryChairInstitution) =>
-                    { explanation := "其他组成人员所属机关。", value := .term militaryMembersBody }
+                    { explanation := "其他组成人员所属机关。" }
               | NOUN "其他组成人员" =>
                   model militaryMemberOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.militaryMember"⟩⟩) =>
-                    { explanation := "罢免权所列职位。", value := .term militaryMemberOffice }
+                    { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜（四）国家监察委员会主任；
         | NOUN retained_from .amended2018 source 63 "1[1].4"
@@ -132,10 +132,10 @@ formalized_article article63
           | NOUN
             | PROPN "国家监察委员会" =>
                 model supervisionBody : (ObjectId ⊕ (ClauseKey `office)) := (.inl powers.directorInstitution) =>
-                  { explanation := "监察委主任所属机关。", value := .term supervisionBody }
+                  { explanation := "监察委主任所属机关。" }
             | NOUN "主任" =>
                 model supervisionDirectorOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.supervisionDirector"⟩⟩) =>
-                  { explanation := "罢免权所列职位。", value := .term supervisionDirectorOffice }
+                  { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜最高人民法院院长；
         | NOUN source 63 "1[1].4" retained_from .enacted1982 through .amended2004
@@ -146,10 +146,10 @@ formalized_article article63
           | NOUN
             | PROPN "最高人民法院" =>
                 model courtBody : (ObjectId ⊕ (ClauseKey `office)) := (.inl powers.courtInstitution) =>
-                  { explanation := "法院院长所属机关。", value := .term courtBody }
+                  { explanation := "法院院长所属机关。" }
             | NOUN "院长" =>
                 model courtPresidentOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.courtPresident"⟩⟩) =>
-                  { explanation := "罢免权所列职位。", value := .term courtPresidentOffice }
+                  { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         -- AI 层级原文：名词短语｜最高人民检察院检察长。
         | NOUN source 63 "1[1].5" retained_from .enacted1982 through .amended2004
@@ -160,10 +160,10 @@ formalized_article article63
           | NOUN
             | PROPN "最高人民检察院" =>
                 model procuratorateBody : (ObjectId ⊕ (ClauseKey `office)) := (.inl powers.procuratorInstitution) =>
-                  { explanation := "检察长所属机关。", value := .term procuratorateBody }
+                  { explanation := "检察长所属机关。" }
             | NOUN "检察长" =>
                 model procuratorGeneralOffice : (ObjectId ⊕ (ClauseKey `office)) := (.inr ⟨⟨"cn.office.procuratorGeneral"⟩⟩) =>
-                  { explanation := "罢免权所列职位。", value := .term procuratorGeneralOffice }
+                  { explanation := "罢免权所列职位。" }
           | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateInstitution
