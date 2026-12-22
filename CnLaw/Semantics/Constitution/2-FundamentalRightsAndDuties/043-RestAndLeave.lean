@@ -25,8 +25,8 @@ formalized_article article43
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "劳动者所属范围，不附加国籍或职工身份条件。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
           model root_field worker : ObjectId := developProductivity.workers =>
             { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。",
@@ -35,7 +35,7 @@ formalized_article article43
     | VERB
       | VERB "有" =>
           model membership : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
-            { explanation := "将休息权系于本款所属劳动者。", value := .term membership }
+            { explanation := "将休息权系于本款所属劳动者。" }
       -- AI 层级原文：名词短语｜休息的权利
       | NOUN
         -- AI 层级原文：动词短语·修饰｜休息的
@@ -68,29 +68,29 @@ formalized_article article43
   -- AI 层级原文：句子｜国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。
   | S supportRest source 43 "2"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
-          { explanation := "两项制度措施的主体，未指定某一执行机关。", value := .term state }
+        model state := stateNature.subject.id =>
+          { explanation := "两项制度措施的主体，未指定某一执行机关。" }
     -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施，规定职工的工作时间和休假制度
     | VERB
       -- AI 层级原文：动词短语｜发展劳动者休息和休养的设施
       | VERB
         | VERB "发展" =>
             model development : NKind := .duty =>
-              { explanation := "对两种用途的设施承担发展职责。", value := .term development }
+              { explanation := "对两种用途的设施承担发展职责。" }
         -- AI 层级原文：名词短语｜劳动者休息和休养的设施
         | NOUN
           -- AI 层级原文：从句·修饰｜劳动者休息和休养的
           | S .adjunction
             | NOUN "劳动者" =>
-                model beneficiary : ObjectId := rightToRest.worker =>
+                model beneficiary := rightToRest.worker =>
                   { explanation := "设施服务于劳动者；不以职工身份作额外条件。",
                     value := .term beneficiary }
             -- AI 层级原文：动词短语｜休息和休养
             | VERB collect purposes
               | VERB "休息" =>
                   use_term rightToRest.restTerm =>
-                    model resting : ObjectId := rightToRest.rest =>
-                      { explanation := "设施供休息使用，复用第一款概念。", value := .term resting }
+                    model resting := rightToRest.rest =>
+                      { explanation := "设施供休息使用，复用第一款概念。" }
               | CCONJ "和",
                 { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
               | VERB "休养" .conj =>
@@ -129,7 +129,7 @@ formalized_article article43
           -- AI 层级原文：名词短语·修饰｜职工的
           | NOUN .adjunction
             | NOUN "职工" =>
-                model employee : ObjectId := democraticManagement.workers =>
+                model employee := democraticManagement.workers =>
                   { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。",
                     value := .term employee }
             | PART "的",
@@ -152,7 +152,7 @@ formalized_article article43
             | NOUN .conj export_term leaveSystemTerm
               | VERB "休假" =>
                   model leave : ObjectId := ⟨"cn.constitution.art43.leave"⟩ =>
-                    { explanation := "独立制度事项，不等于所有休息方式。", value := .term leave }
+                    { explanation := "独立制度事项，不等于所有休息方式。" }
               | NOUN "制度" =>
                   model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
                     { explanation := "应规定休假制度，不由本条判断具体假种和天数。",

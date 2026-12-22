@@ -28,12 +28,12 @@ formalized_article article54
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "限定两分句共用的公民主体。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "限定两分句共用的公民主体。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model citizen : ObjectId := protectListedOwnership.citizen =>
-              { explanation := "公民个人的义务，不引入武装力量的主体条件。", value := .term citizen }
+            model citizen := protectListedOwnership.citizen =>
+              { explanation := "公民个人的义务，不引入武装力量的主体条件。" }
     -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为
     | VERB
       -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务
@@ -48,35 +48,35 @@ formalized_article article54
             | VERB
               | VERB "维护" =>
                   model maintain : ObjectId := ⟨"cn.constitution.art54.maintain"⟩ =>
-                    { explanation := "对每个对象分别判断维护行为。", value := .term maintain }
+                    { explanation := "对每个对象分别判断维护行为。" }
               -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜祖国的
                 | NOUN .adjunction
                   | NOUN "祖国" export_term homelandTerm =>
-                      model homeland : ObjectId := constitutionalMissions.homeland =>
-                        { explanation := "复用第二十九条保卫祖国的对象，不移入其行为或主体。", value := .term homeland }
+                      model homeland := constitutionalMissions.homeland =>
+                        { explanation := "复用第二十九条保卫祖国的对象，不移入其行为或主体。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.homeland }
                 -- AI 层级原文：名词短语｜安全、荣誉和利益
                 | NOUN collect maintainedAspects
                   | NOUN "安全" =>
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
-                        { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。", value := .term security }
+                        { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
                   | PUNCT "、"
                   | NOUN "荣誉" .conj =>
                       model honor : ObjectId := ⟨"cn.constitution.art54.honor"⟩ =>
-                        { explanation := "荣誉与安全、利益分别取证。", value := .term honor }
+                        { explanation := "荣誉与安全、利益分别取证。" }
                   | CCONJ "和",
                     { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.maintainedAspects }
                   | NOUN "利益" .conj =>
-                      model interest : ObjectId := protectOverseas.interest =>
-                        { explanation := "利益归属祖国，不是公民的个人利益。", value := .term interest }
+                      model interest := protectOverseas.interest =>
+                        { explanation := "利益归属祖国，不是公民的个人利益。" }
             | PART "的",
               { explanation := "整个动宾短语给出义务内容。", value := .term safeguardHomeland.maintain }
           | NOUN "义务" =>
               model obligation : NKind := .duty =>
-                { explanation := "维护三方面是本条的肯定义务。", value := .term obligation }
+                { explanation := "维护三方面是本条的肯定义务。" }
         , { formalization := fun node =>
             model root_field positive :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus)
@@ -90,7 +90,7 @@ formalized_article article54
       | VERB .conj
         | AUX "不得" =>
             model ban : NKind := .prohibition =>
-              { explanation := "否定有危害行为，未限定为已经造成实际损失。", value := .term ban }
+              { explanation := "否定有危害行为，未限定为已经造成实际损失。" }
         | VERB "有",
           { explanation := "禁令指向有该类行为。", value := .term safeguardHomeland.endanger }
         -- AI 层级原文：名词短语｜危害祖国的安全、荣誉和利益的行为
@@ -101,31 +101,31 @@ formalized_article article54
             | VERB
               | VERB "危害" =>
                   model endanger : ObjectId := ⟨"cn.constitution.art54.endanger"⟩ =>
-                    { explanation := "对每个对象分别判断危害行为。", value := .term endanger }
+                    { explanation := "对每个对象分别判断危害行为。" }
               -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜祖国的
                 | NOUN .adjunction
                   | NOUN "祖国" =>
                       use_term safeguardHomeland.homelandTerm =>
-                        model endangered : ObjectId := safeguardHomeland.homeland =>
-                          { explanation := "与前分句的归属者相同。", value := .term endangered }
+                        model endangered := safeguardHomeland.homeland =>
+                          { explanation := "与前分句的归属者相同。" }
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.endangered }
                 -- AI 层级原文：名词短语｜安全、荣誉和利益
                 | NOUN collect endangeredAspects
                   | NOUN "安全" =>
-                      model riskSecurity : ObjectId := safeguardHomeland.security =>
-                        { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。", value := .term riskSecurity }
+                      model riskSecurity := safeguardHomeland.security =>
+                        { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
                   | PUNCT "、"
                   | NOUN "荣誉" .conj =>
-                      model riskHonor : ObjectId := safeguardHomeland.honor =>
-                        { explanation := "荣誉与安全、利益分别取证。", value := .term riskHonor }
+                      model riskHonor := safeguardHomeland.honor =>
+                        { explanation := "荣誉与安全、利益分别取证。" }
                   | CCONJ "和",
                     { explanation := "三项并列，连接后两项。", value := .term safeguardHomeland.endangeredAspects }
                   | NOUN "利益" .conj =>
-                      model riskInterest : ObjectId := safeguardHomeland.interest =>
-                        { explanation := "利益归属祖国，不是公民的个人利益。", value := .term riskInterest }
+                      model riskInterest := safeguardHomeland.interest =>
+                        { explanation := "利益归属祖国，不是公民的个人利益。" }
             | PART "的",
               { explanation := "整个动宾短语限定行为。", value := .term safeguardHomeland.endanger }
           | NOUN "行为",

@@ -24,8 +24,8 @@ formalized_article article44
   -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
   | S implementRetirement source 44 "1"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
-          { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。", value := .term state }
+        model state := stateNature.subject.id =>
+          { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
     -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
     | VERB
       -- AI 层级原文：介词短语·修饰｜依照法律规定
@@ -39,11 +39,11 @@ formalized_article article44
         | NOUN
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm =>
-                model law : ObjectId := constitutionalSupremacy.nationalLaw =>
-                  { explanation := "退休制度的具体条件和程序由法律规定。", value := .term law }
+                model law := constitutionalSupremacy.nationalLaw =>
+                  { explanation := "退休制度的具体条件和程序由法律规定。" }
           | VERB "规定" =>
               model legalBasis : ObjectId := ⟨"cn.constitution.art44.legalBasis"⟩ =>
-                { explanation := "核对本次实行的制度是否有对应法律依据。", value := .term legalBasis }
+                { explanation := "核对本次实行的制度是否有对应法律依据。" }
       | VERB "实行" =>
           model implementationModality : NKind := .duty =>
             { explanation := "国家有依法实行制度的职责，不能直接视为已经办妥退休。",
@@ -72,11 +72,11 @@ formalized_article article44
                             value := .term institution }
                   | NOUN "组织" =>
                       model organizationalScope : ObjectId := ⟨"cn.constitution.art44.employingOrganization"⟩ =>
-                        { explanation := "企业与事业共用组织中心语。", value := .term organizationalScope }
+                        { explanation := "企业与事业共用组织中心语。" }
                 | PART "的",
                   { explanation := "两类组织共用职工这一中心词。", value := .term implementRetirement.organizationalScope }
               | NOUN "职工" =>
-                  model employees : ObjectId := supportRest.employee =>
+                  model employees := supportRest.employee =>
                     { explanation := "职工须属于该类组织；与国家机关工作人员分列。",
                       value := .term employees }
             | CCONJ "和",
@@ -84,10 +84,10 @@ formalized_article article44
             -- AI 层级原文：名词短语｜国家机关工作人员
             | NOUN .conj
               | NOUN "国家机关" =>
-                  model stateOrgan : ObjectId := oversight.criticizedOrgan =>
-                    { explanation := "限定工作人员所在机关。", value := .term stateOrgan }
+                  model stateOrgan := oversight.criticizedOrgan =>
+                    { explanation := "限定工作人员所在机关。" }
               | NOUN "工作人员" =>
-                  model officials : ObjectId := oversight.criticizedOfficial =>
+                  model officials := oversight.criticizedOfficial =>
                     { explanation := "核受雇或任职于国家机关，不以职工分支同行为前提。",
                       value := .term officials }
           | PART "的",
@@ -138,12 +138,12 @@ formalized_article article44
         -- AI 层级原文：名词短语｜退休人员
         | NOUN
           | VERB "退休" =>
-              model actualRetirement : ObjectId := implementRetirement.retirement =>
+              model actualRetirement := implementRetirement.retirement =>
                 { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。",
                   value := .term actualRetirement }
           | NOUN "人员" =>
               model retiredPerson : ObjectId := ⟨"cn.constitution.art44.retiredPerson"⟩ =>
-                { explanation := "第二句的受保护者。", value := .term retiredPerson }
+                { explanation := "第二句的受保护者。" }
         | PART "的",
           { explanation := "保障对象是退休人员的生活。", value := .term protectRetiredLife.retiredPerson }
       | NOUN "生活" =>
@@ -162,8 +162,8 @@ formalized_article article44
         -- AI 层级原文：名词短语｜国家和社会
         | NOUN
           | NOUN "国家" =>
-              model state : ObjectId := implementRetirement.state =>
-                { explanation := "保障的国家一方。", value := .term state }
+              model state := implementRetirement.state =>
+                { explanation := "保障的国家一方。" }
           | CCONJ "和",
             { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
           | NOUN "社会" .conj =>

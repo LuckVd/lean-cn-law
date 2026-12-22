@@ -26,12 +26,12 @@ formalized_article article56
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "限定公民身份。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "限定公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model citizen : ObjectId := protectListedOwnership.citizen =>
-              { explanation := "本条的一般义务主体。", value := .term citizen }
+            model citizen := protectListedOwnership.citizen =>
+              { explanation := "本条的一般义务主体。" }
     -- AI 层级原文：动词短语｜有依照法律纳税的义务
     | VERB
       | VERB "有",
@@ -48,16 +48,16 @@ formalized_article article56
                 { explanation := "限定纳税所依据的规范。", value := .term taxation.law }
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm =>
-                    model law : ObjectId := constitutionalSupremacy.nationalLaw =>
-                      { explanation := "具体税项须有相应法律规定。", value := .term law }
+                    model law := constitutionalSupremacy.nationalLaw =>
+                      { explanation := "具体税项须有相应法律规定。" }
             | VERB "纳税" export_term payTaxTerm =>
                 model payTax : ObjectId := ⟨"cn.constitution.art56.payTax"⟩ =>
-                  { explanation := "按税项和期间核对缴纳行为。", value := .term payTax }
+                  { explanation := "按税项和期间核对缴纳行为。" }
           | PART "的",
             { explanation := "依法纳税整体限定义务内容。", value := .term taxation.payTax }
         | NOUN "义务" =>
             model obligation : NKind := .duty =>
-              { explanation := "义务成立不证明已经缴纳。", value := .term obligation }
+              { explanation := "义务成立不证明已经缴纳。" }
       , { formalization := fun node =>
           model root_field taxRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)

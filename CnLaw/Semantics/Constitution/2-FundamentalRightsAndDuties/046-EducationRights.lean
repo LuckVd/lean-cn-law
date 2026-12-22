@@ -25,18 +25,18 @@ formalized_article article46
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "按中华人民共和国公民身份核对。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "按中华人民共和国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model citizen : ObjectId := protectListedOwnership.citizen =>
+            model citizen := protectListedOwnership.citizen =>
               { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。",
                 value := .term citizen }
     -- AI 层级原文：动词短语｜有受教育的权利和义务
     | VERB
       | VERB "有" =>
           model qualifies : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
-            { explanation := "同一公民身份是两项规范共同的适用范围。", value := .term qualifies }
+            { explanation := "同一公民身份是两项规范共同的适用范围。" }
       -- AI 层级原文：名词短语｜受教育的权利和义务
       | NOUN
         -- AI 层级原文：动词短语·修饰｜受教育的
@@ -46,7 +46,7 @@ formalized_article article46
                 PropertyAttribution.mk =>
                 { explanation := "公民是接受教育的一方，不是提供教育的一方。", value := .term receives }
           | NOUN "教育" =>
-              model education : ObjectId := developEducation.educationDomain =>
+              model education := developEducation.educationDomain =>
                 { explanation := "复用第十九条教育领域；此处是公民接受教育。",
                   value := .term education }
           | PART "的",
@@ -55,7 +55,7 @@ formalized_article article46
         | NOUN collect modalities
           | NOUN "权利" =>
               model educationRight : NKind := .right =>
-                { explanation := "确认公民有受教育的权利。", value := .term educationRight }
+                { explanation := "确认公民有受教育的权利。" }
           | CCONJ "和",
             { explanation := "权利与义务并存，分别核对。", value := .term educationOfCitizens.modalities }
           | NOUN "义务" .conj =>
@@ -88,7 +88,7 @@ formalized_article article46
   -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
   | S cultivateFullDevelopment source 46 "2"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "是本款的义务主体，不直接指定某一学校或机关。",
             value := .term state }
     -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
@@ -101,37 +101,37 @@ formalized_article article46
       | NOUN collect groups
         | NOUN "青年" =>
             model youth : ObjectId := ⟨"cn.constitution.art46.youth"⟩ =>
-              { explanation := "并列对象之一；本条不设具体年龄阈值。", value := .term youth }
+              { explanation := "并列对象之一；本条不设具体年龄阈值。" }
         | PUNCT "、" []
         | NOUN "少年" .conj =>
             model adolescents : ObjectId := ⟨"cn.constitution.art46.adolescents"⟩ =>
-              { explanation := "并列对象之一，不要求还属于青年或儿童。", value := .term adolescents }
+              { explanation := "并列对象之一，不要求还属于青年或儿童。" }
         | PUNCT "、" []
         | NOUN "儿童" .conj =>
             model children : ObjectId := ⟨"cn.constitution.art46.children"⟩ =>
-              { explanation := "并列对象之一；具体资格按适用依据核对。", value := .term children }
+              { explanation := "并列对象之一；具体资格按适用依据核对。" }
       -- AI 层级原文：动词短语｜在品德、智力、体质等方面全面发展
       | VERB
         -- AI 层级原文：介词短语·修饰｜在品德、智力、体质等方面
         | ADP .adjunction .advmod
           | ADP "在" =>
               model withinDimensions : (List ObjectId → ObjectId → Bool) := List.contains =>
-                { explanation := "限定全面发展的方面；列举之外仍要另核依据。", value := .term withinDimensions }
+                { explanation := "限定全面发展的方面；列举之外仍要另核依据。" }
           -- AI 层级原文：名词短语｜品德、智力、体质等方面
           | NOUN
             -- AI 层级原文：名词短语｜品德、智力、体质
             | NOUN collect dimensions
               | NOUN "品德" =>
                   model character : ObjectId := ⟨"cn.constitution.art46.character"⟩ =>
-                    { explanation := "列举方面之一。", value := .term character }
+                    { explanation := "列举方面之一。" }
               | PUNCT "、" []
               | NOUN "智力" .conj =>
                   model intellect : ObjectId := ⟨"cn.constitution.art46.intellect"⟩ =>
-                    { explanation := "列举方面之一，不替代品德和体质。", value := .term intellect }
+                    { explanation := "列举方面之一，不替代品德和体质。" }
               | PUNCT "、" []
               | NOUN "体质" .conj =>
                   model physical : ObjectId := ⟨"cn.constitution.art46.physical"⟩ =>
-                    { explanation := "列举方面之一。", value := .term physical }
+                    { explanation := "列举方面之一。" }
             | PART "等" =>
                 model openDimensions : (Bool → FactStatus → FactStatus) :=
                   (fun listed additional => if listed then .established else additional) =>
@@ -139,7 +139,7 @@ formalized_article article46
                     value := .term openDimensions }
             | NOUN "方面" =>
                 model aspects : ObjectId := ⟨"cn.constitution.art46.dimensions"⟩ =>
-                  { explanation := "整个并列组共同限定全面发展。", value := .term aspects }
+                  { explanation := "整个并列组共同限定全面发展。" }
         -- AI 层级原文：动词短语｜全面发展
         | VERB
           | ADV "全面" =>

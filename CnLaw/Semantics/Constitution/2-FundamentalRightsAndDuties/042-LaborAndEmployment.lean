@@ -26,7 +26,7 @@ formalized_article article42
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
+            model country := stateNature.subject.id =>
               { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
@@ -69,7 +69,7 @@ formalized_article article42
   -- AI 层级原文：句子｜国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。
   | S employmentMeasures source 42 "2"
     | NOUN "国家" =>
-        model government : ObjectId := stateNature.subject.id =>
+        model government := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
     | VERB collect measures
@@ -116,7 +116,7 @@ formalized_article article42
           | NOUN
             | NOUN "劳动" =>
                 use_term laborRights.laborTerm =>
-                  model protectedLabor : ObjectId := laborRights.labor =>
+                  model protectedLabor := laborRights.labor =>
                     { explanation := "与本条第一款劳动相连。" }
             | NOUN "保护" =>
                 model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
@@ -131,7 +131,7 @@ formalized_article article42
           | NOUN
             | NOUN "劳动" =>
                 use_term laborRights.laborTerm =>
-                  model conditionsLabor : ObjectId := laborRights.labor =>
+                  model conditionsLabor := laborRights.labor =>
                     { explanation := "与第一款劳动同义。" }
             | NOUN "条件" =>
                 model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
@@ -190,7 +190,7 @@ formalized_article article42
           | NOUN
             | NOUN "劳动" =>
                 use_term laborRights.laborTerm =>
-                  model rewardedLabor : ObjectId := laborRights.labor =>
+                  model rewardedLabor := laborRights.labor =>
                     { explanation := "复用第一款劳动。" }
             | NOUN "报酬" =>
                 model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
@@ -223,7 +223,7 @@ formalized_article article42
   | S capableLabor source 42 "3"
     | NOUN "劳动" =>
         use_term laborRights.laborTerm =>
-          model coveredLabor : ObjectId := laborRights.labor =>
+          model coveredLabor := laborRights.labor =>
             { explanation := "复用第一款的劳动。" }
     | VERB "是" =>
         model links : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
@@ -246,7 +246,7 @@ formalized_article article42
             | NOUN
               | NOUN "劳动" =>
                   use_term laborRights.laborTerm =>
-                    model capacityLabor : ObjectId := laborRights.labor =>
+                    model capacityLabor := laborRights.labor =>
                       { explanation := "劳动是能力的具体领域。" }
               | NOUN "能力" =>
                   model capacity : ObjectId := ⟨"cn.constitution.art42.capacity"⟩ =>
@@ -292,19 +292,19 @@ formalized_article article42
           -- AI 层级原文：名词短语｜国营企业
           | NOUN through .amended1988 model earlier := (runEnterprise, stateRun)
             | ADJ "国营" .amod =>
-                model stateRun : ObjectId := operateAutonomously.stateRun =>
+                model stateRun := operateAutonomously.stateRun =>
                   { explanation := "旧版按国营性质核对。" }
             | NOUN "企业" =>
-                model runEnterprise : ObjectId := operateAutonomously.runEnterprise =>
+                model runEnterprise := operateAutonomously.runEnterprise =>
                   { explanation := "沿用第十六条的企业类别。" }
             , { formalization := fun node => use_term operateAutonomously.stateRunTerm => node }
           -- AI 层级原文：名词短语｜国有企业
           | NOUN retained_from .amended1993 model later := (ownedEnterprise, stateOwned)
             | ADJ "国有" .amod =>
-                model stateOwned : ObjectId := operateAutonomously.stateOwned =>
+                model stateOwned := operateAutonomously.stateOwned =>
                   { explanation := "新版按国有性质核对。" }
             | NOUN "企业" =>
-                model ownedEnterprise : ObjectId := operateAutonomously.ownedEnterprise =>
+                model ownedEnterprise := operateAutonomously.ownedEnterprise =>
                   { explanation := "企业同类不代表性质相同。" }
             , { formalization := fun node => use_term operateAutonomously.stateOwnedTerm => node }
           | CCONJ "和" =>
@@ -367,7 +367,7 @@ formalized_article article42
           -- AI 层级原文：名词短语·修饰｜国家主人翁的
           | NOUN .adjunction
             | NOUN "国家" =>
-                model country : ObjectId := stateNature.subject.id =>
+                model country := stateNature.subject.id =>
                   { explanation := "主人翁所指的国家。" }
             | NOUN "主人翁" =>
                 model master : ObjectId := ⟨"cn.constitution.art42.master"⟩ =>
@@ -395,13 +395,13 @@ formalized_article article42
                   { explanation := "劳动属于同一劳动者。" }
         | NOUN "劳动" =>
             use_term laborRights.laborTerm =>
-              model ownLabor : ObjectId := laborRights.labor =>
+              model ownLabor := laborRights.labor =>
                 { explanation := "同一劳动概念。" }
     | PUNCT "。"
   -- AI 层级原文：句子｜国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。
   | S promoteAndReward source 42 "3"
     | NOUN "国家" =>
-        model government : ObjectId := stateNature.subject.id =>
+        model government := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
     | VERB
@@ -411,11 +411,11 @@ formalized_article article42
       -- AI 层级原文：名词短语｜社会主义劳动竞赛
       | NOUN
         | NOUN "社会主义" =>
-            model socialism : ObjectId := stateNature.ideology =>
+            model socialism := stateNature.ideology =>
               { explanation := "限定劳动竞赛的性质。" }
         | NOUN "劳动" =>
             use_term laborRights.laborTerm =>
-              model competitionLabor : ObjectId := laborRights.labor =>
+              model competitionLabor := laborRights.labor =>
                 { explanation := "指劳动领域。" }
         | NOUN "竞赛" =>
             model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
@@ -456,7 +456,7 @@ formalized_article article42
   -- AI 层级原文：句子｜国家提倡公民从事义务劳动。
   | S promoteVolunteering source 42 "3"
     | NOUN "国家" =>
-        model government : ObjectId := stateNature.subject.id =>
+        model government := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     -- AI 层级原文：动词短语｜提倡公民从事义务劳动
     | VERB
@@ -477,7 +477,7 @@ formalized_article article42
               { explanation := "义务劳动是所倡导的活动名称，非本句的规范类型。" }
         | NOUN "劳动" =>
             use_term laborRights.laborTerm =>
-              model volunteerLabor : ObjectId := laborRights.labor =>
+              model volunteerLabor := laborRights.labor =>
                 { explanation := "此处为倡导从事的义务劳动。" }
       , { formalization := fun node =>
           model root_field encouragementRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × FactStatus) (NKind × ObjectId) FactStatus) :=
@@ -488,7 +488,7 @@ formalized_article article42
   -- AI 层级原文：句子｜国家对就业前的公民进行必要的劳动就业训练。
   | S preEmploymentTraining source 42 "4"
     | NOUN "国家" =>
-        model government : ObjectId := stateNature.subject.id =>
+        model government := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     -- AI 层级原文：动词短语｜对就业前的公民进行必要的劳动就业训练
     | VERB
@@ -502,7 +502,7 @@ formalized_article article42
           | NOUN .adjunction
             | NOUN "就业" =>
                 use_term employmentMeasures.employmentTerm =>
-                  model employment : ObjectId := employmentMeasures.employment =>
+                  model employment := employmentMeasures.employment =>
                     { explanation := "就业阶段的参照。" }
             | NOUN "前" =>
                 model beforeEmployment : ObjectId := ⟨"cn.constitution.art42.beforeEmployment"⟩ =>
@@ -529,11 +529,11 @@ formalized_article article42
         | NOUN
           | NOUN "劳动" =>
               use_term laborRights.laborTerm =>
-                model trainingLabor : ObjectId := laborRights.labor =>
+                model trainingLabor := laborRights.labor =>
                   { explanation := "第一款的劳动概念。" }
           | NOUN "就业" =>
               use_term employmentMeasures.employmentTerm =>
-                model trainingEmployment : ObjectId := employmentMeasures.employment =>
+                model trainingEmployment := employmentMeasures.employment =>
                   { explanation := "就业为训练目的。" }
           | NOUN "训练" =>
               model training : ObjectId := ⟨"cn.constitution.art42.training"⟩ =>

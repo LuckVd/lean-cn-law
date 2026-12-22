@@ -30,8 +30,8 @@ formalized_article article38
         | NOUN
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model country : ObjectId := defineCitizenship.citizenshipState =>
-                  { explanation := "公民身份所属国家。", value := .term country }
+                model country := defineCitizenship.citizenshipState =>
+                  { explanation := "公民身份所属国家。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model root_field citizenship :
@@ -90,7 +90,7 @@ formalized_article article38
   | S prohibitedDignityActs source 38 "1"
     | VERB "禁止" =>
         model banModality : NKind := .prohibition =>
-          { explanation := "禁止下列行为，不从本句推出具体处罚。", value := .term banModality }
+          { explanation := "禁止下列行为，不从本句推出具体处罚。" }
     -- AI 层级原文：动词短语｜用任何方法对公民进行侮辱、诽谤和诬告陷害
     | VERB
       -- AI 层级原文：介词短语·修饰｜用任何方法

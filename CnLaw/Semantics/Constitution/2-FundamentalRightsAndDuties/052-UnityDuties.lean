@@ -25,12 +25,12 @@ formalized_article article52
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "限定义务主体的国籍。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "限定义务主体的国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model citizen : ObjectId := protectListedOwnership.citizen =>
-              { explanation := "两项维护义务共用公民主体。", value := .term citizen }
+            model citizen := protectListedOwnership.citizen =>
+              { explanation := "两项维护义务共用公民主体。" }
     -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
     | VERB
       | VERB "有",
@@ -43,17 +43,17 @@ formalized_article article52
           | VERB
             | VERB "维护" =>
                 model maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
-                  { explanation := "同时支配国家统一和全国各民族团结。", value := .term maintain }
+                  { explanation := "同时支配国家统一和全国各民族团结。" }
             -- AI 层级原文：名词短语｜国家统一和全国各民族团结
             | NOUN
               -- AI 层级原文：名词短语｜国家统一
               | NOUN export_term nationalUnityTerm
                 | NOUN "国家" =>
-                    model state : ObjectId := stateNature.subject.id =>
-                      { explanation := "统一所指的国家，沿用第一条的国家主体。", value := .term state }
+                    model state := stateNature.subject.id =>
+                      { explanation := "统一所指的国家，沿用第一条的国家主体。" }
                 | NOUN "统一" =>
                     model unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
-                      { explanation := "指国家统一，不等同于法制统一或统一领导。", value := .term unity }
+                      { explanation := "指国家统一，不等同于法制统一或统一领导。" }
                 , { formalization := fun node =>
                     model root_field nationalUnity : (PropertyAttribution ObjectId ObjectId) :=
                       ⟨maintainUnity.state, maintainUnity.unity⟩ => node }
@@ -64,20 +64,20 @@ formalized_article article52
                 -- AI 层级原文：名词短语｜全国各民族
                 | NOUN
                   | NOUN "全国" .nmod =>
-                      model nationwide : ObjectId := maintainUnity.country =>
-                        { explanation := "各民族的地域范围为全国。", value := .term nationwide }
+                      model nationwide := maintainUnity.country =>
+                        { explanation := "各民族的地域范围为全国。" }
                   -- AI 层级原文：名词短语｜各民族
                   | NOUN
                     | DET "各" =>
                         model everyCommunity : CnLaw.LegalModel.ScopeQuantifier := ethnicEquality.quantifier =>
-                          { explanation := "沿用第四条各民族的全称范围，不限少数民族。", value := .term everyCommunity }
+                          { explanation := "沿用第四条各民族的全称范围，不限少数民族。" }
                     | NOUN "民族" =>
                         use_term ethnicEquality.communityTerm =>
-                          model community : ObjectId := ethnicEquality.community =>
-                            { explanation := "第四条各民族的同一群体概念。", value := .term community }
+                          model community := ethnicEquality.community =>
+                            { explanation := "第四条各民族的同一群体概念。" }
                 | NOUN "团结" =>
-                    model solidarity : ObjectId := ethnicConductBans.unityTarget =>
-                      { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。", value := .term solidarity }
+                    model solidarity := ethnicConductBans.unityTarget =>
+                      { explanation := "沿用第四条民族团结的关系，不把禁止破坏当作本条义务的全部内容。" }
                 , { formalization := fun node =>
                     model root_field ethnicUnity :
                       (PropertyAttribution (ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ObjectId) :=
@@ -87,7 +87,7 @@ formalized_article article52
             { explanation := "维护及其全部并列对象限定义务内容。", value := .term maintainUnity.maintain }
         | NOUN "义务" =>
             model obligation : NKind := .duty =>
-              { explanation := "规定公民的义务，不在本条增设处罚。", value := .term obligation }
+              { explanation := "规定公民的义务，不在本条增设处罚。" }
       , { formalization := fun node =>
           model root_field maintenance :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus)

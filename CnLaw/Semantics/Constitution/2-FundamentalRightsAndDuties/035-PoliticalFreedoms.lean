@@ -25,11 +25,11 @@ formalized_article article35
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "限定公民身份所属国家。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "限定公民身份所属国家。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model citizen : ObjectId := protectListedOwnership.citizen =>
+            model citizen := protectListedOwnership.citizen =>
               { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。",
                 value := .term citizen }
     -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
@@ -49,32 +49,32 @@ formalized_article article35
         | VERB .adjunction
           | NOUN "言论" export_term speechTerm =>
               model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
-                { explanation := "表达意见的内容或活动，不等于其法律保障。", value := .term speech }
+                { explanation := "表达意见的内容或活动，不等于其法律保障。" }
           | PUNCT "、" []
           | VERB "出版" .conj export_term publicationTerm =>
               model publication : ObjectId := ⟨"cn.constitution.art35.publication"⟩ =>
-                { explanation := "出版活动，不等于出版自由本身。", value := .term publication }
+                { explanation := "出版活动，不等于出版自由本身。" }
           | PUNCT "、" []
           | VERB "集会" .conj export_term assemblyTerm =>
               model assembly : ObjectId := ⟨"cn.constitution.art35.assembly"⟩ =>
-                { explanation := "集会活动，不由此认定特定集会已经举行或获准。", value := .term assembly }
+                { explanation := "集会活动，不由此认定特定集会已经举行或获准。" }
           | PUNCT "、" []
           | VERB "结社" .conj export_term associationTerm =>
               model association : ObjectId := ⟨"cn.constitution.art35.association"⟩ =>
-                { explanation := "结社活动，不由此认定特定组织已经登记或成立。", value := .term association }
+                { explanation := "结社活动，不由此认定特定组织已经登记或成立。" }
           | PUNCT "、" []
           | VERB "游行" .conj export_term processionTerm =>
               model procession : ObjectId := ⟨"cn.constitution.art35.procession"⟩ =>
-                { explanation := "游行活动，与集会、示威分别识别。", value := .term procession }
+                { explanation := "游行活动，与集会、示威分别识别。" }
           | PUNCT "、" []
           | VERB "示威" .conj export_term demonstrationTerm =>
               model demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
-                { explanation := "示威活动，与集会、游行分别识别。", value := .term demonstration }
+                { explanation := "示威活动，与集会、游行分别识别。" }
           | PART "的",
             { explanation := "六项并列活动一起限定自由。", value := .term politicalFreedoms.freedomHead }
         | NOUN "自由" =>
             model freedomHead : ObjectId := ⟨"cn.constitution.art35.politicalFreedoms"⟩ =>
-              { explanation := "六项并列动作共同修饰「自由」。", value := .term freedomHead }
+              { explanation := "六项并列动作共同修饰「自由」。" }
       , { description :=
             "六项以顿号并列，共用「的」修饰中心语「自由」；六项分别写入同一权利效果，互不设定前提。",
           formalization := fun node =>

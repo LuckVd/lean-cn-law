@@ -36,24 +36,24 @@ formalized_article article47
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "按我国公民身份核对。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "按我国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model root_field citizen : ObjectId := protectListedOwnership.citizen =>
-              { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。", value := .term citizen }
+              { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。" }
     -- AI 层级原文：动词短语｜有进行科学研究、文学艺术创作和其他文化活动的自由
     | VERB
       | VERB "有" =>
           model has : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
-            { explanation := "公民具备本句自由；不另要求取得鼓励帮助。", value := .term has }
+            { explanation := "公民具备本句自由；不另要求取得鼓励帮助。" }
       -- AI 层级原文：名词短语｜进行科学研究、文学艺术创作和其他文化活动的自由
       | NOUN
         -- AI 层级原文：动词短语·修饰｜进行科学研究、文学艺术创作和其他文化活动的
         | VERB .adjunction
           | VERB "进行" =>
               model undertake : ObjectId := ⟨"cn.constitution.art47.undertake"⟩ =>
-                { explanation := "涵盖分别列出的活动，不等同于活动已经发生。", value := .term undertake }
+                { explanation := "涵盖分别列出的活动，不等同于活动已经发生。" }
           -- AI 层级原文：名词短语｜科学研究、文学艺术创作和其他文化活动
           | NOUN collect activities
             -- AI 层级原文：名词短语｜科学研究
@@ -62,8 +62,8 @@ formalized_article article47
 
                 { explanation := "沿用第二十条的科学领域。", value := .term scienceAndTechnology.science }
               | NOUN "研究" =>
-                  model research : ObjectId := scienceAndTechnology.research =>
-                    { explanation := "研究不同于其结果；这里保护进行研究的自由。", value := .term research }
+                  model research := scienceAndTechnology.research =>
+                    { explanation := "研究不同于其结果；这里保护进行研究的自由。" }
             | PUNCT "、"
             -- AI 层级原文：名词短语｜文学艺术创作
             | NOUN .conj
@@ -75,7 +75,7 @@ formalized_article article47
                   { explanation := "与文学并列。", value := .term developCulture.art }
               | NOUN "创作" =>
                   model creation : ObjectId := ⟨"cn.constitution.art47.creation"⟩ =>
-                    { explanation := "文学艺术创作是单列的自由。", value := .term creation }
+                    { explanation := "文学艺术创作是单列的自由。" }
             | CCONJ "和",
               { explanation := "三类活动并列。", value := .term culturalFreedoms.activities }
             -- AI 层级原文：名词短语｜其他文化活动
@@ -88,12 +88,12 @@ formalized_article article47
                   { explanation := "限定剩余活动是文化活动。", value := .term developCulture.culturalDomain }
                 | NOUN "活动" =>
                     model otherCulturalActivity : ObjectId := ⟨"cn.constitution.art47.otherCulturalActivity"⟩ =>
-                      { explanation := "需要有关活动属于文化活动的证据；不因开放列举无限扩张。", value := .term otherCulturalActivity }
+                      { explanation := "需要有关活动属于文化活动的证据；不因开放列举无限扩张。" }
           | PART "的",
             { explanation := "三类活动均属自由范围。", value := .term culturalFreedoms.freedom }
         | NOUN "自由" =>
             model freedom : NKind := .right =>
-              { explanation := "确认三类活动自由，不附后句的有益性要求。", value := .term freedom }
+              { explanation := "确认三类活动自由，不附后句的有益性要求。" }
       , { formalization := fun node =>
           model root_field freedomRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, status) => culturalFreedoms.has scope (status culturalFreedoms.citizen)
@@ -110,8 +110,8 @@ formalized_article article47
   -- AI 层级原文：句子｜国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。
   | S encourageCreativeWork source 47 "1"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
-          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term state }
+        model state := stateNature.subject.id =>
+          { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     -- AI 层级原文：介词短语·修饰｜对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作
     | ADP .adjunction
       | ADP "对于",
@@ -126,28 +126,28 @@ formalized_article article47
             | VERB .adjunction
               | VERB "从事" =>
                   model engaged : ObjectId := ⟨"cn.constitution.art47.engaged"⟩ =>
-                    { explanation := "须是该公民从事所列或有据的其他文化事业。", value := .term engaged }
+                    { explanation := "须是该公民从事所列或有据的其他文化事业。" }
               -- AI 层级原文：名词短语｜教育、科学、技术、文学、艺术和其他文化事业
               | NOUN collect fields
                 | NOUN "教育" =>
-                    model education : ObjectId := developEducation.educationDomain =>
-                      { explanation := "教育作为从事领域，非验证教育资格。", value := .term education }
+                    model education := developEducation.educationDomain =>
+                      { explanation := "教育作为从事领域，非验证教育资格。" }
                 | PUNCT "、"
                 | NOUN "科学" .conj =>
-                    model science : ObjectId := scienceAndTechnology.science =>
-                      { explanation := "科学作为从事领域。", value := .term science }
+                    model science := scienceAndTechnology.science =>
+                      { explanation := "科学作为从事领域。" }
                 | PUNCT "、"
                 | NOUN "技术" .conj =>
-                    model technology : ObjectId := scienceAndTechnology.technicalCharacter =>
-                      { explanation := "技术作为从事领域。", value := .term technology }
+                    model technology := scienceAndTechnology.technicalCharacter =>
+                      { explanation := "技术作为从事领域。" }
                 | PUNCT "、"
                 | NOUN "文学" .conj =>
-                    model literature : ObjectId := developCulture.literature =>
-                      { explanation := "文学作为从事领域。", value := .term literature }
+                    model literature := developCulture.literature =>
+                      { explanation := "文学作为从事领域。" }
                 | PUNCT "、"
                 | NOUN "艺术" .conj =>
-                    model art : ObjectId := developCulture.art =>
-                      { explanation := "艺术作为从事领域。", value := .term art }
+                    model art := developCulture.art =>
+                      { explanation := "艺术作为从事领域。" }
                 | CCONJ "和",
                   { explanation := "从事领域并列。", value := .term encourageCreativeWork.fields }
                 -- AI 层级原文：名词短语｜其他文化事业
@@ -167,8 +167,8 @@ formalized_article article47
                 { explanation := "从事所列事业的公民。", value := .term encourageCreativeWork.holder }
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
-                  model holder : ObjectId := protectListedOwnership.citizen =>
-                    { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。", value := .term holder }
+                  model holder := protectListedOwnership.citizen =>
+                    { explanation := "复用宪法中的公民身份，不把从事特定工作当作国籍标准。" }
           | PART "的",
             { explanation := "工作归属于该公民。", value := .term encourageCreativeWork.work }
         -- AI 层级原文：名词短语｜有益于人民的创造性工作
@@ -177,41 +177,41 @@ formalized_article article47
           | VERB .adjunction
             | VERB "有益" =>
                 model benefit : ObjectId := ⟨"cn.constitution.art47.benefit"⟩ =>
-                  { explanation := "所问的创造性工作有益于人民，不是公民本人的身份。", value := .term benefit }
+                  { explanation := "所问的创造性工作有益于人民，不是公民本人的身份。" }
             -- AI 层级原文：介词短语·修饰｜于人民
             | ADP .adjunction
               | ADP "于",
                 { explanation := "有益关系的受益方。", value := .term encourageCreativeWork.people }
               | NOUN "人民" =>
                   use_term popularSovereignty.peopleTerm =>
-                    model people : ObjectId := popularSovereignty.holder =>
-                      { explanation := "有益关系的受益方。", value := .term people }
+                    model people := popularSovereignty.holder =>
+                      { explanation := "有益关系的受益方。" }
             | PART "的",
               { explanation := "有益于人民限定工作。", value := .term encourageCreativeWork.work }
           -- AI 层级原文：名词短语｜创造性工作
           | NOUN
             | ADJ "创造性" =>
                 model creative : ObjectId := ⟨"cn.constitution.art47.creative"⟩ =>
-                  { explanation := "须核同一工作的创造性。", value := .term creative }
+                  { explanation := "须核同一工作的创造性。" }
             | NOUN "工作" =>
                 model work : ObjectId := ⟨"cn.constitution.art47.work"⟩ =>
-                  { explanation := "鼓励和帮助的对象是同一工作。", value := .term work }
+                  { explanation := "鼓励和帮助的对象是同一工作。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜给以鼓励和帮助
     | VERB
       | VERB "给以" =>
           model support : NKind := .duty =>
-            { explanation := "两项国家措施共享对象与条件。", value := .term support }
+            { explanation := "两项国家措施共享对象与条件。" }
       -- AI 层级原文：名词短语｜鼓励和帮助
       | NOUN collect measures
         | NOUN "鼓励" =>
             model encouragement : ObjectId := ⟨"cn.constitution.art47.encouragement"⟩ =>
-              { explanation := "给予鼓励，不自动认定某一奖项。", value := .term encouragement }
+              { explanation := "给予鼓励，不自动认定某一奖项。" }
         | CCONJ "和",
           { explanation := "鼓励和帮助分项核对。", value := .term encourageCreativeWork.measures }
         | NOUN "帮助" .conj =>
             model assistance : ObjectId := ⟨"cn.constitution.art47.assistance"⟩ =>
-              { explanation := "给予帮助，不推定某一金额或拨付。", value := .term assistance }
+              { explanation := "给予帮助，不推定某一金额或拨付。" }
       , { formalization := fun node =>
           model root_field supportRule : (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → FactStatus) × (ObjectId → ObjectId → FactStatus)) (NKind × ObjectId × List ObjectId) FactStatus) :=
             { applies := fun (scope, actor, status, engaged, benefit) =>
