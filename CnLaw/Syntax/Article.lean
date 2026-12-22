@@ -3476,18 +3476,22 @@ private def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :
     [`PUNCT, `CCONJ].contains tag.getId
   | _ => false
 
-/-- Only a direct adjective and its unique nominal head form a local
-qualification. Never infer this pairing from two equal Lean types. -/
-private def localNominalShape (line : TSyntax `articleIndentedLine) : Bool :=
-  let noun := fun (node : TSyntax `articleIndentedLine) => match node with
-    | `(articleIndentedLine| | $pos:ident $_text:str $[. $_dep:ident]? $[export_term $_id:ident]?
-        $[condition_input%$_input]? => $_val:term) => pos.getId == `NOUN && (selectedWordIds node.raw).size == 1
+/-- Recognize a bare head or one local dependent, in surface order.
+A modifier precedes its noun, an object follows its verb. Reject ambiguous
+heads even when their Lean types happen to agree. -/
+private def localMemberShape (category : Name) (line : TSyntax `articleIndentedLine) : Bool :=
+  let word := fun (kind : Name) (node : TSyntax `articleIndentedLine) => match node with
+    | `(articleIndentedLine| | $pos:ident $_text:str $[. $dep:ident]? $[export_term $_id:ident]?
+        $[condition_input%$_input]? => $_val:term) => pos.getId == kind &&
+          dep.all (·.getId == `conj) && (selectedWordIds node.raw).size == 1
     | _ => false
-  if noun line then true else Id.run do
+  if word category line then true else Id.run do
     let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | return false
     if marks.any (·.getId != `conj) || window.isSome || !exports.isEmpty || name.isSome || pair.isSome then return false
+    if pos.getId != category || children.any directConjunct then return false
     let #[adj, head] := children | return false
-    if pos.getId != `NOUN || !noun head || (selectedWordIds adj.raw).size != 1 then return false
+    if category == `VERB then return word `VERB adj && word `NOUN head
+    if !word `NOUN head || (selectedWordIds adj.raw).size != 1 then return false
     match adj with
     | `(articleIndentedLine| | $tag:ident $_:str => $_:term) => return tag.getId == `ADJ
     | `(articleIndentedLine| | $tag:ident . $mark:ident $_:articleIndentedLine* $[, $_:term]?) =>
@@ -3501,19 +3505,23 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
     (children : Array (TSyntax `articleIndentedLine)) : MacroM (TSyntax `term) := do
   let mut members : Array (TSyntax `term) := #[]
   let parts := children.filter (fun line => !coordinationSeparator line)
-  let localModifiers := parts.any (fun line => (selectedWordIds line.raw).size == 1) &&
-    parts.any (fun line => (selectedWordIds line.raw).size == 2) && parts.all localNominalShape
+  let bindings := parts.map fun line => selectedWordIds line.raw
+  let mixed := bindings.any (·.size == 1) && bindings.any (·.size == 2)
+  let nominal := mixed && parts.all (localMemberShape `NOUN)
+  let verbal := mixed && parts.all (localMemberShape `VERB)
   let mut arity := 0
-  for line in parts do
+  for line in parts, keys in bindings do
     if directConjunct line == members.isEmpty then
       Macro.throwErrorAt line "expected one initial member followed by .conj members"
-    let values := (selectedWordIds line.raw).map fun key =>
+    let values := keys.map fun key =>
       if mapping.isAnonymous then key else mkIdentFrom key (mapping ++ key.getId)
-    if localModifiers then
+    if nominal || verbal then
       match values with
       | #[head] => members := members.push (← `(($head, none)))
-      | #[adj, head] => members := members.push (← `(($head, some $adj)))
-      | _ => Macro.throwErrorAt line "expected a noun with at most one local modifier"
+      | #[first, second] =>
+        let (head, dependent) := if nominal then (second, first) else (first, second)
+        members := members.push (← `(($head, some $dependent)))
+      | _ => Macro.throwErrorAt line "expected a single head with at most one local dependent"
       continue
     if values.isEmpty || (!members.isEmpty && arity != values.size) then
       Macro.throwErrorAt line "each coordinated member needs the same nonempty typed structure"

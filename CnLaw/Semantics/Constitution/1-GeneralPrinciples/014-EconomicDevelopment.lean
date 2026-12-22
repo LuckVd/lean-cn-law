@@ -541,12 +541,14 @@ formalized_article article14
           { explanation := "制度建设义务的主体，并不直接决定个人待遇。", value := .term state }
     -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
     | VERB
-      | VERB "建立" =>
-          model establish : ObjectId := ⟨"cn.constitution.art14.establishSocialSecurity"⟩ =>
-            { explanation := "建立制度是本款建设职责的内容之一。", value := .term establish }
-      | VERB "健全" =>
-          model improveSystem : ObjectId := ⟨"cn.constitution.art14.completeSocialSecurity"⟩ =>
-            { explanation := "健全针对同一制度，建立了不等于健全。", value := .term improveSystem }
+      -- AI 层级原文：动词短语｜建立健全
+      | VERB collect_selected systemActions
+        | VERB "建立" =>
+            model establish : ObjectId := ⟨"cn.constitution.art14.establishSocialSecurity"⟩ =>
+              { explanation := "建立制度是本款建设职责的内容之一。", value := .term establish }
+        | VERB "健全" .conj =>
+            model improveSystem : ObjectId := ⟨"cn.constitution.art14.completeSocialSecurity"⟩ =>
+              { explanation := "健全针对同一制度，建立了不等于健全。", value := .term improveSystem }
       -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
       | NOUN
         -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
@@ -622,7 +624,7 @@ formalized_article article14
                 FactStatus × List (ObjectId × FactStatus) × FactStatus) :=
               (fun inScope actor evidence fits =>
                 let status := if actor == establishSocialSecurity.state then inScope else .negated
-                (status, [establishSocialSecurity.establish, establishSocialSecurity.improveSystem].map
+                (status, establishSocialSecurity.systemActions.map
                     (fun action => (action, status.and (evidence action establishSocialSecurity.system))),
                  status.and (establishSocialSecurity.compareLevel
                    (fun system level => fits system establishSocialSecurity.fitRelation level)
@@ -809,6 +811,7 @@ private def group14 (row : SentenceProjection) (whole : String) (parts : List St
     group14 row "在发展生产的基础上，逐步改善人民的物质生活和文化生活"
       ["在发展生产的基础上", "，", "逐步", "改善", "人民的物质生活和文化生活"] [0] []
   | `establishSocialSecurity =>
+    group14 row "建立健全" ["建立", "健全"] [] [1] &&
     group14 row "同经济发展水平相适应的社会保障制度" ["同经济发展水平相适应的", "社会保障制度"] [0] []
   | _ => false
 
@@ -834,4 +837,11 @@ open establishSocialSecurity in
       (.established, existsStatus.and fit, .duty) &&
   evaluate .established ⟨"wrong"⟩ (fun _ => existsStatus) (fun _ _ => fit) ==
       (.negated, .negated, .duty)
+open establishSocialSecurity in
+#guard states14.all fun a => states14.all fun b =>
+  let proof := fun action target =>
+    if target != system then FactStatus.undetermined
+    else if action == establish then a else if action == improveSystem then b else .undetermined
+  (actionsForSystem .established state proof (fun _ _ _ => .undetermined)).2.1 ==
+    [(establish, a), (improveSystem, b)]
 CNLAW-END-TESTS -/

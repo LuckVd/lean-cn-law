@@ -34,7 +34,7 @@ formalized_article article69
               model recipient : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term recipient }
       -- AI 层级原文：动词短语｜负责并报告工作
-      | VERB
+      | VERB collect_selected duties
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
               { explanation := "负责义务与报告工作分别履行。", value := .term responsibility }
@@ -51,13 +51,14 @@ formalized_article article69
       , { formalization := fun node =>
           model root_field obligation : (NKind × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId) :=
             (NKind.duty, accountability.actor, accountability.recipient,
-              [accountability.responsibility, accountability.report], accountability.work) =>
+              (accountability.duties.map Prod.fst), accountability.work) =>
           model performanceAt :=
             (fun (actor recipient : CnLaw.Objects.ObjectRef) (matter action : ObjectId)
                 (observed : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              let (_, issuer, addressee, duties, work) := obligation
-              (FactStatus.ofBool (actor == issuer && recipient == addressee && duties.contains action)).and
-                (observed actor recipient matter action (if action == accountability.report then some work else none))) =>
+              let (_, issuer, addressee, _, _) := obligation
+              (FactStatus.ofBool (actor == issuer && recipient == addressee &&
+                (accountability.duties.lookup action).isSome)).and
+                (observed actor recipient matter action (accountability.duties.lookup action).join)) =>
             node }
     | PUNCT "。"
 
