@@ -30,8 +30,7 @@ formalized_article article46
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
-              { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。",
-                value := .term citizen }
+              { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。" }
     -- AI 层级原文：动词短语｜有受教育的权利和义务
     | VERB
       | VERB "有" =>
@@ -44,11 +43,10 @@ formalized_article article46
           | AUX "受" =>
               model receives : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                 PropertyAttribution.mk =>
-                { explanation := "公民是接受教育的一方，不是提供教育的一方。", value := .term receives }
+                { explanation := "公民是接受教育的一方，不是提供教育的一方。" }
           | NOUN "教育" =>
               model education := developEducation.educationDomain =>
-                { explanation := "复用第十九条教育领域；此处是公民接受教育。",
-                  value := .term education }
+                { explanation := "复用第十九条教育领域；此处是公民接受教育。" }
           | PART "的",
             { explanation := "受教育同时修饰权利和义务。", value := .term educationOfCitizens.education }
         -- AI 层级原文：名词短语｜权利和义务
@@ -60,8 +58,7 @@ formalized_article article46
             { explanation := "权利与义务并存，分别核对。", value := .term educationOfCitizens.modalities }
           | NOUN "义务" .conj =>
               model educationDuty : NKind := .duty =>
-                { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。",
-                  value := .term educationDuty }
+                { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
       , { formalization := fun node =>
             model root_field receivingEducation : (PropertyAttribution ObjectId ObjectId) :=
               (educationOfCitizens.receives educationOfCitizens.citizen educationOfCitizens.education) =>
@@ -89,14 +86,12 @@ formalized_article article46
   | S cultivateFullDevelopment source 46 "2"
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
-          { explanation := "是本款的义务主体，不直接指定某一学校或机关。",
-            value := .term state }
+          { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
     -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
     | VERB
       | VERB "培养" =>
           model cultivation : NKind := .duty =>
-            { explanation := "确认全面培养的国家职责，不由本款推定实际培养结果。",
-              value := .term cultivation }
+            { explanation := "确认全面培养的国家职责，不由本款推定实际培养结果。" }
       -- AI 层级原文：名词短语｜青年、少年、儿童
       | NOUN collect groups
         | NOUN "青年" =>
@@ -135,8 +130,7 @@ formalized_article article46
             | PART "等" =>
                 model openDimensions : (Bool → FactStatus → FactStatus) :=
                   (fun listed additional => if listed then .established else additional) =>
-                  { explanation := "列举非穷尽；未列事项须另有依据，不能自动纳入。",
-                    value := .term openDimensions }
+                  { explanation := "列举非穷尽；未列事项须另有依据，不能自动纳入。" }
             | NOUN "方面" =>
                 model aspects : ObjectId := ⟨"cn.constitution.art46.dimensions"⟩ =>
                   { explanation := "整个并列组共同限定全面发展。" }
@@ -144,12 +138,10 @@ formalized_article article46
         | VERB
           | ADV "全面" =>
               model comprehensive : ObjectId := ⟨"cn.constitution.art46.comprehensive"⟩ =>
-                { explanation := "并列方面不互相排斥，也不能用一项取代另外两项。",
-                  value := .term comprehensive }
+                { explanation := "并列方面不互相排斥，也不能用一项取代另外两项。" }
           | VERB "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art46.development"⟩ =>
-                { explanation := "培养的目标，不等于已达到某项发展指标。",
-                  value := .term development }
+                { explanation := "培养的目标，不等于已达到某项发展指标。" }
       , { formalization := fun node =>
             model root_field cultivationRule :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus) × (ObjectId → FactStatus))

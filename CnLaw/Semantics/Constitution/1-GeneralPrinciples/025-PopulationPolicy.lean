@@ -26,8 +26,7 @@ formalized_article article25
       | VERB
         | VERB "推行" =>
             model promote : ObjectId := ⟨"cn.constitution.art25.implementPolicy"⟩ =>
-              { explanation := "国家推行政策的行动，与政策目标是否已经实现分别核对。"
-                value := .term promote }
+              { explanation := "国家推行政策的行动，与政策目标是否已经实现分别核对。" }
         -- AI 层级原文：名词短语｜计划生育
         | NOUN export_term familyPlanningTerm
           | NOUN "计划" =>
@@ -35,8 +34,7 @@ formalized_article article25
                 { explanation := "限定生育政策，不是经济社会发展计划。" }
           | VERB "生育" =>
               model policy : ObjectId := ⟨"cn.constitution.art25.familyPlanning"⟩ =>
-                { explanation := "本句推行的政策；不从中推断某一时期的具体生育数量规定。",
-                  value := .term policy }
+                { explanation := "本句推行的政策；不从中推断某一时期的具体生育数量规定。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜使人口的增长同经济和社会发展计划相适应
       | VERB .conj
@@ -56,8 +54,7 @@ formalized_article article25
                 { explanation := "限定增长的主体为人口。", value := .term populationPolicy.population }
             | NOUN "增长" =>
                 model populationGrowth : ObjectId := ⟨"cn.constitution.art25.populationGrowth"⟩ =>
-                  { explanation := "协调关系的一方，不是已经测得的增长率或个案事实。",
-                    value := .term populationGrowth }
+                  { explanation := "协调关系的一方，不是已经测得的增长率或个案事实。" }
           -- AI 层级原文：动词短语｜同经济和社会发展计划相适应
           | VERB
             -- AI 层级原文：介词短语·修饰｜同经济和社会发展计划
@@ -81,14 +78,12 @@ formalized_article article25
                 | NOUN "计划" =>
                     model developmentPlan : ObjectId :=
                       ⟨"cn.constitution.art25.economicAndSocialDevelopmentPlan"⟩ =>
-                        { explanation := "经济和社会共享「发展计划」，未指定具体计划、年份或指标。",
-                          value := .term developmentPlan }
+                        { explanation := "经济和社会共享「发展计划」，未指定具体计划、年份或指标。" }
             | ADV "相",
               { explanation := "修饰适应，要求两端相符。", value := .term populationPolicy.compatibility }
             | VERB "适应" =>
                 model compatibility : ObjectId := ⟨"cn.constitution.art25.growthPlanCompatibility"⟩ =>
-                  { explanation := "关系的一端是人口增长，另一端是经济社会发展计划；须核二者是否相符。"
-                    value := .term compatibility }
+                  { explanation := "关系的一端是人口增长，另一端是经济社会发展计划；须核二者是否相符。" }
             , { description := "适应关系需要已知的增长、发展计划以及二者相符的独立证据，不从推行政策推出已成事实。",
                 formalization := fun node =>
                   model root_field alignment :

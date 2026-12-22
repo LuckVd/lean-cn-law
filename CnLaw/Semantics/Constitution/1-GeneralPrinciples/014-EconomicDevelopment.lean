@@ -32,8 +32,7 @@ formalized_article article14
           model throughMeasures :
             (FactStatus → FactStatus → FactStatus → FactStatus) :=
             (fun scope evidence details => scope.and (evidence.and details)) =>
-            { explanation := "把实际措施和该措施的限定证据一起纳入；不能用政策目标代替措施。",
-              value := .term throughMeasures }
+            { explanation := "把实际措施和该措施的限定证据一起纳入；不能用政策目标代替措施。" }
       -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
       | VERB
         -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平
@@ -51,7 +50,7 @@ formalized_article article14
               | PART "的" =>
                   model workerFacet : (ObjectId → List ObjectId → List ObjectId) :=
                     List.cons =>
-                      { explanation := "劳动者同时限定积极性与技术水平。", value := .term workerFacet }
+                      { explanation := "劳动者同时限定积极性与技术水平。" }
             -- AI 层级原文：名词短语｜积极性和技术水平
             | NOUN
               | NOUN "积极性" =>
@@ -60,7 +59,7 @@ formalized_article article14
               | CCONJ "和" =>
                   model jointTargets : (ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
                     (fun verb a b => [(verb, a), (verb, b)]) =>
-                      { explanation := "提高支配两个独立对象。", value := .term jointTargets }
+                      { explanation := "提高支配两个独立对象。" }
               -- AI 层级原文：名词短语｜技术水平
               | NOUN .conj
                 | NOUN "技术" =>
@@ -85,7 +84,7 @@ formalized_article article14
               | PART "的" =>
                   model advancedDomain : (ObjectId → ObjectId → List ObjectId) :=
                     (fun quality domain => [quality, domain]) =>
-                      { explanation := "先进修饰科学技术整体。", value := .term advancedDomain }
+                      { explanation := "先进修饰科学技术整体。" }
             | NOUN "科学" =>
                 model science : ObjectId := ⟨"cn.constitution.art14.scienceAndTechnologyDomain"⟩ =>
                   { explanation := "与技术共同形成被先进所限定的推广对象。" }
@@ -132,8 +131,7 @@ formalized_article article14
         | VERB .conj
           | VERB "实行" =>
               model useAccountability : ObjectId := ⟨"cn.constitution.art14.useAccountability"⟩ =>
-                { explanation := "实行各种形式的社会主义责任制，不列封闭形式清单。",
-                  value := .term useAccountability }
+                { explanation := "实行各种形式的社会主义责任制，不列封闭形式清单。" }
           -- AI 层级原文：名词短语｜各种形式的社会主义责任制
           | NOUN
             -- AI 层级原文：名词短语·修饰｜各种形式的
@@ -141,14 +139,14 @@ formalized_article article14
               | DET "各种" =>
                   model variedForms : ObjectId :=
                     ⟨"cn.constitution.art14.diversityOfForms"⟩ =>
-                      { explanation := "各种限定责任制的形式，不指定种类或数量。", value := .term variedForms }
+                      { explanation := "各种限定责任制的形式，不指定种类或数量。" }
               | NOUN "形式" =>
                   model responsibilityForm : ObjectId := ⟨"cn.constitution.art14.responsibilityForm"⟩ =>
                     { explanation := "形式不封闭枚举，但不能与另一制度的形式混用。" }
               | PART "的" =>
                   model formScope : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                     PropertyAttribution.mk =>
-                      { explanation := "形式的多样性只修饰社会主义责任制。", value := .term formScope }
+                      { explanation := "形式的多样性只修饰社会主义责任制。" }
             -- AI 层级原文：名词短语｜社会主义责任制
             | NOUN
               | NOUN "社会主义" =>
@@ -162,8 +160,7 @@ formalized_article article14
         | VERB .conj
           | VERB "改进" =>
               model improveWork : ObjectId := ⟨"cn.constitution.art14.improveWork"⟩ =>
-                { explanation := "作用于劳动组织安排，不把这里的「组织」认作具体法人。",
-                  value := .term improveWork }
+                { explanation := "作用于劳动组织安排，不把这里的「组织」认作具体法人。" }
           -- AI 层级原文：名词短语｜劳动组织
           | NOUN
             | NOUN "劳动" =>
@@ -220,14 +217,13 @@ formalized_article article14
           model forPurpose :
             (List ObjectId → Option ObjectId → (List ObjectId × Option ObjectId)) :=
             (fun aims main => (aims, main)) =>
-            { explanation := "保留「以」引出的目的与主谓语的区别；只有显式竞争读法才可把末项纳入目的。",
-              value := .term forPurpose }
+            { explanation := "保留「以」引出的目的与主谓语的区别；只有显式竞争读法才可把末项纳入目的。" }
       -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
       | VERB
         | ADV "不断" =>
             model continuously : ObjectId :=
               ⟨"cn.constitution.art14.continuously"⟩ =>
-                { explanation := "不断限定提高两个指标，不另设时间阈值。", value := .term continuously }
+                { explanation := "不断限定提高两个指标，不另设时间阈值。" }
         | VERB "提高" =>
             model increaseResults : ObjectId := ⟨"cn.constitution.art14.increaseProductivityResults"⟩ =>
               { explanation := "用于目的从句，支配生产率和经济效益，不是第一项手段中的提高。" }
@@ -244,7 +240,7 @@ formalized_article article14
           | CCONJ "和" =>
               model jointAims : (ObjectId → ObjectId → List ObjectId) :=
                 (fun a b => [a, b]) =>
-                  { explanation := "提高同时指向两个指标。", value := .term jointAims }
+                  { explanation := "提高同时指向两个指标。" }
           -- AI 层级原文：名词短语｜经济效益
           | NOUN .conj export_term economicBenefitTerm
             | NOUN "经济" =>
@@ -252,8 +248,7 @@ formalized_article article14
                   { explanation := "限定效益的领域，不推定其他效益。" }
             | NOUN "效益" =>
                 model root_field economicBenefit : ObjectId := ⟨"cn.constitution.art14.economicBenefit"⟩ =>
-                  { explanation := "目的之二；并列不代表一个指标同时证明两个目标。",
-                    value := .term economicBenefit }
+                  { explanation := "目的之二；并列不代表一个指标同时证明两个目标。" }
       , { description := "「以」引出前述措施的目的；默认不覆盖最后一个谓语。"
           syntaxRef := some `productivityPurposes
           formalization := fun node =>
@@ -274,8 +269,7 @@ formalized_article article14
               { explanation := "限定生产力的层面，不把个人产量直接当成社会生产力。" }
         | NOUN "生产力" =>
             model productiveForces : ObjectId := ⟨"cn.constitution.art14.productiveForces"⟩ =>
-              { explanation := "主干所指的发展目标；与用来评价措施的生产率和效益分别记录。",
-                value := .term productiveForces }
+              { explanation := "主干所指的发展目标；与用来评价措施的生产率和效益分别记录。" }
       , { description := "默认是「国家通过……发展社会生产力」的主谓语；不证明目标已经实现。"
           syntaxCandidates := [{
             key := some `sharedProductivityPurpose
@@ -356,7 +350,7 @@ formalized_article article14
         | ADV "合理" =>
             model reasonable : ObjectId :=
               ⟨"cn.constitution.art14.reasonable"⟩ =>
-                { explanation := "合理限定安排，未指定固定比例。", value := .term reasonable }
+                { explanation := "合理限定安排，未指定固定比例。" }
         | VERB "安排" =>
             model arrange : ObjectId := ⟨"cn.constitution.art14.arrange"⟩ =>
               { explanation := "合理安排积累和消费，不预定固定比例。" }
@@ -392,14 +386,14 @@ formalized_article article14
               | CCONJ "和" =>
                   model interestHolders : (ObjectId → ObjectId → ObjectId → List (Sum ObjectId ObjectId)) :=
                     (fun a b c => [.inl a, .inr b, .inr c]) =>
-                      { explanation := "国家、集体、个人并列，不引入优先次序。", value := .term interestHolders }
+                      { explanation := "国家、集体、个人并列，不引入优先次序。" }
               | NOUN "个人" .conj =>
                   model personalInterestHolder : ObjectId := ⟨"cn.constitution.art14.personalInterestHolder"⟩ =>
                     { explanation := "按个人一类利益核对，不依列表次序设优先权。" }
             | PART "的" =>
                 model interestsOf : (ObjectId → List (Sum ObjectId ObjectId) → PropertyAttribution ObjectId (List (Sum ObjectId ObjectId))) :=
                   PropertyAttribution.mk =>
-                    { explanation := "三类主体共享利益中心词。", value := .term interestsOf }
+                    { explanation := "三类主体共享利益中心词。" }
           | NOUN "利益" =>
               model interest : ObjectId := ⟨"cn.constitution.art14.interestsForBalance"⟩ =>
                 { explanation := "兼顾的是三类主体利益，不是给三类主体分别下命令。" }
@@ -438,14 +432,13 @@ formalized_article article14
               | PART "的" =>
                   model basisOf : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                     Prod.mk =>
-                      { explanation := "发展生产整体作为改善生活的基础。", value := .term basisOf }
+                      { explanation := "发展生产整体作为改善生活的基础。" }
             | NOUN "基础" =>
                 model productionBasis : ObjectId := ⟨"cn.constitution.art14.productionBasis"⟩ =>
                   { explanation := "本分支共同的生产发展基础，不前移到另两项政策。" }
           | ADP "上" =>
               model onProductionBasis : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
-                { explanation := "生产发展是物质与文化生活两项改善的共同基础，不是安排积累消费或兼顾利益的前提。",
-                  value := .term onProductionBasis }
+                { explanation := "生产发展是物质与文化生活两项改善的共同基础，不是安排积累消费或兼顾利益的前提。" }
         | PUNCT "，"
         | ADV "逐步" =>
             model progressively : ObjectId := ⟨"cn.constitution.art14.progressively"⟩ =>
@@ -464,7 +457,7 @@ formalized_article article14
             | PART "的" =>
                 model livesOf : (ObjectId → List (ObjectId × ObjectId) → PropertyAttribution ObjectId (List (ObjectId × ObjectId))) :=
                   PropertyAttribution.mk =>
-                    { explanation := "人民同时限定物质生活和文化生活。", value := .term livesOf }
+                    { explanation := "人民同时限定物质生活和文化生活。" }
           -- AI 层级原文：名词短语｜物质生活和文化生活
           | NOUN
             -- AI 层级原文：名词短语｜物质生活
@@ -474,12 +467,11 @@ formalized_article article14
                     { explanation := "此处限定生活的物质方面。" }
               | NOUN "生活" =>
                   model materialLife : ObjectId := ⟨"cn.constitution.art14.materialLife"⟩ =>
-                    { explanation := "改善的独立方面，事实不能由另一方面代替。"
-                      value := .term materialLife }
+                    { explanation := "改善的独立方面，事实不能由另一方面代替。" }
             | CCONJ "和" =>
                 model jointLives : (ObjectId → ObjectId → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
                   (fun a x b y => [(a, x), (b, y)]) =>
-                    { explanation := "物质生活与文化生活分开取证。", value := .term jointLives }
+                    { explanation := "物质生活与文化生活分开取证。" }
             -- AI 层级原文：名词短语｜文化生活
             | NOUN .conj
               | ADJ "文化" =>
@@ -487,8 +479,7 @@ formalized_article article14
                     { explanation := "此处限定生活的文化方面。" }
               | NOUN "生活" =>
                   model culturalLife : ObjectId := ⟨"cn.constitution.art14.culturalLife"⟩ =>
-                    { explanation := "改善的独立方面，事实不能由另一方面代替。"
-                      value := .term culturalLife }
+                    { explanation := "改善的独立方面，事实不能由另一方面代替。" }
         , { description := "发展生产是改善两类生活的基础；不作为安排积累消费或兼顾利益的前置条件。",
             formalization := fun node =>
               model root_field improvement :
@@ -559,8 +550,7 @@ formalized_article article14
                 model compareLevel :
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   (fun compare system level => compare system level) =>
-                  { explanation := "以经济发展水平为社会保障制度的适配参照，不以适配事实决定建制义务。",
-                    value := .term compareLevel }
+                  { explanation := "以经济发展水平为社会保障制度的适配参照，不以适配事实决定建制义务。" }
             -- AI 层级原文：名词短语｜经济发展水平
             | NOUN
               | NOUN "经济" =>
@@ -571,8 +561,7 @@ formalized_article article14
                     { explanation := "衡量的是经济发展水平，不是该制度设立程度。" }
               | NOUN "水平" =>
                 model level : ObjectId := ⟨"cn.constitution.art14.economicDevelopmentLevel"⟩ =>
-                  { explanation := "是制度适配所参照的经济发展水平，不是义务产生的门槛。"
-                    value := .term level }
+                  { explanation := "是制度适配所参照的经济发展水平，不是义务产生的门槛。" }
           | ADV "相",
               { explanation := "与同构成相适应关系，参照经济发展水平。", value := .term establishSocialSecurity.compareLevel }
           | VERB "适应" =>
@@ -581,7 +570,7 @@ formalized_article article14
           | PART "的" =>
               model fitOf : (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
                 PropertyAttribution.mk =>
-                  { explanation := "适应要求修饰制度，不是建制职责产生的前置事实。", value := .term fitOf }
+                  { explanation := "适应要求修饰制度，不是建制职责产生的前置事实。" }
         -- AI 层级原文：名词短语｜社会保障制度
         | NOUN export_term socialSecurityTerm
           | NOUN "社会" =>

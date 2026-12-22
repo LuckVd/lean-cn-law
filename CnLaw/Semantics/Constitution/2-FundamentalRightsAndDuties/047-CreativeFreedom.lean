@@ -160,8 +160,7 @@ formalized_article article47
                       { explanation := "限定剩余事业范围是文化。", value := .term developCulture.culturalDomain }
                     | NOUN "事业" =>
                         model otherUndertaking : ObjectId := ⟨"cn.constitution.art47.otherUndertaking"⟩ =>
-                          { explanation := "其他文化事业须另有适用证据，不限于前列五项。",
-                            value := .term otherUndertaking }
+                          { explanation := "其他文化事业须另有适用证据，不限于前列五项。" }
                     , { formalization := fun node => use_term publicManagement.culturalAffairs => node }
               | PART "的",
                 { explanation := "从事所列事业的公民。", value := .term encourageCreativeWork.holder }

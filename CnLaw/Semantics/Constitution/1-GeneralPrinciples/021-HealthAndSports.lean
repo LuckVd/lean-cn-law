@@ -23,8 +23,7 @@ formalized_article article21
   | S promotePublicHealth source 21 "1"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。",
-            value := .term state }
+          { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。" }
     -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康
     | VERB
       -- AI 层级原文：动词短语｜发展医疗卫生事业
@@ -44,8 +43,7 @@ formalized_article article21
                   { explanation := "卫生是事业的另一个方面，不直接认定个案治疗。" }
           | NOUN "事业" =>
               model healthServices : ObjectId := ⟨"cn.constitution.art21.healthServices"⟩ =>
-                { explanation := "医疗卫生事业的发展任务，不直接产生给付资格。",
-                  value := .term healthServices }
+                { explanation := "医疗卫生事业的发展任务，不直接产生给付资格。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜发展现代医药和我国传统医药
       | VERB .conj
@@ -61,8 +59,7 @@ formalized_article article21
                   { explanation := "限定第一项所指医药，不能把现代性质代给另一项。" }
             | NOUN "医药" =>
                 model modernMedicine : ObjectId := ⟨"cn.constitution.art21.modernMedicine"⟩ =>
-                  { explanation := "发展医药的对象之一，和本国传统医药并列。",
-                    value := .term modernMedicine }
+                  { explanation := "发展医药的对象之一，和本国传统医药并列。" }
           | CCONJ "和",
               { explanation := "两项均属发展对象，我国仅限后项。", value := .term (promotePublicHealth.modernMedicine, promotePublicHealth.traditionalMedicine) }
           -- AI 层级原文：名词短语｜我国传统医药
@@ -75,8 +72,7 @@ formalized_article article21
                   { explanation := "限定第二项医药的传统性质。" }
             | NOUN "医药" =>
                 model traditionalMedicine : ObjectId := ⟨"cn.constitution.art21.traditionalMedicine"⟩ =>
-                  { explanation := "「我国」直接限定此项；并列不代表对任一疗法作同等效果认定。",
-                    value := .term traditionalMedicine }
+                  { explanation := "「我国」直接限定此项；并列不代表对任一疗法作同等效果认定。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
       | VERB .conj
@@ -230,8 +226,7 @@ formalized_article article21
                 { explanation := "国家开展活动的卫生领域。" }
           | NOUN "活动" =>
               model healthActivities : ObjectId := ⟨"cn.constitution.art21.healthActivities"⟩ =>
-                { explanation := "国家开展的群众性卫生活动，不是前项所支持的唯一设施类型。",
-                  value := .term healthActivities }
+                { explanation := "国家开展的群众性卫生活动，不是前项所支持的唯一设施类型。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜保护人民健康
       | VERB .conj
@@ -246,8 +241,7 @@ formalized_article article21
                   { explanation := "人民是健康的主体，国家是履行职责的主体。" }
           | NOUN "健康" =>
               model publicHealth : ObjectId := ⟨"cn.constitution.art21.publicHealth"⟩ =>
-                { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。",
-                  value := .term publicHealth }
+                { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。" }
       , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。"
           formalization := fun node =>
             model root_field modality : NKind := .duty =>
@@ -315,8 +309,7 @@ formalized_article article21
                 { explanation := "体育活动与培养体质目的关联，非卫生设施。" }
           | NOUN "活动" =>
               model sportsActivities : ObjectId := ⟨"cn.constitution.art21.sportsActivities"⟩ =>
-                { explanation := "群众性在本款限定体育活动，不复用上款卫生活动的对象。",
-                  value := .term sportsActivities }
+                { explanation := "群众性在本款限定体育活动，不复用上款卫生活动的对象。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜增强人民体质
       | VERB .conj
@@ -331,8 +324,7 @@ formalized_article article21
                   { explanation := "人民是体质的主体，国家是履行职责的主体。" }
           | NOUN "体质" =>
               model physique : ObjectId := ⟨"cn.constitution.art21.physique"⟩ =>
-                { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。",
-                  value := .term physique }
+                { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field duties :

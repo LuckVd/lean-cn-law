@@ -129,7 +129,7 @@ formalized_article article16
               (PropertyAttribution ObjectId ObjectId → ObjectId →
                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun norm extent evidence => evidence norm.subject norm.property extent) =>
-                { explanation := "在与内合读，适用范围须由该法律规定支持。", value := .term withinStatute }
+                { explanation := "在与内合读，适用范围须由该法律规定支持。" }
         -- AI 层级原文：名词短语｜法律规定的范围
         | NOUN
           -- AI 层级原文：名词短语·修饰｜法律规定的
@@ -159,8 +159,7 @@ formalized_article article16
                     inScope.and ((enterprise.and withinLaw).and legacy)
                   blocked := fun _ => .negated
                   effect := .right }) =>
-                { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。",
-                  value := .term right }
+                { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。" }
       -- AI 层级原文：动词短语｜，有经营管理的自主权
       | VERB through .amended1988 model original :=
           (holding, oldOperation, oldManagement, oldRight)
@@ -273,8 +272,7 @@ formalized_article article16
             { applies := fun (inScope, enterprise) => inScope.and enterprise
               blocked := fun _ => .negated
               effect := .duty } =>
-              { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。",
-                value := .term democracy }
+              { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。" }
       -- AI 层级原文：名词短语｜民主管理
       | NOUN export_term democraticManagementTerm
         | ADJ "民主" =>

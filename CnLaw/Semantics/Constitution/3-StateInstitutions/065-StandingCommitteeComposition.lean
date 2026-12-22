@@ -190,7 +190,7 @@ formalized_article article65
       | NOUN "组成人员" =>
           model membership : ((ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus) → ObjectId → Int → FactStatus) :=
             (fun verified person instant => verified person instant incompatibility.committee) =>
-            { explanation := "在查询时点核定同一人是否为本常委会组成人员。", value := .term membership }
+            { explanation := "在查询时点核定同一人是否为本常委会组成人员。" }
     -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
     | VERB model incompatibilityAssessment :=
         (fun (committee : ObjectRef)
@@ -223,7 +223,7 @@ formalized_article article65
             | PUNCT "、"
             | NOUN "监察机关" .conj retained_from .amended2018 =>
                 model supervision : OrgType := stateOrganAccountability.supervisionCommission =>
-                  { explanation := spelling ++ "自 2018 年加入本条明列范围。", value := .term supervision }
+                  { explanation := spelling ++ "自 2018 年加入本条明列范围。" }
             | PUNCT "、" retained_from .amended2018
             | NOUN "审判机关" .conj =>
                 model courts : OrgType := stateOrganAccountability.court =>
@@ -240,7 +240,7 @@ formalized_article article65
                   ObjectId → Int → Option OrgType → FactStatus) :=
               (fun verified person instant category =>
                 verified person instant incompatibility.holding category) =>
-              { explanation := "核定同一人同一时点实际担任该类机关的职务。", value := .term officeHeld }
+              { explanation := "核定同一人同一时点实际担任该类机关的职务。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StandingCommitteeComposition

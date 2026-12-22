@@ -72,8 +72,7 @@ formalized_article article66
                     { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
               model root_field completion : (FactStatus → FactStatus) := FactStatus.not =>
-                { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。",
-                  value := .term completion }
+                { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。" }
           -- AI 层级原文：名词短语｜新的常务委员会
           | NOUN
             -- AI 层级原文：形容词短语·修饰｜新的

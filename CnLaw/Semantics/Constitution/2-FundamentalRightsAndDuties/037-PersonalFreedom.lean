@@ -44,8 +44,7 @@ formalized_article article37
                 model root_field citizenForFreedom :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
-                  { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
-                    value := .term citizenForFreedom }
+                  { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
         | PART "的",
           { explanation := "公民是人身自由的享有者。", value := .term personalFreedomInviolable.citizenForFreedom }
       -- AI 层级原文：名词短语｜人身自由
@@ -56,8 +55,7 @@ formalized_article article37
         | NOUN "自由" =>
             model root_field personalFreedom : ObjectId :=
               ⟨"cn.constitution.art37.personalFreedom"⟩ =>
-              { explanation := "人身自由是本条保护的权利客体；具体范围和限制另依法源与事实核对。",
-                value := .term personalFreedom }
+              { explanation := "人身自由是本条保护的权利客体；具体范围和限制另依法源与事实核对。" }
     -- AI 层级原文：动词短语｜不受侵犯
     | VERB
       | ADV "不",
@@ -90,15 +88,13 @@ formalized_article article37
     | NOUN
       | DET "任何" =>
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。",
-              value := .term quantified }
+            { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model root_field citizenForArrest :
               (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
               defineCitizenship.model.expected.recognition =>
-              { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
-                value := .term citizenForArrest }
+              { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
     | VERB
@@ -114,8 +110,7 @@ formalized_article article37
             | PROPN "人民检察院" =>
                 model root_field procuratorateOrganization : OrgType :=
                   stateOrganAccountability.procuratorate =>
-                  { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。",
-                    value := .term procuratorateOrganization }
+                  { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。" }
             -- AI 层级原文：动词短语｜批准或者决定
             | VERB collect procuratorateRoutes
               | VERB "批准" condition_input =>
@@ -136,8 +131,7 @@ formalized_article article37
           | S .conj
             | PROPN "人民法院" =>
                 model root_field courtOrganization : OrgType := stateOrganAccountability.court =>
-                  { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。",
-                    value := .term courtOrganization }
+                  { explanation := "复用宪法第一百二十八条界定的人民法院类别；具体法院层级另核。" }
             | VERB "决定" condition_input =>
                 model root_field courtDecision : ObjectId :=
                   ⟨"cn.constitution.art37.courtDecision"⟩ =>
@@ -157,8 +151,7 @@ formalized_article article37
             { explanation := "指定执行机关。", value := .term arrestProtection.publicSecurityOrganization }
           | PROPN "公安机关" =>
               model root_field publicSecurityOrganization : OrgType := ⟨"prc.public_security_organ"⟩ =>
-                { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。",
-                  value := .term publicSecurityOrganization }
+                { explanation := "复用宪法第一百四十条提到的公安机关类别；具体执行机关另核。" }
           | VERB "执行" condition_input =>
               model root_field publicSecurityExecution : ObjectId :=
                 ⟨"cn.constitution.art37.publicSecurityExecution"⟩ =>
@@ -177,8 +170,7 @@ formalized_article article37
         | VERB "逮捕" =>
             model root_field arrest : ObjectId :=
               ⟨"cn.constitution.art37.arrest"⟩ =>
-              { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。",
-                value := .term arrest }
+              { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。" }
         , { description := "没有合法的批准、决定路径或没有公安机关执行时，不得逮捕；不由此确定具体逮捕程序或责任。",
             formalization := fun node =>
               model root_field arrestModality : NKind := .prohibition =>
@@ -236,8 +228,7 @@ formalized_article article37
     | VERB
       | VERB "禁止" =>
           model root_field detentionModality : NKind := .prohibition =>
-            { explanation := "本分句的规范类型为禁止，不推出具体处罚。",
-              value := .term detentionModality }
+            { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
       -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
       | VERB
         -- AI 层级原文：动词短语｜非法拘禁
@@ -260,8 +251,7 @@ formalized_article article37
             | NOUN
               | ADJ "其他" =>
                   model otherCategory : ObjectId := ⟨"cn.constitution.art37.otherMethodsCharacter"⟩ =>
-                    { explanation := "与上一分支的拘禁相区分；只限定所选句法树的修饰范围，不以此证明行为非法。",
-                      value := .term otherCategory }
+                    { explanation := "与上一分支的拘禁相区分；只限定所选句法树的修饰范围，不以此证明行为非法。" }
               | NOUN "方法" =>
                   model otherMeans : ObjectId := ⟨"cn.constitution.art37.otherMeans"⟩ =>
                     { explanation := "只限定备选句法树选定的动作范围；不取代非法性证据。" }
@@ -296,21 +286,18 @@ formalized_article article37
                     model root_field citizenForDeprivation :
                       (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                       defineCitizenship.model.expected.recognition =>
-                      { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
-                        value := .term citizenForDeprivation }
+                      { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
             -- AI 层级原文：名词短语｜人身自由
             | NOUN
               | NOUN "人身" =>
                   model libertySphere := personalFreedomInviolable.personalSphere =>
-                    { explanation := "复用第一款的人身范围，仍需核对同一公民是否遭受剥夺或限制。",
-                      value := .term libertySphere }
+                    { explanation := "复用第一款的人身范围，仍需核对同一公民是否遭受剥夺或限制。" }
               | NOUN "自由" =>
                   model libertyObject : ObjectId :=
                     personalFreedomInviolable.personalFreedom =>
-                    { explanation := "复用第一款的人身自由概念；本款禁止对其非法剥夺或限制。",
-                      value := .term libertyObject }
+                    { explanation := "复用第一款的人身自由概念；本款禁止对其非法剥夺或限制。" }
               , { formalization := fun node => use_term personalFreedomInviolable.personalFreedomTerm => node }
           , { description := "「非法拘禁」单列，不以已证公民身份为前提；「公民的人身自由」限定以其他方法剥夺或限制的一项。",
               syntaxCandidates := [{
@@ -364,8 +351,7 @@ formalized_article article37
     | VERB .conj
       | VERB "禁止" =>
           model root_field searchModality : NKind := .prohibition =>
-            { explanation := "本分句的规范类型为禁止，不推出具体处罚。",
-              value := .term searchModality }
+            { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
       -- AI 层级原文：动词短语｜非法搜查公民的身体
       | VERB
         | ADV "非法" .advmod =>
@@ -383,15 +369,13 @@ formalized_article article37
                   model root_field citizenForSearch :
                     (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                     defineCitizenship.model.expected.recognition =>
-                    { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。",
-                      value := .term citizenForSearch }
+                    { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
             | PART "的",
               { explanation := "搜查对象为公民的身体。", value := .term prohibitDetentionAndSearch.citizenForSearch }
           | NOUN "身体" =>
               model searchObject : ObjectId :=
                 ⟨"cn.constitution.art37.body"⟩ =>
-                { explanation := "身体是搜查行为的对象；不由此认定任何具体检查程序。",
-                  value := .term searchObject }
+                { explanation := "身体是搜查行为的对象；不由此认定任何具体检查程序。" }
         , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。",
             formalization := fun node =>
               model root_field body : ObjectId := prohibitDetentionAndSearch.searchObject =>

@@ -74,7 +74,7 @@ formalized_article article72
       | ADV "分别" =>
           model respectively :
             (List (CnLaw.Objects.ObjectRef × ObjectId) → List CnLaw.Objects.ObjectRef → List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) := List.zip =>
-            { explanation := "按原文前后次序将提出身份与相应职权机关对应起来。", value := .term respectively }
+            { explanation := "按原文前后次序将提出身份与相应职权机关对应起来。" }
       | VERB "提出" =>
           model submit : ObjectId := ⟨"cn.constitution.art72.submit"⟩ =>
             { explanation := "提出的对象是属于对应职权范围的议案。" }

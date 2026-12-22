@@ -74,7 +74,7 @@ formalized_article article70
           | DET "其他" =>
               model outsideList : (List ObjectId → ObjectId → Bool) :=
                 (fun listed candidate => !listed.contains candidate) =>
-                { explanation := "明列委员会以外的开放范围。", value := .term outsideList }
+                { explanation := "明列委员会以外的开放范围。" }
           -- AI 层级原文：动词短语·修饰｜需要设立的
           | VERB .adjunction
             | VERB "需要" =>

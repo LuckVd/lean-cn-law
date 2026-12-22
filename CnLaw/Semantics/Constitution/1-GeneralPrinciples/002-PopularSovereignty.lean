@@ -132,14 +132,12 @@ formalized_article article2
         | NOUN .adjunction export_term localLevelsTerm
           | NOUN "地方" export_term localLevelTerm =>
               model localLevel : CnLaw.Objects.ObjectId := ⟨"cn.constitution.localLevel"⟩ =>
-                { explanation := "相对于中央的地方层级；本节点不指一个具名地区，也不枚举具体行政层级。"
-                  value := .term localLevel }
+                { explanation := "相对于中央的地方层级；本节点不指一个具名地区，也不枚举具体行政层级。" }
           -- AI 层级原文：名词短语｜各级
           | NOUN
             | DET "各" =>
                 model levelQuantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                  { explanation := "覆盖相关的各个层级，不由这个量词枚举层级。"
-                    value := .term levelQuantifier }
+                  { explanation := "覆盖相关的各个层级，不由这个量词枚举层级。" }
             | NOUN "级" =>
                 model level : ObjectId := ⟨"cn.constitution.art2.organLevel"⟩ =>
                   { explanation := "层级是范围的一部分；不凭该词枚举具体辖级。" }
@@ -151,8 +149,7 @@ formalized_article article2
                   (powerOrgans.localLevel, powerOrgans.level, powerOrgans.levelQuantifier) => node }
         | NOUN "人民代表大会" =>
             model localCongressHead : OrgType := ⟨"prc.local_people_congress"⟩ =>
-              { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。",
-                value := .term localCongressHead }
+              { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。" }
         , { formalization := fun node =>
               model root_field localCongress : CnLaw.Objects.ObjectRef :=
                 (.organizationType powerOrgans.localCongressHead) => node }
@@ -184,7 +181,7 @@ formalized_article article2
         | ADP "依照" =>
             model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence statute basis => evidence statute basis) =>
-              { explanation := "引出三个管理分支共同适用的具体法律依据，不作授权结论。", value := .term accordingTo }
+              { explanation := "引出三个管理分支共同适用的具体法律依据，不作授权结论。" }
         -- AI 层级原文：名词短语｜法律规定
         | NOUN
           | NOUN "法律" =>
@@ -203,13 +200,12 @@ formalized_article article2
         | ADP "通过" =>
             model throughMeans : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence channel form => evidence channel form) =>
-              { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。", value := .term throughMeans }
+              { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
         -- AI 层级原文：名词短语｜各种途径和形式
         | NOUN
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
-                { explanation := "限定整个「途径和形式」组合为开放范围，不豁免法律对具体方式的要求。",
-                  value := .term openMeansScope }
+                { explanation := "限定整个「途径和形式」组合为开放范围，不豁免法律对具体方式的要求。" }
           | NOUN "途径" =>
               model channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩ =>
                 { explanation := "表示人民参与管理的途径，不替代法律依据。" }

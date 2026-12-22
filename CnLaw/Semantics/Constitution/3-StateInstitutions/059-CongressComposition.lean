@@ -122,7 +122,7 @@ formalized_article article59
                 model appropriate : (QuantitySample → Option QuantityFinding → FactStatus) :=
                   (assessQuantity (some (.qualitative .count
                     ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩ reportedQuantity))) =>
-                  { explanation := "沿用名额认定标准，具体数量不能自行推定。", value := .term appropriate }
+                  { explanation := "沿用名额认定标准，具体数量不能自行推定。" }
             | NOUN "名额" =>
                 model seats : ObjectId := ⟨"cn.constitution.art59.seats"⟩ =>
                   { explanation := "各少数民族的代表名额。" }

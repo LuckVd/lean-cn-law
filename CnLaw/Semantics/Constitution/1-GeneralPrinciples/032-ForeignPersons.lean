@@ -193,8 +193,7 @@ formalized_article article32
     | PROPN "中华人民共和国" =>
         use_term stateNature.prcTerm =>
           model root_field state : ObjectId := stateNature.subject.id =>
-            { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。",
-              value := .term state }
+            { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。" }
     -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
     | VERB
       -- AI 层级原文：介词短语·修饰｜对于因为政治原因要求避难的外国人

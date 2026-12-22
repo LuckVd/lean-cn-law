@@ -18,8 +18,7 @@ formalized_article article26
   | S protectEnvironment source 26 "1"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。",
-            value := .term state }
+          { explanation := "环境职责的共同国家主体，不直接指定调查、管理或执法机关。" }
     -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境，防治污染和其他公害
     | VERB
       -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境

@@ -59,8 +59,7 @@ formalized_article article36
                 blocked := fun _ => .negated
                 effect := [⟨"cn.constitution.art36.freedomToBelieve"⟩,
                   ⟨"cn.constitution.art36.freedomNotToBelieve"⟩] } =>
-              { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。",
-                value := .term beliefRule }
+              { explanation := "宗教信仰自由是公民权利；结合第二款，包含信仰宗教与不信仰宗教两向自由，具体活动仍受第三款等界限。" }
       , { description := "中心语「自由」由「宗教信仰」限定；不把宗教信仰拆成两个并列自由，也不从自由本身推出任何具体活动必然受保护。",
           formalization := fun node =>
             model root_field entitlement :
@@ -90,8 +89,7 @@ formalized_article article36
     | NOUN
       | DET "任何" =>
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "逐一覆盖国家机关、社会团体和个人三类主体，不要求同一主体同时属于所有类别。",
-              value := .term quantified }
+            { explanation := "逐一覆盖国家机关、社会团体和个人三类主体，不要求同一主体同时属于所有类别。" }
       -- AI 层级原文：名词短语｜国家机关
       | NOUN
         | NOUN "国家" =>
@@ -277,8 +275,7 @@ formalized_article article36
   | S protectNormalReligiousActivities source 36 "3"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "保护义务的主体；本句不指定主管机关。",
-            value := .term state }
+          { explanation := "保护义务的主体；本句不指定主管机关。" }
     -- AI 层级原文：动词短语｜保护正常的宗教活动
     | VERB
       | VERB "保护" =>
@@ -338,8 +335,7 @@ formalized_article article36
     | NOUN
       | DET "任何" =>
           model root_field quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "逐一覆盖任何人；不要求同一主体同时实施三类危害。",
-              value := .term quantified }
+            { explanation := "逐一覆盖任何人；不要求同一主体同时实施三类危害。" }
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art36.person"⟩ =>
             { explanation := "义务主体为任何人，不限公民。" }

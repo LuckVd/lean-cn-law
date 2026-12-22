@@ -37,20 +37,17 @@ formalized_article article38
                 model root_field citizenship :
                   (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                   defineCitizenship.model.expected.recognition =>
-                  { explanation := "沿用第三十三条第一款的公民认定。",
-                    value := .term citizenship }
+                  { explanation := "沿用第三十三条第一款的公民认定。" }
         | PART "的",
           { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
       -- AI 层级原文：名词短语｜人格尊严
       | NOUN export_term personalityDignityTerm
         | NOUN "人格" =>
             model personality : ObjectId := ⟨"cn.constitution.art38.personality"⟩ =>
-              { explanation := "限定为人的人格，不是第五条社会主义法制的尊严。",
-                value := .term personality }
+              { explanation := "限定为人的人格，不是第五条社会主义法制的尊严。" }
         | NOUN "尊严" =>
             model dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
-              { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。",
-                value := .term dignity }
+              { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。" }
         , { formalization := fun node =>
               model root_field dignityScope : (PropertyAttribution ObjectId ObjectId) :=
                 ⟨dignityInviolable.dignity, dignityInviolable.personality⟩ => node }
@@ -62,8 +59,7 @@ formalized_article article38
         { explanation := "人格尊严是受保护的对象。", value := .term dignityInviolable.dignity }
       | VERB "侵犯" =>
           model rightModality : NKind := .right =>
-            { explanation := "「不受侵犯」确认受保护的权利，不预判个案。",
-              value := .term rightModality }
+            { explanation := "「不受侵犯」确认受保护的权利，不预判个案。" }
       , { formalization := fun node =>
             model root_field protection :
               (CnLaw.RulePair.Rule (FactStatus × (FactStatus × FactStatus × FactStatus))
@@ -101,12 +97,10 @@ formalized_article article38
         | NOUN
           | DET "任何" =>
               model root_field allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。",
-                  value := .term allMethods }
+                { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。" }
           | NOUN "方法" =>
               model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
-                { explanation := "三项行为共同的手段维度，不是第四种行为。",
-                  value := .term means }
+                { explanation := "三项行为共同的手段维度，不是第四种行为。" }
       -- AI 层级原文：介词短语·修饰｜对公民
       | ADP .adjunction
         | ADP "对"
@@ -116,30 +110,25 @@ formalized_article article38
               model targetCitizenship :
                 (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus) :=
                 defineCitizenship.model.expected.recognition =>
-                { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。",
-                  value := .term targetCitizenship }
+                { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。" }
       | VERB "进行" =>
           model directedConduct : (FactStatus → FactStatus → FactStatus) :=
             (fun target acted => target.and acted) =>
-            { explanation := "三种行为均须针对同一公民，不另设第四种行为。",
-              value := .term directedConduct }
+            { explanation := "三种行为均须针对同一公民，不另设第四种行为。" }
       -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
       | NOUN collect acts
         | VERB "侮辱" =>
             model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
-              { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。",
-                value := .term insult }
+              { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。" }
         | PUNCT "、" []
         | VERB "诽谤" .conj =>
             model defamation : ObjectId := ⟨"cn.constitution.art38.defamation"⟩ =>
-              { explanation := "独立禁止项，不以同时构成侮辱为必要条件。",
-                value := .term defamation }
+              { explanation := "独立禁止项，不以同时构成侮辱为必要条件。" }
         | CCONJ "和" []
         | VERB "诬告陷害" .conj =>
             model falseAccusation : ObjectId :=
               ⟨"cn.constitution.art38.falseAccusation"⟩ =>
-              { explanation := "原文中为一项，不自行拆成两个独立禁项。",
-                value := .term falseAccusation }
+              { explanation := "原文中为一项，不自行拆成两个独立禁项。" }
       , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。",
           formalization := fun node =>
             model root_field prohibition :

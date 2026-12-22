@@ -29,7 +29,7 @@ formalized_article article12
             model socialistScope :
               (ObjectId → ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               (fun category domain nature ideology => ⟨category, (domain, nature, ideology)⟩) =>
-                { explanation := "社会主义修饰公共财产整体，不由财产名称反推权属。", value := .term socialistScope }
+                { explanation := "社会主义修饰公共财产整体，不由财产名称反推权属。" }
       -- AI 层级原文：名词短语｜公共财产
       | NOUN
         | ADJ "公共" .amod =>
@@ -37,8 +37,7 @@ formalized_article article12
               { explanation := "限定财产的公共性质，不等同于只归国家所有。" }
         | NOUN "财产" =>
             model root_field propertyDomain : ObjectId := ⟨"cn.constitution.art12.propertyDomain"⟩ =>
-              { explanation := "中心词为财产，公有制或组织身份本身不是这里的客体。",
-                value := .term propertyDomain }
+              { explanation := "中心词为财产，公有制或组织身份本身不是这里的客体。" }
       , { description := "原文所称社会主义的公共财产；不由字面认定具体权属。"
           formalization := fun node =>
             model root_field property : ObjectId :=
@@ -165,8 +164,7 @@ formalized_article article12
                   (ObjectId → ScopeQuantifier → List ObjectId →
                     PropertyAttribution ObjectId (ScopeQuantifier × List ObjectId)) :=
                   (fun means quantifier actions => ⟨means, (quantifier, actions)⟩) =>
-                  { explanation := "将手段限定分别连到侵占和破坏；「任何」不增加指定手段的证据条件。",
-                    value := .term byMeans }
+                  { explanation := "将手段限定分别连到侵占和破坏；「任何」不增加指定手段的证据条件。" }
             -- AI 层级原文：名词短语｜任何手段
             | NOUN
               | DET "任何" =>
@@ -174,8 +172,7 @@ formalized_article article12
                     { explanation := "手段不限；不要求某一种手段已有证据。" }
               | NOUN "手段" =>
                   model means : ObjectId := ⟨"cn.constitution.art12.means"⟩ =>
-                    { explanation := "方式范围限定同一行为，任何手段不是另一个行为或被侵害客体。",
-                      value := .term means }
+                    { explanation := "方式范围限定同一行为，任何手段不是另一个行为或被侵害客体。" }
             , { description := "作用于侵占与破坏两项，不设手段限制。", adjunctDistribution := .distributive }
           -- AI 层级原文：动词短语｜侵占或者破坏
           | VERB
@@ -201,7 +198,7 @@ formalized_article article12
                     model ownershipOf :
                       (ObjectId → (ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                       PropertyAttribution.mk =>
-                        { explanation := "国家为权属一支，财产中心词由两支共用。", value := .term ownershipOf }
+                        { explanation := "国家为权属一支，财产中心词由两支共用。" }
               | CCONJ "和" =>
                   model ownershipAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                     { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。" }

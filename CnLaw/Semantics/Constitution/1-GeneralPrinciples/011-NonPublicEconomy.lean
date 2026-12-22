@@ -42,7 +42,7 @@ formalized_article article11
               ((ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun covers => covers individualSupplement.individualScopeLaw
                 individualSupplement.individualScopePrescription individualSupplement.individualScope) =>
-                { explanation := "核同一法律、规定和范围的证据。", value := .term statutorilyWithin }
+                { explanation := "核同一法律、规定和范围的证据。" }
         | PART "的" =>
             model restrictIndividual : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
               { explanation := "上述范围限定后接的个体经济。" }
@@ -63,8 +63,7 @@ formalized_article article11
                 { explanation := "个体性质不同于后来条文中的私营。" }
           | NOUN "经济" =>
               model individualHead : ObjectId := ⟨"cn.constitution.art11.individualEconomy"⟩ =>
-                { explanation := "旧版有条件分类的个体经济，不等同于全部非公有制经济。",
-                  value := .term individualHead }
+                { explanation := "旧版有条件分类的个体经济，不等同于全部非公有制经济。" }
           , { formalization := fun node =>
                 model root_field individualEconomy : ObjectId := individualSupplement.individualHead =>
                 model individualCharacterization :
@@ -83,7 +82,7 @@ formalized_article article11
           (ObjectId → ObjectId × ObjectId × ObjectId × ObjectId →
             PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId × ObjectId)) :=
           PropertyAttribution.mk =>
-            { explanation := "把补充地位断定于前述有法定范围限制的个体经济。", value := .term assertSupplement }
+            { explanation := "把补充地位断定于前述有法定范围限制的个体经济。" }
     -- AI 层级原文：名词短语｜社会主义公有制经济的补充
     | NOUN
       -- AI 层级原文：名词短语·修饰｜社会主义公有制经济的
@@ -103,7 +102,7 @@ formalized_article article11
         | PART "的" =>
             model complementContext : (ObjectId → ObjectId → ObjectId → ObjectId × ObjectId × ObjectId) :=
               (fun ownership economy ideology => (ownership, economy, ideology)) =>
-                { explanation := "把公有制经济作为补充所指向的对象。", value := .term complementContext }
+                { explanation := "把公有制经济作为补充所指向的对象。" }
       | NOUN "补充" =>
           model supplementRelation : ObjectId := ⟨"cn.constitution.art11.supplementRelation"⟩ =>
             { explanation := "这是旧版规定的制度地位，不表示1999年后的组成部分。" }
@@ -166,7 +165,7 @@ formalized_article article11
                 | PART "的" =>
                     model requiredPrescription : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                       Prod.mk =>
-                        { explanation := "把范围限定为这个法律的具体规定。", value := .term requiredPrescription }
+                        { explanation := "把范围限定为这个法律的具体规定。" }
               | NOUN "范围" =>
                   model privateScope : ObjectId := ⟨"cn.constitution.art11.privatePermittedScope"⟩ =>
                     { explanation := "法律规定范围共同限定存在和发展。" }
@@ -177,7 +176,7 @@ formalized_article article11
                     let required := permitPrivateEconomy.requiredPrescription
                       permitPrivateEconomy.privateScopeLaw permitPrivateEconomy.privateScopePrescription
                     covers required.1 required.2 permitPrivateEconomy.privateScope) =>
-                    { explanation := "只读取上述法律规定的范围证据。", value := .term withinPrivateScope }
+                    { explanation := "只读取上述法律规定的范围证据。" }
           -- AI 层级原文：动词短语｜存在和发展
           | VERB
             | VERB "存在" =>
@@ -233,7 +232,7 @@ formalized_article article11
               ((ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
               (fun covers => covers marketComponent.marketScopeLaw marketComponent.marketScopeProvision
                 marketComponent.marketScope) =>
-              { explanation := "在…内共同要求有相应法律规定的范围依据。", value := .term statutoryRange }
+              { explanation := "在…内共同要求有相应法律规定的范围依据。" }
         | PART "的" =>
             model restrictTo : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
               { explanation := "法律范围修饰整个列举及其上位类别。" }
@@ -263,7 +262,7 @@ formalized_article article11
           | PART "等" =>
               model includingOthers : (FactStatus → FactStatus → FactStatus → FactStatus) :=
                 (fun individual privateEconomy other => individual.or (privateEconomy.or other)) =>
-                  { explanation := "列举不封闭，其他类别仍需归属证据。", value := .term includingOthers }
+                  { explanation := "列举不封闭，其他类别仍需归属证据。" }
         -- AI 层级原文：名词短语｜非公有制经济
         | NOUN export_term nonPublicEconomyTerm
           | ADJ "非公有制" =>
@@ -282,7 +281,7 @@ formalized_article article11
           (fun (inScope, individual, privateEconomy, otherNonPublic, withinLaw) =>
             inScope.and (marketComponent.restrictTo
               (marketComponent.includingOthers individual privateEconomy otherNonPublic) withinLaw)) =>
-            { explanation := "在法定范围内确立组成部分地位，不是对某项经营的许可。", value := .term component }
+            { explanation := "在法定范围内确立组成部分地位，不是对某项经营的许可。" }
     -- AI 层级原文：名词短语｜社会主义市场经济的重要组成部分
     | NOUN
       -- AI 层级原文：名词短语·修饰｜社会主义市场经济的
@@ -306,7 +305,7 @@ formalized_article article11
             model partOf :
               (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
               PropertyAttribution.mk =>
-                { explanation := "以社会主义市场经济为组成关系的整体。", value := .term partOf }
+                { explanation := "以社会主义市场经济为组成关系的整体。" }
       | ADJ "重要" .amod =>
           model importance : ObjectId := ⟨"cn.constitution.art11.importantComponent"⟩ =>
             { explanation := "重要评价修饰组成部分；不据此决定具体政策或审批。" }
@@ -369,7 +368,7 @@ formalized_article article11
                   inScope.and (covered.and lawfulInterest)
                 blocked := fun _ => .negated
                 effect := .duty }) =>
-              { explanation := "主体类别之外，还须有权利或利益合法的证据。", value := .term protection }
+              { explanation := "主体类别之外，还须有权利或利益合法的证据。" }
       -- AI 层级原文：名词短语｜个体经济的合法的权利和利益
       | NOUN model owners :=
           (entitlement (individualScope, privateEconomy.map Prod.fst, other.map Prod.fst) goods)
@@ -380,8 +379,7 @@ formalized_article article11
           | NOUN
             | ADJ "个体" =>
                 model individualCharacter := individualSupplement.individualCharacter =>
-                  { explanation := "此项是个体经济，不把它和后来增加的私营、其他经济混同。",
-                    value := .term individualCharacter }
+                  { explanation := "此项是个体经济，不把它和后来增加的私营、其他经济混同。" }
             | NOUN "经济" =>
                 model individualScope := individualSupplement.individualEconomy =>
                   { explanation := "保护对象所属的第一个经济类别，历版沿用。" }
@@ -411,7 +409,7 @@ formalized_article article11
                 ((ObjectId × Option ObjectId × Option ObjectId) → List ObjectId →
                   PropertyAttribution (ObjectId × Option ObjectId × Option ObjectId) (List ObjectId)) :=
                 PropertyAttribution.mk =>
-                  { explanation := "列举的经济类别共用后面的权利和利益。", value := .term entitlement }
+                  { explanation := "列举的经济类别共用后面的权利和利益。" }
         -- AI 层级原文：形容词短语·修饰｜合法的
         | ADJ .adjunction
           | ADJ "合法" =>
@@ -420,7 +418,7 @@ formalized_article article11
           | PART "的" =>
               model lawfulScope : (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
                 PropertyAttribution.mk =>
-                  { explanation := "合法性同时限定两项，分别取证。", value := .term lawfulScope }
+                  { explanation := "合法性同时限定两项，分别取证。" }
         -- AI 层级原文：名词短语｜权利和利益
         | NOUN model goods := (joint right interest)
           | NOUN "权利" =>
@@ -447,7 +445,7 @@ formalized_article article11
             model administrativeChannel :
               (ObjectId → (ObjectId → ObjectId → FactStatus) → ObjectId → FactStatus) :=
               (fun method evidence action => evidence action method) =>
-                { explanation := "同一行政管理途径分别关联三个行为。", value := .term administrativeChannel }
+                { explanation := "同一行政管理途径分别关联三个行为。" }
         -- AI 层级原文：名词短语｜行政管理
         | NOUN export_term administrativeMeansTerm
           | NOUN "行政" =>
@@ -455,8 +453,7 @@ formalized_article article11
                 { explanation := "把管理途径限定为行政管理，而不是泛称一切管理。" }
           | NOUN "管理" =>
               model administrativeMeans : ObjectId := ⟨"cn.constitution.art11.administrativeMeans"⟩ =>
-                { explanation := "三项行为共用的途径是整个行政管理，不是任意管理。"
-                  value := .term administrativeMeans }
+                { explanation := "三项行为共用的途径是整个行政管理，不是任意管理。" }
           , { formalization := fun node =>
                 model meansKind : (PropertyAttribution ObjectId ObjectId) :=
                   ⟨administerIndividual.administrativeMeans, administerIndividual.publicAdministration⟩ => node }
@@ -473,7 +470,7 @@ formalized_article article11
         | CCONJ "和" =>
             model administrativeActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
               (fun first second third => [first, second, third]) =>
-                { explanation := "依原文合为一组行为，各项保留自己的证据。", value := .term administrativeActions }
+                { explanation := "依原文合为一组行为，各项保留自己的证据。" }
         | VERB "监督" .conj =>
             model superviseIndividual : ObjectId := ⟨"cn.constitution.art11.superviseIndividual"⟩ =>
               { explanation := "通过行政管理，针对个体经济采取本项行为。" }
@@ -516,7 +513,7 @@ formalized_article article11
           (ObjectId → ObjectId × ObjectId × ObjectId →
             PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
           PropertyAttribution.mk =>
-            { explanation := "把补充地位赋给私营经济。", value := .term attributeSupplement }
+            { explanation := "把补充地位赋给私营经济。" }
     -- AI 层级原文：名词短语｜社会主义公有制经济的补充
     | NOUN
       -- AI 层级原文：名词短语·修饰｜社会主义公有制经济的
@@ -536,12 +533,12 @@ formalized_article article11
         | PART "的" =>
             model supplementObject : (ObjectId → ObjectId → ObjectId → ObjectId × ObjectId × ObjectId) :=
               individualSupplement.complementContext =>
-                { explanation := "其后的补充地位以社会主义公有制经济为对象。", value := .term supplementObject }
+                { explanation := "其后的补充地位以社会主义公有制经济为对象。" }
       | NOUN "补充" =>
           model root_field supplement :
             (FactStatus × FactStatus → FactStatus) :=
             (fun (inScope, privateEconomy) => inScope.and privateEconomy) =>
-              { explanation := "旧第三款定性为补充，不与 1999 年的市场经济组成部分混同。", value := .term supplement }
+              { explanation := "旧第三款定性为补充，不与 1999 年的市场经济组成部分混同。" }
       , { formalization := fun node =>
             model supplementRelation :
               (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
@@ -583,7 +580,7 @@ formalized_article article11
                 model rightsHolder :
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   (fun classify economy character => classify economy character) =>
-                    { explanation := "保护客体归属于相应私营经济。", value := .term rightsHolder }
+                    { explanation := "保护客体归属于相应私营经济。" }
           -- AI 层级原文：形容词短语·修饰｜合法的
           | ADJ .adjunction
             | ADJ "合法" =>
@@ -593,7 +590,7 @@ formalized_article article11
                 model lawfulQualification :
                   ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                   protectAndAdministerPrivate.rightsHolder =>
-                    { explanation := "权利和利益各自读取合法性证据。", value := .term lawfulQualification }
+                    { explanation := "权利和利益各自读取合法性证据。" }
           -- AI 层级原文：名词短语｜权利和利益
           | NOUN
             | NOUN "权利" =>
@@ -602,7 +599,7 @@ formalized_article article11
             | CCONJ "和" =>
                 model protectionObjects : (ObjectId → ObjectId → List ObjectId) :=
                   (fun right interest => [right, interest]) =>
-                    { explanation := "权利和利益都进入保护判断。", value := .term protectionObjects }
+                    { explanation := "权利和利益都进入保护判断。" }
             | NOUN "利益" .conj =>
                 model interest : ObjectId := ⟨"cn.constitution.art11.privateProtectedInterest"⟩ =>
                   { explanation := "保护利益并不由权利的证据代替。" }
@@ -635,7 +632,7 @@ formalized_article article11
               model regulatedTarget :
                 ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
                 protectAndAdministerPrivate.rightsHolder =>
-                  { explanation := "监管分支独立判定其对象。", value := .term regulatedTarget }
+                  { explanation := "监管分支独立判定其对象。" }
           -- AI 层级原文：名词短语｜私营经济
           | NOUN
             | ADJ "私营" =>
@@ -660,7 +657,7 @@ formalized_article article11
           | CCONJ "和" =>
               model regulatoryActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
                 administerIndividual.administrativeActions =>
-                  { explanation := "连接引导、监督和管理，共用私营经济对象。", value := .term regulatoryActions }
+                  { explanation := "连接引导、监督和管理，共用私营经济对象。" }
           | VERB "管理" .conj =>
               model root_field manage : ObjectId := ⟨"cn.constitution.art11.manageRegulated"⟩ =>
                 { explanation := "是本版监管并列中的独立行为。" }
@@ -728,7 +725,7 @@ formalized_article article11
         | CCONJ "和" =>
             model regulatoryActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
               protectAndAdministerPrivate.regulatoryActions =>
-                { explanation := "连接对两个所列对象实施的三项行为。", value := .term regulatoryActions }
+                { explanation := "连接对两个所列对象实施的三项行为。" }
         | VERB "管理" .conj =>
             model manage := protectAndAdministerPrivate.manage =>
               { explanation := "是本版监管并列中的独立行为。" }
@@ -784,7 +781,7 @@ formalized_article article11
           | CCONJ "和" =>
               model jointPromotion : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
                 (fun a b c => [a, b, c]) =>
-                  { explanation := "三项促进行为共用发展对象。", value := .term jointPromotion }
+                  { explanation := "三项促进行为共用发展对象。" }
           | VERB "引导" .conj =>
               model guide : ObjectId := ⟨"cn.constitution.art11.guide"⟩ =>
                   { explanation := "此处是促进发展，不是依法监管。" }
@@ -804,7 +801,7 @@ formalized_article article11
             | PART "的" =>
                 model developmentOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   PropertyAttribution.mk =>
-                    { explanation := "限定发展的经济类别。", value := .term developmentOf }
+                    { explanation := "限定发展的经济类别。" }
           | NOUN "发展" =>
               model development : ObjectId := ⟨"cn.constitution.art11.nonPublicDevelopment"⟩ =>
                   { explanation := "三项促进动作共同指向发展，不要求发展结果已经发生。" }
@@ -821,14 +818,13 @@ formalized_article article11
                 (FactStatus → List (NKind × ObjectId × FactStatus)) → FactStatus →
                 List (NKind × ObjectId × FactStatus) × List (NKind × ObjectId × FactStatus)) :=
               (fun promote regulate subjectScope => (promote subjectScope, regulate subjectScope)) =>
-                { explanation := "两支并行，各自保留证据结果。", value := .term concurrent }
+                { explanation := "两支并行，各自保留证据结果。" }
         -- AI 层级原文：介词短语·修饰｜对非公有制经济
         | ADP .adjunction
           | ADP "对" =>
               model regulatorTarget : ((ObjectId → FactStatus) → ObjectId → FactStatus) :=
                 (fun classification economy => classification economy) =>
-                  { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。",
-                    value := .term regulatorTarget }
+                  { explanation := "依法监管指向本分支的经济对象，不读取另一分支的发展结果。" }
           -- AI 层级原文：名词短语｜非公有制经济
           | NOUN
             | ADJ "非公有制" =>
@@ -844,8 +840,7 @@ formalized_article article11
               model accordingTo :
                 ((ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → ObjectId → FactStatus) :=
                 (fun evidence implementation behavior basis => evidence implementation behavior basis) =>
-                  { explanation := "分别核对监督、管理的法律依据；两项不能互借，也不约束促进发展。",
-                    value := .term accordingTo }
+                  { explanation := "分别核对监督、管理的法律依据；两项不能互借，也不约束促进发展。" }
           | NOUN "法" =>
               model legalBasis : ObjectId := ⟨"cn.constitution.art11.legalBasis"⟩ =>
                   { explanation := "依法限定监督和管理；由实际法律依据取证。" }
@@ -860,7 +855,7 @@ formalized_article article11
           | CCONJ "和" =>
               model jointRegulation : (ObjectId → ObjectId → List ObjectId) :=
                 (fun a b => [a, b]) =>
-                  { explanation := "两项行为分别核对法律依据。", value := .term jointRegulation }
+                  { explanation := "两项行为分别核对法律依据。" }
           | VERB "管理" .conj =>
               model manage : ObjectId := ⟨"cn.constitution.art11.manage"⟩ =>
                   { explanation := "对非公有制经济依法实施管理。" }

@@ -67,8 +67,7 @@ formalized_article article18
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
                   model investorPerson : ObjectId := ⟨"cn.constitution.art18.investorPerson"⟩ =>
-                    { explanation := "首款许可主体之一；不因此成为第二款「它们」的指代对象。"
-                      value := .term investorPerson }
+                    { explanation := "首款许可主体之一；不因此成为第二款「它们」的指代对象。" }
           , { description := "本款把外国限定共同用于企业、其他经济组织和个人；分类及其涉外联系须有证据。" }
         -- AI 层级原文：动词短语｜依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
         | VERB
@@ -347,8 +346,7 @@ formalized_article article18
     | VERB
       | ADV "都" =>
           model allEntities : ScopeQuantifier := .universal =>
-            { explanation := "三类境内组织中符合任一类别者均受该义务约束。"
-              value := .term allEntities }
+            { explanation := "三类境内组织中符合任一类别者均受该义务约束。" }
       | AUX "必须" =>
           model kind : NKind := .duty =>
             { explanation := "设定职责，不是实际合规的事实。" }
@@ -404,8 +402,7 @@ formalized_article article18
         | PRON "它们" =>
             model root_field entityScope :
               (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) := entitiesComply.scope =>
-                { explanation := "回指本款上一句的三类境内组织，不回指首款的外国个人。",
-                  value := .term entityScope }
+                { explanation := "回指本款上一句的三类境内组织，不回指首款的外国个人。" }
         | PART "的" =>
             model holderScope : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
               { explanation := "归属于前句主体的权益才在本句范围内。" }

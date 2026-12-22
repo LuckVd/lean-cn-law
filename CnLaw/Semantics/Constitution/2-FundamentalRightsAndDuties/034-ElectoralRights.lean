@@ -57,8 +57,7 @@ formalized_article article34
           | ADV "不" =>
               model noDistinction : (List ObjectId → ObjectId → FactStatus) :=
                 (fun stated criterion => if stated.contains criterion then .negated else .undetermined) =>
-                { explanation := "否定以所列属性区分资格；对未列属性不作允许判断。",
-                  value := .term noDistinction }
+                { explanation := "否定以所列属性区分资格；对未列属性不作允许判断。" }
           | VERB "分" =>
               model discriminate : ObjectId := ⟨"cn.constitution.art34.separateByAttribute"⟩ =>
                 { explanation := "本句显式否定这种分类操作，所列属性不进入资格条件。" }
@@ -127,8 +126,7 @@ formalized_article article34
         | PUNCT "，"
         | ADV "都" =>
             model allEligible : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-              { explanation := "符合本条条件的公民同受两项权利规则约束，仍须核对法定例外。",
-                value := .term allEligible }
+              { explanation := "符合本条条件的公民同受两项权利规则约束，仍须核对法定例外。" }
         | VERB "有" =>
             model entitled : NKind := .right =>
               { explanation := "有两项权利，不由本条确认已完成选举。" }
@@ -149,8 +147,7 @@ formalized_article article34
             | AUX "被" =>
                 model electedAs : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                   (fun action right => ⟨right, action⟩) =>
-                  { explanation := "标明被选举权所对应的是被选举角色，不能复用主动投票动作。",
-                    value := .term electedAs }
+                  { explanation := "标明被选举权所对应的是被选举角色，不能复用主动投票动作。" }
             | VERB "选举" =>
                 model standsForElection : ObjectId := ⟨"cn.constitution.art34.actOfBeingElected"⟩ =>
                   { explanation := "被选举权不等同于有选票或已经当选。" }
@@ -200,8 +197,7 @@ formalized_article article34
             | ADP "依照" =>
                 model accordingTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) :=
                   (fun evidence basis => evidence basis) =>
-                  { explanation := "采用同一具体剥夺的法律依据证据，不凭存在一般法律认定例外。",
-                    value := .term accordingTo }
+                  { explanation := "采用同一具体剥夺的法律依据证据，不凭存在一般法律认定例外。" }
             | NOUN "法律" =>
                 use_term constitutionalSupremacy.nationalLawTerm =>
                   model deprivationBasis : ObjectId := ⟨"cn.constitution.art34.lawfulDeprivationBasis"⟩ =>
@@ -210,8 +206,7 @@ formalized_article article34
               model deprivationPatient :
                 (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                 (fun individual lossAction => ⟨individual, lossAction⟩) =>
-                { explanation := "被剥夺的是接受资格判断的这一个人，不是作出决定的主体或其他人。",
-                  value := .term deprivationPatient }
+                { explanation := "被剥夺的是接受资格判断的这一个人，不是作出决定的主体或其他人。" }
           | VERB "剥夺" =>
               model deprivationAct : ObjectId := ⟨"cn.constitution.art34.actualDeprivation"⟩ =>
                 { explanation := "应核实实际剥夺且仍适用，不能仅凭受到调查或处罚。" }
@@ -231,7 +226,7 @@ formalized_article article34
       | VERB "除外" =>
           model exception : (FactStatus → FactStatus → FactStatus → FactStatus) :=
             (fun basis actual target => basis.and (actual.and target)) =>
-            { explanation := "法定、实际剥夺及其对象必须同时成立。", value := .term exception }
+            { explanation := "法定、实际剥夺及其对象必须同时成立。" }
       , { formalization := fun node =>
             model root_field entitlementFor :
               (ObjectId → FactStatus → Option Nat → (ObjectId → FactStatus) → FactStatus) :=

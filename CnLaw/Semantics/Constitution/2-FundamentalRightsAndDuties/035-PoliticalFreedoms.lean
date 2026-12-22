@@ -30,15 +30,13 @@ formalized_article article35
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
-              { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。",
-                value := .term citizen }
+              { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。" }
     -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
     | VERB
       | VERB "有" =>
           model entitlementRelation : (FactStatus → FactStatus → FactStatus) :=
             (fun inScope citizen => inScope.and citizen) =>
-            { explanation := "连接公民主体与六项自由，不等于已实际行使某项自由。",
-              value := .term entitlementRelation }
+            { explanation := "连接公民主体与六项自由，不等于已实际行使某项自由。" }
       -- AI 层级原文：名词短语｜言论、出版、集会、结社、游行、示威的自由
       | NOUN export_term speechFreedomTerm ["言论", "自由"] export_term publicationFreedomTerm ["出版", "自由"]
         export_term assemblyFreedomTerm ["集会", "自由"]

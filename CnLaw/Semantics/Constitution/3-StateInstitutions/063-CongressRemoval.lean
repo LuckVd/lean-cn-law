@@ -40,8 +40,7 @@ formalized_article article63
         | NOUN "人员" =>
             model holders : ListedOfficeHolders ObjectId (ClauseKey `office) :=
               ListedOfficeHolders.exact =>
-              { explanation := "所列人员须是相应机关的职务担任者；职务名本身不证明个人任职。",
-                value := .term holders }
+              { explanation := "所列人员须是相应机关的职务担任者；职务名本身不证明个人任职。" }
       | PUNCT "："
       -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）国家监察委员会主任；最高人民法院院长；最高人民检察院检察长。
       | NOUN collect offices

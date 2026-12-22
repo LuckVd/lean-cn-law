@@ -33,8 +33,7 @@ formalized_article article30
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
                 model state := stateNature.subject.id =>
-                  { explanation := "复用第一条的国家身份；划分是对该国行政区域的类型关系。",
-                    value := .term state }
+                  { explanation := "复用第一条的国家身份；划分是对该国行政区域的类型关系。" }
           | PART "的",
             { explanation := "行政区域的所属国家。", value := .term divisionOutline.state }
         -- AI 层级原文：名词短语｜行政区域
@@ -210,8 +209,7 @@ formalized_article article30
             { explanation := "较大是需另行查明的资格。", value := .term cityDivision.qualifiedCity }
           | ADJ "大" =>
               model root_field qualifiedCity : ObjectId := ⟨"cn.constitution.art30.legallyLargerCity"⟩ =>
-                { explanation := "法律上的较大的市须有依据，不由人口或一律由市名判定。"
-                  value := .term qualifiedCity }
+                { explanation := "法律上的较大的市须有依据，不由人口或一律由市名判定。" }
           | PART "的",
             { explanation := "只修饰第二类市。", value := .term cityDivision.cityKind }
         | NOUN "市" =>

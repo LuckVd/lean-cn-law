@@ -48,8 +48,7 @@ formalized_article article19
                   { explanation := "中心概念限定为教育。" }
             | NOUN "事业" =>
                 model education : ObjectId := ⟨"cn.constitution.art19.socialistEducation"⟩ =>
-                  { explanation := "本款规定发展这一教育事业；下款具体教育措施另列。",
-                    value := .term education }
+                  { explanation := "本款规定发展这一教育事业；下款具体教育措施另列。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜提高全国人民的科学文化水平
       | VERB .conj
@@ -81,8 +80,7 @@ formalized_article article19
                   { explanation := "文化方面不由科学方面的证据代替。" }
             | NOUN "水平" =>
                 model literacy : ObjectId := ⟨"cn.constitution.art19.scientificCulturalLiteracy"⟩ =>
-                  { explanation := "全民科学文化水平是提高的对象，不是已完成的指标或一个学历条件。",
-                    value := .term literacy }
+                  { explanation := "全民科学文化水平是提高的对象，不是已完成的指标或一个学历条件。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field duties :
@@ -116,7 +114,7 @@ formalized_article article19
           | DET "各种" =>
               model schoolKinds : CnLaw.LegalModel.ScopeQuantifier :=
                 .universal =>
-                  { explanation := "对适用的学校种类逐项考察，不限于某一类，也不在这里列出封闭名单。", value := .term schoolKinds }
+                  { explanation := "对适用的学校种类逐项考察，不限于某一类，也不在这里列出封闭名单。" }
           | NOUN "学校" =>
               model schools : ObjectId := ⟨"cn.constitution.art19.schools"⟩ =>
                 { explanation := "「各种」不设封闭的学校种类清单。" }
@@ -136,8 +134,7 @@ formalized_article article19
                 { explanation := "并非所有初等教育名称都当然满足本项。" }
           | NOUN "教育" =>
               model compulsoryPrimary : ObjectId := ⟨"cn.constitution.art19.compulsoryPrimary"⟩ =>
-                { explanation := "普及所指为初等义务教育，不能由此把以后各项都当作义务教育。",
-                  value := .term compulsoryPrimary }
+                { explanation := "普及所指为初等义务教育，不能由此把以后各项都当作义务教育。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜发展中等教育、职业教育和高等教育
       | VERB .conj
@@ -178,7 +175,7 @@ formalized_article article19
         | CCONJ "并且" =>
             model also : (List (ObjectId × ObjectId) → ObjectId → ObjectId → List (ObjectId × ObjectId)) :=
               (fun prior action target => prior ++ [(action, target)]) =>
-                { explanation := "学前教育另由第二个发展支配，不能并入初等义务教育。", value := .term also }
+                { explanation := "学前教育另由第二个发展支配，不能并入初等义务教育。" }
         | VERB "发展" =>
             model expandPreschool : ObjectId := ⟨"cn.constitution.art19.expandPreschool"⟩ =>
               { explanation := "并且另列发展学前教育。" }
@@ -189,8 +186,7 @@ formalized_article article19
                 { explanation := "单列学前，不能据此当作初等义务。" }
           | NOUN "教育" =>
               model preschool : ObjectId := ⟨"cn.constitution.art19.preschoolEducation"⟩ =>
-                { explanation := "学前教育是另外明列的发展职责，并非初等义务教育。",
-                  value := .term preschool }
+                { explanation := "学前教育是另外明列的发展职责，并非初等义务教育。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field priorities : (List (ObjectId × ObjectId)) :=
@@ -231,21 +227,19 @@ formalized_article article19
           | DET "各种" =>
               model facilityKinds : CnLaw.LegalModel.ScopeQuantifier :=
                 .universal =>
-                  { explanation := "对适用的教育设施种类逐项考察，不限于某一类，也不在这里列出封闭名单。", value := .term facilityKinds }
+                  { explanation := "对适用的教育设施种类逐项考察，不限于某一类，也不在这里列出封闭名单。" }
           | NOUN "教育" =>
               model facilitiesPurpose := developEducation.educationDomain =>
                 { explanation := "设施就是教育用途，非任意建筑。" }
           | NOUN "设施" =>
               model facilities : ObjectId := ⟨"cn.constitution.art19.educationFacilities"⟩ =>
-                { explanation := "教育设施发展是一项独立职责，不限于后段列举的劳动者。",
-                  value := .term facilities }
+                { explanation := "教育设施发展是一项独立职责，不限于后段列举的劳动者。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜扫除文盲
       | VERB .conj
         | VERB "扫除" =>
             model removeIlliteracy : ObjectId := ⟨"cn.constitution.art19.removeIlliteracy"⟩ =>
-              { explanation := "扫除文盲是职责，不由条文认定个人或群体识字情况。",
-                value := .term removeIlliteracy }
+              { explanation := "扫除文盲是职责，不由条文认定个人或群体识字情况。" }
         | NOUN "文盲" =>
             model illiteracy : ObjectId := ⟨"cn.constitution.art19.illiteracy"⟩ =>
               { explanation := "指要减少的不识字状态，不是扫除具有该状态的人。" }
@@ -258,7 +252,7 @@ formalized_article article19
               model participants : (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
                 (fun (workers, peasants, stateStaff, otherWorkers) =>
                   workers.or (peasants.or (stateStaff.or otherWorkers))) =>
-                { explanation := "限定受教对象，四类身份择一。", value := .term participants }
+                { explanation := "限定受教对象，四类身份择一。" }
           -- AI 层级原文：名词短语｜工人、农民、国家工作人员和其他劳动者
           | NOUN
             | NOUN "工人" =>
@@ -337,8 +331,7 @@ formalized_article article19
                 { explanation := "鼓励的方式是自学，不另设法定资格。" }
           | VERB "成才" =>
               model selfStudy : ObjectId := ⟨"cn.constitution.art19.selfDirectedStudy"⟩ =>
-                { explanation := "鼓励自学成才另成一项，不被前一项的教育对象倒挂限制。",
-                  value := .term selfStudy }
+                { explanation := "鼓励自学成才另成一项，不被前一项的教育对象倒挂限制。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field programs :
@@ -437,7 +430,7 @@ formalized_article article19
             | ADP "依照" =>
                 model accordingTo : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
                   CnLaw.Semantics.Constitution.StateEnterprise.democraticManagement.accordingTo =>
-                    { explanation := "按法律规定查举办行为。三类主体均在此范围之内。", value := .term accordingTo }
+                    { explanation := "按法律规定查举办行为。三类主体均在此范围之内。" }
             -- AI 层级原文：名词短语｜法律规定
             | NOUN
               | NOUN "法律" =>
@@ -454,7 +447,7 @@ formalized_article article19
             | DET "各种" =>
                 model educationKinds : CnLaw.LegalModel.ScopeQuantifier :=
                   .universal =>
-                    { explanation := "对适用的教育事业种类逐项考察，不限于某一类，也不在这里列出封闭名单。", value := .term educationKinds }
+                    { explanation := "对适用的教育事业种类逐项考察，不限于某一类，也不在这里列出封闭名单。" }
             | NOUN "教育" =>
                 model educationDomain := developEducation.educationDomain =>
                   { explanation := "举办事项是教育，不限于学校。" }
@@ -523,8 +516,7 @@ formalized_article article19
               { explanation := "全国通用限定普通话，不是对其他语言的禁止。", value := .term (promotePutonghua.commonUsage, promotePutonghua.countrywide) }
         | NOUN "普通话" export_term putonghuaTerm =>
             model putonghua : ObjectId := ⟨"cn.constitution.art19.putonghua"⟩ =>
-              { explanation := "推广的对象；本款并未规定禁止使用其他语言或方言。",
-                value := .term putonghua }
+              { explanation := "推广的对象；本款并未规定禁止使用其他语言或方言。" }
       , { formalization := fun node =>
             model root_field promotion : NKind := .duty =>
             model root_field policy :

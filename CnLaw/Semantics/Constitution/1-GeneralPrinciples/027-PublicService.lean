@@ -24,8 +24,7 @@ formalized_article article27
     | NOUN
       | DET "一切" =>
           model allOrgans : ScopeQuantifier := .universal =>
-            { explanation := "各国家机关均适用，不把培训对象当作机构职责主体。"
-              value := .term allOrgans }
+            { explanation := "各国家机关均适用，不把培训对象当作机构职责主体。" }
       -- AI 层级原文：名词短语｜国家机关
       | NOUN
         | NOUN "国家" =>
@@ -135,8 +134,7 @@ formalized_article article27
       | VERB .conj
         | VERB "反对" =>
             model opposition : NKind := .purpose =>
-              { explanation := "反对官僚主义是机构运行的导向，不是对个人直接设定处罚。",
-                value := .term opposition }
+              { explanation := "反对官僚主义是机构运行的导向，不是对个人直接设定处罚。" }
         | NOUN "官僚主义" =>
             model bureaucracy : ObjectId := ⟨"cn.constitution.art27.bureaucracy"⟩ =>
               { explanation := "反对官僚主义是导向，不直接产生处罚。" }
@@ -186,8 +184,7 @@ formalized_article article27
     | NOUN
       | DET "一切" =>
           model allServiceActors : ScopeQuantifier := .universal =>
-            { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。"
-              value := .term allServiceActors }
+            { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。" }
       -- AI 层级原文：名词短语｜国家机关和国家工作人员
       | NOUN
         -- AI 层级原文：名词短语｜国家机关
@@ -402,8 +399,7 @@ formalized_article article27
             model procedureEvidence : (FactStatus × FactStatus → FactStatus) :=
               (fun (applicableStatutorySource, coveredAppointmentRoute) =>
                 applicableStatutorySource.and coveredAppointmentRoute) =>
-              { explanation := "按当时有效的程序依据和适用任命途径办理。"
-                value := .term procedureEvidence }
+              { explanation := "按当时有效的程序依据和适用任命途径办理。" }
         -- AI 层级原文：名词短语｜法律规定
         | NOUN
           | NOUN "法律" =>

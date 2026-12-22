@@ -29,8 +29,7 @@ formalized_article article43
               { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }
       | NOUN "劳动者" =>
           model root_field worker : ObjectId := developProductivity.workers =>
-            { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。",
-              value := .term worker }
+            { explanation := "沿用劳动者概念；本款不要求先证明属于第二款所说职工。" }
     -- AI 层级原文：动词短语｜有休息的权利
     | VERB
       | VERB "有" =>
@@ -42,14 +41,12 @@ formalized_article article43
         | VERB .adjunction
           | VERB "休息" export_term restTerm =>
               model rest : ObjectId := ⟨"cn.constitution.art43.rest"⟩ =>
-                { explanation := "休息是权利内容；本款不直接确定工时和休假天数。",
-                  value := .term rest }
+                { explanation := "休息是权利内容；本款不直接确定工时和休假天数。" }
           | PART "的",
             { explanation := "休息是权利的内容。", value := .term rightToRest.rest }
         | NOUN "权利" =>
             model kind : NKind := .right =>
-              { explanation := "确认劳动者休息的权利，不意味着已行使权利。",
-                value := .term kind }
+              { explanation := "确认劳动者休息的权利，不意味着已行使权利。" }
       , { formalization := fun node =>
             model root_field entitlement :
               (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
@@ -83,8 +80,7 @@ formalized_article article43
           | S .adjunction
             | NOUN "劳动者" =>
                 model beneficiary := rightToRest.worker =>
-                  { explanation := "设施服务于劳动者；不以职工身份作额外条件。",
-                    value := .term beneficiary }
+                  { explanation := "设施服务于劳动者；不以职工身份作额外条件。" }
             -- AI 层级原文：动词短语｜休息和休养
             | VERB collect purposes
               | VERB "休息" =>
@@ -95,14 +91,12 @@ formalized_article article43
                 { explanation := "两项活动共享劳动者与设施。", value := .term supportRest.purposes }
               | VERB "休养" .conj =>
                   model recuperation : ObjectId := ⟨"cn.constitution.art43.recuperation"⟩ =>
-                    { explanation := "与休息并列的设施用途，不据此确定医疗待遇。",
-                      value := .term recuperation }
+                    { explanation := "与休息并列的设施用途，不据此确定医疗待遇。" }
             | PART "的",
               { explanation := "设施供劳动者休息和休养。", value := .term supportRest.facilities }
           | NOUN "设施" =>
               model facilities : ObjectId := ⟨"cn.constitution.art43.facilities"⟩ =>
-                { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。",
-                  value := .term facilities }
+                { explanation := "同一中心语承载休息和休养两项用途，不必是两座不同设施。" }
         , { formalization := fun node =>
               model root_field developFacilities :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))
@@ -122,16 +116,14 @@ formalized_article article43
       | VERB .conj
         | VERB "规定" =>
             model regulation : NKind := .duty =>
-              { explanation := "国家需规定工时和休假制度，不能用发展设施替代。",
-                value := .term regulation }
+              { explanation := "国家需规定工时和休假制度，不能用发展设施替代。" }
         -- AI 层级原文：名词短语｜职工的工作时间和休假制度
         | NOUN
           -- AI 层级原文：名词短语·修饰｜职工的
           | NOUN .adjunction
             | NOUN "职工" =>
                 model employee := democraticManagement.workers =>
-                  { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。",
-                    value := .term employee }
+                  { explanation := "本句制度所指职工，复用第十六条的职工概念，不缩限第一款休息权。" }
             | PART "的",
               { explanation := "职工限定后列两项。", value := .term supportRest.employee }
           -- AI 层级原文：名词短语｜工作时间和休假制度
@@ -140,12 +132,10 @@ formalized_article article43
             | NOUN export_term workingTimeTerm
               | VERB "工作" =>
                   model work : ObjectId := ⟨"cn.constitution.art43.work"⟩ =>
-                    { explanation := "限定制度中的时间为工作时间，不是休假时段。",
-                      value := .term work }
+                    { explanation := "限定制度中的时间为工作时间，不是休假时段。" }
               | NOUN "时间" =>
                   model workingTime : ObjectId := ⟨"cn.constitution.art43.workingTime"⟩ =>
-                    { explanation := "应规定工作时间，不由本条填入数值。",
-                      value := .term workingTime }
+                    { explanation := "应规定工作时间，不由本条填入数值。" }
             | CCONJ "和",
               { explanation := "并列工作时间、休假制度。", value := .term supportRest.subjects }
             -- AI 层级原文：名词短语｜休假制度
@@ -155,8 +145,7 @@ formalized_article article43
                     { explanation := "独立制度事项，不等于所有休息方式。" }
               | NOUN "制度" =>
                   model leaveSystem : ObjectId := ⟨"cn.constitution.art43.leaveSystem"⟩ =>
-                    { explanation := "应规定休假制度，不由本条判断具体假种和天数。",
-                      value := .term leaveSystem }
+                    { explanation := "应规定休假制度，不由本条判断具体假种和天数。" }
         , { formalization := fun node =>
               model root_field regulateTimeAndLeave :
                 (CnLaw.RulePair.Rule (FactStatus × (ObjectId → FactStatus))

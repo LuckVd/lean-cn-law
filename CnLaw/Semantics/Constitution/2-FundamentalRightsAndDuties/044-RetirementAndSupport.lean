@@ -33,8 +33,7 @@ formalized_article article44
         | ADP "依照" =>
             model accordingTo : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun evidence statute basis => evidence statute basis) =>
-              { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。",
-                value := .term accordingTo }
+              { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。" }
         -- AI 层级原文：名词短语｜法律规定
         | NOUN
           | NOUN "法律" =>
@@ -46,8 +45,7 @@ formalized_article article44
                 { explanation := "核对本次实行的制度是否有对应法律依据。" }
       | VERB "实行" =>
           model implementationModality : NKind := .duty =>
-            { explanation := "国家有依法实行制度的职责，不能直接视为已经办妥退休。",
-              value := .term implementationModality }
+            { explanation := "国家有依法实行制度的职责，不能直接视为已经办妥退休。" }
       -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员的退休制度
       | NOUN
         -- AI 层级原文：名词短语·修饰｜企业事业组织的职工和国家机关工作人员的
@@ -64,12 +62,10 @@ formalized_article article44
                   | NOUN .adjunction collect employerKinds
                     | NOUN "企业" =>
                         model enterprise : ObjectId := ⟨"cn.constitution.art44.enterprise"⟩ =>
-                          { explanation := "没有「国有」限定；须核有关职工是否属于企业组织。",
-                            value := .term enterprise }
+                          { explanation := "没有「国有」限定；须核有关职工是否属于企业组织。" }
                     | NOUN "事业" .conj =>
                         model institution : ObjectId := ⟨"cn.constitution.art44.publicServiceInstitution"⟩ =>
-                          { explanation := "事业组织与企业组织并列，不要求同时具有双重任职。",
-                            value := .term institution }
+                          { explanation := "事业组织与企业组织并列，不要求同时具有双重任职。" }
                   | NOUN "组织" =>
                       model organizationalScope : ObjectId := ⟨"cn.constitution.art44.employingOrganization"⟩ =>
                         { explanation := "企业与事业共用组织中心语。" }
@@ -77,8 +73,7 @@ formalized_article article44
                   { explanation := "两类组织共用职工这一中心词。", value := .term implementRetirement.organizationalScope }
               | NOUN "职工" =>
                   model employees := supportRest.employee =>
-                    { explanation := "职工须属于该类组织；与国家机关工作人员分列。",
-                      value := .term employees }
+                    { explanation := "职工须属于该类组织；与国家机关工作人员分列。" }
             | CCONJ "和",
               { explanation := "职工与机关工作人员都列入制度范围。", value := .term implementRetirement.retirementSystem }
             -- AI 层级原文：名词短语｜国家机关工作人员
@@ -88,20 +83,17 @@ formalized_article article44
                     { explanation := "限定工作人员所在机关。" }
               | NOUN "工作人员" =>
                   model officials := oversight.criticizedOfficial =>
-                    { explanation := "核受雇或任职于国家机关，不以职工分支同行为前提。",
-                      value := .term officials }
+                    { explanation := "核受雇或任职于国家机关，不以职工分支同行为前提。" }
           | PART "的",
             { explanation := "退休制度覆盖前列两类人员。", value := .term implementRetirement.retirementSystem }
         -- AI 层级原文：名词短语｜退休制度
         | NOUN export_term retirementSystemTerm
           | VERB "退休" =>
               model root_field retirement : ObjectId := ⟨"cn.constitution.art44.retirement"⟩ =>
-                { explanation := "作为制度调整的退休状态，不带法定退休年龄假设。",
-                  value := .term retirement }
+                { explanation := "作为制度调整的退休状态，不带法定退休年龄假设。" }
           | NOUN "制度" =>
               model retirementSystem : ObjectId := ⟨"cn.constitution.art44.retirementSystem"⟩ =>
-                { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。",
-                  value := .term retirementSystem }
+                { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。" }
       , { formalization := fun node =>
             model root_field implement :
               (CnLaw.RulePair.Rule
@@ -139,8 +131,7 @@ formalized_article article44
         | NOUN
           | VERB "退休" =>
               model actualRetirement := implementRetirement.retirement =>
-                { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。",
-                  value := .term actualRetirement }
+                { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。" }
           | NOUN "人员" =>
               model retiredPerson : ObjectId := ⟨"cn.constitution.art44.retiredPerson"⟩ =>
                 { explanation := "第二句的受保护者。" }
@@ -148,15 +139,13 @@ formalized_article article44
           { explanation := "保障对象是退休人员的生活。", value := .term protectRetiredLife.retiredPerson }
       | NOUN "生活" =>
           model livelihood : ObjectId := ⟨"cn.constitution.art44.livelihood"⟩ =>
-            { explanation := "保障标的是退休人员生活，不在本条直接决定待遇数额。",
-              value := .term livelihood }
+            { explanation := "保障标的是退休人员生活，不在本条直接决定待遇数额。" }
     -- AI 层级原文：动词短语｜受到国家和社会的保障
     | VERB
       | AUX "受到" =>
           model receives : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
             PropertyAttribution.mk =>
-            { explanation := "退休人员的生活是受保障对象；国家和社会是提供保障的两方。",
-              value := .term receives }
+            { explanation := "退休人员的生活是受保障对象；国家和社会是提供保障的两方。" }
       -- AI 层级原文：名词短语·修饰｜国家和社会的
       | NOUN .adjunction
         -- AI 层级原文：名词短语｜国家和社会
@@ -168,14 +157,12 @@ formalized_article article44
             { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
           | NOUN "社会" .conj =>
               model society : ObjectId := ⟨"cn.constitution.art44.society"⟩ =>
-                { explanation := "社会一方与国家并列；未指定某个组织承担具体款项。",
-                  value := .term society }
+                { explanation := "社会一方与国家并列；未指定某个组织承担具体款项。" }
         | PART "的",
           { explanation := "两个主体共享保障这一中心词。", value := .term protectRetiredLife.support }
       | NOUN "保障" =>
           model support : ObjectId := ⟨"cn.constitution.art44.supportForRetiredLife"⟩ =>
-            { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。",
-              value := .term support }
+            { explanation := "保障是针对退休人员生活的行为，不预判任何一方已经履行。" }
       , { formalization := fun node =>
             model root_field protectionModality : NKind := .right =>
             model root_field protectedLife : (PropertyAttribution ObjectId ObjectId) :=

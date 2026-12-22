@@ -18,8 +18,7 @@ formalized_article article23
   | S developTalent source 23 "1"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。",
-            value := .term state }
+          { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
     -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用
     | VERB
       -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才
@@ -53,8 +52,7 @@ formalized_article article23
                   { explanation := "限定人才的专业性质，不把它和知识分子概念等同。" }
             | NOUN "人才" =>
                 model professionals : ObjectId := ⟨"cn.constitution.art23.professionals"⟩ =>
-                  { explanation := "培养对象不因「各种」成为封闭专业名单，也不等同于知识分子队伍。",
-                    value := .term professionals }
+                  { explanation := "培养对象不因「各种」成为封闭专业名单，也不等同于知识分子队伍。" }
         , { description := "培养须与其服务方向相合；不把这个条件移到扩大队伍或发挥作用。"
             formalization := fun node =>
               model root_field trainingFor :
@@ -83,8 +81,7 @@ formalized_article article23
           | NOUN .adjunction
             | NOUN "知识分子" export_term intellectualsTerm =>
                 model root_field intellectuals : ObjectId := ⟨"cn.constitution.art23.intellectuals"⟩ =>
-                  { explanation := "被扩大的队伍所指人员类别；不按某一个职业或学历自动认定身份。",
-                    value := .term intellectuals }
+                  { explanation := "被扩大的队伍所指人员类别；不按某一个职业或学历自动认定身份。" }
             | PART "的",
                 { explanation := "知识分子限定队伍的构成。", value := .term developTalent.intellectuals }
           | NOUN "队伍" =>
@@ -103,8 +100,7 @@ formalized_article article23
                 { explanation := "创造条件与后项发挥作用有目的关系。" }
           | NOUN "条件" =>
               model conditions : ObjectId := ⟨"cn.constitution.art23.enablingConditions"⟩ =>
-                { explanation := "为后项发挥作用创造条件；不由此确定给付、岗位或既有贡献。",
-                  value := .term conditions }
+                { explanation := "为后项发挥作用创造条件；不由此确定给付、岗位或既有贡献。" }
         | PUNCT "，"
         -- AI 层级原文：动词短语｜充分发挥他们在社会主义现代化建设中的作用
         | VERB .conj
@@ -120,8 +116,7 @@ formalized_article article23
             | VERB .adjunction
               | PRON "他们" =>
                   model root_field referent : ObjectId := developTalent.intellectuals =>
-                    { explanation := "默认就近回指知识分子；宽读另纳入前项人才，不能因此把两个类别等同。"
-                      value := .term referent }
+                    { explanation := "默认就近回指知识分子；宽读另纳入前项人才，不能因此把两个类别等同。" }
               -- AI 层级原文：介词短语｜在社会主义现代化建设中
               | ADP .adjunction
                 | ADP "在",
@@ -153,8 +148,7 @@ formalized_article article23
                         evidence := .different () (by decide) } => node }
             | NOUN "作用" =>
                 model role : ObjectId := ⟨"cn.constitution.art23.modernizationRole"⟩ =>
-                  { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。",
-                    value := .term role }
+                  { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field enablingRole :

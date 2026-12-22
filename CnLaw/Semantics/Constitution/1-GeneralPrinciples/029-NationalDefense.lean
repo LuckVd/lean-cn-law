@@ -36,8 +36,7 @@ formalized_article article29
               { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
         | NOUN "力量" =>
             model root_field forces : ObjectId := complianceDuty.armedForces =>
-              { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。",
-                value := .term forces }
+              { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
         , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
     -- AI 层级原文：动词短语｜属于人民
     | VERB
@@ -47,8 +46,7 @@ formalized_article article29
       | NOUN "人民" =>
           use_term popularSovereignty.peopleTerm =>
             model holder := popularSovereignty.holder =>
-              { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。",
-                value := .term holder }
+              { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .purpose =>
             model root_field belonging : (ObjectId × ObjectId) :=
@@ -67,8 +65,7 @@ formalized_article article29
       | NOUN .adjunction
         | PRON "它" =>
             model root_field forces : ObjectId := armedForcesBelong.forces =>
-              { explanation := "直接回指同款上一句的武装力量，不回指人民或国家机关。",
-                value := .term forces }
+              { explanation := "直接回指同款上一句的武装力量，不回指人民或国家机关。" }
         | PART "的",
           { explanation := "任务归于前句武装力量。", value := .term constitutionalMissions.forces }
       | NOUN "任务" =>
@@ -94,8 +91,7 @@ formalized_article article29
               { explanation := "记录制度上的防御任务，不说明行动具体方式。" }
         | NOUN "侵略" =>
             model resist : ObjectId := ⟨"cn.constitution.art29.resistAggression"⟩ =>
-              { explanation := "按条文记录防御性任务，不确认个案发生或谁能行动。",
-                value := .term resist }
+              { explanation := "按条文记录防御性任务，不确认个案发生或谁能行动。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜保卫祖国
       | VERB .conj
@@ -126,8 +122,7 @@ formalized_article article29
                 { explanation := "限定人民劳动对象的性质，不关连其他任务。" }
           | NOUN "劳动" =>
               model peacefulLabor : ObjectId := ⟨"cn.constitution.art29.peacefulLabor"⟩ =>
-                { explanation := "此项明确保护人民的和平劳动，与前一项对象不同。",
-                  value := .term peacefulLabor }
+                { explanation := "此项明确保护人民的和平劳动，与前一项对象不同。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜参加国家建设事业
       | VERB .conj
@@ -144,8 +139,7 @@ formalized_article article29
                 { explanation := "为参与对象的事业活动，不与第二款武装力量建设混同。" }
           | NOUN "事业" =>
               model nationBuilding : ObjectId := ⟨"cn.constitution.art29.nationBuilding"⟩ =>
-                { explanation := "另列参加国家建设的任务，不是具体项目的授权。",
-                  value := .term nationBuilding }
+                { explanation := "另列参加国家建设的任务，不是具体项目的授权。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜努力为人民服务
       | VERB .conj
@@ -162,8 +156,7 @@ formalized_article article29
                   { explanation := "服务对象，区别于承担任务的武装力量。" }
         | VERB "服务" =>
             model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
-              { explanation := "另列为人民服务；「努力」只限定这一项。",
-                value := .term publicService }
+              { explanation := "另列为人民服务；「努力」只限定这一项。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .purpose =>
             model root_field scopeFor :
@@ -222,8 +215,7 @@ formalized_article article29
                       { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
                     model root_field forces : ObjectId := armedForcesBelong.forces =>
-                      { explanation := "复用第一款的对象；此处职责主体仍是国家。",
-                        value := .term forces }
+                      { explanation := "复用第一款的对象；此处职责主体仍是国家。" }
                 , { formalization := fun node => use_term complianceDuty.armedForcesTerm => node }
               | PART "的",
                 { explanation := "三个方向均为武装力量建设方向。", value := .term buildDefenseInstitutions.forces }

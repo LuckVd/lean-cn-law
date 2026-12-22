@@ -45,8 +45,7 @@ formalized_article article40
         | NOUN export_term communicationFreedomTerm
           | NOUN "通信" =>
               model root_field communication : ObjectId := ⟨"cn.constitution.art40.communication"⟩ =>
-                { explanation := "两项权利共同的通信范围；不自行将某种传播方式纳入或排除。",
-                  value := .term communication }
+                { explanation := "两项权利共同的通信范围；不自行将某种传播方式纳入或排除。" }
           | NOUN "自由" =>
               model freedom : ObjectId := ⟨"cn.constitution.art40.freedom"⟩ =>
                 { explanation := "通信自由是一项独立权利，不同于通信秘密。" }
@@ -113,36 +112,30 @@ formalized_article article40
               | NOUN
                 | NOUN "国家" =>
                     model securityCountry := stateNature.subject.id =>
-                      { explanation := "国家是安全的归属方，不是检查的实际实施机关。",
-                        value := .term securityCountry }
+                      { explanation := "国家是安全的归属方，不是检查的实际实施机关。" }
                 | NOUN "安全" =>
                     model root_field nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩ =>
-                      { explanation := "1982 年即见于本句；第二十八条到 1999 年才沿用该概念。",
-                        value := .term nationalSecurity }
+                      { explanation := "1982 年即见于本句；第二十八条到 1999 年才沿用该概念。" }
                 , { formalization := fun node =>
                       export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm => node }
               | CCONJ "或者" =>
                   model eitherNeed : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
-                    { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。",
-                      value := .term eitherNeed }
+                    { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
               -- AI 层级原文：动词短语｜追查刑事犯罪
               | VERB .conj
                 | VERB "追查" =>
                     model investigation : ObjectId := ⟨"cn.constitution.art40.criminalInvestigation"⟩ =>
-                      { explanation := "作为通信检查的调查需要，不等于个案已有有罪判决。",
-                        value := .term investigation }
+                      { explanation := "作为通信检查的调查需要，不等于个案已有有罪判决。" }
                 | NOUN "刑事犯罪" =>
                     model criminalMatter : ObjectId := ⟨"cn.constitution.art40.criminalMatter"⟩ =>
-                      { explanation := "限定追查属于刑事犯罪事项，不把民事、行政事项直接纳入。",
-                        value := .term criminalMatter }
+                      { explanation := "限定追查属于刑事犯罪事项，不把民事、行政事项直接纳入。" }
             | PART "的",
               { explanation := "需要统摄两项事由。", value := .term noCommunicationInterference.need }
           | NOUN "需要" =>
               model need :
                 ((ObjectId → Option ObjectId → FactStatus) → ObjectId → Option ObjectId → FactStatus) :=
                 (fun evidence ground object => evidence ground object) =>
-                { explanation := "要求同一检查有这类实际需要；不是事由字样一出现就成立。",
-                  value := .term need }
+                { explanation := "要求同一检查有这类实际需要；不是事由字样一出现就成立。" }
       | PUNCT "，"
       -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
       | ADP .adjunction
@@ -158,8 +151,7 @@ formalized_article article40
                 { explanation := "同一次检查由公安机关或检察机关实施。" }
           | PROPN "检察机关" .conj =>
               model procuratorate : OrgType := arrestProtection.procuratorateOrganization =>
-                { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。",
-                  value := .term procuratorate }
+                { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。" }
       -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
       | ADP .adjunction
         | ADP "依照",
@@ -192,12 +184,10 @@ formalized_article article40
         | VERB "进行" =>
             model carriesOut : ((ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun actual act target => actual act target) =>
-              { explanation := "核实施行检查及其通信对象，而非仅拟议、申请或批准。",
-                value := .term carriesOut }
+              { explanation := "核实施行检查及其通信对象，而非仅拟议、申请或批准。" }
         | VERB "检查" =>
             model inspection : ObjectId := ⟨"cn.constitution.art40.communicationsInspection"⟩ =>
-              { explanation := "须为本次通信检查，不能借同一机关的其他检查来排除禁止。",
-                value := .term inspection }
+              { explanation := "须为本次通信检查，不能借同一机关的其他检查来排除禁止。" }
       | PART "外",
         { explanation := "至此结束检查例外，不扩及其他行为。", value := .term noCommunicationInterference.inspection }
     | PUNCT "，"
@@ -210,8 +200,7 @@ formalized_article article40
       | NOUN collect actors
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
-              { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。",
-                value := .term organization }
+              { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。" }
         | CCONJ "或者" []
         | NOUN "个人" .conj =>
             model individual : ObjectId := ⟨"cn.constitution.art40.individual"⟩ =>
@@ -220,8 +209,7 @@ formalized_article article40
     | VERB
       | AUX "不得" =>
           model banModality : NKind := .prohibition =>
-            { explanation := "排除同一行为适用所列例外后，禁止侵犯任一受保护权利。",
-              value := .term banModality }
+            { explanation := "排除同一行为适用所列例外后，禁止侵犯任一受保护权利。" }
       -- AI 层级原文：介词短语·修饰｜以任何理由
       | ADP .adjunction
         | ADP "以",
@@ -244,8 +232,7 @@ formalized_article article40
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model root_field citizen : ObjectId := protectListedOwnership.citizen =>
-                  { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。",
-                    value := .term citizen }
+                  { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
           | PART "的",
             { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
         -- AI 层级原文：名词短语｜通信自由和通信秘密

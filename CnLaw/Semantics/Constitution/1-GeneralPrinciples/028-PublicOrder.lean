@@ -25,8 +25,7 @@ formalized_article article28
          value := orderAssessment state })
     | NOUN "国家" =>
         model state := stateNature.subject.id =>
-          { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。",
-            value := .term state }
+          { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
     -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
     | VERB model orderAssessment := (fun (state : ObjectId) => do
            let historical := previous.bind fun restrict => oldActivity.map restrict
@@ -71,8 +70,7 @@ formalized_article article28
       | VERB
         | VERB "维护" =>
             model maintain : ObjectId := ⟨"cn.constitution.art28.maintainOrder"⟩ =>
-                { explanation := "维护社会秩序是一项独立职责，不以个案有罪为发生条件。"
-                  value := .term maintain }
+                { explanation := "维护社会秩序是一项独立职责，不以个案有罪为发生条件。" }
         -- AI 层级原文：名词短语｜社会秩序
         | NOUN
           | NOUN "社会" =>
@@ -90,16 +88,14 @@ formalized_article article28
               (fun either usesModern (inScope, treason, oldClass, harmsSecurity, crime) =>
                 if usesModern then inScope.and ((either treason harmsSecurity).and crime)
                 else inScope.and (either treason oldClass)) =>
-                { explanation := "查询本组的法定分类范围，不由此推断任何具体处置权或处置手段。",
-                  value := .term security }
+                { explanation := "查询本组的法定分类范围，不由此推断任何具体处置权或处置手段。" }
         -- AI 层级原文：名词短语｜叛国和其他反革命的活动
         | NOUN
           -- AI 层级原文：名词短语·修饰｜叛国和其他反革命的
           | NOUN .adjunction
             | VERB "叛国" =>
                 model treason : ObjectId := ⟨"cn.constitution.art28.treason"⟩ =>
-                    { explanation := "列举类型，不能用指控代替经认定的犯罪事实。"
-                      value := .term treason }
+                    { explanation := "列举类型，不能用指控代替经认定的犯罪事实。" }
             | CCONJ "和" =>
                 model eitherSecurity : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
                   { explanation := "命中叛国或该版的其他活动之一。" }
@@ -143,8 +139,7 @@ formalized_article article28
           | NOUN retained_from .amended1999 model crime := (modernClass, modernActivity)
             | NOUN "犯罪" =>
                 model modernClass : ObjectId := ⟨"cn.constitution.art28.modernCrime"⟩ =>
-                    { explanation := "新版两项都以犯罪活动为中心；不能仅凭危害描述确认犯罪。"
-                      value := .term modernClass }
+                    { explanation := "新版两项都以犯罪活动为中心；不能仅凭危害描述确认犯罪。" }
             | NOUN "活动" =>
                 model modernActivity : ObjectId := ⟨"cn.constitution.art28.modernSecurityActivity"⟩ =>
                   { explanation := "以犯罪活动为中心，原始标签不是依法认定。" }
@@ -157,8 +152,7 @@ formalized_article article28
                FactStatus × FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
               (fun either restrict (inScope, harmsOrder, harmsEconomy, otherCrime, crime) =>
                 inScope.and (restrict (either harmsOrder (either harmsEconomy otherCrime)) crime)) =>
-                { explanation := "按「其他犯罪」作同组犯罪限定来核对；危害描述不直接证明罪责，具体制裁依法另查。",
-                  value := .term sanctions }
+                { explanation := "按「其他犯罪」作同组犯罪限定来核对；危害描述不直接证明罪责，具体制裁依法另查。" }
         -- AI 层级原文：名词短语｜危害社会治安、破坏社会主义经济和其他犯罪的活动
         | NOUN
           -- AI 层级原文：动词短语·修饰｜危害社会治安、破坏社会主义经济和其他犯罪的
@@ -218,7 +212,7 @@ formalized_article article28
           | CCONJ "和" =>
               model applyBoth : (List ObjectId → FactStatus → List (ObjectId × FactStatus)) :=
                 (fun actions status => actions.map fun act => (act, status)) =>
-                  { explanation := "惩办和改造共享对象资格，各自列出，不证明实际执行。", value := .term applyBoth }
+                  { explanation := "惩办和改造共享对象资格，各自列出，不证明实际执行。" }
           | VERB "改造" .conj =>
               model rehabilitate : ObjectId := ⟨"cn.constitution.art28.rehabilitate"⟩ =>
                   { explanation := "与惩办分开，不认定任何具体措施。" }
@@ -231,8 +225,7 @@ formalized_article article28
               model subjects :
                 (FactStatus × FactStatus → FactStatus) :=
                 (fun (inScope, establishedOffenderStatus) => inScope.and establishedOffenderStatus) =>
-                  { explanation := "这两项的共同对象是依法认定的犯罪主体，不把被指控者当作罪犯。",
-                    value := .term subjects }
+                  { explanation := "这两项的共同对象是依法认定的犯罪主体，不把被指控者当作罪犯。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PublicOrder

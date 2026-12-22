@@ -18,8 +18,7 @@ formalized_article article20
   | S scienceAndTechnology source 20 "1"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。",
-            value := .term state }
+          { explanation := "发展、普及及奖励的共同规范主体；现实中的执行机关须另有法源。" }
     -- AI 层级原文：动词短语｜发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造
     | VERB
       -- AI 层级原文：动词短语｜发展自然科学和社会科学事业
@@ -38,8 +37,7 @@ formalized_article article20
                     { explanation := "限定自然科学领域，不包括另一支社会科学。" }
               | NOUN "科学" =>
                   model naturalScience : ObjectId := ⟨"cn.constitution.art20.naturalScience"⟩ =>
-                    { explanation := "发展对象之一，与社会科学共享中心词「事业」。",
-                      value := .term naturalScience }
+                    { explanation := "发展对象之一，与社会科学共享中心词「事业」。" }
             | CCONJ "和" []
             -- AI 层级原文：名词短语｜社会科学
             | NOUN .conj export_term socialScienceTerm
@@ -64,13 +62,11 @@ formalized_article article20
           | NOUN .adjunction collect knowledgeKinds
             | NOUN "科学" =>
                 model scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
-                  { explanation := "科学知识是普及对象，不限于前半句的某一个学科。",
-                    value := .term scienceKnowledge }
+                  { explanation := "科学知识是普及对象，不限于前半句的某一个学科。" }
             | CCONJ "和" []
             | NOUN "技术" .conj =>
                 model technicalKnowledge : ObjectId := ⟨"cn.constitution.art20.technicalKnowledge"⟩ =>
-                  { explanation := "技术与科学共享中心词「知识」，不把知识当作获奖成果。",
-                    value := .term technicalKnowledge }
+                  { explanation := "技术与科学共享中心词「知识」，不把知识当作获奖成果。" }
           | NOUN "知识" =>
               model knowledge : ObjectId := ⟨"cn.constitution.art20.knowledge"⟩ =>
                 { explanation := "科学和技术皆限定知识，不等同于成果奖励。" }
@@ -81,8 +77,7 @@ formalized_article article20
             model awardPolicy :
               (CnLaw.RulePair.Rule FactStatus NKind FactStatus) :=
               { applies := id, blocked := fun _ => .negated, effect := .duty } =>
-                { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。",
-                  value := .term awardPolicy }
+                { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
         -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
         | NOUN collect awardObjects
           -- AI 层级原文：名词短语｜科学研究成果

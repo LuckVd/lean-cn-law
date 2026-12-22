@@ -552,7 +552,7 @@ formalized_article article62
                     use_term establishSpecialRegion.specialRegionTerm =>
                       model specialRegionKind : ObjectRef :=
                         (.category divisionOutline.system establishSpecialRegion.region) =>
-                        { explanation := "沿用第三十一条的特别行政区类别，共同限定设立与制度。", value := .term specialRegionKind }
+                        { explanation := "沿用第三十一条的特别行政区类别，共同限定设立与制度。" }
                 | PART "的" []
               -- AI 层级原文：名词短语｜设立及其制度
               | NOUN

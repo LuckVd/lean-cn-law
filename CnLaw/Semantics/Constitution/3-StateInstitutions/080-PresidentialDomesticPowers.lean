@@ -121,7 +121,7 @@ formalized_article article80
             | PROPN "国务院" =>
                 model cabinetInstitution : ObjectId :=
                   CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
-                  { explanation := "国务院限定整组任免职务。", value := .term cabinetInstitution }
+                  { explanation := "国务院限定整组任免职务。" }
           -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
           | NOUN collect cabinets
             | NOUN "总理" =>
