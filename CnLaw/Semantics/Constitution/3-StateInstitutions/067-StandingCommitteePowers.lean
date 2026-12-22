@@ -1197,8 +1197,8 @@ formalized_article article67
             | VERB "决定" =>
                 model decideEmergencyStatusBinding : StandingCommitteeOperation := .decideEmergencyStatus =>
                   { explanation := "依本版对象区分戒严与进入紧急状态。", value := .term decideEmergencyStatusBinding }
-            -- AI 层级原文：名词短语｜全国或者个别省、自治区、直辖市
-            | NOUN
+            -- AI 层级原文：名词短语·修饰｜全国或者个别省、自治区、直辖市
+            | NOUN .adjunction
               | NOUN "全国" =>
                   model entireCountryBinding : StandingCommitteeDetail := .entireCountry =>
                     { explanation := "全域分支是全国。", value := .term entireCountryBinding }
@@ -1221,8 +1221,8 @@ formalized_article article67
                 | NOUN "直辖市" =>
                     model directMunicipality3Binding : StandingCommitteeDetail := .directMunicipality =>
                       { explanation := "地区范围之一为直辖市。", value := .term directMunicipality3Binding }
-            | PART "的" through .amended1999 =>
-              ClauseTree.word { explanation := "地区范围限定旧版的戒严。", value := .fromSyntax }
+              | PART "的" [] through .amended1999,
+                { explanation := "地区范围限定旧版的戒严。" }
             | NOUN "戒严" through .amended1999 =>
                 model martialLawBinding : StandingCommitteeDetail := .martialLaw =>
                   { explanation := "旧版决定对象是戒严。", value := .term martialLawBinding }
@@ -1436,6 +1436,12 @@ private def numberedNodes (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
   (powers.retainedSyntax edition).join.any fun tree =>
     let n := if edition == .amended2018 then 22 else 21
     (numberedNodes tree).map Prod.fst == List.range' 1 n
+
+#guard editions.all fun edition =>
+  (powers.retainedSyntax edition).join.any fun tree =>
+    let oldMartialLaw := edition != .amended2004 && edition != .amended2018
+    (tree.subtrees.any fun node => material node ==
+      ["全国", "或者", "个别", "省", "、", "自治区", "、", "直辖市", "的"]) == oldMartialLaw
 
 open CnLawNational.N.Constitution.S001 in
 #guard (powers.retainedSyntax .amended2018).join.any fun tree =>

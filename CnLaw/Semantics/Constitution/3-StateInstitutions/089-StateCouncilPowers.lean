@@ -466,16 +466,16 @@ formalized_article article89
                   model civilAffairsBinding93 : CouncilDetail := .civilAffairs =>
                     { explanation := "此处限定本分句的民政。", value := .term civilAffairsBinding93 }
               | PUNCT "、"
-              | NOUN "公安" =>
+              | NOUN "公安" .conj =>
                   model publicSecurityBinding94 : CouncilDetail := .publicSecurity =>
                     { explanation := "此处限定本分句的公安。", value := .term publicSecurityBinding94 }
               | PUNCT "、"
-              | NOUN "司法行政" =>
+              | NOUN "司法行政" .conj =>
                   model judicialAdministrationBinding95 : CouncilDetail := .judicialAdministration =>
                     { explanation := "此处限定本分句的司法行政。", value := .term judicialAdministrationBinding95 }
-              | CCONJ "和" through .amended2004 =>
-                  ClauseTree.word { explanation := "旧行政监察列在国务院工作范围内。", value := .fromSyntax }
-              | NOUN "监察" through .amended2004 =>
+              | CCONJ "和" [] through .amended2004,
+                { explanation := "连接旧版工作范围的并列末项「监察」。" }
+              | NOUN "监察" .conj through .amended2004 =>
                   model historicalAdministrativeSupervisionBinding97 : CouncilDetail := .historicalAdministrativeSupervision =>
                     { explanation := "此处限定本分句的监察。", value := .term historicalAdministrativeSupervisionBinding97 }
               | PART "等" =>
@@ -857,8 +857,8 @@ formalized_article article89
                   { explanation := "本分句的行为为决定。", value := .term decideBinding184 }
             -- AI 层级原文：名词短语｜省、自治区、直辖市的范围内部分地区
             | NOUN
-              -- AI 层级原文：名词短语｜省、自治区、直辖市的范围内部分地区
-              | NOUN
+              -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的范围内部分地区
+              | NOUN .adjunction
                 -- AI 层级原文：名词短语·修饰｜省、自治区、直辖市的
                 | NOUN .adjunction
                   -- AI 层级原文：名词短语｜省、自治区、直辖市
@@ -882,8 +882,8 @@ formalized_article article89
                 | NOUN "部分地区" =>
                     model partialTerritoryBinding190 : CouncilDetail := .partialTerritory =>
                       { explanation := "此处限定本分句的部分地区。", value := .term partialTerritoryBinding190 }
-              | PART "的" through .amended1999 =>
-                  ClauseTree.word { explanation := "旧本地域限定戒严。", value := .fromSyntax }
+                | PART "的" [] through .amended1999,
+                  { explanation := "旧版由此把部分地区连到所决定的戒严。" }
               | NOUN "戒严" through .amended1999 =>
                   model martialLawBinding192 : CouncilDetail := .martialLaw =>
                     { explanation := "此处限定本分句的戒严。", value := .term martialLawBinding192 }
@@ -1048,7 +1048,11 @@ private def expectedActions : List (List (List CouncilOperation)) :=
     phrases.contains ["根据", "宪法和法律"] &&
     phrases.contains ["教育、科学、文化、卫生、体育和计划生育", "工作"] &&
     phrases.contains ["教育", "、", "科学", "、", "文化", "、", "卫生", "、", "体育", "和", "计划生育"] &&
-    phrases.contains ["中央和省、自治区、直辖市的", "国家行政机关", "的"]
+    phrases.contains ["中央和省、自治区、直辖市的", "国家行政机关", "的"] &&
+    let oldWork := row.source.provision.edition != "2018-03-11"
+    let oldMartialLaw := row.source.provision.edition != "2004-03-14" && oldWork
+    phrases.contains ["民政", "、", "公安", "、", "司法行政", "和", "监察", "等", "工作"] == oldWork &&
+    phrases.contains ["省、自治区、直辖市的", "范围内", "部分地区", "的"] == oldMartialLaw
 private def reference := CnLawNational.N.Constitution.S001.i_191.rules
 #guard (article89.reviewProjection.sentences.filter (·.source.provision.edition == "2018-03-11")).map
    (·.source.quotation) == ["国务院行使下列职权：" ++ String.join (reference.map (·.quote))]

@@ -177,10 +177,9 @@ formalized_article article1
                               stateNature.reading stateNature.regime.id
                               (⟨"cn.constitution.art1.foundation"⟩ : ObjectId)
                               (stateNature.alliance Instant).id) =>
-                          ClauseTree.word
-                            { explanation := "限定工农联盟与人民民主专政的基础关系；按时点读取本款解释。"
-                              value := .termAtType stateNature.foundationRelation
-                              scopeFacets := [⟨"限定范围", "记录工农联盟是该政治制度的基础，不等于第二款所说的根本制度地位。"⟩] }
+                          { explanation := "限定工农联盟与人民民主专政的基础关系；按时点读取本款解释。"
+                            value := .termAtType foundationRelation
+                            scopeFacets := [⟨"限定范围", "记录工农联盟是该政治制度的基础，不等于第二款所说的根本制度地位。"⟩] }
                     | PART "的" []
                         , { explanation := "把工农联盟为基础接到人民民主专政。"
                             scopeFacets := [⟨"修饰范围", "直接限定人民民主专政，不凭此确定任何人的参与。"⟩] }
@@ -355,10 +354,9 @@ formalized_article article1
                               ⟨1, by decide⟩ ⟨2, by decide⟩ (by decide)
                               (query (some true) true) true false ⟨rfl, rfl⟩ rfl
                               (atDate (some true)) (fromFirst true true)] } =>
-              ClauseTree.word
-                { explanation := "本款未另选时沿用第一款的限定；另有一般读法与 2018 年语境读法。"
-                  value := .temporalConcept stateNature.ideology
-                  scopeFacets := [⟨"含义", "用同一个具体制度核对不同社会主义读法的结果。"⟩] }
+              { explanation := "本款未另选时沿用第一款的限定；另有一般读法与 2018 年语境读法。"
+                value := .temporalConcept stateNature.ideology
+                scopeFacets := [⟨"含义", "用同一个具体制度核对不同社会主义读法的结果。"⟩] }
       | NOUN "制度" =>
           model root_field classification : (ObjectId × ObjectId) :=
                 ⟨⟨"cn.constitution.socialistSystem"⟩, stateNature.ideology⟩

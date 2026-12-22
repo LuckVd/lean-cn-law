@@ -101,7 +101,8 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(stage_error, ci_error)
             self.assertEqual(stage_error.count("handwritten legal_model attribute"), 2, stage_error)
             self.assertEqual(stage_error.count("handwritten legal_auxiliary attribute"), 1, stage_error)
-            self.assertEqual(stage_error.count("redundant ClauseTree.word wrapper"), 1, stage_error)
+            self.assertEqual(stage_error.count("redundant ClauseTree.word wrapper"), 2, stage_error)
+            self.assertIn("keep the edition range and inherit the relation with []", stage_error)
 
     def test_author_source_accepts_coordinates_only(self):
         subprocess.run(["lake", "build", "CnLaw.Syntax.Article"], cwd=ROOT, check=True)

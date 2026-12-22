@@ -2675,7 +2675,7 @@ private def modelExportName (termName : TSyntax `ident) : TSyntax `ident :=
 private def reuseEditionEvidence (scope : Option (TSyntax `term)) (site : Syntax) :
     MacroM (TSyntax `term) := do
   let some editions := scope |
-    Macro.throwErrorAt site "typed use_term requires a fixed syntax tree and registered editions"
+    Macro.throwErrorAt site "typed use_term requires registered editions"
   return editions
 
 -- The containing tree marks lexical bindings during lowering.
@@ -2805,6 +2805,20 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
     checkPhraseModel model
     if model.raw != tree then
       return ← lowerNamedModelWords mapping model.raw words ownedSpelling scope
+  if tree.isOfKind `reusedWordReview then
+    let termName : TSyntax `ident := ⟨tree[0]⟩
+    let spelling : TSyntax `str := ⟨tree[1]⟩
+    let review : TSyntax `term := ⟨tree[2]⟩
+    let `({ $fields:structInstField,* }) := review |
+      Macro.throwErrorAt review "expected named review fields"
+    if hasWordReviewValue fields.getElems then
+      Macro.throwErrorAt review "use_term supplies the node value"
+    let editions ← reuseEditionEvidence scope termName
+    let value ← `(Terminology.ExportedModel.reuse $(modelExportName termName) $editions (by decide))
+    let node ← `(use_term $termName => ClauseTree.word
+      ({ text := $spelling, category := "", value := .term $value, $fields,* } :
+        CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding))
+    return (node.raw, words)
   if let `(use_term $termName:ident as $role:articleNodeRole $name:ident => $render:term) :=
       (⟨tree⟩ : TSyntax `term) then
     let `({ $fields:structInstField,* }) := render |
@@ -2832,7 +2846,7 @@ private partial def lowerNamedModelWords (mapping : Name) (tree : Syntax)
       (⟨tree⟩ : TSyntax `term) then
     let bound := mkIdentFrom name (mapping ++ name.getId)
     return ← lowerNamedModelWords mapping body.raw
-      (words.push ⟨name, bound, ty, value, some role, none, none, none, none⟩)
+      (words.push ⟨name, bound, ty, value, some role, none, none, none, none⟩) ownedSpelling scope
   if let some model := wordModel? tree then
     let `(model $[$role:articleNodeRole]? $name:ident : $ty:term := $value:term
           $[at_slot $anchor:term]? $[$exposure:articleFieldExposure]? => $render:term) := model |
@@ -3138,7 +3152,7 @@ syntax (name := articleWrittenLinkedLeaf) "|" ident str "[" ident (", " ident)? 
 -- An empty reference is an explicit request for the direct parent's relation.
 -- It is never inferred from the POS or spelling of the leaf.
 syntax (name := articleParentRelationLeaf) "|" ident str "[" "]"
-  (&" at_slot " ident)? (colGt "," term:max)? : articleIndentedLine
+  (articleNodeWindow)? (&" at_slot " ident)? (colGt "," term:max)? : articleIndentedLine
 -- [-n] starts from the same parent as [] and climbs n more tree edges.
 syntax (name := articleAncestorRelationLeaf) "|" ident str "[" "-" num "]"
   (colGt "," term:max)? : articleIndentedLine
@@ -3291,6 +3305,14 @@ private partial def supplyWordReviewText (text : TSyntax `str) (tree : Syntax) :
     `(({ text := $text, category := "", value := .fromSyntax, $fields,* } :
       CnLaw.LegalModel.SourceComponent CnLaw.LegalModel.ReviewTypeBinding))
   match (⟨tree⟩ : TSyntax `term) with
+  | `(use_term $name:ident => { $fields:structInstField,* }) =>
+    let review ← `({ $fields:structInstField,* })
+    return Syntax.node .none `reusedWordReview #[name.raw, text.raw, review.raw]
+  | `(model $name:ident $[: $ty:term]? := $value:term , $offer:term =>
+      { $fields:structInstField,* }) =>
+    let review ← `({ $fields:structInstField,* })
+    let word ← `(ClauseTree.word $(← fill review))
+    return (← `(model $name:ident $[: $ty:term]? := $value:term , $offer:term => $word:term)).raw
   | `(NodeProjection.word $node:term $review:term) =>
     let head : TSyntax `term := ⟨tree[0]⟩
     return (← `($head $node $(← fillProjection review))).raw
@@ -4133,7 +4155,13 @@ private partial def lowerRetainedLine (inlineModel : Bool) (defaults editions : 
     let stable := children.filter hasStablePrinting
     let parent : Option IndentedParentRelation := if hasGrammarRelation marks stable then some (.grammatical none) else none
     let retained ← children.mapM fun child => do
-      lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child)
+      if let `(articleIndentedLine| | $tag:ident $text:str [] $window:articleNodeWindow
+          $[at_slot $slot:ident]? $[, $note:term]?) := (child : TSyntax `articleIndentedLine) then
+        let plain ← `(articleIndentedLine| | $tag $text [] $[at_slot $slot]? $[, $note]?)
+        let inherited ← inheritParentRelation parent plain
+        restrict window (← lowerRetainedLine inlineModel defaults editions inherited)
+      else
+        lowerRetainedLine inlineModel defaults editions (← inheritParentRelation parent child)
     let tree ← `(RetainedNode.assemble [$retained,*] (fun $selected => $built))
     if let some (article, address) := sources[0]? then
       let family := mkIdent (← MonadQuotation.addMacroScope `sourceFamily)
@@ -4426,8 +4454,9 @@ macro_rules
                 pure ⟨← relationAnchors group.members child.raw⟩
           let rows ← prepared.mapM (lowerRetainedLine inlineModel defaults editions)
           let assembled ← `(RetainedNode.assemble [$rows,*] (PhraseStructure.Tree.node ClauseCategory.S))
+          let termScope ← `(Terminology.editionRefs $family $editions)
           let (assembled, words) ← lowerNamedModelWords mapping.getId
-            (← lowerNestedIndentedTerms assembled.raw) #[]
+            (← lowerNestedIndentedTerms assembled.raw) #[] none (some termScope)
           let mut seen : NameSet := {}
           for word in words do
             if seen.contains word.name.getId then
@@ -4613,9 +4642,9 @@ macro_rules
       else bindNamedSource reading evidence family editions articleWindows commands
       commands := withSource
       let tree ← lowerNestedIndentedTerms tree.raw
-      let termScope ← if containsVersionedNode tree then pure none else
-        some <$> `(Terminology.editionRefs $family $editions)
-      let (loweredWords, words) ← lowerNamedModelWords mapping.getId tree #[] none termScope
+      let reuseScope ← `(Terminology.editionRefs $family $editions)
+      let termScope := if containsVersionedNode tree then none else some reuseScope
+      let (loweredWords, words) ← lowerNamedModelWords mapping.getId tree #[] none (some reuseScope)
       let mut authoredTree : TSyntax `term := ⟨loweredWords⟩
       let mut seen : NameSet := {}
       for word in words do

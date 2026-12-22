@@ -137,22 +137,31 @@ private partial def handwrittenModelAttributes (f : FileMap) (s : Syntax) : List
   else
     s.getArgs.toList.flatMap (handwrittenModelAttributes f)
 
-/-- A direct literal already supplies the token. Keep lower-level constructors
-available to versioned leaves and typed term/model renderers. -/
+/-- A direct literal already supplies the token. Grammar-only retained markers
+can inherit their real relation without a handwritten token constructor. -/
 private partial def literalWordWrappers (f : FileMap) (s : Syntax) : List Json :=
   match (⟨s⟩ : TSyntax `articleIndentedLine) with
   | `(articleIndentedLine| | $_tag:ident $_text:str $[. $_rel:ident]? => $body:term) =>
     if directReview body then
       [styleFinding f "redundant ClauseTree.word wrapper; write a comma annotation on the word node" s]
     else []
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $_rel:ident]? $_window:articleNodeWindow
+      => $body:term) =>
+    if directReview body (grammarOnly := true) then
+      [styleFinding f "redundant ClauseTree.word wrapper; keep the edition range and inherit the relation with []" s]
+    else []
   | _ => s.getArgs.toList.flatMap (literalWordWrappers f)
 where
-  directReview (body : TSyntax `term) : Bool :=
+  directReview (body : TSyntax `term) (grammarOnly : Bool := false) : Bool :=
     match body with
-    | `(($value:term)) => directReview value
-    | `($constructor:ident { $_fields:structInstField,* }) =>
-      [`ClauseTree.word, `CnLaw.Syntax.ClauseTree.word, `_root_.CnLaw.Syntax.ClauseTree.word]
-        |>.contains constructor.getId
+    | `(($value:term)) => directReview value grammarOnly
+    | `($constructor:ident { $fields:structInstField,* }) =>
+      ([`ClauseTree.word, `CnLaw.Syntax.ClauseTree.word, `_root_.CnLaw.Syntax.ClauseTree.word]
+        |>.contains constructor.getId) &&
+      (!grammarOnly || fields.getElems.any fun field =>
+        match field with
+        | `(Lean.Parser.Term.structInstField| value := .fromSyntax) => true
+        | _ => false)
     | _ => false
 
 private partial def suppressedDeprecations (f : FileMap) (s : Syntax) : List Json :=

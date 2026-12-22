@@ -101,8 +101,7 @@ formalized_article article42
           | NOUN
             | NOUN "劳动" =>
                 use_term laborRights.laborTerm =>
-
-                  ClauseTree.word { explanation := "复用本条劳动概念。", value := .term laborRights.labor }
+                  { explanation := "复用本条劳动概念。" }
             | NOUN "就业" export_term employmentTerm =>
                 model employment : ObjectId := ⟨"cn.constitution.art42.employment"⟩ =>
                   { explanation := "与就业相关的制度环境，不同于单笔雇佣。", value := .term employment }
@@ -682,6 +681,12 @@ private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
     workforce.length == 1 && workforce.all (fun row => row.source.quotation.startsWith expected))
 #guard laborRights.termEntries.any (fun r => r.spelling == "劳动" && r.declaresTerm)
 #guard employmentMeasures.termEntries.any (fun r => r.spelling == "劳动" && !r.declaresTerm)
+example : laborRights.laborTerm.exportedModel.value = laborRights.labor := rfl
+#guard employmentMeasures.syntax.components.any fun component =>
+  component.text == "劳动" && component.explanation == "复用本条劳动概念。" &&
+    match component.value with
+    | .term _ => true
+    | _ => false
 #guard preEmploymentTraining.termEntries.any (fun r => r.spelling == "就业" && !r.declaresTerm)
 
 -- 独立列出各措施的取证键，避免用被测清单本身生成预期。
