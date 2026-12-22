@@ -100,15 +100,14 @@ def render(report):
         if report.get("prioritization"):
             tier_label = review_prioritizer.SOURCE_TIER_LABELS.get(row.get("source_tier"))
             level = f" · {tier_label}" if tier_label else ""
-            yield f"排序分 {row['score']}{level} · {row['rank_reason']}"
+            final = row.get("final_score")
+            final_txt = f"综合分 {final:.1f} · " if isinstance(final, (int, float)) else ""
+            yield f"{final_txt}排序分 {row['score']}{level} · {row['rank_reason']}"
             if row.get("noise"):
                 yield f"降噪标注　{row['noise_reason']}（仅折叠沉底，不删除线索）"
-            llm = row.get("llm_rerank")
-            if isinstance(llm, dict) and llm.get("status") in {"ok", "cached"}:
-                focus = f" · 复核焦点 {llm['focus_question']}" if llm.get("focus_question") else ""
-                yield f"LLM 精排　T{llm.get('tier')} · {llm.get('one_line_reason')}{focus}"
-            elif isinstance(llm, dict) and llm.get("status"):
-                yield f"LLM 精排　{llm.get('status')}（该条回退确定性排序）"
+            line = review_prioritizer.llm_score_line(row.get("llm_rerank"))
+            if line:
+                yield line
         if row["reference_check"]:
             yield "核对引用版本、适用时点和替代依据。"
         if p := row["practice"]:

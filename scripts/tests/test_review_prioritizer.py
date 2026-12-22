@@ -82,10 +82,23 @@ class FakeTransport:
             raise self.error
         batch = json.loads(payload["messages"][1]["content"].split("：\n", 1)[1])
         content = self.reply(batch) if self.reply else json.dumps({"items": [
-            {"item_id": row["item_id"], "rerank_tier": 1 + (i % 3),
-             "one_line_reason": f"理由 {row['item_id']}", "focus_question": "焦点"}
-            for i, row in enumerate(batch)]}, ensure_ascii=False)
+            make_entry(row, index=i) for i, row in enumerate(batch)]}, ensure_ascii=False)
         return {"choices": [{"message": {"content": content}}]}
+
+
+def make_entry(row, index=0, **overrides):
+    """Schema-valid v2 stage-2 entry whose evidence quote is this item's own citation."""
+    entry = {
+        "item_id": row["item_id"],
+        "verifiability_score": 20 + (index % 3) * 5,
+        "impact_score": 25 + (index % 4) * 3,
+        "specificity_score": 10 + (index % 2) * 5,
+        "evidence_quote": row.get("law_articles", ""),
+        "one_line_reason": f"理由 {row['item_id']}",
+        "focus_question": "焦点",
+    }
+    entry.update(overrides)
+    return entry
 
 
 def stage2_prioritizer(items, llm):
@@ -243,22 +256,33 @@ class Stage2MockLlmTests(unittest.TestCase):
                           for c in transport.calls], [20, 20, 5])
         self.assertEqual(meta["evaluated_fresh"], 45)
         self.assertEqual(meta["fallback_items"], 0)
+        self.assertEqual(meta["suspect_mismatch"], 0)
         self.assertTrue(all(isinstance(row.get("llm_rerank"), dict)
                             and row["llm_rerank"]["status"] == "ok" for row in rows))
         clean = [row for row in sorted(rows, key=prioritizer.row_sort_key) if not row["noise"]]
-        tiers = [row["llm_rerank"]["tier"] for row in clean]
-        self.assertEqual(tiers, sorted(tiers))
+        finals = [row["final_score"] for row in clean]
+        self.assertEqual(finals, sorted(finals, reverse=True))
+        for row in clean:
+            llm = row["llm_rerank"]
+            self.assertEqual(
+                llm["llm_score"],
+                llm["verifiability_score"] + llm["impact_score"] + llm["specificity_score"])
+            self.assertAlmostEqual(
+                row["final_score"],
+                rp.LLM_WEIGHT * llm["llm_score"] + rp.STAGE1_WEIGHT * rp.stage1_normalized(row["score"]),
+                places=9)
 
-    def test_cached_rows_keep_tier_in_sorting(self):
-        """[P0] cached 条目必须保留 LLM tier：全缓存轮与增量轮顺序均与首轮一致。"""
+    def test_cached_rows_keep_llm_score_in_sorting(self):
+        """cached 条目必须保留 LLM 子分与 llm_score：全缓存轮与增量轮顺序均与首轮一致。"""
         items = self._items(6)
 
         def reply(batch):
             entries = []
             for row in batch:
-                tier = (sum(ord(c) for c in row["item_id"]) % 3) + 1  # per-id deterministic
-                entries.append({"item_id": row["item_id"], "rerank_tier": tier,
-                                "one_line_reason": f"理由 T{tier}", "focus_question": "焦点"})
+                h = sum(ord(c) for c in row["item_id"])  # per-id deterministic
+                entries.append(make_entry(
+                    row, verifiability_score=10 + h % 20, impact_score=15 + h % 25,
+                    specificity_score=5 + h % 15))
             return json.dumps({"items": entries}, ensure_ascii=False)
 
         with tempfile.TemporaryDirectory() as td:
@@ -278,23 +302,25 @@ class Stage2MockLlmTests(unittest.TestCase):
 
             rows = build_rows(items)
             prioritizer.rerank(rows, {i["id"]: i for i in items})
-            tiers_by_id = {r["id"]: r["llm_rerank"]["tier"] for r in rows}
-            self.assertNotEqual(len(set(tiers_by_id.values())), 1)  # mock tiers actually vary
+            scores_by_id = {r["id"]: r["llm_rerank"]["llm_score"] for r in rows}
+            self.assertNotEqual(len(set(scores_by_id.values())), 1)  # mock scores actually vary
             first_order = [r["id"] for r in sorted(rows, key=prioritizer.row_sort_key)]
+            finals_by_id = {r["id"]: r["final_score"] for r in rows}
             self.assertEqual(
-                [tiers_by_id[r["id"]] for r in sorted(rows, key=prioritizer.row_sort_key)],
-                sorted(tiers_by_id.values()))
+                [finals_by_id[r["id"]] for r in sorted(rows, key=prioritizer.row_sort_key)],
+                sorted(finals_by_id.values(), reverse=True))
 
-            # 全缓存轮：cached 条目 tier 保留，顺序与首轮一致
+            # 全缓存轮：cached 条目保留子分与 llm_score，顺序与首轮一致
             rows2 = build_rows(items)
             meta2 = prioritizer.rerank(rows2, {i["id"]: i for i in items})["llm"]
             self.assertEqual(meta2["cache_hits"], 6)
             rows2_sorted = sorted(rows2, key=prioritizer.row_sort_key)
             self.assertTrue(all(r["llm_rerank"]["status"] == "cached" for r in rows2_sorted))
             self.assertEqual([r["id"] for r in rows2_sorted], first_order)
-            self.assertEqual([r["llm_rerank"]["tier"] for r in rows2_sorted], sorted(tiers_by_id.values()))
+            self.assertEqual({r["id"]: r["llm_rerank"]["llm_score"] for r in rows2_sorted}, scores_by_id)
+            self.assertEqual({r["id"]: r["final_score"] for r in rows2_sorted}, finals_by_id)
 
-            # 增量轮：1 条 fresh ok + 5 条 cached，混合状态仍按 tier 升序且与首轮一致
+            # 增量轮：1 条 fresh ok + 5 条 cached，混合状态顺序仍与首轮一致
             changed = json.loads(json.dumps(items))
             changed[2]["title_zh"] = "内容已变化的主张"
             transport2 = FakeTransport(reply=reply)
@@ -308,7 +334,7 @@ class Stage2MockLlmTests(unittest.TestCase):
             self.assertEqual([r["id"] for r in rows3_sorted], first_order)
             statuses = {r["llm_rerank"]["status"] for r in rows3_sorted}
             self.assertEqual(statuses, {"ok", "cached"})
-            self.assertEqual([r["llm_rerank"]["tier"] for r in rows3_sorted], sorted(tiers_by_id.values()))
+            self.assertEqual({r["id"]: r["final_score"] for r in rows3_sorted}, finals_by_id)
 
     def test_max_items_caps_only_for_debugging(self):
         items = self._items(10)
@@ -404,8 +430,7 @@ class Stage2MockLlmTests(unittest.TestCase):
         items = self._items(2)
         def reply(batch):
             first = json.loads(json.dumps(batch))[0]
-            return json.dumps({"items": [dict(first, rerank_tier=2, one_line_reason="理由")]},
-                              ensure_ascii=False)
+            return json.dumps({"items": [make_entry(first, impact_score=30)]}, ensure_ascii=False)
         transport = FakeTransport(reply=reply)
         prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
             model="mock", api_key="k", batch_size=2, transport=transport, retry_delay=0))
@@ -421,8 +446,7 @@ class Stage2MockLlmTests(unittest.TestCase):
         items = self._items(2)
         def reply(batch):
             return json.dumps({"items": [
-                {"item_id": batch[0]["item_id"], "rerank_tier": 5,
-                 "one_line_reason": "越界档位"}]}, ensure_ascii=False)
+                make_entry(batch[0], verifiability_score=40)]}, ensure_ascii=False)
         transport = FakeTransport(reply=reply)
         prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
             model="mock", api_key="k", batch_size=2, transport=transport, retry_delay=0))
@@ -432,21 +456,204 @@ class Stage2MockLlmTests(unittest.TestCase):
 
     def test_stray_ids_are_ignored_but_valid_entries_kept(self):
         content = json.dumps({"items": [
-            {"item_id": "ghost:id", "rerank_tier": 1, "one_line_reason": "x"},
-            {"item_id": "national_semantic_300:a", "rerank_tier": 2,
-             "one_line_reason": "理由", "focus_question": "焦点"},
+            {"item_id": "ghost:id", "verifiability_score": 99},
+            {"item_id": "national_semantic_300:a", "verifiability_score": 21,
+             "impact_score": 18, "specificity_score": 13,
+             "evidence_quote": "劳动合同法第1条", "one_line_reason": "理由",
+             "focus_question": "焦点"},
         ]}, ensure_ascii=False)
         parsed = rp.LlmReranker.parse_response(
             content, {"national_semantic_300:a", "national_semantic_300:b"})
         self.assertEqual(set(parsed), {"national_semantic_300:a"})
+        self.assertEqual(parsed["national_semantic_300:a"]["llm_score"], 52)
         fenced = rp.LlmReranker.parse_response(
             "```json\n" + content + "\n```", {"national_semantic_300:a"})
-        self.assertEqual(fenced["national_semantic_300:a"]["tier"], 2)
+        self.assertEqual(fenced["national_semantic_300:a"]["impact_score"], 18)
+
+    def test_subscore_ranges_and_sum_are_validated(self):
+        expected = {"national_semantic_300:a"}
+
+        def content(**overrides):
+            entry = {"item_id": "national_semantic_300:a", "verifiability_score": 35,
+                     "impact_score": 40, "specificity_score": 25,
+                     "evidence_quote": "劳动合同法第1条", "one_line_reason": "理由",
+                     "focus_question": "焦点"}
+            entry.update(overrides)
+            return json.dumps({"items": [entry]}, ensure_ascii=False)
+
+        parsed = rp.LlmReranker.parse_response(content(), expected)
+        self.assertEqual(parsed["national_semantic_300:a"]["llm_score"], 100)
+        for bad in (
+            dict(verifiability_score=36), dict(verifiability_score=-1),
+            dict(verifiability_score=2.5), dict(verifiability_score="10"),
+            dict(verifiability_score=True), dict(impact_score=41),
+            dict(specificity_score=26), dict(specificity_score=-1),
+            dict(one_line_reason=""), dict(evidence_quote=""),
+        ):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                rp.LlmReranker.parse_response(content(**bad), expected)
+
+    def test_evidence_quote_is_cleaned_and_length_checked(self):
+        digest = {"claim": "劳动者解除合同，应当提前三十日书面通知用人单位"}
+        self.assertTrue(rp.evidence_quote_matches("劳动者 解除合同，应当提前三十日", digest))
+        self.assertFalse(rp.evidence_quote_matches("短引文", {"claim": "短引文"}))
+        self.assertFalse(rp.evidence_quote_matches("", digest))
+        self.assertFalse(rp.evidence_quote_matches("合同中不存在的另一句话", digest))
+
+    def test_suspect_evidence_quote_is_not_cached_and_falls_back(self):
+        items = [
+            ledger_item("x", counterexample="临界点一万元两分支均未覆盖的反例文本",
+                        citation="《示例法》第10条"),
+            ledger_item("y", counterexample="完全不同的另一条反例文本", citation="《示例法》第20条"),
+        ]
+        y_own_quote = "完全不同的另一条反例文本"
+
+        def reply(batch):
+            entries = []
+            for row in batch:
+                # 同一段短引：来自 x 的材料？不 —— 只来自 y 的反例文本，
+                # 因此 x 命中不了自己的材料（串扰），y 命中自己的材料（正常）。
+                entries.append(make_entry(row, evidence_quote=y_own_quote, impact_score=30,
+                                          verifiability_score=20, specificity_score=10))
+            return json.dumps({"items": entries}, ensure_ascii=False)
+
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            transport = FakeTransport(reply=reply)
+            prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport, retry_delay=0))
+            meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+            by_id = {row["id"].split(":")[-1]: row for row in rows}
+            self.assertEqual(by_id["x"]["llm_rerank"]["status"], "suspect_mismatch")
+            self.assertEqual(by_id["y"]["llm_rerank"]["status"], "ok")
+            self.assertTrue(meta["degraded"])
+            self.assertEqual(meta["status"], "degraded_suspect_mismatch")
+            self.assertEqual(meta["suspect_mismatch"], 1)
+            self.assertEqual(meta["evaluated_fresh"], 1)
+            self.assertEqual(meta["fallback_items"], 1)
+            # 串扰条目不写缓存：缓存里只有 y 一条；x 回退阶段1 分
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved["entries"]), 1)
+            self.assertEqual(by_id["x"]["final_score"], rp.stage1_normalized(by_id["x"]["score"]))
+            self.assertAlmostEqual(
+                by_id["y"]["final_score"],
+                rp.LLM_WEIGHT * 60 + rp.STAGE1_WEIGHT * rp.stage1_normalized(by_id["y"]["score"]),
+                places=9)
+
+            # 重跑：x 不在缓存里，会被重新发送；y 命中缓存
+            transport2 = FakeTransport()
+            prioritizer2, rows2 = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport2, retry_delay=0))
+            meta2 = prioritizer2.rerank(rows2, {i["id"]: i for i in items})["llm"]
+            sent = [row["item_id"] for call in transport2.calls
+                    for row in json.loads(call["messages"][1]["content"].split("：\n", 1)[1])]
+            self.assertEqual(sent, ["national_semantic_300:x"])
+            self.assertEqual(meta2["cache_hits"], 1)
+
+
+class CompositeScoreTests(unittest.TestCase):
+    def _pair(self):
+        low = ledger_item("low", topic="conflicting_definition", priority="standard")
+        high = ledger_item("high", counterexample="临界点反例", proof=True, articles=[92],
+                           channels=("c1", "c2", "c3", "c4"))
+        return [low, high]
+
+    def _run(self, low_scores, high_scores):
+        items = self._pair()
+        scores = {"low": low_scores, "high": high_scores}
+
+        def reply(batch):
+            entries = []
+            for row in batch:
+                key = row["item_id"].split(":")[-1]
+                v, i, s = scores[key]
+                entries.append(make_entry(row, verifiability_score=v, impact_score=i,
+                                          specificity_score=s))
+            return json.dumps({"items": entries}, ensure_ascii=False)
+
+        transport = FakeTransport(reply=reply)
+        prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+            model="mock", api_key="k", batch_size=10, transport=transport, retry_delay=0))
+        meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+        self.assertFalse(meta["degraded"])
+        ordered = sorted(rows, key=prioritizer.row_sort_key)
+        return rows, ordered
+
+    def test_final_score_is_continuous_and_removes_hard_bucket_inversion(self):
+        """2 分线索不再靠硬档位反超 11 分线索，但综合分仍保留原始浮点。"""
+        rows, ordered = self._run(low_scores=(20, 15, 5), high_scores=(15, 15, 5))
+        by_id = {row["id"].split(":")[-1]: row for row in rows}
+        self.assertEqual(by_id["low"]["score"], 2)
+        self.assertEqual(by_id["high"]["score"], 11)
+        self.assertEqual([row["id"].split(":")[-1] for row in ordered], ["high", "low"])
+        low_final = by_id["low"]["final_score"]
+        high_final = by_id["high"]["final_score"]
+        self.assertAlmostEqual(low_final, 0.6 * 40 + 0.4 * (2 / 14 * 100), places=9)
+        self.assertAlmostEqual(high_final, 0.6 * 35 + 0.4 * (11 / 14 * 100), places=9)
+        # 排序用的是未取整的原始浮点，展示时才四舍五入到 1 位
+        self.assertNotEqual(round(low_final, 1), low_final)
+        self.assertNotEqual(round(high_final, 1), high_final)
+
+    def test_llm_can_still_lift_a_genuinely_high_value_low_stage1_lead(self):
+        rows, ordered = self._run(low_scores=(35, 40, 15), high_scores=(15, 15, 5))
+        self.assertEqual([row["id"].split(":")[-1] for row in ordered], ["low", "high"])
+
+    def test_same_final_score_ties_break_by_impact_then_verifiability_then_source_tier_then_id(self):
+        items = [
+            ledger_item("ccc"),
+            ledger_item("aaa"),
+            ledger_item("aab"),
+            ledger_item("zzz", channels=("admin_regs_z3",)),
+            ledger_item("bbb"),
+        ]
+        scores = {
+            "aaa": (20, 30, 10),  # 60
+            "bbb": (20, 30, 10),  # 60
+            "zzz": (20, 30, 10),  # 60
+            "aab": (25, 30, 5),   # 60
+            "ccc": (30, 20, 10),  # 60，但影响面最低
+        }
+
+        def reply(batch):
+            entries = []
+            for row in batch:
+                v, i, s = scores[row["item_id"].split(":")[-1]]
+                entries.append(make_entry(row, verifiability_score=v, impact_score=i,
+                                          specificity_score=s))
+            return json.dumps({"items": entries}, ensure_ascii=False)
+
+        transport = FakeTransport(reply=reply)
+        prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+            model="mock", api_key="k", batch_size=10, transport=transport, retry_delay=0))
+        prioritizer.rerank(rows, {i["id"]: i for i in items})
+        self.assertEqual(len({row["final_score"] for row in rows}), 1)  # 综合分确实同分
+        ordered = [row["id"].split(":")[-1]
+                   for row in sorted(rows, key=prioritizer.row_sort_key)]
+        self.assertEqual(ordered, ["aab", "aaa", "bbb", "zzz", "ccc"])
+
+    def test_pure_stage1_order_matches_the_legacy_deterministic_key(self):
+        items = [ledger_item("b"), ledger_item("a", counterexample="反例", articles=[1]),
+                 ledger_item("c", law="合同法"), ledger_item("d", channels=("admin_regs_z3",))]
+        prioritizer = rp.ReviewPrioritizer(registry=registry_with())
+        annotations = prioritizer.annotate(items)
+        rows = make_rows(items)
+        for row, item in zip(rows, items):
+            prioritizer.attach_row(row, annotations[item["id"]])
+        legacy = sorted(rows, key=lambda r: (1 if r["noise"] else 0, -r["score"],
+                                             r["source_tier"], r["id"]))
+        self.assertEqual([r["id"] for r in sorted(rows, key=prioritizer.row_sort_key)],
+                         [r["id"] for r in legacy])
+        for row in rows:
+            self.assertAlmostEqual(row["final_score"], rp.stage1_normalized(row["score"]), places=12)
 
 
 class RedLineIsolationTests(unittest.TestCase):
     def test_allowlist_excludes_human_adjudication_fields(self):
         self.assertFalse(rp.ALLOWED_ROW_KEYS & rp.HUMAN_ADJUDICATION_FIELDS)
+        self.assertIn("final_score", rp.ALLOWED_ROW_KEYS)
+        self.assertIn("llm_rerank", rp.ALLOWED_ROW_KEYS)
 
     def test_attach_row_drops_non_allowlisted_keys(self):
         row = {"id": "x", "decision": "human-verdict"}
@@ -471,7 +678,7 @@ class RedLineIsolationTests(unittest.TestCase):
             "priority", "proof", "proof_files", "theorems", "question_url", "practice",
             "practice_alert", "score", "rank_reason", "noise", "noise_reason",
             "source_tier", "decision"}}
-        self.assertEqual(written, {"llm_rerank"})
+        self.assertEqual(written, {"llm_rerank", "final_score"})
 
 
 class ExpertBriefIntegrationTests(unittest.TestCase):
@@ -491,7 +698,8 @@ class ExpertBriefIntegrationTests(unittest.TestCase):
         report = brief_mod.brief(ledger, portal, {})
         self.assertNotIn("prioritization", report)
         for row in report["items"]:
-            for key in ("score", "rank_reason", "noise", "noise_reason", "source_tier", "llm_rerank"):
+            for key in ("score", "rank_reason", "noise", "noise_reason", "source_tier",
+                        "final_score", "llm_rerank"):
                 self.assertNotIn(key, row)
         # replicate the legacy rank: (queue, not practice_alert, priority!=high, no proof, id)
         expected = sorted(report["items"], key=brief_mod.rank)
@@ -546,8 +754,39 @@ class ExpertBriefIntegrationTests(unittest.TestCase):
         rendered = "\n".join(brief_mod.render(brief_mod.brief(ledger, portal, {}, prioritizer=prioritizer)))
         self.assertIn("优先级排序", rendered)
         self.assertIn("排序分", rendered)
+        self.assertIn("综合分", rendered)
         self.assertIn("降噪标注", rendered)
         self.assertIn("仅折叠沉底，不删除线索", rendered)
+
+    def test_render_shows_final_score_subscores_and_suspect_mismatch(self):
+        items = [ledger_item("a", counterexample="临界点反例文本", citation="《示例法》第1条"),
+                 ledger_item("b", counterexample="另一条完全不同的反例", citation="《示例法》第2条")]
+        ledger = dict(items=items)
+        portal = data(*(dict(id=i["primary_id"]) for i in items))
+
+        def reply(batch):
+            return json.dumps({"items": [
+                make_entry(row, evidence_quote="另一条完全不同的反例", impact_score=30)
+                for row in batch]}, ensure_ascii=False)
+
+        prioritizer = rp.ReviewPrioritizer(registry=rp.NoiseRegistry(), llm=rp.LlmReranker(
+            model="mock", api_key="k", batch_size=10, retry_delay=0,
+            transport=FakeTransport(reply=reply)))
+        report = brief_mod.brief(ledger, portal, {}, prioritizer=prioritizer)
+        rendered = "\n".join(brief_mod.render(report))
+        self.assertIn("综合分", rendered)
+        self.assertIn("LLM 评分", rendered)
+        self.assertIn("可验证", rendered)
+        self.assertIn("suspect_mismatch", rendered)
+        self.assertIn("已回退阶段1", rendered)
+        self.assertTrue(report["prioritization"]["degraded"])
+        by_id = {row["id"].split(":")[-1]: row for row in report["items"]}
+        self.assertEqual(by_id["a"]["llm_rerank"]["status"], "suspect_mismatch")
+        self.assertEqual(by_id["b"]["llm_rerank"]["status"], "ok")
+        # 顶层 JSON 里同样带 final_score（1 位小数展示由文本渲染负责）
+        payload = json.loads(json.dumps(report, ensure_ascii=False))
+        for row in payload["items"]:
+            self.assertIn("final_score", row)
 
     def test_render_flags_degradation_when_llm_disabled(self):
         """[P2] 缺 Key 降级时纯文本头部必须明确提示降级并回退阶段1。"""

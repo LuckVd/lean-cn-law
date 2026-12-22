@@ -11,14 +11,20 @@ Stage 1 (default, zero third-party dependency, 100% deterministic, offline):
     multi-channel cross hits, practice screening alert, fixed IDs). Same input,
     same output, every run.
 
-Stage 2 (optional `--llm-rerank`): full-coverage batched LLM rerank of ALL
+Stage 2 (optional `--llm-rerank`): full-coverage batched LLM scoring of ALL
   filtered leads through any OpenAI-compatible HTTP endpoint (stdlib `urllib`,
-  no new third-party SDK), with a fixed JSON schema, an incremental local cache
-  keyed by `(item_id, content_hash, model, prompt_version)`, and automatic
-  fail-safe fallback to the Stage 1 deterministic order on missing credentials,
-  network timeouts, invalid JSON, or partial batch failures. LLM output is
-  written ONLY into the isolated `llm_rerank` field and never into any human
-  adjudication field (`decision`, review buckets, dispositions).
+  no new third-party SDK). Each lead gets three independent sub-scores
+  (verifiability 0-35, impact 0-40, specificity 0-25; no fixed quota), summed
+  by the program into `llm_score` (0-100), plus a verbatim `evidence_quote`
+  that must occur in that lead's own material (otherwise the entry is flagged
+  `suspect_mismatch`, never cached, and falls back to stage 1). A single
+  continuous composite `final_score` (0.6*llm_score + 0.4*stage1_norm) drives
+  the ranking. Incremental local cache keyed by
+  `(item_id, content_hash, model, prompt_version)`, and automatic fail-safe
+  fallback to the Stage 1 deterministic order on missing credentials, network
+  timeouts, invalid JSON, or partial batch failures. LLM output is written
+  ONLY into the isolated `llm_rerank`/`final_score` fields and never into any
+  human adjudication field (`decision`, review buckets, dispositions).
 
 Standalone usage:
   python scripts/review_prioritizer.py --ledger results/unified_defects_ledger.json --top 15
@@ -44,16 +50,33 @@ from pathlib import Path
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_VERSION = "review-rerank.v1"
+PROMPT_VERSION = "review-rerank.v2"
 DEFAULT_LLM_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_LLM_BATCH_SIZE = 20
 # Thinking-mode endpoints (e.g. GLM with reasoning enabled) answer a 20-item
 # batch in ~200s, so a 60s read timeout times out every batch. 300s fits them.
 DEFAULT_LLM_TIMEOUT = 300.0
 
+# Stage-1 objective score ceiling: the sum of every stage-1 component's
+# theoretical maximum (topic 3 + cross-channel 3 + counterexample 2 + Lean 1 +
+# article location 1 + high priority 1 + practice alert 3).
+MAX_STAGE1_SCORE = 14
+# Stage-2 sub-score maxima; the program sums them into a 0-100 llm_score.
+VERIFIABILITY_MAX = 35
+IMPACT_MAX = 40
+SPECIFICITY_MAX = 25
+# Single continuous composite score weights.
+LLM_WEIGHT = 0.6
+STAGE1_WEIGHT = 0.4
+# A cleaned evidence quote must be at least this long to count as evidence.
+MIN_EVIDENCE_QUOTE_CHARS = 6
+EVIDENCE_MATERIAL_FIELDS = ("claim", "summary", "counterexample", "verbatim_quote", "law_articles")
+
 # Fields the prioritizer is allowed to add to a brief row. Anything else — in
 # particular every human adjudication field — is off-limits by construction.
-ALLOWED_ROW_KEYS = frozenset({"score", "rank_reason", "noise", "noise_reason", "source_tier", "llm_rerank"})
+ALLOWED_ROW_KEYS = frozenset({
+    "score", "rank_reason", "noise", "noise_reason", "source_tier", "final_score", "llm_rerank",
+})
 # Human legal adjudication fields that stage 2 must never write, by red line.
 HUMAN_ADJUDICATION_FIELDS = frozenset({"decision", "review_bucket", "disposition", "doctrinal_verdict"})
 
@@ -126,6 +149,136 @@ def canonical(obj: Any) -> str:
 
 def sha256_hex(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def stage1_normalized(score: Any) -> float:
+    """Map the stage-1 objective score onto the 0-100 scale (raw float)."""
+    try:
+        value = float(score)
+    except (TypeError, ValueError):
+        value = 0.0
+    value = max(0.0, min(value, float(MAX_STAGE1_SCORE)))
+    return value / float(MAX_STAGE1_SCORE) * 100.0
+
+
+def llm_score_of(llm: Any) -> int | None:
+    """Summed 0-100 stage-2 score for a valid (ok/cached) rerank entry, else None."""
+    if not isinstance(llm, dict) or llm.get("status") not in {"ok", "cached"}:
+        return None
+    total = llm.get("llm_score")
+    if total is None:
+        parts = (llm.get("verifiability_score"), llm.get("impact_score"), llm.get("specificity_score"))
+        if not all(isinstance(p, (int, float)) and not isinstance(p, bool) for p in parts):
+            return None
+        total = int(parts[0]) + int(parts[1]) + int(parts[2])
+    if isinstance(total, bool) or not isinstance(total, (int, float)):
+        return None
+    return int(total)
+
+
+def compute_final_score(score: Any, llm: Any) -> float:
+    """Single continuous 0-100 composite score.
+
+    Valid LLM entry: 0.6 * llm_score + 0.4 * stage1_norm. Missing/degraded/
+    suspect entries fall back to pure stage1_norm, which keeps the
+    deterministic-only ordering identical to the stage-1 baseline.
+    """
+    base = stage1_normalized(score)
+    total = llm_score_of(llm)
+    if total is None:
+        return base
+    return LLM_WEIGHT * float(total) + STAGE1_WEIGHT * base
+
+
+def llm_score_line(llm: Any) -> str | None:
+    """One-line stage-2 text rendering (sub-scores, reason, focus, fallbacks)."""
+    if not isinstance(llm, dict) or not llm.get("status"):
+        return None
+    status = llm.get("status")
+    if status in {"ok", "cached"}:
+        focus = f" · 复核焦点 {llm['focus_question']}" if llm.get("focus_question") else ""
+        return (
+            f"LLM 评分 {llm.get('llm_score', 0)}"
+            f"（可验证 {llm.get('verifiability_score')}/35 · 影响 {llm.get('impact_score')}/40 · "
+            f"具体度 {llm.get('specificity_score')}/25）· {llm.get('one_line_reason', '')}{focus}"
+        )
+    if status == "suspect_mismatch":
+        return (
+            "LLM 评分 suspect_mismatch（原文短引未命中本条材料，疑似串扰，已回退阶段1）"
+            f" · {llm.get('one_line_reason', '')}"
+        )
+    return f"LLM 评分 {status}（该条回退确定性排序）"
+
+
+_QUOTE_PUNCT_RE = re.compile(
+    r"[\s\u3000，。、；：？！…—\-_·,.;:?!\"'“”‘’()（）\[\]【】{}《》〈〉<>|/\\~`=+]+"
+)
+
+
+def clean_quote_text(text: Any) -> str:
+    """Drop whitespace and common punctuation for verbatim-quote comparison."""
+    return _QUOTE_PUNCT_RE.sub("", str(text or ""))
+
+
+def evidence_quote_matches(quote: Any, digest: dict[str, Any]) -> bool:
+    """True when the cleaned quote is >= 6 chars and verbatim in this item's material."""
+    cleaned = clean_quote_text(quote)
+    if len(cleaned) < MIN_EVIDENCE_QUOTE_CHARS:
+        return False
+    return any(
+        cleaned in clean_quote_text(digest.get(field, "")) for field in EVIDENCE_MATERIAL_FIELDS
+    )
+
+
+# Fixed calibration anchors shipped inside the stage-2 prompt so every batch is
+# scored on the same ruler. They are synthetic ("示例法") and never output.
+ANCHOR_EXAMPLES = (
+    {
+        "item_id": "anchor_high",
+        "law_articles": "《示例法》第10条",
+        "topic": "arithmetic_or_penalty_inversion",
+        "claim": "无违法所得可罚1万元至5万元；有违法所得处违法所得1至5倍罚款，违法所得1元时上限仅5元",
+        "summary": "两档罚则按有无违法所得切换，临界点1元处罚款上限由5万元断崖跌至5元",
+        "counterexample": "违法所得1元 → 上限5元；无违法所得 → 下限1万元",
+        "verbatim_quote": "有违法所得的，处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足一万元的，处一万元以上五万元以下罚款",
+        "verifiability_score": 31,
+        "impact_score": 34,
+        "specificity_score": 22,
+        "evidence_quote": "有违法所得的，处违法所得一倍以上五倍以下罚款",
+        "one_line_reason": "临界点上下罚款上限断崖倒挂，可由原文数字直接验算",
+        "focus_question": "核对是否另有裁量基准衔接规定适用",
+    },
+    {
+        "item_id": "anchor_mid",
+        "law_articles": "《示例法》第22条",
+        "topic": "obligation_or_ambiguity_gap",
+        "claim": "条文要求'及时'向主管部门报告，但未明确期限，执法口径不一",
+        "summary": "期限未量化，需结合实施条例理解，影响面中等",
+        "counterexample": "",
+        "verbatim_quote": "应当及时向主管部门报告",
+        "verifiability_score": 21,
+        "impact_score": 18,
+        "specificity_score": 13,
+        "evidence_quote": "应当及时向主管部门报告",
+        "one_line_reason": "义务期限表述模糊，需核对实施细则是否已量化",
+        "focus_question": "核对配套实施条例是否明确具体天数",
+    },
+    {
+        "item_id": "anchor_low",
+        "law_articles": "《示例办法》第3条",
+        "topic": "stale_agency_name",
+        "claim": "条文提到'某办公室'，名称与现行机构名称不一致",
+        "summary": "机构名称核对类线索，影响引用准确性",
+        "counterexample": "",
+        "verbatim_quote": "由某办公室负责解释",
+        "verifiability_score": 9,
+        "impact_score": 7,
+        "specificity_score": 5,
+        "evidence_quote": "由某办公室负责解释",
+        "one_line_reason": "仅机构名称用语陈旧，无实质规范冲突",
+        "focus_question": "核对现行机构名称与职责承接文件",
+    },
+)
 
 
 class NoiseRegistry:
@@ -333,6 +486,7 @@ class ReviewPrioritizer:
                 "noise": bool(noise_hits),
                 "noise_reason": "；".join(_noise_reason_text(h.get("kind", ""), h) for h in noise_hits) or None,
                 "source_tier": source_tier(item),
+                "final_score": stage1_normalized(score),
             }
         return annotations
 
@@ -344,24 +498,34 @@ class ReviewPrioritizer:
 
     @staticmethod
     def row_sort_key(row: dict[str, Any]) -> tuple:
-        """Noise-free leads first; then LLM tier, score, legal-source hierarchy
-        (national law > administrative regulation > judicial interpretation) and
-        finally the fixed ID — fully deterministic for identical input."""
-        llm = row.get("llm_rerank") or {}
-        tier = llm.get("tier") if isinstance(llm, dict) and llm.get("status") in {"ok", "cached"} else None
+        """Noise-free leads first; then the continuous composite final_score
+        (raw float, never rounded) from high to low, ties broken by LLM impact,
+        LLM verifiability, legal-source hierarchy (national law > administrative
+        regulation > judicial interpretation) and finally the fixed ID."""
+        llm = row.get("llm_rerank")
+        valid = isinstance(llm, dict) and llm.get("status") in {"ok", "cached"}
+        impact = llm.get("impact_score", -1) if valid else -1
+        verifiability = llm.get("verifiability_score", -1) if valid else -1
+        final_score = row.get("final_score")
+        if final_score is None:
+            final_score = compute_final_score(row.get("score", 0), llm)
         return (
             1 if row.get("noise") else 0,
-            tier if tier is not None else 99,
-            -int(row.get("score", 0)),
+            -float(final_score),
+            -int(impact),
+            -int(verifiability),
             int(row.get("source_tier", UNKNOWN_SOURCE_TIER)),
             str(row.get("id", "")),
         )
 
     def rerank(self, rows, items_by_id) -> dict[str, Any]:
-        """Stage 2. Mutates rows ONLY via the allowlisted `llm_rerank` key."""
+        """Stage 2. Mutates rows ONLY via allowlisted keys (`llm_rerank`,
+        `final_score`), never any human adjudication field."""
         if self.llm is None:
             return {"mode": "deterministic", "degraded": False, "llm": None}
         meta = self.llm.run(rows, items_by_id)
+        for row in rows:
+            row["final_score"] = compute_final_score(row.get("score", 0), row.get("llm_rerank"))
         return {"mode": "llm_rerank", "degraded": meta.get("degraded", False), "llm": meta}
 
 
@@ -448,17 +612,28 @@ class LlmReranker:
 
     def build_prompt(self, batch_digests: list[dict[str, Any]]) -> list[dict[str, str]]:
         schema = (
-            '{"items": [{"item_id": "<原样返回 item_id>", "rerank_tier": <1|2|3>, '
-            '"one_line_reason": "<基于给定材料的简短理由>", '
-            '"focus_question": "<建议复核人核对的关键点>"}]}'
+            '{"items": [{"item_id": "<原样返回 item_id>", '
+            '"verifiability_score": <0-35整数>, "impact_score": <0-40整数>, '
+            '"specificity_score": <0-25整数>, '
+            '"evidence_quote": "<该条输入材料中逐字摘录的 8-30 字短引>", '
+            '"one_line_reason": "<不超过60字的理由>", '
+            '"focus_question": "<不超过60字的复核焦点>"}]}'
         )
         system = (
-            "你是中国法律形式化复核线索的排序助手。给定一批待复核线索，请按对法学复核人的潜在价值排序分档：\n"
-            "rerank_tier=1 高价值（具体、可证伪、影响明确）；2 中等（有价值但材料或影响有限）；"
-            "3 低优先（材料不足、过于笼统或价值存疑）。\n"
-            "硬性要求：只依据给定材料判断；缺乏材料依据时按低档处理并在理由中注明材料不足；"
-            "不得编造法条、案例、数据或实务频率；one_line_reason 不超过 60 字；"
-            "focus_question 为建议人工核对的一个关键点，不超过 60 字。\n"
+            "你是中国法律形式化复核线索的评分助手。给定一批待复核线索，请对每条线索独立打三个维度的整数分。"
+            "不限高分条数、不设比例配额，按材料实际水平给分（够好就给高分，普通的就是普通分）。\n"
+            "三个维度：\n"
+            "1) verifiability_score（0-35）：争点中的逻辑或数值冲突是否具体明确、可被给定材料客观证伪；"
+            "能直接从条文引证/主张/摘要/反例/原文引文核对的给高分，笼统描述给低分。\n"
+            "2) impact_score（0-40）：法学与实务影响面，仅按给定材料实际支持的影响范围给分；"
+            "禁止编造法条、案例、数据或实务频率。\n"
+            "3) specificity_score（0-25）：问题具体度与独立复核价值；泛泛而谈、材料不足或明显模板化重复给低分。\n"
+            "硬性要求：只依据给定材料判断；材料不足就在对应维度给低分并在理由中注明；"
+            "evidence_quote 必须是从该条输入材料中逐字摘录的 8-30 字原文短引（不得改写、不得拼接，供程序核对该条身份）；"
+            "one_line_reason 不超过 60 字；focus_question 为建议人工核对的一个关键点，不超过 60 字。\n"
+            "评分尺度锚点（固定样例，仅供校准各维度尺度，不要输出它们）："
+            + json.dumps(list(ANCHOR_EXAMPLES), ensure_ascii=False)
+            + "\n"
             f"输出必须是且仅是这个 JSON 结构（不要包含任何其他文字或代码围栏）：{schema}"
         )
         user = "待评估线索（JSON 数组）：\n" + json.dumps(batch_digests, ensure_ascii=False)
@@ -521,15 +696,30 @@ class LlmReranker:
             if not isinstance(entry, dict):
                 raise ValueError("LLM 返回的 items 元素不是对象")
             item_id = entry.get("item_id")
-            tier = entry.get("rerank_tier")
-            reason = entry.get("one_line_reason")
             if item_id not in expected_ids:
                 continue  # stray id: ignore rather than fail the whole batch
-            if tier not in (1, 2, 3) or not isinstance(reason, str) or not reason.strip():
-                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r}")
+            bounds = (
+                ("verifiability_score", VERIFIABILITY_MAX),
+                ("impact_score", IMPACT_MAX),
+                ("specificity_score", SPECIFICITY_MAX),
+            )
+            scores: dict[str, int] = {}
+            for key, top in bounds:
+                value = entry.get(key)
+                if isinstance(value, bool) or not isinstance(value, int) or not (0 <= value <= top):
+                    raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 的 {key} 越界")
+                scores[key] = value
+            reason = entry.get("one_line_reason")
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 one_line_reason")
+            quote = entry.get("evidence_quote")
+            if not isinstance(quote, str) or not quote.strip():
+                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 evidence_quote")
             focus = entry.get("focus_question")
             parsed[item_id] = {
-                "tier": int(tier),
+                **scores,
+                "llm_score": scores["verifiability_score"] + scores["impact_score"] + scores["specificity_score"],
+                "evidence_quote": quote.strip(),
                 "one_line_reason": reason.strip(),
                 "focus_question": str(focus or "").strip(),
             }
@@ -546,6 +736,7 @@ class LlmReranker:
             "evaluated_fresh": 0,
             "cache_hits": 0,
             "fallback_items": 0,
+            "suspect_mismatch": 0,
             "cache_path": str(self.cache_path) if self.cache_path else None,
             "degraded": False,
             "status": "ok",
@@ -604,6 +795,15 @@ class LlmReranker:
                     if meta["status"] == "ok":
                         meta["status"] = "degraded_partial_response"
                     continue
+                if not evidence_quote_matches(entry.get("evidence_quote", ""), digests[item_id]):
+                    # Suspected cross-talk: the verbatim quote is not from this
+                    # item's own material. Never cache it; fall back to stage 1.
+                    rows_by_id[item_id]["llm_rerank"] = {**entry, "status": "suspect_mismatch"}
+                    meta["degraded"] = True
+                    meta["suspect_mismatch"] += 1
+                    if meta["status"] == "ok":
+                        meta["status"] = "degraded_suspect_mismatch"
+                    continue
                 rows_by_id[item_id]["llm_rerank"] = {**entry, "status": "ok"}
                 self._cache[keys[item_id]] = {"entry": entry, "status": "ok"}
                 meta["evaluated_fresh"] += 1
@@ -621,7 +821,7 @@ class LlmReranker:
                 fallback_items += 1
         meta["fallback_items"] = fallback_items
         if meta["degraded"]:
-            meta["detail"] = meta.get("detail", "") or "存在批次失败或响应缺失，相关线索回退确定性排序"
+            meta["detail"] = meta.get("detail", "") or "存在批次失败、响应缺失或原文短引未命中（疑似串扰），相关线索回退确定性排序"
         return meta
 
 
@@ -754,16 +954,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"待核主张　{row['title']}")
         tier_label = SOURCE_TIER_LABELS.get(row.get("source_tier"))
         level = f" · {tier_label}" if tier_label else ""
-        print(f"排序分 {row['score']}{level} · {row['rank_reason']}")
+        final = row.get("final_score")
+        final_txt = f"综合分 {final:.1f} · " if isinstance(final, (int, float)) else ""
+        print(f"{final_txt}排序分 {row['score']}{level} · {row['rank_reason']}")
         if row.get("noise"):
             print(f"降噪标注　{row['noise_reason']}")
-        llm = row.get("llm_rerank")
-        if isinstance(llm, dict) and llm.get("status") in {"ok", "cached"}:
-            print(f"LLM 精排　T{llm.get('tier')} · {llm.get('one_line_reason')}")
-            if llm.get("focus_question"):
-                print(f"复核焦点　{llm.get('focus_question')}")
-        elif isinstance(llm, dict) and llm.get("status"):
-            print(f"LLM 精排　{llm.get('status')}（已回退确定性排序）")
+        line = llm_score_line(row.get("llm_rerank"))
+        if line:
+            print(line)
     return 0
 
 
