@@ -923,6 +923,7 @@ end CnLaw.Semantics.DemoLaw
             by_pid[first_id].get("skeptic_reason_zh"),
             by_id[first_id]["skeptic_reason"].strip(),
         )
+        self.assertEqual(by_pid[first_id]["summary_zh"], by_id[first_id]["analysis"].strip())
 
 
 class SecuritiesArt181ErrataTests(unittest.TestCase):
@@ -959,7 +960,49 @@ class SecuritiesArt181ErrataTests(unittest.TestCase):
             row = next(r for r in rows if r["id"] == "46d599163928")
             self.assertEqual(row["analysis"], self.ORIGINAL_ANALYSIS)
 
-    def test_errata_registry_matches_original_and_applies_only_on_exact_match(self) -> None:
+    def _build_item(
+        self,
+        *,
+        analysis="默认分析文本。",
+        skeptic_reason="反方理由保持可回查。",
+        omit_analysis=False,
+        omit_skeptic=False,
+        errata_bytes=None,
+    ) -> dict:
+        import review_ledger as rl
+
+        if errata_bytes is None:
+            errata_bytes = (ROOT / rl.SCREENING_ERRATA_REL).read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            sem_dir = root / "reports" / "national_300_semantic_audit"
+            sem_dir.mkdir(parents=True)
+            row = {
+                "id": "46d599163928",
+                "short_title": "证券法",
+                "articles": [181],
+                "department": "民法商法",
+                "category": "arithmetic_cliff_or_inversion",
+                "severity": "high",
+                "headline": "证券法第181条合成校验",
+            }
+            if not omit_analysis:
+                row["analysis"] = analysis
+            if not omit_skeptic:
+                row["skeptic_reason"] = skeptic_reason
+            (sem_dir / "survived_candidates.jsonl").write_text(
+                json.dumps(row, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            errata_path = root / rl.SCREENING_ERRATA_REL
+            errata_path.parent.mkdir(parents=True)
+            errata_path.write_bytes(errata_bytes)
+            ledger = bdl.build_ledger(root)
+            return next(item for item in ledger["items"] if item["primary_id"] == "46d599163928")
+
+    def test_errata_matches_exact_original_in_build_ledger(self) -> None:
+        import hashlib
         import review_ledger as rl
 
         errata = rl.load_screening_errata(ROOT)
@@ -969,56 +1012,60 @@ class SecuritiesArt181ErrataTests(unittest.TestCase):
         self.assertIn("低于200万元", entry["corrected"])
         self.assertIn("低于2000万元", entry["corrected"])
         self.assertIn("上下限同步倒挂", entry["corrected"])
-
-        errata_bytes = (ROOT / rl.SCREENING_ERRATA_REL).read_bytes()
         corrected = rl.apply_screening_errata(errata, source, "46d599163928", "analysis", self.ORIGINAL_ANALYSIS)
         self.assertEqual(corrected, entry["corrected"])
 
-        def build_with_analysis(analysis: str) -> dict:
-            with tempfile.TemporaryDirectory() as tmp:
-                root = pathlib.Path(tmp)
-                sem_dir = root / "reports" / "national_300_semantic_audit"
-                sem_dir.mkdir(parents=True)
-                (sem_dir / "survived_candidates.jsonl").write_text(
-                    json.dumps(
-                        {
-                            "id": "46d599163928",
-                            "short_title": "证券法",
-                            "articles": [181],
-                            "department": "民法商法",
-                            "category": "arithmetic_cliff_or_inversion",
-                            "severity": "high",
-                            "headline": "证券法第181条合成校验",
-                            "analysis": analysis,
-                            "skeptic_reason": "反方理由保持可回查。",
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n",
-                    encoding="utf-8",
-                    newline="\n",
-                )
-                errata_path = root / rl.SCREENING_ERRATA_REL
-                errata_path.parent.mkdir(parents=True)
-                errata_path.write_bytes(errata_bytes)
-                ledger = bdl.build_ledger(root)
-                return next(item for item in ledger["items"] if item["primary_id"] == "46d599163928")
-
-        matched = build_with_analysis(self.ORIGINAL_ANALYSIS)
+        matched = self._build_item(analysis=self.ORIGINAL_ANALYSIS)
         self.assertEqual(matched["summary_zh"], entry["corrected"])
         self.assertEqual(matched["skeptic_reason_zh"], "反方理由保持可回查。")
 
+        changed = self.ORIGINAL_ANALYSIS + "另加一段新文字。"
+        mismatched = self._build_item(analysis=changed)
+        self.assertEqual(mismatched["summary_zh"], changed)
+        self.assertNotIn("上下限同步倒挂", mismatched["summary_zh"])
+
+        # Registration S / input S' (trailing space): exact match fails and display trims back to S.
+        trailing = self.ORIGINAL_ANALYSIS + " "
+        not_matched = self._build_item(analysis=trailing)
+        self.assertEqual(not_matched["summary_zh"], self.ORIGINAL_ANALYSIS)
+        self.assertNotIn("上下限同步倒挂", not_matched["summary_zh"])
+        self.assertEqual(not_matched["skeptic_reason_zh"], "反方理由保持可回查。")
+
+        # Registration S' / input S' with matching hash: exact match applies.
+        custom_entry = dict(
+            entry,
+            original=trailing,
+            original_sha256=hashlib.sha256(trailing.encode("utf-8")).hexdigest(),
+        )
+        custom_errata = (json.dumps(custom_entry, ensure_ascii=False) + "\n").encode("utf-8")
+        matched_padded = self._build_item(analysis=trailing, errata_bytes=custom_errata)
+        self.assertEqual(matched_padded["summary_zh"], entry["corrected"])
+        self.assertEqual(matched_padded["skeptic_reason_zh"], "反方理由保持可回查。")
+
         for padded in (" " + self.ORIGINAL_ANALYSIS, self.ORIGINAL_ANALYSIS + "\n"):
             with self.subTest(padded=repr(padded[:16] + "..." + padded[-16:])):
-                not_matched = build_with_analysis(padded)
+                not_matched = self._build_item(analysis=padded)
                 self.assertEqual(not_matched["summary_zh"], self.ORIGINAL_ANALYSIS)
                 self.assertNotIn("上下限同步倒挂", not_matched["summary_zh"])
                 self.assertEqual(not_matched["skeptic_reason_zh"], "反方理由保持可回查。")
 
-        changed = "上游另行改写的全新分析文本。"
-        mismatched = build_with_analysis(changed)
-        self.assertEqual(mismatched["summary_zh"], changed)
-        self.assertNotIn("上下限同步倒挂", mismatched["summary_zh"])
+    def test_summary_fallback_for_missing_blank_analysis_and_skeptic(self) -> None:
+        title = "证券法第181条合成校验"
+        cases = (
+            ("omitted analysis", dict(omit_analysis=True, skeptic_reason="  反方理由甲  "), "反方理由甲", "反方理由甲"),
+            ("null analysis", dict(analysis=None, skeptic_reason="\t反方理由乙\n"), "反方理由乙", "反方理由乙"),
+            ("empty analysis", dict(analysis="", skeptic_reason=" 反方理由丙 "), "反方理由丙", "反方理由丙"),
+            ("blank analysis", dict(analysis="   ", skeptic_reason=" 反方理由丁 "), "反方理由丁", "反方理由丁"),
+            ("blank both", dict(analysis="   ", skeptic_reason="   "), title, ""),
+            ("blank analysis null skeptic", dict(analysis=" \t\n ", skeptic_reason=None), title, ""),
+            ("blank analysis omitted skeptic", dict(analysis="   ", omit_skeptic=True), title, ""),
+            ("omitted analysis blank skeptic", dict(omit_analysis=True, skeptic_reason="   "), title, ""),
+        )
+        for label, kwargs, expected_summary, expected_skeptic in cases:
+            with self.subTest(case=label):
+                item = self._build_item(**kwargs)
+                self.assertEqual(item["summary_zh"], expected_summary)
+                self.assertEqual(item["skeptic_reason_zh"], expected_skeptic)
 
 
 class SkepticReasonPassthroughTests(unittest.TestCase):

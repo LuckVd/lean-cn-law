@@ -2766,8 +2766,9 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 cid,
                 "analysis",
                 str(row.get("analysis") or ""),
-            )
-            summary_zh = str(analysis_zh or row.get("skeptic_reason") or title_zh).strip()
+            ).strip()
+            skeptic_reason_zh = str(row.get("skeptic_reason") or "").strip()
+            summary_zh = analysis_zh or skeptic_reason_zh or title_zh
             if "scope_title" in pinfo:
                 title_zh, summary_zh = pinfo["scope_title"], pinfo["summary_zh"]
             priority = "high" if str(row.get("severity", "")).lower() == "high" or str(pinfo.get("priority", "")).lower() == "high" else "standard"
@@ -2786,7 +2787,7 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
                 "summary_zh": summary_zh,
                 "summary_en": "",
                 "counterexample_zh": str(row.get("counterexample", "")).strip(),
-                "skeptic_reason_zh": str(row.get("skeptic_reason") or "").strip(),
+                "skeptic_reason_zh": skeptic_reason_zh,
                 "quote": str(row.get("quote", "")).strip(),
                 "official_url": "",
                 "has_lean_proof": has_proof,
