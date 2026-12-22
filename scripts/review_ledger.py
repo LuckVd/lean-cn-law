@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -97,6 +98,48 @@ def apply_proof_scopes(root, index):
             raise ValueError(f"Unknown supporting theorem for {cid}")
         item.update(scope_title=note["title"], summary_zh=note["summary"],
                     theorems=[proof, *(t for t in item["theorems"] if t != proof)])
+
+
+SCREENING_ERRATA_REL = "docs/review/screening-errata.jsonl"
+SCREENING_ERRATA_KEYS = frozenset(
+    {"source", "id", "field", "original", "original_sha256", "corrected", "reason"}
+)
+
+
+def load_screening_errata(root=ROOT):
+    """Load fail-closed corrections for published screening text without rewriting it."""
+    path = Path(root) / SCREENING_ERRATA_REL
+    if not path.is_file():
+        return {}
+    raw = path.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf") or b"\r\n" in raw:
+        raise ValueError("Screening errata must be UTF-8 without BOM and LF-only")
+    result = {}
+    for row in read_lines(path):
+        if not isinstance(row, dict) or set(row) != SCREENING_ERRATA_KEYS:
+            raise ValueError("Invalid screening errata fields")
+        if not all(isinstance(row[key], str) and row[key].strip() for key in SCREENING_ERRATA_KEYS):
+            raise ValueError("Screening errata values must be non-empty strings")
+        if not re.fullmatch(r"[a-f0-9]{12}", row["id"]):
+            raise ValueError(f"Invalid screening errata record id {row['id']!r}")
+        source = row["source"]
+        if source.startswith("/") or ".." in Path(source).parts:
+            raise ValueError(f"Invalid screening errata source {source!r}")
+        if hashlib.sha256(row["original"].encode("utf-8")).hexdigest() != row["original_sha256"]:
+            raise ValueError(f"Screening errata original hash mismatch for {row['id']}")
+        key = (source, row["id"], row["field"])
+        if key in result:
+            raise ValueError(f"Duplicate screening errata {key}")
+        result[key] = row
+    return result
+
+
+def apply_screening_errata(errata, source, record_id, field, text):
+    """Apply a correction only when the current text still matches the recorded original."""
+    row = errata.get((source, record_id, field))
+    if row is None or text != row["original"]:
+        return text
+    return row["corrected"]
 
 
 def candidates():

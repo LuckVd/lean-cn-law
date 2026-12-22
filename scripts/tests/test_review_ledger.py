@@ -46,6 +46,54 @@ class ReviewLedgerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ledger.apply_proof_scopes(root, self.index)
 
+    def test_screening_errata_fail_closed_and_require_exact_original(self):
+        import hashlib
+        import json
+        from tempfile import TemporaryDirectory
+
+        original = "原始分析文本。"
+        entry = {
+            "source": "reports/national_300_semantic_audit/survived_candidates.jsonl",
+            "id": "46d599163928",
+            "field": "analysis",
+            "original": original,
+            "original_sha256": hashlib.sha256(original.encode("utf-8")).hexdigest(),
+            "corrected": "更正后的分析文本。",
+            "reason": "阈值表述更正。",
+        }
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            file = root / ledger.SCREENING_ERRATA_REL
+            file.parent.mkdir(parents=True)
+
+            def write(rows):
+                file.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                                encoding="utf-8", newline="\n")
+
+            write([entry])
+            errata = ledger.load_screening_errata(root)
+            key = (entry["source"], entry["id"], entry["field"])
+            self.assertEqual(errata[key], entry)
+            self.assertEqual(
+                ledger.apply_screening_errata(errata, *key, original),
+                entry["corrected"],
+            )
+            self.assertEqual(
+                ledger.apply_screening_errata(errata, *key, "输入已变化。"),
+                "输入已变化。",
+            )
+            for rows in (
+                [dict(entry, original_sha256="0" * 64)],
+                [dict(entry, extra="x")],
+                [entry, entry],
+                [dict(entry, id="Bad_ID")],
+                [dict(entry, source="../outside.jsonl")],
+            ):
+                with self.subTest(rows=rows):
+                    write(rows)
+                    with self.assertRaises(ValueError):
+                        ledger.load_screening_errata(root)
+
     def test_invalid_event_is_rejected(self):
         event = self.events[0]
         for changes in ({"issue": 1}, {"kind": "closed"}, {"note": ""}, {"ids": []}):

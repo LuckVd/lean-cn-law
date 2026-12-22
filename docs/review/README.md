@@ -109,6 +109,7 @@ python scripts/review_points.py scripts/tests/fixtures/review_points/points.json
 
 - **自动分流状态**：已在台账中确认、有正式处置、登记了独立法学复核或已获维护者采纳的条目，会自动归入 **「社区已复核」**；已有公开认领的待核项单列在 **「有人认领」**，不再进入默认自动出题队列。再次访问时，新发现、需要重审（`reopened`）及高优先级条目会排在前面；在线访问期间若检测到站点清单更新，页面顶部会提示刷新。
 - **证明范围勘误**：原筛查或索引概括超过定理范围时，在 [proof-scope.jsonl](proof-scope.jsonl) 用候选编号和原定理全名定位，写明同文件内支持更正的定理（`proof`）、复核问题与准确摘要。在专题 PR 中运行 `python scripts/review_ledger.py` 与 `python scripts/verify_all.py --base "<base-ref>"` 核验（勿在专题 PR 中提交全局热点 `results/unified_defects_ledger.json` 或 `site/assets/defects_ledger.json`，合并后由 `sync-status.yml` 自动重算并同步站点展示；本地预览可另行试跑 `build_defect_ledger.py` 与 `build_site.py` 后丢弃热点改动）。原扫描材料与公开复核状态保留，另按下列流程处理法律意见。
+- **筛查分析勘误**：原筛查报告或索引的条文分析表述有误时，不改写 `reports/` 下已发布的历史快照；在 [screening-errata.jsonl](screening-errata.jsonl) 按来源文件、记录 ID、字段名与原文（`original` 及 `original_sha256`）单独登记更正文本。统一账本构建时仅在当前输入与登记原文逐字一致时应用更正，输入变化时不会套用旧勘误；历史原文与反方理由仍可回查。
 - **全国语义体检事件**：认领、意见、异议、模型修订与复核处置统一按 [维护手册](../maintainer-playbook.md) 登记在 `results/national_300_semantic_audit/review_events.jsonl`。登记处置时请注明复核人、理由和来源评论。离线校验只核对字段与链接格式，署名和处置依据由维护者对照原评论核实。
 - **对照样本与专题复核事件**：可在 `docs/review/links/` 下新增按日期命名的 JSONL 分片（按文件名和行号顺序追加，使用完整记录 ID 及仓库内公开相对路径），支持以下事件类型：
   - `work`（专题工作）、`opinion`（社区意见）、`self`（作者自查）；
