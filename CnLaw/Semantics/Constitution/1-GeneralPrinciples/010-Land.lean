@@ -269,10 +269,19 @@ formalized_article article10
          scopeNote := "2004 年版起须给予补偿；不从本款推断具体主管机关、程序完成或补偿数额。",
          value := do
            guard (power == .power && targetsLand land)
-           match singleMode, compensatedModes with
-           | some _, none => return exercise acquisitionPurpose governedBy false false
-           | none, some true => return exercise acquisitionPurpose governedBy true true
-           | _, _ => none })
+           let (modes, duty) ← match singleMode, compensatedModes with
+             | some mode, none => some (mode, none)
+             | none, some (both, payment) => some (both, some payment)
+             | _, _ => none
+           return fun (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) =>
+             match facts with
+             | (scope, need, basis, take, use, occurred) =>
+               exercise acquisitionPurpose governedBy modes duty scope need basis occurred
+                 (fun id => if id == acquireLand.earlierRequisition then use
+                   else if id == acquireLand.taking then take else .undetermined)
+                 (fun act target required =>
+                   if act == acquireLand.provideCompensation && target == acquireLand.compensation
+                   then required else .undetermined) })
     | NOUN "国家" =>
         model state : ObjectId := stateNature.subject.id =>
           { explanation := "本款的权力主体，不等同于已确定具体执行机关。", value := .term state }
@@ -342,23 +351,29 @@ formalized_article article10
         | VERB "实行" =>
             model exercise :
               ((FactStatus → FactStatus → FactStatus) → (FactStatus → FactStatus → FactStatus) →
-                Bool → Bool →
-                FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus →
+                ((ObjectId → FactStatus) → FactStatus) →
+                Option (ObjectId × ObjectId × (FactStatus → FactStatus → FactStatus)) →
+                FactStatus → FactStatus → FactStatus → FactStatus →
+                (ObjectId → FactStatus) → (ObjectId → ObjectId → FactStatus → FactStatus) →
                 FactStatus × FactStatus) :=
-              (fun purpose law hasTaking hasCompensation (inScope, publicNeed, legalBasis, take, requisition, occurred) =>
-                let action := (if hasTaking then take else .negated).or requisition
-                let authority := (purpose inScope publicNeed).and (law legalBasis action)
-                (authority, if hasCompensation then authority.and occurred else .negated)) =>
+              (fun purpose law modes duty scope need basis occurred evidence assess =>
+                let authority := FactStatus.all [purpose scope need, law basis (modes evidence)]
+                (authority, match duty with
+                  | none => .negated
+                  | some (act, target, trigger) => assess act target (trigger authority occurred))) =>
                 { explanation := "依范围、公共利益和法律依据判断权力；依法行使后另判断本版列明的补偿义务。",
                   value := .term exercise }
         -- AI 层级原文：动词短语｜征用
-        | VERB through .amended1999 model singleMode := earlierRequisition
+        | VERB through .amended1999 model singleMode :=
+            (fun (evidence : ObjectId → FactStatus) => evidence earlierRequisition)
           | VERB "征用" =>
               model earlierRequisition : ObjectId := ⟨"cn.constitution.art10.requisition"⟩ =>
                   { explanation := "2004 年以前本款只列征用；不把另一版新增的征收或补偿倒填。"
                     value := .term earlierRequisition }
         -- AI 层级原文：动词短语｜征收或者征用并给予补偿
-        | VERB retained_from .amended2004 model compensatedModes := (taking != requisition)
+        | VERB retained_from .amended2004 model compensatedModes :=
+            ((fun (evidence : ObjectId → FactStatus) => eitherMode (evidence taking) (evidence requisition)),
+             (provideCompensation, compensation, compensationWhenExercised))
           -- AI 层级原文：动词短语｜征收或者征用
           | VERB
             | VERB "征收" =>
@@ -815,6 +830,16 @@ private def rejectsMissingOrMovedRequisition (e : Edition) (move : Bool) : Bool 
   ((rewriteRequisition tree true).boundWordValueAt ⟨`requisition, .coordination⟩
     "征用" acquireLand.requisition).isNone
 #guard acquireLand.requisition == acquireLand.earlierRequisition
+#guard acquireLand.taking != acquireLand.requisition
+
+-- 末项是行使事实。没有输入付款凭证，第二个结果只判断本款义务是否触发。
+#guard [Edition.amended2004, .amended2018].all fun e =>
+  (acquireLand.modelAt e).any fun m =>
+    let query := fun (occurred : FactStatus) =>
+      m.expected (.established, .established, .established, .established, .negated, occurred)
+    query .established == (.established, .established) &&
+    query .negated == (.established, .negated) &&
+    query .undetermined == (.established, .undetermined)
 
 #guard urbanLand.ownershipFor .established
   (fun key => if key == urbanLand.city || key == urbanLand.land then .established else .negated) ==
