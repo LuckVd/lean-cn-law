@@ -321,7 +321,7 @@ class ReviewPrioritizer:
     def row_sort_key(row: dict[str, Any]) -> tuple:
         """Noise-free leads first (higher score, then fixed ID); noise folded last."""
         llm = row.get("llm_rerank") or {}
-        tier = llm.get("tier") if isinstance(llm, dict) and llm.get("status") == "ok" else None
+        tier = llm.get("tier") if isinstance(llm, dict) and llm.get("status") in {"ok", "cached"} else None
         return (
             1 if row.get("noise") else 0,
             tier if tier is not None else 99,
@@ -534,14 +534,16 @@ class LlmReranker:
             targets = targets[: self.max_items]
         meta["requested"] = len(targets)
 
+        rows_by_id: dict[str, dict[str, Any]] = {}
         digests: dict[str, dict[str, Any]] = {}
         keys: dict[str, str] = {}
         for row in targets:
             item_id = str(row.get("id", ""))
             item = items_by_id.get(item_id, {})
-            digest = canonical(self.item_digest(item, row))
-            digests[item_id] = self.item_digest(item, row)
-            keys[item_id] = self.cache_key(item_id, digest)
+            digest_data = self.item_digest(item, row)
+            rows_by_id[item_id] = row
+            digests[item_id] = digest_data
+            keys[item_id] = self.cache_key(item_id, canonical(digest_data))
 
         pending: list[str] = []
         for row in targets:
@@ -552,9 +554,6 @@ class LlmReranker:
                 meta["cache_hits"] += 1
             else:
                 pending.append(item_id)
-
-        def row_by_id(item_id: str) -> dict[str, Any]:
-            return next(r for r in targets if str(r.get("id", "")) == item_id)
 
         batches = [pending[i : i + self.batch_size] for i in range(0, len(pending), self.batch_size)] if pending else []
         meta["batches"] = len(batches)
@@ -572,9 +571,12 @@ class LlmReranker:
             for item_id in batch_ids:
                 entry = parsed.get(item_id)
                 if entry is None:
-                    row_by_id(item_id)["llm_rerank"] = {"status": "missing_from_response"}
+                    rows_by_id[item_id]["llm_rerank"] = {"status": "missing_from_response"}
+                    meta["degraded"] = True
+                    if meta["status"] == "ok":
+                        meta["status"] = "degraded_partial_response"
                     continue
-                row_by_id(item_id)["llm_rerank"] = {**entry, "status": "ok"}
+                rows_by_id[item_id]["llm_rerank"] = {**entry, "status": "ok"}
                 self._cache[keys[item_id]] = {"entry": entry, "status": "ok"}
                 meta["evaluated_fresh"] += 1
             try:
@@ -656,9 +658,12 @@ def load_ledger_items(args: argparse.Namespace) -> list[dict[str, Any]]:
     return items
 
 
-def prioritize_items(items: list[dict[str, Any]], args: argparse.Namespace) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def prioritize_items(
+    items: list[dict[str, Any]], args: argparse.Namespace, registry: NoiseRegistry | None = None
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Standalone pipeline: annotate + rank (+ optional rerank) over ledger items."""
-    registry = load_noise_registry(Path(args.root).resolve() if args.root else ROOT)
+    registry = registry if registry is not None else load_noise_registry(
+        Path(args.root).resolve() if args.root else ROOT)
     llm = None
     if args.llm_rerank:
         llm = LlmReranker(
@@ -698,12 +703,14 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     parser = build_parser()
     args = parser.parse_args(argv)
+    root = Path(args.root).resolve() if args.root else ROOT
+    registry = load_noise_registry(root)
     items = load_ledger_items(args)
-    rows, meta = prioritize_items(items, args)
+    rows, meta = prioritize_items(items, args, registry=registry)
     shown = [r for r in rows if not (args.no_noise and r.get("noise"))]
     listed = shown[: args.top or None]
     noise_count = sum(1 for r in rows if r.get("noise"))
-    registry_desc = load_noise_registry(Path(args.root).resolve() if args.root else ROOT).describe()
+    registry_desc = registry.describe()
     if args.json:
         print(json.dumps({"prioritization": {**meta, "noise_folded": noise_count, "registry": registry_desc},
                           "total": len(rows), "items": listed}, ensure_ascii=False))

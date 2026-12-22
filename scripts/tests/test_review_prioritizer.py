@@ -8,6 +8,8 @@ when no prioritizer is requested.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -215,6 +217,67 @@ class Stage2MockLlmTests(unittest.TestCase):
         tiers = [row["llm_rerank"]["tier"] for row in clean]
         self.assertEqual(tiers, sorted(tiers))
 
+    def test_cached_rows_keep_tier_in_sorting(self):
+        """[P0] cached 条目必须保留 LLM tier：全缓存轮与增量轮顺序均与首轮一致。"""
+        items = self._items(6)
+
+        def reply(batch):
+            entries = []
+            for row in batch:
+                tier = (sum(ord(c) for c in row["item_id"]) % 3) + 1  # per-id deterministic
+                entries.append({"item_id": row["item_id"], "rerank_tier": tier,
+                                "one_line_reason": f"理由 T{tier}", "focus_question": "焦点"})
+            return json.dumps({"items": entries}, ensure_ascii=False)
+
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            transport = FakeTransport(reply=reply)
+            prioritizer = rp.ReviewPrioritizer(registry=rp.NoiseRegistry(), llm=rp.LlmReranker(
+                model="mock", api_key="k", batch_size=6, cache_path=cache,
+                transport=transport, retry_delay=0))
+            annotations = prioritizer.annotate(items)
+
+            def build_rows(source):
+                anns = prioritizer.annotate(source)
+                rows = make_rows(source)
+                for row, item in zip(rows, source):
+                    prioritizer.attach_row(row, anns[item["id"]])
+                return rows
+
+            rows = build_rows(items)
+            prioritizer.rerank(rows, {i["id"]: i for i in items})
+            tiers_by_id = {r["id"]: r["llm_rerank"]["tier"] for r in rows}
+            self.assertNotEqual(len(set(tiers_by_id.values())), 1)  # mock tiers actually vary
+            first_order = [r["id"] for r in sorted(rows, key=prioritizer.row_sort_key)]
+            self.assertEqual(
+                [tiers_by_id[r["id"]] for r in sorted(rows, key=prioritizer.row_sort_key)],
+                sorted(tiers_by_id.values()))
+
+            # 全缓存轮：cached 条目 tier 保留，顺序与首轮一致
+            rows2 = build_rows(items)
+            meta2 = prioritizer.rerank(rows2, {i["id"]: i for i in items})["llm"]
+            self.assertEqual(meta2["cache_hits"], 6)
+            rows2_sorted = sorted(rows2, key=prioritizer.row_sort_key)
+            self.assertTrue(all(r["llm_rerank"]["status"] == "cached" for r in rows2_sorted))
+            self.assertEqual([r["id"] for r in rows2_sorted], first_order)
+            self.assertEqual([r["llm_rerank"]["tier"] for r in rows2_sorted], sorted(tiers_by_id.values()))
+
+            # 增量轮：1 条 fresh ok + 5 条 cached，混合状态仍按 tier 升序且与首轮一致
+            changed = json.loads(json.dumps(items))
+            changed[2]["title_zh"] = "内容已变化的主张"
+            transport2 = FakeTransport(reply=reply)
+            prioritizer3 = rp.ReviewPrioritizer(registry=rp.NoiseRegistry(), llm=rp.LlmReranker(
+                model="mock", api_key="k", batch_size=6, cache_path=cache,
+                transport=transport2, retry_delay=0))
+            rows3 = build_rows(changed)
+            meta3 = prioritizer3.rerank(rows3, {i["id"]: i for i in changed})["llm"]
+            self.assertEqual((meta3["cache_hits"], meta3["evaluated_fresh"]), (5, 1))
+            rows3_sorted = sorted(rows3, key=prioritizer.row_sort_key)
+            self.assertEqual([r["id"] for r in rows3_sorted], first_order)
+            statuses = {r["llm_rerank"]["status"] for r in rows3_sorted}
+            self.assertEqual(statuses, {"ok", "cached"})
+            self.assertEqual([r["llm_rerank"]["tier"] for r in rows3_sorted], sorted(tiers_by_id.values()))
+
     def test_max_items_caps_only_for_debugging(self):
         items = self._items(10)
         transport = FakeTransport()
@@ -319,6 +382,8 @@ class Stage2MockLlmTests(unittest.TestCase):
         self.assertEqual(statuses, ["missing_from_response", "ok"])
         self.assertEqual(meta["evaluated_fresh"], 1)
         self.assertEqual(meta["fallback_items"], 1)
+        self.assertTrue(meta["degraded"])
+        self.assertEqual(meta["status"], "degraded_partial_response")
 
     def test_schema_violation_fails_the_batch(self):
         items = self._items(2)
@@ -417,16 +482,52 @@ class ExpertBriefIntegrationTests(unittest.TestCase):
         self.assertEqual(report["available"], report["matched"])
         self.assertEqual(report["counts"], brief_mod.brief(ledger, portal, {})["counts"])
 
+    def test_queue_filter_limits_stage2_scope(self):
+        """[P1] --queue 过滤必须发生在 LLM 调用之前：只发送选中队列的条目。"""
+        items = [ledger_item("r1", counterexample="c"),
+                 ledger_item("r2", counterexample="c"),
+                 ledger_item("f1", topic="stale_agency_name", priority="standard")]
+        ledger = dict(items=items)
+        portal = data(*(dict(id=i["primary_id"]) for i in items))
+        transport = FakeTransport()
+        prioritizer = rp.ReviewPrioritizer(registry=rp.NoiseRegistry(), llm=rp.LlmReranker(
+            model="mock", api_key="k", batch_size=10, transport=transport, retry_delay=0))
+        report = brief_mod.brief(ledger, portal, {}, queue="review", prioritizer=prioritizer)
+        sent_ids = set()
+        for call in transport.calls:
+            batch = json.loads(call["messages"][1]["content"].split("：\n", 1)[1])
+            sent_ids.update(row["item_id"] for row in batch)
+        self.assertEqual(sent_ids, {i["id"] for i in items[:2]})
+        self.assertEqual(report["prioritization"]["llm"]["requested"], 2)
+        self.assertEqual(report["prioritization"]["noise_folded"], 0)
+        self.assertEqual(report["available"], 3)
+        self.assertEqual(report["matched"], 2)
+
     def test_render_includes_new_lines_only_when_prioritized(self):
         ledger, portal, items = self._fixture()
         plain = "\n".join(brief_mod.render(brief_mod.brief(ledger, portal, {})))
         self.assertNotIn("排序分", plain)
         self.assertNotIn("降噪标注", plain)
+        self.assertNotIn("优先级排序", plain)
         prioritizer = rp.ReviewPrioritizer(registry=registry_with())
         rendered = "\n".join(brief_mod.render(brief_mod.brief(ledger, portal, {}, prioritizer=prioritizer)))
+        self.assertIn("优先级排序", rendered)
         self.assertIn("排序分", rendered)
         self.assertIn("降噪标注", rendered)
         self.assertIn("仅折叠沉底，不删除线索", rendered)
+
+    def test_render_flags_degradation_when_llm_disabled(self):
+        """[P2] 缺 Key 降级时纯文本头部必须明确提示降级并回退阶段1。"""
+        ledger, portal, items = self._fixture()
+        prioritizer = rp.ReviewPrioritizer(
+            registry=rp.NoiseRegistry(),
+            llm=rp.LlmReranker(model="mock", api_key="", transport=FakeTransport()))
+        report = brief_mod.brief(ledger, portal, {}, prioritizer=prioritizer)
+        self.assertTrue(report["prioritization"]["degraded"])
+        rendered = "\n".join(brief_mod.render(report))
+        self.assertIn("优先级排序", rendered)
+        self.assertIn("已降级回退确定性排序", rendered)
+        self.assertIn("API Key", rendered)
 
     def test_parser_defaults_keep_legacy_flags_only(self):
         parser = brief_mod.build_parser()
@@ -470,7 +571,8 @@ class StandaloneModuleTests(unittest.TestCase):
                         "--llm-model", "mock", "--llm-api-key", "test-key",
                         "--llm-cache", str(cache_path),
                         "--llm-batch-size", "1", "--json"]
-                out = rp.main(argv)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    out = rp.main(argv)
             finally:
                 rp.LlmReranker._default_transport = original
             self.assertEqual(out, 0)

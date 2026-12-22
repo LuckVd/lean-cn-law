@@ -62,9 +62,11 @@ def brief(ledger, data, verdicts, department=None, queue=None, limit=100, priori
         return dict(edition=data["edition"], department=department, queue=queue,
                     available=len(rows), counts={k: counts[k] for k in QUEUES},
                     matched=len(selected), items=selected[:limit or None])
-    rerank_meta = prioritizer.rerank(rows, {item["id"]: item for item in ledger["items"]})
     selected = sorted((r for r in rows if not queue or r["queue"] == queue), key=prioritizer.row_sort_key)
-    prioritization = {"enabled": True, "noise_folded": sum(1 for r in rows if r.get("noise")), **rerank_meta}
+    rerank_meta = prioritizer.rerank(
+        selected, {item["id"]: item for item in ledger["items"]})
+    selected = sorted(selected, key=prioritizer.row_sort_key)
+    prioritization = {"enabled": True, "noise_folded": sum(1 for r in selected if r.get("noise")), **rerank_meta}
     return dict(edition=data["edition"], department=department, queue=queue,
                 available=len(rows), counts={k: counts[k] for k in QUEUES},
                 matched=len(selected), prioritization=prioritization,
@@ -76,6 +78,19 @@ def render(report):
     yield f"复核简报 · {report['department'] or '全部部门'} · 法源镜像 {report['edition']}"
     yield f"可选 {report['available']} 条（{counts}），筛选后 {report['matched']} 条，列出 {len(report['items'])} 条。"
     yield "实务初筛仅供分流，须独立复核。引用待查不表示规范已废止。Lean 记录不等于法学确认。"
+    if report.get("prioritization"):
+        p = report["prioritization"]
+        llm = p.get("llm") or {}
+        if p.get("mode") == "llm_rerank":
+            summary = (f"确定性初排 + LLM 精排（新评估 {llm.get('evaluated_fresh', 0)}、"
+                       f"缓存 {llm.get('cache_hits', 0)}、回退 {llm.get('fallback_items', 0)}）")
+        else:
+            summary = "确定性初排"
+        line = f"优先级排序　{summary} · 降噪折叠 {p.get('noise_folded', 0)} 条（仅沉底不删除）"
+        if p.get("degraded"):
+            detail = llm.get("detail") or llm.get("status") or "部分批次失败"
+            line += f" · 已降级回退确定性排序：{detail}"
+        yield line
     for row in report["items"]:
         yield ""
         yield f"[{QUEUES[row['queue']]}] {row['department']} · {row['citation']} · {row['id']}"
