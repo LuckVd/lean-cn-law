@@ -26,7 +26,7 @@ OTHER_LIBRARIES = ("CnLawNational", "CnLawNational.lean", "CnLawNorm", "CnLawNor
 ARTICLE = re.compile(r"(?m)^[ \t]*formalized_article(?=\s)")
 LEGACY = re.compile(r"(?m)^[ \t]*(?:@\[[^\]]*\]\s*)?"
                     r"(?:(?:private|protected|noncomputable|unsafe|partial)\s+)*"
-                    r"(?:def|abbrev|opaque|instance|axiom)\b|"
+                    r"(?:def|abbrev|opaque|instance|axiom|inductive|structure|class)\b|"
                     r"@\[[^\]]*\b(?:legal_model|legal_auxiliary|norm_projection)\b")
 ARCHIVE = re.compile(r"(?m)^-- @legacy-architecture(?:\s|$)")
 

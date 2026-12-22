@@ -37,12 +37,12 @@ formalized_article article79
       -- AI 层级原文：名词短语｜主席、副主席
       | NOUN collect_selected offices
         | NOUN "主席" =>
-            model electPresident : Personnel.Office := .president =>
+            model electPresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
               { explanation := "国家主席职务。", value := .term electPresident }
         | PUNCT "、",
           { explanation := "并列国家主席、副主席。", value := .term election.offices }
         | NOUN "副主席" .conj =>
-            model electVicePresident : Personnel.Office := .vicePresident =>
+            model electVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
               { explanation := "国家副主席职务。", value := .term electVicePresident }
     -- AI 层级原文：动词短语｜由全国人民代表大会选举
     | VERB
@@ -55,16 +55,16 @@ formalized_article article79
               model elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
       | VERB "选举" =>
-          model electAction : Personnel.Action := .elect =>
+          model electAction : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
             { explanation := "在职务层面确立选举机关。", value := .term electAction }
       , { formalization := fun node =>
-          model root_field authority : (ObjectId × CnLaw.Objects.ObjectRef × Personnel.Action × List Personnel.Office) :=
+          model root_field authority : (ObjectId × CnLaw.Objects.ObjectRef × (ClauseKey `personnelAction) × List (ClauseKey `office)) :=
             (election.electCountry, election.elector, election.electAction, election.offices) =>
           model root_field presidentOfficeId : CnLaw.OfficeHolding.OfficeId :=
             ⟨"prc.office.president"⟩ =>
           model electedAt :=
-            (fun (person event : ObjectId) (body : CnLaw.Objects.ObjectRef) (office : Personnel.Office)
-                (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Personnel.Action → Personnel.Office → FactStatus) =>
+            (fun (person event : ObjectId) (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office))
+                (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ClauseKey `personnelAction) → (ClauseKey `office) → FactStatus) =>
               (FactStatus.ofBool (body == election.elector && election.offices.contains office)).and
                 (evidence body person event election.electAction office)) => node }
     | PUNCT "。"
@@ -118,7 +118,7 @@ formalized_article article79
           model permissionKind : NKind := .permission =>
             { explanation := "规定可被选的资格。", value := .term permissionKind }
       | VERB "被选为" =>
-          model electionAct : Personnel.Action := .elect =>
+          model electionAct : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
             { explanation := "资格不等于已经当选。", value := .term electionAct }
       -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
       | NOUN
@@ -129,19 +129,19 @@ formalized_article article79
         -- AI 层级原文：名词短语｜主席、副主席
         | NOUN collect_selected offices
           | NOUN "主席" =>
-              model eligiblePresident : Personnel.Office := .president =>
+              model eligiblePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
                 { explanation := "国家主席职务。", value := .term eligiblePresident }
           | PUNCT "、",
             { explanation := "并列国家主席、副主席。", value := .term eligibility.offices }
           | NOUN "副主席" .conj =>
-              model eligibleVicePresident : Personnel.Office := .vicePresident =>
+              model eligibleVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
                 { explanation := "国家副主席职务。", value := .term eligibleVicePresident }
       , { formalization := fun node =>
-          model root_field conditions : (NKind × ObjectId × ObjectId × Nat × List ObjectId × List Personnel.Office) :=
+          model root_field conditions : (NKind × ObjectId × ObjectId × Nat × List ObjectId × List (ClauseKey `office)) :=
             (eligibility.permissionKind, eligibility.citizenCountry, eligibility.citizen, eligibility.minimumAge,
               eligibility.rights, eligibility.offices) =>
           model qualifiesAt :=
-            (fun (person occasion : ObjectId) (office : Personnel.Office)
+            (fun (person occasion : ObjectId) (office : (ClauseKey `office))
                 (citizenship : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (right : ObjectId → ObjectId → ObjectId → FactStatus)
                 (age : ObjectId → ObjectId → Option Nat) =>
@@ -166,19 +166,19 @@ formalized_article article79
       -- AI 层级原文：名词短语｜主席、副主席
       | NOUN collect_selected offices
         | NOUN "主席" =>
-            model tenurePresident : Personnel.Office := .president =>
+            model tenurePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
               { explanation := "国家主席职务。", value := .term tenurePresident }
         | PUNCT "、",
-          { explanation := "并列国家主席、副主席。", value := .term Personnel.Office.vicePresident }
+          { explanation := "并列国家主席、副主席。", value := .term (⟨⟨"cn.office.vicePresident"⟩⟩ : (ClauseKey `office)) }
         | NOUN "副主席" .conj =>
-            model tenureVicePresident : Personnel.Office := .vicePresident =>
+            model tenureVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
               { explanation := "国家副主席职务。", value := .term tenureVicePresident }
     -- AI 层级原文：动词短语｜每届任期同全国人民代表大会每届任期相同连续任职不得超过两届
     | VERB bind_selected tenureAssessment :=
-        (fun (offices : List Personnel.Office) =>
+        (fun (offices : List (ClauseKey `office)) =>
           let ceiling := oldHoldingLimit.map (fun (_, _, _, _, limit) => limit)
           some (offices, referenceBody, congressTerm, ceiling,
-              fun (office : Personnel.Office) (presidentialYears congressYears : Nat) =>
+              fun (office : (ClauseKey `office)) (presidentialYears congressYears : Nat) =>
                 offices.contains office && presidentialYears == congressYears,
               fun (consecutiveTerms : Nat) => ceiling.map (fun limit => decide (consecutiveTerms ≤ limit))))
       -- AI 层级原文：名词短语｜每届任期
@@ -241,7 +241,7 @@ end CnLaw.Semantics.Constitution.PresidentialElection
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PresidentialElection
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -257,14 +257,14 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 private def editions : List Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
-#guard election.authority.2 == (powerOrgans.npc, .elect, [.president, .vicePresident])
+#guard election.authority.2 == (powerOrgans.npc, ⟨⟨"cn.action.elect"⟩⟩, [⟨⟨"cn.office.president"⟩⟩, ⟨⟨"cn.office.vicePresident"⟩⟩])
 #guard editions.all fun edition => (term.modelAt edition).any fun model =>
   let (offices, chamber, basis, ceiling, equalTerm, underCap) := model.expected
-  offices == [.president, .vicePresident] && chamber == powerOrgans.npc &&
+  offices == [⟨⟨"cn.office.president"⟩⟩, ⟨⟨"cn.office.vicePresident"⟩⟩] && chamber == powerOrgans.npc &&
     basis == ⟨"cn.constitution.art60.tenure"⟩ &&
     ceiling == (if edition == .amended2018 then none else some 2) &&
-    equalTerm .president 5 5 && equalTerm .vicePresident 5 5 && !equalTerm .vicePresident 4 5 &&
-    !equalTerm .premier 5 5 &&
+    equalTerm ⟨⟨"cn.office.president"⟩⟩ 5 5 && equalTerm ⟨⟨"cn.office.vicePresident"⟩⟩ 5 5 && !equalTerm ⟨⟨"cn.office.vicePresident"⟩⟩ 4 5 &&
+    !equalTerm ⟨⟨"cn.office.premier"⟩⟩ 5 5 &&
     underCap 2 == (if edition == .amended2018 then none else some true) &&
     underCap 3 == (if edition == .amended2018 then none else some false)
 #guard (rows.filter fun row => row.source.quotation.startsWith
@@ -280,10 +280,10 @@ private def occasion : ObjectId := ⟨"election"⟩
     else if key == ⟨"cn.constitution.rightToVote"⟩ then vote
     else if key == ⟨"cn.constitution.rightToStandForElection"⟩ then candidacy else .undetermined
   let query := fun office years => eligibility.qualifiesAt person occasion office citizen rights (fun _ _ => years)
-  query .president (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
-  query .vicePresident (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
-  query .vicePresident (some 44) == .negated &&
-  query .premier (some 45) == .negated &&
-  query .president none == FactStatus.all [citizenship,vote,candidacy,.undetermined]
+  query ⟨⟨"cn.office.president"⟩⟩ (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
+  query ⟨⟨"cn.office.vicePresident"⟩⟩ (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
+  query ⟨⟨"cn.office.vicePresident"⟩⟩ (some 44) == .negated &&
+  query ⟨⟨"cn.office.premier"⟩⟩ (some 45) == .negated &&
+  query ⟨⟨"cn.office.president"⟩⟩ none == FactStatus.all [citizenship,vote,candidacy,.undetermined]
 
 CNLAW-END-TESTS -/

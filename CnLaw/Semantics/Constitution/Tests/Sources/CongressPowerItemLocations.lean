@@ -206,7 +206,7 @@ private def independentListedPairs :=
           else if subject == .standingCommitteeDecision then evidence else .established
         ListedPowers.listedPower actor action subject evidence == expected
 
--- A compiled constructor must be bound to the real printed edition. A wrong
+-- A compiled role and object must be bound to the real printed edition. A wrong
 -- digest or unlicensed use of Article 62 for the removal action yields no proof.
 #eval show Lean.MetaM Unit from do
   let law := CnLawNational.S.Constitution.S001.statute
@@ -221,19 +221,20 @@ private def independentListedPairs :=
   let outline : NormSemanticsPilot.SourceStructure := ⟨reference, law, law.effectiveDate, digest, digest⟩
   let source : NormSemanticsPilot.CompleteSourceEvidence :=
     ⟨paragraph, articleOutline.subs.map Prod.fst, articleOutline.childPaths⟩
-  let owners := Std.HashSet.ofList ["CnLaw.Semantics.Constitution.Shared.CongressPowerTypes"]
-  let bindings ← CnLawNormVerify.checkedRetainedConstructors owners [outline] [source]
-  unless bindings.contains ``ListedPowers.Action.decide &&
-      bindings.contains ``LegislativePowers.BasicLawClass.otherBasicLaw &&
-      bindings.contains ``Personnel.Nominator.militaryChair &&
-      !bindings.contains ``Personnel.Action.remove do
-    throwError "Incorrect formal constructor coverage for Article 62"
-  let wrongDigest ← CnLawNormVerify.checkedRetainedConstructors owners
+  let bindings ← CnLawNormVerify.checkedRetainedKeys [outline] [source]
+  unless bindings.contains (`disposition, ⟨"cn.action.decide"⟩) &&
+      bindings.contains (`lawClass, ⟨"cn.lawClass.otherBasicLaw"⟩) &&
+      bindings.contains (`nominator, ⟨"cn.office.militaryChair"⟩) &&
+      bindings.contains (`office, ⟨"cn.office.militaryChair"⟩) &&
+      !bindings.contains (`nominator, ⟨"cn.office.vicePresident"⟩) &&
+      !bindings.contains (`personnelAction, ⟨"cn.action.remove"⟩) do
+    throwError "Incorrect formal role or object identity for Article 62"
+  let wrongDigest ← CnLawNormVerify.checkedRetainedKeys
     [{ outline with expectedDigest := "other"}] [source]
-  let wrongPrint ← CnLawNormVerify.checkedRetainedConstructors owners [outline]
+  let wrongPrint ← CnLawNormVerify.checkedRetainedKeys [outline]
     [{ source with full := { paragraph with quotation := paragraph.quotation ++ "另句。" }}]
   unless wrongDigest.isEmpty && wrongPrint.isEmpty do
-    throwError "Unpinned or mismatched quotations supplied constructor coverage"
+    throwError "Unpinned or mismatched quotations supplied role coverage"
 
 -- 保留旧签名和定义等价性，生产调用经新入口读取同一条文模型。
 set_option linter.deprecated false in

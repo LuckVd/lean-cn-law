@@ -36,19 +36,19 @@ formalized_article article80
             model country : ObjectId := stateNature.subject.id =>
               { explanation := "限定国家主席职务所属国家。", value := .term country }
       | NOUN "主席" =>
-          model headOfState : Personnel.Office := election.electPresident =>
+          model headOfState : (ClauseKey `office) := election.electPresident =>
             { explanation := "复用第七十九条的国家主席职务。", value := .term headOfState }
     -- AI 层级原文：动词短语｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令宣布进入紧急状态，宣布战争状态，发布动员令
     | VERB bind_selected assessDecision :=
-        (fun (headOfState : Personnel.Office) =>
+        (fun (headOfState : (ClauseKey `office)) =>
           let ordinary := [(promulgation, legalDocument),
             (appointment, ⟨cabinetInstitution.key⟩), (award, awardTarget), (award, honoraryTitle),
             (pardon, pardonOrder), (war, warState), (mobilize, mobilizationOrder)]
           let rules := ordinary ++ [priorStatus, laterStatus].reduceOption
           some (headOfState, bodies, cabinets, rules,
-            fun (holder : Personnel.Office) (action : ObjectId) (office : Option Personnel.Office)
+            fun (holder : (ClauseKey `office)) (action : ObjectId) (office : Option (ClauseKey `office))
                 (targetKind target decision occasion : ObjectId) (issuer : CnLaw.Objects.ObjectRef)
-                (competent decided : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Personnel.Office →
+                (competent decided : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option (ClauseKey `office) →
                   ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               let knownDecisionBody := bodies.contains issuer
               let identifiedOffice :=
@@ -125,31 +125,31 @@ formalized_article article80
           -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
           | NOUN collect_selected cabinets
             | NOUN "总理" =>
-                model premierPost : Personnel.Office := .premier =>
+                model premierPost : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term premierPost }
             | PUNCT "、"
             | NOUN "副总理" .conj =>
-                model vicePremierPost : Personnel.Office := .vicePremier =>
+                model vicePremierPost : (ClauseKey `office) := ⟨⟨"cn.office.vicePremier"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term vicePremierPost }
             | PUNCT "、"
             | NOUN "国务委员" .conj =>
-                model stateCouncillorPost : Personnel.Office := .stateCouncillor =>
+                model stateCouncillorPost : (ClauseKey `office) := ⟨⟨"cn.office.stateCouncillor"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term stateCouncillorPost }
             | PUNCT "、"
             | NOUN "各部部长" .conj =>
-                model ministerPost : Personnel.Office := .minister =>
+                model ministerPost : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term ministerPost }
             | PUNCT "、"
             | NOUN "各委员会主任" .conj =>
-                model commissionDirectorPost : Personnel.Office := .commissionDirector =>
+                model commissionDirectorPost : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term commissionDirectorPost }
             | PUNCT "、"
             | NOUN "审计长" .conj =>
-                model auditorGeneralPost : Personnel.Office := .auditorGeneral =>
+                model auditorGeneralPost : (ClauseKey `office) := ⟨⟨"cn.office.auditorGeneral"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term auditorGeneralPost }
             | PUNCT "、"
             | NOUN "秘书长" .conj =>
-                model secretaryGeneralPost : Personnel.Office := .secretaryGeneral =>
+                model secretaryGeneralPost : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
                   { explanation := "任免明确列举的国务院职务。", value := .term secretaryGeneralPost }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
@@ -263,10 +263,10 @@ private def different : ObjectId := ⟨"different"⟩
 #guard editions.all fun edition => (domestic.modelAt edition).any fun model =>
   let (holder, bodies, offices, rules, _) := model.expected
   let modern := edition == .amended2004 || edition == .amended2018
-  holder == .president && bodies == [powerOrgans.npc, standing.committee] &&
+  holder == ⟨⟨"cn.office.president"⟩⟩ && bodies == [powerOrgans.npc, standing.committee] &&
     bodies == LegislativePower.legislation.actors &&
-    offices == [.premier, .vicePremier, .stateCouncillor, .minister, .commissionDirector, .auditorGeneral,
-      .secretaryGeneral] &&
+    offices == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩, ⟨⟨"cn.office.minister"⟩⟩, ⟨⟨"cn.office.commissionDirector"⟩⟩, ⟨⟨"cn.office.auditorGeneral"⟩⟩,
+      ⟨⟨"cn.office.secretaryGeneral"⟩⟩] &&
     rules.map (·.1) == [⟨"cn.presidency.action.promulgate"⟩, ⟨"cn.presidency.action.appointOrRemove"⟩, ⟨"cn.presidency.action.awardHonor"⟩, ⟨"cn.presidency.action.awardHonor"⟩, ⟨"cn.presidency.action.issuePardon"⟩,
       ⟨"cn.presidency.action.announceWarState"⟩, ⟨"cn.presidency.action.issueMobilization"⟩, if modern then ⟨"cn.presidency.action.announceEmergency"⟩ else ⟨"cn.presidency.action.publishMartialLaw"⟩]
 #guard (domestic.modelAt .amended2018).any fun model =>
@@ -284,19 +284,19 @@ private def different : ObjectId := ⟨"different"⟩
       if (issuer,occasion,act,office,targetKind,target,record,kind) ==
         (standing.committee,event,⟨"cn.presidency.action.promulgate"⟩,none,statute,document,decision,⟨"cn.constitution.art80.decisionKind"⟩)
       then decided else .undetermined
-    query .president ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event standing.committee scope actual ==
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event standing.committee scope actual ==
       competent.and decided &&
-    query .president ⟨"cn.presidency.action.promulgate"⟩ none statute document different event standing.committee confirmed actual ==
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document different event standing.committee confirmed actual ==
       .undetermined &&
-    query .president ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event powerOrgans.npc confirmed actual ==
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event powerOrgans.npc confirmed actual ==
       .undetermined &&
-    query .president ⟨"cn.presidency.action.issuePardon"⟩ none pardon document decision event powerOrgans.npc confirmed confirmed ==
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.issuePardon"⟩ none pardon document decision event powerOrgans.npc confirmed confirmed ==
       .negated &&
-    query .president ⟨"cn.presidency.action.appointOrRemove"⟩ (some .premier) personnel document decision event standing.committee
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨⟨"cn.office.premier"⟩⟩) personnel document decision event standing.committee
       confirmed confirmed == .negated &&
-    query .president ⟨"cn.presidency.action.appointOrRemove"⟩ (some .premier) personnel document decision event powerOrgans.npc
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨⟨"cn.office.premier"⟩⟩) personnel document decision event powerOrgans.npc
       confirmed confirmed == .established &&
-    query .president ⟨"cn.presidency.action.appointOrRemove"⟩ (some .militaryChair) personnel document decision event powerOrgans.npc
+    query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨⟨"cn.office.militaryChair"⟩⟩) personnel document decision event powerOrgans.npc
       confirmed confirmed == .negated
 
 #guard (domestic.modelAt .amended2018).any fun model =>
@@ -304,16 +304,16 @@ private def different : ObjectId := ⟨"different"⟩
   let confirmed := fun _ _ _ _ _ _ _ _ => FactStatus.established
   let missing := fun _ _ _ _ _ _ _ _ => FactStatus.undetermined
   (rules.filter (·.1 != ⟨"cn.presidency.action.appointOrRemove"⟩)).all fun (act, kind) =>
-    query .president act none kind document decision event standing.committee confirmed confirmed == .established &&
-    query .president act none kind document decision event standing.committee missing confirmed == .undetermined &&
-    query .president act none kind document decision event standing.committee confirmed missing == .undetermined &&
-    query .president act none kind document decision event powerOrgans.npc confirmed confirmed ==
+    query ⟨⟨"cn.office.president"⟩⟩ act none kind document decision event standing.committee confirmed confirmed == .established &&
+    query ⟨⟨"cn.office.president"⟩⟩ act none kind document decision event standing.committee missing confirmed == .undetermined &&
+    query ⟨⟨"cn.office.president"⟩⟩ act none kind document decision event standing.committee confirmed missing == .undetermined &&
+    query ⟨⟨"cn.office.president"⟩⟩ act none kind document decision event powerOrgans.npc confirmed confirmed ==
       (if act == ⟨"cn.presidency.action.promulgate"⟩ || act == ⟨"cn.presidency.action.announceWarState"⟩ then .established else .negated)
 #guard (domestic.modelAt .amended1999).any fun model =>
   let (_, _, _, _, query) := model.expected
   let confirmed := fun _ _ _ _ _ _ _ _ => FactStatus.established
-  query .president ⟨"cn.presidency.action.publishMartialLaw"⟩ none ⟨"cn.constitution.art80.martialOrder"⟩
+  query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.publishMartialLaw"⟩ none ⟨"cn.constitution.art80.martialOrder"⟩
     document decision event standing.committee confirmed confirmed == .established &&
-  query .president ⟨"cn.presidency.action.announceEmergency"⟩ none ⟨"cn.constitution.art80.emergencyStatus"⟩
+  query ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.presidency.action.announceEmergency"⟩ none ⟨"cn.constitution.art80.emergencyStatus"⟩
     document decision event standing.committee confirmed confirmed == .negated
 CNLAW-END-TESTS -/

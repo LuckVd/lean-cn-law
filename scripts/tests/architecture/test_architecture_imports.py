@@ -20,7 +20,11 @@ class ArchitectureImports(unittest.TestCase):
                          (False, True))
         self.assertEqual(module_roles(law, "formalized_article example where"), (True, False))
         self.assertEqual(module_roles(law, 'structure Evidence where\n  key : Nat'),
-                         (False, False))
+                         (False, True))
+        for declaration in ["inductive Action where | delegate", "class Authority where\n  owner : Nat"]:
+            self.assertEqual(module_roles(law, declaration), (False, True))
+            self.assertEqual(module_roles(Path("CnLaw/Kernel/Example.lean"), declaration),
+                             (False, False))
 
     def test_semantics_rejects_python_verifiers(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -134,6 +138,12 @@ class ArchitectureImports(unittest.TestCase):
             with self.assertRaisesRegex(
                 ValueError, r"Legacy dependency: .*Article.*ExampleHelper.*Compatibility",
             ):
+                check_imports(*read_graph(root, files))
+
+            (root / compatibility).write_text(
+                "inductive Office where | chair | member\n", encoding="utf8",
+            )
+            with self.assertRaisesRegex(ValueError, r"Legacy dependency: .*Article.*ExampleHelper.*Compatibility"):
                 check_imports(*read_graph(root, files))
 
     def test_formalized_module_cannot_lose_its_tree(self):

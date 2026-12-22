@@ -33,7 +33,7 @@ formalized_article article81
             model presidentState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term presidentState }
       | NOUN "主席" =>
-          model president : Personnel.Office := election.electPresident =>
+          model president : (ClauseKey `office) := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。", value := .term president }
     -- AI 层级原文：动词短语｜代表中华人民共和国，进行国事活动接受外国使节
     | VERB bind_selected directMeasures :=
@@ -73,12 +73,12 @@ formalized_article article81
     | PUNCT "；"
     -- AI 层级原文：动词短语｜根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定
     | VERB bind_selected assessDecision :=
-        (fun (president : Personnel.Office) (direct : List (ObjectId × (ObjectId ⊕ ObjectId)))
+        (fun (president : (ClauseKey `office)) (direct : List (ObjectId × (ObjectId ⊕ ObjectId)))
             (receive : ObjectId) (foreignEnvoy : (ClauseKey `qualifier)) =>
           let dependent := agents.map (fun act => (act, [plenipotentiary])) ++
             agreements.map (fun act => (act, [(⟨⟨"cn.qualifier.treaty"⟩⟩ : (ClauseKey `qualifier)), important]))
           some (president, direct, dependent, standingDecider,
-            fun (holder : Personnel.Office) (act : ObjectId) (objectKind : ObjectId ⊕ ObjectId)
+            fun (holder : (ClauseKey `office)) (act : ObjectId) (objectKind : ObjectId ⊕ ObjectId)
                 (instanceId occasion decision : ObjectId) (issuer : CnLaw.Objects.ObjectRef)
                 (eligible : ObjectId → ObjectId → (ClauseKey `qualifier) → FactStatus)
                 (adopted : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId →
@@ -219,20 +219,20 @@ private def openEvidence := fun (_ _ : ObjectId) (_ : (ClauseKey `qualifier)) =>
 #guard (foreign.modelAt .amended2018).any fun model =>
   let (_, _, _, _, exercise) := model.expected
   let missing := fun _ _ _ _ _ _ => FactStatus.undetermined
-  exercise .president ⟨"cn.constitution.art81.receive"⟩ (.inr ⟨"cn.constitution.art81.envoy"⟩)
+  exercise ⟨⟨"cn.office.president"⟩⟩ ⟨"cn.constitution.art81.receive"⟩ (.inr ⟨"cn.constitution.art81.envoy"⟩)
     person stage decision .unidentified openEvidence missing == .established &&
   states.all fun status =>
     let evidence := fun issuer record event act target kind =>
       if (issuer,record,event,act,target,kind) ==
         (standing.committee,decision,stage,dispatch,person,⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩)
       then status else .undetermined
-    exercise .president dispatch (.inr representative) person stage decision standing.committee
+    exercise ⟨⟨"cn.office.president"⟩⟩ dispatch (.inr representative) person stage decision standing.committee
       openEvidence evidence == status &&
-    exercise .president dispatch (.inr treaty) person stage decision standing.committee
+    exercise ⟨⟨"cn.office.president"⟩⟩ dispatch (.inr treaty) person stage decision standing.committee
       openEvidence evidence == .negated &&
-    exercise .president ratify (.inr representative) person stage decision standing.committee
+    exercise ⟨⟨"cn.office.president"⟩⟩ ratify (.inr representative) person stage decision standing.committee
       openEvidence evidence == .negated &&
-    exercise .president dispatch (.inr representative) person stage decision powerOrgans.npc
+    exercise ⟨⟨"cn.office.president"⟩⟩ dispatch (.inr representative) person stage decision powerOrgans.npc
       openEvidence evidence == .negated
 #guard ([.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018] :
     List Edition).all fun edition =>

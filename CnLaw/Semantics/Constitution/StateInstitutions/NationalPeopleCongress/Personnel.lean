@@ -19,13 +19,22 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 namespace CnLaw.Semantics.Constitution.CongressRemoval
 open CnLaw.Semantics.Constitution
 
+private def convertedRemoval : Option (Personnel.Action × List (List Personnel.Power)) :=
+  let model := (StateInstitution.removals.modelAt .amended2018).get (by rfl)
+  let (identity, _, action, groups) := model.expected
+  let converted : Option (Personnel.Action × List (List Personnel.Power)) := do
+    let act ← Personnel.Action.ofClauseKey action
+    let members ← groups.mapM fun group => group.mapM fun (_, office) => do
+      return (⟨identity, act, ← Personnel.Office.ofClauseKey office, none⟩ : Personnel.Power)
+    return (act, members)
+  converted
+
 @[legal_model]
 def current : CnLaw.LegalModel
     (CnLaw.Organization.OrgId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
   let model := (StateInstitution.removals.modelAt .amended2018).get (by rfl)
-  let (identity, mode, action, groups) := model.expected
-  ⟨model.reading, (identity, mode, action,
-    groups.map fun members => members.map fun (_, office) => ⟨identity, action, office, none⟩)⟩
+  let result := convertedRemoval.get (by decide +kernel)
+  ⟨model.reading, (model.expected.1, model.expected.2.1, result.1, result.2)⟩
 
 end CnLaw.Semantics.Constitution.CongressRemoval
 

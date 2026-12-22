@@ -3,7 +3,6 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
-import CnLaw.Semantics.Constitution.Shared.CongressPowerTypes
 import CnLaw.Syntax.ScopedMembers
 
 /-!
@@ -46,18 +45,18 @@ formalized_article article62
       | PUNCT "："
       -- AI 层级原文：动词短语｜（一）修改宪法；（二）监督宪法的实施；（三）制定和修改刑事、民事、国家机构的和其他的基本法律；（四）选举中华人民共和国主席、副主席；（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（七）选举国家监察委员会主任；选举最高人民法院院长；选举最高人民检察院检察长；审查和批准国民经济和社会发展计划和计划执行情况的报告；审查和批准国家的预算和预算执行情况的报告；改变或者撤销全国人民代表大会常务委员会不适当的决定；批准省、自治区和直辖市的建置；决定特别行政区的设立及其制度；决定战争和和平的问题；应当由最高国家权力机关行使的其他职权。
       | VERB collect_selected items :
-          (ClauseOperand (LegislativePowers.Function ⊕ Personnel.Action ⊕ ListedPowers.Action)
-            (LegislativePowers.BasicLawClass ⊕ Personnel.Office ⊕ Personnel.Nominator ⊕
-              ObjectRef ⊕ ListedPowers.Subject ⊕ (FactStatus → FactStatus) ⊕
-              CongressPowerSelection.ResidualQualifier ⊕ ObjectId)
-            ListedPowers.ResidualPowerBasis)
+          (ClauseOperand ((ClauseKey `legislativeAction) ⊕ (ClauseKey `personnelAction) ⊕ (ClauseKey `disposition))
+            ((ClauseKey `lawClass) ⊕ (ClauseKey `office) ⊕ (ClauseKey `nominator) ⊕
+              ObjectRef ⊕ (ClauseKey `subject) ⊕ (FactStatus → FactStatus) ⊕
+              (ClauseKey `rank ⊕ ClauseKey `domain ⊕ ClauseKey `category) ⊕ ObjectId)
+            (ClauseKey `delegation))
         -- AI 层级原文：动词短语｜（一）修改宪法；
         | VERB source 62 "1[1].1"
           | PUNCT "（一）"
           -- AI 层级原文：动词短语｜修改宪法
           | VERB
             | VERB "修改" =>
-                model amendment : LegislativePowers.Function := .amendConstitution =>
+                model amendment : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.amendConstitution"⟩⟩ =>
                   { explanation := "修改宪法，程序按第六十四条另核。", value := .term amendment }
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm =>
@@ -70,7 +69,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜监督宪法的实施
           | VERB
             | VERB "监督" =>
-                model oversight : LegislativePowers.Function := .superviseImplementation =>
+                model oversight : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.superviseImplementation"⟩⟩ =>
                   { explanation := "监督宪法实施。", value := .term oversight }
             -- AI 层级原文：名词短语｜宪法的实施
             | NOUN
@@ -93,35 +92,35 @@ formalized_article article62
             -- AI 层级原文：动词短语｜制定和修改
             | VERB
               | VERB "制定" =>
-                  model enact : LegislativePowers.Function := .enactBasicLaw =>
+                  model enact : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.enactBasicLaw"⟩⟩ =>
                     { explanation := "制定各类基本法律。", value := .term enact }
               | CCONJ "和" []
               | VERB "修改" .conj =>
-                  model amendBasic : LegislativePowers.Function := .amendBasicLaw =>
+                  model amendBasic : (ClauseKey `legislativeAction) := ⟨⟨"cn.action.amendBasicLaw"⟩⟩ =>
                     { explanation := "修改各类基本法律。", value := .term amendBasic }
             -- AI 层级原文：名词短语｜刑事、民事、国家机构的和其他的基本法律
             | NOUN
               -- AI 层级原文：名词短语·修饰｜刑事、民事、国家机构的和其他的
               | NOUN .adjunction
                 | NOUN "刑事" =>
-                    model criminalBinding : LegislativePowers.BasicLawClass := .criminal =>
+                    model criminalBinding : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.criminal"⟩⟩ =>
                       { explanation := "受共同中心语基本法律限定。", value := .term criminalBinding }
                 | PUNCT "、"
                 | NOUN "民事" =>
-                    model civilBinding : LegislativePowers.BasicLawClass := .civil =>
+                    model civilBinding : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.civil"⟩⟩ =>
                       { explanation := "受共同中心语基本法律限定。", value := .term civilBinding }
                 | PUNCT "、"
                 -- AI 层级原文：名词短语｜国家机构的
                 | NOUN .conj .adjunction
                   | NOUN "国家机构" =>
-                      model governmentLaw : LegislativePowers.BasicLawClass := .stateInstitutions =>
+                      model governmentLaw : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.stateInstitutions"⟩⟩ =>
                         { explanation := "受共同中心语基本法律限定。", value := .term governmentLaw }
                   | PART "的" []
                 | CCONJ "和" []
                 -- AI 层级原文：名词短语｜其他的
                 | NOUN .conj .adjunction
                   | NOUN "其他" =>
-                      model otherBasic : LegislativePowers.BasicLawClass := .otherBasicLaw =>
+                      model otherBasic : (ClauseKey `lawClass) := ⟨⟨"cn.lawClass.otherBasicLaw"⟩⟩ =>
                         { explanation := "受共同中心语基本法律限定。", value := .term otherBasic }
                   | PART "的" []
               -- AI 层级原文：名词短语｜基本法律
@@ -140,7 +139,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜选举中华人民共和国主席、副主席
           | VERB
             | VERB "选举" =>
-                model electPresident : Personnel.Action := .elect =>
+                model electPresident : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term electPresident }
             -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
             | NOUN
@@ -153,11 +152,11 @@ formalized_article article62
               -- AI 层级原文：名词短语｜主席、副主席
               | NOUN
                 | NOUN "主席" =>
-                    model presidentBinding : Personnel.Office := .president =>
+                    model presidentBinding : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
                       { explanation := "该项指明的职位。", value := .term presidentBinding }
                 | PUNCT "、"
                 | NOUN "副主席" =>
-                    model vicePresidentBinding : Personnel.Office := .vicePresident =>
+                    model vicePresidentBinding : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
                       { explanation := "该项指明的职位。", value := .term vicePresidentBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；
@@ -173,7 +172,7 @@ formalized_article article62
                 -- AI 层级原文：名词短语·修饰｜中华人民共和国主席的
                 | NOUN .adjunction
                   | NOUN "中华人民共和国主席" =>
-                      model nomPresident : Personnel.Nominator := .president =>
+                      model nomPresident : (ClauseKey `nominator) := ⟨⟨"cn.office.president"⟩⟩ =>
                         { explanation := "明文要求的提名机关或职位。", value := .term nomPresident }
                   | PART "的" []
                 | NOUN "提名" export_term nominationTerm =>
@@ -181,7 +180,7 @@ formalized_article article62
                       { explanation := "本次总理人选须有国家主席提名。", value := .term presidentNomination }
             | PUNCT "，"
             | VERB "决定" =>
-                model choosePremier : Personnel.Action := .decideNominee =>
+                model choosePremier : (ClauseKey `personnelAction) := ⟨⟨"cn.action.decideNominee"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term choosePremier }
             -- AI 层级原文：名词短语｜国务院总理的人选
             | NOUN
@@ -193,7 +192,7 @@ formalized_article article62
                 -- AI 层级原文：名词短语｜总理
                 | NOUN
                   | NOUN "总理" =>
-                      model premierBinding : Personnel.Office := .premier =>
+                      model premierBinding : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term premierBinding }
                 | PART "的" []
               | NOUN "人选" export_term candidateTerm =>
@@ -210,7 +209,7 @@ formalized_article article62
                 -- AI 层级原文：名词短语·修饰｜国务院总理的
                 | NOUN .adjunction
                   | NOUN "国务院总理" =>
-                      model nomPremier : Personnel.Nominator := .premier =>
+                      model nomPremier : (ClauseKey `nominator) := ⟨⟨"cn.office.premier"⟩⟩ =>
                         { explanation := "明文要求的提名机关或职位。", value := .term nomPremier }
                   | PART "的" []
                 | NOUN "提名" =>
@@ -219,7 +218,7 @@ formalized_article article62
                         { explanation := "本次所列其他国务院职务人选须有总理提名。", value := .term premierNomination }
             | PUNCT "，"
             | VERB "决定" =>
-                model chooseCabinet : Personnel.Action := .decideNominee =>
+                model chooseCabinet : (ClauseKey `personnelAction) := ⟨⟨"cn.action.decideNominee"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term chooseCabinet }
             -- AI 层级原文：名词短语｜国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选
             | NOUN
@@ -231,27 +230,27 @@ formalized_article article62
                 -- AI 层级原文：名词短语｜副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
                 | NOUN
                   | NOUN "副总理" =>
-                      model vicePremierBinding : Personnel.Office := .vicePremier =>
+                      model vicePremierBinding : (ClauseKey `office) := ⟨⟨"cn.office.vicePremier"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term vicePremierBinding }
                   | PUNCT "、"
                   | NOUN "国务委员" =>
-                      model stateCouncillorBinding : Personnel.Office := .stateCouncillor =>
+                      model stateCouncillorBinding : (ClauseKey `office) := ⟨⟨"cn.office.stateCouncillor"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term stateCouncillorBinding }
                   | PUNCT "、"
                   | NOUN "各部部长" =>
-                      model ministerBinding : Personnel.Office := .minister =>
+                      model ministerBinding : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term ministerBinding }
                   | PUNCT "、"
                   | NOUN "各委员会主任" =>
-                      model commissionDirectorBinding : Personnel.Office := .commissionDirector =>
+                      model commissionDirectorBinding : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term commissionDirectorBinding }
                   | PUNCT "、"
                   | NOUN "审计长" =>
-                      model auditorGeneralBinding : Personnel.Office := .auditorGeneral =>
+                      model auditorGeneralBinding : (ClauseKey `office) := ⟨⟨"cn.office.auditorGeneral"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term auditorGeneralBinding }
                   | PUNCT "、"
                   | NOUN "秘书长" =>
-                      model secretaryGeneralBinding : Personnel.Office := .secretaryGeneral =>
+                      model secretaryGeneralBinding : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term secretaryGeneralBinding }
                 | PART "的" []
               | NOUN "人选" =>
@@ -265,7 +264,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜选举中央军事委员会主席
           | VERB
             | VERB "选举" =>
-                model electMilitary : Personnel.Action := .elect =>
+                model electMilitary : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term electMilitary }
             -- AI 层级原文：名词短语｜中央军事委员会主席
             | NOUN
@@ -273,7 +272,7 @@ formalized_article article62
                   model militaryChairInstitution : ObjectId := ⟨"cn-cmc"⟩ =>
                     { explanation := "限定本项选举的主席职务。", value := .term militaryChairInstitution }
               | NOUN "主席" =>
-                  model militaryChairBinding : Personnel.Office := .militaryChair =>
+                  model militaryChairBinding : (ClauseKey `office) := ⟨⟨"cn.office.militaryChair"⟩⟩ =>
                     { explanation := "该项指明的职位。", value := .term militaryChairBinding }
           | PUNCT "；"
           -- AI 层级原文：动词短语｜根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选
@@ -286,7 +285,7 @@ formalized_article article62
                 -- AI 层级原文：名词短语·修饰｜中央军事委员会主席的
                 | NOUN .adjunction
                   | NOUN "中央军事委员会主席" =>
-                      model nomMilitary : Personnel.Nominator := .militaryChair =>
+                      model nomMilitary : (ClauseKey `nominator) := ⟨⟨"cn.office.militaryChair"⟩⟩ =>
                         { explanation := "明文要求的提名机关或职位。", value := .term nomMilitary }
                   | PART "的" []
                 | NOUN "提名" =>
@@ -295,7 +294,7 @@ formalized_article article62
                         { explanation := "本次军委其他组成人员的人选须有军委主席提名。", value := .term militaryNomination }
             | PUNCT "，"
             | VERB "决定" =>
-                model chooseMilitary : Personnel.Action := .decideNominee =>
+                model chooseMilitary : (ClauseKey `personnelAction) := ⟨⟨"cn.action.decideNominee"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term chooseMilitary }
             -- AI 层级原文：名词短语｜中央军事委员会其他组成人员的人选
             | NOUN
@@ -307,7 +306,7 @@ formalized_article article62
                 -- AI 层级原文：名词短语｜其他组成人员
                 | NOUN
                   | NOUN "其他组成人员" =>
-                      model militaryMemberBinding : Personnel.Office := .militaryMember =>
+                      model militaryMemberBinding : (ClauseKey `office) := ⟨⟨"cn.office.militaryMember"⟩⟩ =>
                         { explanation := "该项指明的职位。", value := .term militaryMemberBinding }
                 | PART "的" []
               | NOUN "人选" =>
@@ -321,7 +320,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜选举国家监察委员会主任
           | VERB
             | VERB "选举" =>
-                model electDirector : Personnel.Action := .elect =>
+                model electDirector : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term electDirector }
             -- AI 层级原文：名词短语｜国家监察委员会主任
             | NOUN
@@ -329,7 +328,7 @@ formalized_article article62
                   model directorInstitution : ObjectId := ⟨"cn-nsc"⟩ =>
                     { explanation := "识别本项明列职务的机关所属。", value := .term directorInstitution }
               | NOUN "主任" =>
-                  model supervisionDirectorOffice : Personnel.Office := .supervisionDirector =>
+                  model supervisionDirectorOffice : (ClauseKey `office) := ⟨⟨"cn.office.supervisionDirector"⟩⟩ =>
                     { explanation := "该项指明的职位。", value := .term supervisionDirectorOffice }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜选举最高人民法院院长；
@@ -340,7 +339,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜选举最高人民法院院长
           | VERB
             | VERB "选举" =>
-                model electCourt : Personnel.Action := .elect =>
+                model electCourt : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term electCourt }
             -- AI 层级原文：名词短语｜最高人民法院院长
             | NOUN
@@ -348,7 +347,7 @@ formalized_article article62
                   model courtInstitution : ObjectId := ⟨"cn-spc"⟩ =>
                     { explanation := "识别本项明列职务的机关所属。", value := .term courtInstitution }
               | NOUN "院长" =>
-                  model courtPresidentOffice : Personnel.Office := .courtPresident =>
+                  model courtPresidentOffice : (ClauseKey `office) := ⟨⟨"cn.office.courtPresident"⟩⟩ =>
                     { explanation := "该项指明的职位。", value := .term courtPresidentOffice }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜选举最高人民检察院检察长；
@@ -359,7 +358,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜选举最高人民检察院检察长
           | VERB
             | VERB "选举" =>
-                model electProcuratorate : Personnel.Action := .elect =>
+                model electProcuratorate : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
                   { explanation := "指明该职位所适用的行为。", value := .term electProcuratorate }
             -- AI 层级原文：名词短语｜最高人民检察院检察长
             | NOUN
@@ -367,7 +366,7 @@ formalized_article article62
                   model procuratorInstitution : ObjectId := ⟨"cn-spp"⟩ =>
                     { explanation := "识别本项明列职务的机关所属。", value := .term procuratorInstitution }
               | NOUN "检察长" =>
-                  model procuratorGeneralOffice : Personnel.Office := .procuratorGeneral =>
+                  model procuratorGeneralOffice : (ClauseKey `office) := ⟨⟨"cn.office.procuratorGeneral"⟩⟩ =>
                     { explanation := "该项指明的职位。", value := .term procuratorGeneralOffice }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜审查和批准国民经济和社会发展计划和计划执行情况的报告；
@@ -380,11 +379,11 @@ formalized_article article62
             -- AI 层级原文：动词短语｜审查和批准
             | VERB
               | VERB "审查" =>
-                  model examinePlan : ListedPowers.Action := .examine =>
+                  model examinePlan : (ClauseKey `disposition) := ⟨⟨"cn.action.examine"⟩⟩ =>
                     { explanation := "本项明列的动作。", value := .term examinePlan }
               | CCONJ "和" []
               | VERB "批准" .conj =>
-                  model approvePlan : ListedPowers.Action := .approve =>
+                  model approvePlan : (ClauseKey `disposition) := ⟨⟨"cn.action.approve"⟩⟩ =>
                     { explanation := "本项明列的动作。", value := .term approvePlan }
             -- AI 层级原文：名词短语｜国民经济和社会发展计划和计划执行情况的报告
             | NOUN
@@ -400,7 +399,7 @@ formalized_article article62
                       model socialDevelopment : ObjectId := ⟨"cn.constitution.art62.socialDevelopment"⟩ =>
                         { explanation := "与国民经济共同限定同一个发展计划。", value := .term socialDevelopment }
                 | NOUN "计划" =>
-                    model plan : ListedPowers.Subject := .developmentPlan =>
+                    model plan : (ClauseKey `subject) := ⟨⟨"cn.subject.developmentPlan"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term plan }
               | CCONJ "和" []
               -- AI 层级原文：名词短语｜计划执行情况的报告
@@ -410,14 +409,14 @@ formalized_article article62
                   -- AI 层级原文：名词短语｜计划执行情况
                   | NOUN
                     | NOUN "计划" =>
-                        model reportUnderlyingPlan : ListedPowers.Subject := .developmentPlan =>
+                        model reportUnderlyingPlan : (ClauseKey `subject) := ⟨⟨"cn.subject.developmentPlan"⟩⟩ =>
                           { explanation := "执行情况报告的基础事项是前列的发展计划。", value := .term reportUnderlyingPlan }
                     | NOUN "执行情况" export_term implementationStatusTerm =>
                         model planImplementationStatus : ObjectId := ⟨"cn.constitution.art62.implementationStatus"⟩ =>
                           { explanation := "报告所载的是计划执行情况，报告与计划分别列举。", value := .term planImplementationStatus }
                   | PART "的" []
                 | NOUN "报告" =>
-                    model planReport : ListedPowers.Subject := .planExecutionReport =>
+                    model planReport : (ClauseKey `subject) := ⟨⟨"cn.subject.planExecutionReport"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term planReport }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜审查和批准国家的预算和预算执行情况的报告；
@@ -430,11 +429,11 @@ formalized_article article62
             -- AI 层级原文：动词短语｜审查和批准
             | VERB
               | VERB "审查" =>
-                  model examineBudget : ListedPowers.Action := .examine =>
+                  model examineBudget : (ClauseKey `disposition) := ⟨⟨"cn.action.examine"⟩⟩ =>
                     { explanation := "本项明列的动作。", value := .term examineBudget }
               | CCONJ "和" []
               | VERB "批准" .conj =>
-                  model approveBudget : ListedPowers.Action := .approve =>
+                  model approveBudget : (ClauseKey `disposition) := ⟨⟨"cn.action.approve"⟩⟩ =>
                     { explanation := "本项明列的动作。", value := .term approveBudget }
             -- AI 层级原文：名词短语｜国家的预算和预算执行情况的报告
             | NOUN
@@ -448,7 +447,7 @@ formalized_article article62
               -- AI 层级原文：名词短语｜预算和预算执行情况的报告
               | NOUN
                 | NOUN "预算" =>
-                    model stateBudgetBinding : ListedPowers.Subject := .stateBudget =>
+                    model stateBudgetBinding : (ClauseKey `subject) := ⟨⟨"cn.subject.stateBudget"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term stateBudgetBinding }
                 | CCONJ "和" []
                 -- AI 层级原文：名词短语｜预算执行情况的报告
@@ -458,7 +457,7 @@ formalized_article article62
                     -- AI 层级原文：名词短语｜预算执行情况
                     | NOUN
                       | NOUN "预算" =>
-                          model reportUnderlyingBudget : ListedPowers.Subject := .stateBudget =>
+                          model reportUnderlyingBudget : (ClauseKey `subject) := ⟨⟨"cn.subject.stateBudget"⟩⟩ =>
                             { explanation := "执行情况报告的基础事项是前列的国家预算。", value := .term reportUnderlyingBudget }
                       | NOUN "执行情况" =>
                           use_term powers.implementationStatusTerm =>
@@ -466,7 +465,7 @@ formalized_article article62
                               { explanation := "报告所载的是预算执行情况，报告与预算分别列举。", value := .term budgetImplementationStatus }
                     | PART "的" []
                   | NOUN "报告" =>
-                      model budgetReport : ListedPowers.Subject := .budgetExecutionReport =>
+                      model budgetReport : (ClauseKey `subject) := ⟨⟨"cn.subject.budgetExecutionReport"⟩⟩ =>
                         { explanation := "该并列组的具体事项。", value := .term budgetReport }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜改变或者撤销全国人民代表大会常务委员会不适当的决定；
@@ -479,11 +478,11 @@ formalized_article article62
             -- AI 层级原文：动词短语｜改变或者撤销
             | VERB
               | VERB "改变" =>
-                  model changeBinding : ListedPowers.Action := .change =>
+                  model changeBinding : (ClauseKey `disposition) := ⟨⟨"cn.action.change"⟩⟩ =>
                     { explanation := "本项明列的动作。", value := .term changeBinding }
               | CCONJ "或者" []
               | VERB "撤销" .conj =>
-                  model revokeBinding : ListedPowers.Action := .revoke =>
+                  model revokeBinding : (ClauseKey `disposition) := ⟨⟨"cn.action.revoke"⟩⟩ =>
                     { explanation := "本项明列的动作。", value := .term revokeBinding }
             -- AI 层级原文：名词短语｜全国人民代表大会常务委员会不适当的决定
             | NOUN
@@ -502,7 +501,7 @@ formalized_article article62
                         { explanation := "只按本次受核决定的不适当证据判断，缺证仍为待定。", value := .term impropriety }
                   | PART "的" []
                 | NOUN "决定" =>
-                    model decision : ListedPowers.Subject := .standingCommitteeDecision =>
+                    model decision : (ClauseKey `subject) := ⟨⟨"cn.subject.standingCommitteeDecision"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term decision }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜批准省、自治区和直辖市的建置；
@@ -513,22 +512,22 @@ formalized_article article62
           -- AI 层级原文：动词短语｜批准省、自治区和直辖市的建置
           | VERB
             | VERB "批准" =>
-                model approveDivision : ListedPowers.Action := .approve =>
+                model approveDivision : (ClauseKey `disposition) := ⟨⟨"cn.action.approve"⟩⟩ =>
                   { explanation := "本项明列的动作。", value := .term approveDivision }
             -- AI 层级原文：名词短语｜省、自治区和直辖市的建置
             | NOUN
               -- AI 层级原文：名词短语·修饰｜省、自治区和直辖市的
               | NOUN .adjunction
                 | NOUN "省" =>
-                    model province : ListedPowers.Subject := .provinceEstablishment =>
+                    model province : (ClauseKey `subject) := ⟨⟨"cn.subject.provinceEstablishment"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term province }
                 | PUNCT "、"
                 | NOUN "自治区" =>
-                    model autonomousRegion : ListedPowers.Subject := .autonomousRegionEstablishment =>
+                    model autonomousRegion : (ClauseKey `subject) := ⟨⟨"cn.subject.autonomousRegionEstablishment"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term autonomousRegion }
                 | CCONJ "和" []
                 | NOUN "直辖市" .conj =>
-                    model municipality : ListedPowers.Subject := .municipalityEstablishment =>
+                    model municipality : (ClauseKey `subject) := ⟨⟨"cn.subject.municipalityEstablishment"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term municipality }
                 | PART "的" []
               | NOUN "建置" =>
@@ -543,7 +542,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜决定特别行政区的设立及其制度
           | VERB
             | VERB "决定" =>
-                model decideRegion : ListedPowers.Action := .decide =>
+                model decideRegion : (ClauseKey `disposition) := ⟨⟨"cn.action.decide"⟩⟩ =>
                   { explanation := "本项明列的动作。", value := .term decideRegion }
             -- AI 层级原文：名词短语｜特别行政区的设立及其制度
             | NOUN
@@ -558,14 +557,14 @@ formalized_article article62
               -- AI 层级原文：名词短语｜设立及其制度
               | NOUN
                 | NOUN "设立" =>
-                    model establishRegion : ListedPowers.Subject := .sarEstablishment =>
+                    model establishRegion : (ClauseKey `subject) := ⟨⟨"cn.subject.sarEstablishment"⟩⟩ =>
                       { explanation := "该并列组的具体事项。", value := .term establishRegion }
                 | CCONJ "及" []
                 -- AI 层级原文：名词短语｜其制度
                 | NOUN .conj
                   | PRON "其"
                   | NOUN "制度" =>
-                      model regionSystem : ListedPowers.Subject := .sarSystem =>
+                      model regionSystem : (ClauseKey `subject) := ⟨⟨"cn.subject.sarSystem"⟩⟩ =>
                         { explanation := "该并列组的具体事项。", value := .term regionSystem }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜决定战争和和平的问题；
@@ -576,7 +575,7 @@ formalized_article article62
           -- AI 层级原文：动词短语｜决定战争和和平的问题
           | VERB
             | VERB "决定" =>
-                model decideWar : ListedPowers.Action := .decide =>
+                model decideWar : (ClauseKey `disposition) := ⟨⟨"cn.action.decide"⟩⟩ =>
                   { explanation := "本项明列的动作。", value := .term decideWar }
             -- AI 层级原文：名词短语｜战争和和平的问题
             | NOUN
@@ -593,7 +592,7 @@ formalized_article article62
                         { explanation := "与战争并列，共同限定本项的决定事项。", value := .term peaceMatter }
                 | PART "的" []
               | NOUN "问题" =>
-                  model warAndPeaceBinding : ListedPowers.Subject := .warAndPeace =>
+                  model warAndPeaceBinding : (ClauseKey `subject) := ⟨⟨"cn.subject.warAndPeace"⟩⟩ =>
                     { explanation := "该并列组的具体事项。", value := .term warAndPeaceBinding }
           | PUNCT "；"
         -- AI 层级原文：动词短语｜应当由最高国家权力机关行使的其他职权。
@@ -614,16 +613,16 @@ formalized_article article62
                   -- AI 层级原文：名词短语｜最高国家权力机关
                   | NOUN
                     | ADJ "最高" .amod =>
-                        model residualRank : CongressPowerSelection.ResidualQualifier := (.rank highest.rank) =>
+                        model residualRank : (ClauseKey `rank ⊕ ClauseKey `domain ⊕ ClauseKey `category) := (.inl ⟨highest.rank⟩) =>
                           { explanation := "承接第五十七条确定的最高层级。", value := .term residualRank }
                     -- AI 层级原文：名词短语｜国家权力机关
                     | NOUN
                       | NOUN "国家权力" =>
                           use_term powerOrgans.statePowerTerm =>
-                            model residualPowerDomain : CongressPowerSelection.ResidualQualifier := (.domain highest.power) =>
+                            model residualPowerDomain : (ClauseKey `rank ⊕ ClauseKey `domain ⊕ ClauseKey `category) := (.inr (.inl ⟨highest.power⟩)) =>
                               { explanation := "延续第二条的国家权力范畴。", value := .term residualPowerDomain }
                       | NOUN "机关" =>
-                          model residualAuthorityKind : CongressPowerSelection.ResidualQualifier := (.category highest.category) =>
+                          model residualAuthorityKind : (ClauseKey `rank ⊕ ClauseKey `domain ⊕ ClauseKey `category) := (.inr (.inr ⟨highest.category⟩)) =>
                             { explanation := "沿用第五十七条中的国家权力机关类别。", value := .term residualAuthorityKind }
                 | VERB "行使" =>
                     use_term powers.exerciseAuthorityTerm =>
@@ -635,7 +634,7 @@ formalized_article article62
               | DET .adjunction
                 | DET "其他" []
               | NOUN "职权" =>
-                  model residual : ListedPowers.ResidualPowerBasis := .highestStatePowerOrganMatter =>
+                  model residual : (ClauseKey `delegation) := ⟨⟨"cn.delegation.highestStatePowerOrganMatter"⟩⟩ =>
                     { explanation := "仅限有依据应由最高国家权力机关行使的其他职权。", value := .term residual }
           | PUNCT "。"
 
@@ -706,26 +705,26 @@ private def legacyListed62 :=
 
 -- 独立核对正式树输出的每个分句，不经旧职权接口拼回条件。
 private def nominators62 (clause : GovernedClause CongressActions CongressDetails) :
-    List Personnel.Nominator :=
+    List (ClauseKey `nominator) :=
   clause.conditions.flatMap fun branch => branch.values.filterMap fun node =>
     node.binding.bind fun
       | .inr (.inr (.inl nominator)) => some nominator
       | _ => none
 
 private def offices62 (clause : GovernedClause CongressActions CongressDetails) :
-    List Personnel.Office :=
+    List (ClauseKey `office) :=
   clause.target.values.filterMap fun node => node.binding.bind fun
     | .inr (.inl office) => some office
     | _ => none
 
 private def personnelActions62 (clauses : List (GovernedClause CongressActions CongressDetails)) :
-    List (List Personnel.Action) :=
+    List (List (ClauseKey `personnelAction)) :=
   clauses.map fun clause => clause.actions.filterMap fun
     | .inr (.inl action) => some action
     | _ => none
 
 private def actualClauses62 :
-    GovernedItem CongressActions CongressDetails ListedPowers.ResidualPowerBasis →
+    GovernedItem CongressActions CongressDetails (ClauseKey `delegation) →
       List (GovernedClause CongressActions CongressDetails)
   | .governed clauses => clauses
   | .openClause _ _ => []
@@ -737,13 +736,13 @@ private def actualClauses62 :
   (authority.items[4]?.map Prod.fst) == some "（五）" &&
     (authority.items[5]?.map Prod.fst) == some "（六）" &&
     authority.actor == npcOrgId && authority.mode == .power &&
-    personnelActions62 appointments == [[.decideNominee], [.decideNominee]] &&
-    appointments.map nominators62 == [[.president], [.premier]] &&
-    appointments.map offices62 == [[.premier],
-      [.vicePremier, .stateCouncillor, .minister, .commissionDirector, .auditorGeneral, .secretaryGeneral]] &&
-    personnelActions62 military == [[.elect], [.decideNominee]] &&
-    military.map nominators62 == [[], [.militaryChair]] &&
-    military.map offices62 == [[.militaryChair], [.militaryMember]]
+    personnelActions62 appointments == [[⟨⟨"cn.action.decideNominee"⟩⟩], [⟨⟨"cn.action.decideNominee"⟩⟩]] &&
+    appointments.map nominators62 == [[⟨⟨"cn.office.president"⟩⟩], [⟨⟨"cn.office.premier"⟩⟩]] &&
+    appointments.map offices62 == [[⟨⟨"cn.office.premier"⟩⟩],
+      [⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩, ⟨⟨"cn.office.minister"⟩⟩, ⟨⟨"cn.office.commissionDirector"⟩⟩, ⟨⟨"cn.office.auditorGeneral"⟩⟩, ⟨⟨"cn.office.secretaryGeneral"⟩⟩]] &&
+    personnelActions62 military == [[⟨⟨"cn.action.elect"⟩⟩], [⟨⟨"cn.action.decideNominee"⟩⟩]] &&
+    military.map nominators62 == [[], [⟨⟨"cn.office.militaryChair"⟩⟩]] &&
+    military.map offices62 == [[⟨⟨"cn.office.militaryChair"⟩⟩], [⟨⟨"cn.office.militaryMember"⟩⟩]]
 
 -- 同项的两个分句有不同提名条件。第五项的主席／总理提名也不属于第六项。
 #guard editions62.all fun edition => (powers62In edition).any fun (_, _, _, _, _, selection, _, _, _) =>

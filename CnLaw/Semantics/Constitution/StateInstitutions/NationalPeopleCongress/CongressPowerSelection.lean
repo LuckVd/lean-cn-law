@@ -49,21 +49,27 @@ private inductive Operand where
   | qualifier (value : ResidualQualifier)
   | object (value : ObjectId)
 
-private def detail : PowerDetail → Operand
-  | .inl item => .lawClass item
-  | .inr (.inl item) => .office item
-  | .inr (.inr (.inl item)) => .nominator item
-  | .inr (.inr (.inr (.inl item))) => .organ item
-  | .inr (.inr (.inr (.inr (.inl item)))) => .subject item
-  | .inr (.inr (.inr (.inr (.inr (.inl item))))) => .constraint item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inl item)))))) => .qualifier item
-  | .inr (.inr (.inr (.inr (.inr (.inr (.inr item)))))) => .object item
+private def detail : PowerDetail → Option Operand
+  | .inl item => (LegislativePowers.BasicLawClass.ofClauseKey item).map .lawClass
+  | .inr (.inl item) => (Personnel.Office.ofClauseKey item).map .office
+  | .inr (.inr (.inl item)) => (Personnel.Nominator.ofClauseKey item).map .nominator
+  | .inr (.inr (.inr (.inl item))) => some (.organ item)
+  | .inr (.inr (.inr (.inr (.inl item)))) => (ListedPowers.Subject.ofClauseKey item).map .subject
+  | .inr (.inr (.inr (.inr (.inr (.inl item))))) => some (.constraint item)
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inl item)))))) =>
+    some (.qualifier (match item with
+      | .inl rank => .rank rank.id
+      | .inr (.inl domain) => .domain domain.id
+      | .inr (.inr kind) => .category kind.id))
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inr item)))))) => some (.object item)
 
-private def details (tree : RoseTree (SelectedNode PowerDetail)) : RoseTree (SelectedNode Operand) :=
-  tree.map fun node =>
-    { spelling := node.spelling, binding := node.binding.map detail
-      isModifier := node.isModifier, adjunctDistribution := node.adjunctDistribution
-      sourceAddress := node.sourceAddress }
+private def details (tree : RoseTree (SelectedNode PowerDetail)) :
+    Option (RoseTree (SelectedNode Operand)) :=
+  tree.fold fun node branches => do
+    let binding ← match node.binding with
+      | none => pure none
+      | some value => pure (some (← detail value))
+    return .node { node with binding } (← branches.mapM id)
 
 @[legal_auxiliary "逐项片段保留原字和已选中词值"]
 private abbrev ItemTree := RoseTree (SelectedNode Operand)
@@ -87,10 +93,10 @@ private inductive ItemEffect where
       (check : Option (FactStatus → FactStatus))
   | residual (basis : ListedPowers.ResidualPowerBasis)
 
-private def actionKind : PowerAction → GoverningAction
-  | .inl action => .legislation action
-  | .inr (.inl action) => .personnel action
-  | .inr (.inr action) => .listed action
+private def actionKind : PowerAction → Option GoverningAction
+  | .inl action => (LegislativePowers.Function.ofClauseKey action).map .legislation
+  | .inr (.inl action) => (Personnel.Action.ofClauseKey action).map .personnel
+  | .inr (.inr action) => (ListedPowers.Action.ofClauseKey action).map .listed
 
 @[legal_auxiliary "用已登记的提名角色核对该分句的原文身份"]
 private def nominatorText : Personnel.Nominator → String
@@ -152,10 +158,10 @@ private def listedSubjects (target : ItemTree) : Option (List ListedPowers.Subje
 @[legal_auxiliary "读取各分句的实际动词和同句的适用条件"]
 private def clauseEffect (actor : CnLaw.Objects.ObjectId)
     (clause : GovernedClause PowerAction PowerDetail) : Option ItemEffect := do
-  let before := clause.conditions.map details
-  let target := details clause.target
+  let before ← clause.conditions.mapM details
+  let target ← details clause.target
   let targetFields := fields target
-  match clause.actions.map actionKind with
+  match ← clause.actions.mapM actionKind with
   | [.personnel action] => personnelClause actor action before target
   | [.legislation action] =>
     guard ([.amendConstitution, .superviseImplementation].contains action)
@@ -200,9 +206,10 @@ private def clauseEffect (actor : CnLaw.Objects.ObjectId)
 
 @[legal_auxiliary "保留每个法律项，不把项内分句合并为一个条件域"]
 private def itemEffect (actor : CnLaw.Objects.ObjectId) (exercise : ObjectId) :
-    GovernedItem PowerAction PowerDetail ListedPowers.ResidualPowerBasis → Option ItemEffect
+    GovernedItem PowerAction PowerDetail (ClauseKey `delegation) → Option ItemEffect
   | .openClause basis context => do
-    let operands := fields (details context)
+    let basis ← ListedPowers.ResidualPowerBasis.ofClauseKey basis
+    let operands := fields (← details context)
     let qualifiers := operands.filterMap fun (_, value) => match value with
       | .qualifier value => some value
       | _ => none
@@ -233,7 +240,7 @@ private abbrev PowerModel :=
 /-- 从每版真实编号项和统领句导出兼容查询。 -/
 @[legal_auxiliary "依直接支配关系生成权能，不断言实际行权",
   deprecated "Read the numbered authority from powers.modelAt." (since := "2026-12-20")]
-def derive (scope : NumberedAuthority NKind PowerAction PowerDetail ListedPowers.ResidualPowerBasis) :
+def derive (scope : NumberedAuthority NKind PowerAction PowerDetail (ClauseKey `delegation)) :
     Option PowerModel := do
   let ⟨identity, exercise, mode, items⟩ := scope
   guard (identity == powerOrgans.npcInstitution.id && mode == .power)

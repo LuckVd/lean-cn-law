@@ -76,17 +76,17 @@ formalized_article article87
     -- AI 层级原文：名词短语｜总理、副总理、国务委员
     | NOUN collect_selected offices
       | NOUN "总理" =>
-          model premier : Personnel.Office := councilResponsibility.head =>
+          model premier : (ClauseKey `office) := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term offices }
       | NOUN "副总理" .conj =>
-          model vice : Personnel.Office := composition.viceSeat.1 =>
+          model vice : (ClauseKey `office) := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term offices }
       | NOUN "国务委员" .conj =>
-          model councillor : Personnel.Office := composition.councillorSeat.1 =>
+          model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
     -- AI 层级原文：动词短语｜连续任职不得超过两届
     | VERB
@@ -114,10 +114,10 @@ formalized_article article87
           | NOUN "届",
               { explanation := "届数是任职期间的计数。", value := .term limit.holding }
       , { formalization := fun node =>
-          model root_field rule : (List Personnel.Office × ObjectId × Nat × NKind) :=
+          model root_field rule : (List (ClauseKey `office) × ObjectId × Nat × NKind) :=
             (limit.offices, limit.consecutive, limit.maximum, limit.force) =>
           model exceedsLimit :=
-            (fun (office : Personnel.Office) (consecutiveTerms : Nat) =>
+            (fun (office : (ClauseKey `office)) (consecutiveTerms : Nat) =>
               if limit.offices.contains office then some (decide (consecutiveTerms > limit.maximum)) else none) => node }
     | PUNCT "。"
 
@@ -126,7 +126,7 @@ end CnLaw.Semantics.Constitution.StateCouncilTerm
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StateCouncilTerm
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -145,13 +145,13 @@ open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
   ((⟨"cn-state-council"⟩, .universal, ⟨"cn.constitution.art60.tenure"⟩),
     (powerOrgans.npc, .universal, ⟨"cn.constitution.art60.tenure"⟩))
 #guard duration.sameDuration 5 5 && duration.sameDuration 6 6 && !duration.sameDuration 5 6
-#guard limit.offices == [.premier, .vicePremier, .stateCouncillor]
+#guard limit.offices == [⟨⟨"cn.office.premier"⟩⟩, ⟨⟨"cn.office.vicePremier"⟩⟩, ⟨⟨"cn.office.stateCouncillor"⟩⟩]
 #guard limit.force == .prohibition
-#guard limit.exceedsLimit .premier 2 == some false && limit.exceedsLimit .premier 3 == some true
-#guard limit.exceedsLimit .vicePremier 3 == some true &&
-  limit.exceedsLimit .stateCouncillor 3 == some true
-#guard (composition.seatScope .secretaryGeneral).isSome &&
-  limit.exceedsLimit .secretaryGeneral 3 == none
-#guard limit.exceedsLimit .minister 3 == none
+#guard limit.exceedsLimit ⟨⟨"cn.office.premier"⟩⟩ 2 == some false && limit.exceedsLimit ⟨⟨"cn.office.premier"⟩⟩ 3 == some true
+#guard limit.exceedsLimit ⟨⟨"cn.office.vicePremier"⟩⟩ 3 == some true &&
+  limit.exceedsLimit ⟨⟨"cn.office.stateCouncillor"⟩⟩ 3 == some true
+#guard (composition.seatScope ⟨⟨"cn.office.secretaryGeneral"⟩⟩).isSome &&
+  limit.exceedsLimit ⟨⟨"cn.office.secretaryGeneral"⟩⟩ 3 == none
+#guard limit.exceedsLimit ⟨⟨"cn.office.minister"⟩⟩ 3 == none
 
 CNLAW-END-TESTS -/

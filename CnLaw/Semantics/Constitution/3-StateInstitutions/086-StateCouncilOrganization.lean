@@ -49,13 +49,13 @@ formalized_article article86
       -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
       | NOUN collect_selected slots
         | NOUN "总理" =>
-            model premierSeat : (Personnel.Office × ObjectId) := (.premier, ⟨"scope.office.listed"⟩) =>
+            model premierSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.premier"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term premierSeat }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜副总理若干人
         | NOUN .conj
           | NOUN "副总理" =>
-              model viceSeat : (Personnel.Office × ObjectId) := (.vicePremier, ⟨"scope.office.unspecifiedNumber"⟩) =>
+              model viceSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.vicePremier"⟩⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term viceSeat }
           | NUM "若干",
               { explanation := "不规定明确人数。", value := .term composition.viceSeat.2 }
@@ -65,7 +65,7 @@ formalized_article article86
         -- AI 层级原文：名词短语｜国务委员若干人
         | NOUN .conj
           | NOUN "国务委员" =>
-              model councillorSeat : (Personnel.Office × ObjectId) := (.stateCouncillor, ⟨"scope.office.unspecifiedNumber"⟩) =>
+              model councillorSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.stateCouncillor"⟩⟩, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term councillorSeat }
           | NUM "若干",
               { explanation := "不规定明确人数。", value := .term composition.councillorSeat.2 }
@@ -77,7 +77,7 @@ formalized_article article86
           | NOUN "各部",
               { explanation := "各部部长为该类机关首长。", value := .term (⟨"prc.sc_ministry"⟩ : OrgType) }
           | NOUN "部长" =>
-              model ministerSeat : (Personnel.Office × ObjectId) := (.minister, ⟨"scope.office.eachDepartment"⟩) =>
+              model ministerSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.minister"⟩⟩, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term ministerSeat }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜各委员会主任
@@ -85,21 +85,21 @@ formalized_article article86
           | NOUN "各委员会",
               { explanation := "限定为国务院各委员会的主任。", value := .term (⟨"prc.sc_commission"⟩ : OrgType) }
           | NOUN "主任" =>
-              model directorSeat : (Personnel.Office × ObjectId) := (.commissionDirector, ⟨"scope.office.eachDepartment"⟩) =>
+              model directorSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.commissionDirector"⟩⟩, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term directorSeat }
         | PUNCT "，"
         | NOUN "审计长" .conj =>
-            model auditorSeat : (Personnel.Office × ObjectId) := (.auditorGeneral, ⟨"scope.office.listed"⟩) =>
+            model auditorSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.auditorGeneral"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term auditorSeat }
         | PUNCT "，"
         | NOUN "秘书长" .conj =>
-            model secretarySeat : (Personnel.Office × ObjectId) := (.secretaryGeneral, ⟨"scope.office.listed"⟩) =>
+            model secretarySeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.secretaryGeneral"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term secretarySeat }
       , { formalization := fun node =>
-          model root_field compositionRule : (ObjectId × List (Personnel.Office × ObjectId)) :=
+          model root_field compositionRule : (ObjectId × List ((ClauseKey `office) × ObjectId)) :=
             (composition.cabinet, composition.slots) =>
           model seatScope :=
-            (fun (office : Personnel.Office) => (composition.slots.find? (fun row => row.1 == office)).map Prod.snd) =>
+            (fun (office : (ClauseKey `office)) => (composition.slots.find? (fun row => row.1 == office)).map Prod.snd) =>
             node }
     | PUNCT "。"
   -- AI 层级原文：句子｜国务院实行总理负责制。
@@ -116,16 +116,16 @@ formalized_article article86
       -- AI 层级原文：名词短语｜总理负责制
       | NOUN
         | NOUN "总理" =>
-            model head : Personnel.Office := .premier =>
+            model head : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
               { explanation := "国务院层级负责职务为总理。", value := .term head }
         | NOUN "负责制" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art86.responsibility"⟩ =>
               { explanation := "国务院的总理负责制。", value := .term responsibility }
       , { formalization := fun node =>
-          model root_field rule : (ObjectId × Personnel.Office × ObjectId) :=
+          model root_field rule : (ObjectId × (ClauseKey `office) × ObjectId) :=
             (councilResponsibility.council, councilResponsibility.head, councilResponsibility.responsibility) =>
           model responsibleHere :=
-            (fun (body : CnLaw.Objects.ObjectRef) (office : Personnel.Office) =>
+            (fun (body : CnLaw.Objects.ObjectRef) (office : (ClauseKey `office)) =>
               body == .organization councilResponsibility.council && office == councilResponsibility.head) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
@@ -150,21 +150,21 @@ formalized_article article86
         -- AI 层级原文：名词短语｜部长、主任
         | NOUN collect_selected heads
           | NOUN "部长" =>
-              model ministerOffice : Personnel.Office := .minister =>
+              model ministerOffice : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                 { explanation := "部长负责本部。", value := .term ministerOffice }
           | PUNCT "、",
             { explanation := "部长与主任分别对应各类部门。", value := .term departmentResponsibility.heads }
           | NOUN "主任" .conj =>
-              model directorOffice : Personnel.Office := .commissionDirector =>
+              model directorOffice : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
                 { explanation := "主任负责本委员会。", value := .term directorOffice }
         | NOUN "负责制" =>
             model responsibility : ObjectId := councilResponsibility.responsibility =>
               { explanation := "部委各自的负责制。", value := .term responsibility }
       , { formalization := fun node =>
-          model root_field rules : (List (OrgType × Personnel.Office)) :=
+          model root_field rules : (List (OrgType × (ClauseKey `office))) :=
             (List.zip departmentResponsibility.categories departmentResponsibility.heads) =>
           model responsibilityAt :=
-            (fun (body : CnLaw.Objects.ObjectRef) (kind : OrgType) (office : Personnel.Office)
+            (fun (body : CnLaw.Objects.ObjectRef) (kind : OrgType) (office : (ClauseKey `office))
                 (memberOf : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus) =>
               FactStatus.all [.ofBool
                 (body != .organization identity.cabinet && rules.contains (kind,office)),
@@ -216,7 +216,7 @@ end CnLaw.Semantics.Constitution.StateCouncilOrganization
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StateCouncilOrganization
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -230,22 +230,22 @@ private def organization := CnLawNational.N.Constitution.S001.i_185.rules
 #guard (rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation) ==
   [String.join (compositionLines.map (·.quote))] ++ (responsibility.flatMap fun rule =>
     ((rule.quote.splitOn "。").filter (!·.isEmpty)).map (· ++ "。")) ++ organization.map (·.quote)
-#guard composition.slots == [(.premier,⟨"scope.office.listed"⟩),(.vicePremier,⟨"scope.office.unspecifiedNumber"⟩),
-  (.stateCouncillor,⟨"scope.office.unspecifiedNumber"⟩),(.minister,⟨"scope.office.eachDepartment"⟩),(.commissionDirector,⟨"scope.office.eachDepartment"⟩),
-  (.auditorGeneral,⟨"scope.office.listed"⟩),(.secretaryGeneral,⟨"scope.office.listed"⟩)]
-#guard composition.seatScope .president == none
+#guard composition.slots == [(⟨⟨"cn.office.premier"⟩⟩,⟨"scope.office.listed"⟩),(⟨⟨"cn.office.vicePremier"⟩⟩,⟨"scope.office.unspecifiedNumber"⟩),
+  (⟨⟨"cn.office.stateCouncillor"⟩⟩,⟨"scope.office.unspecifiedNumber"⟩),(⟨⟨"cn.office.minister"⟩⟩,⟨"scope.office.eachDepartment"⟩),(⟨⟨"cn.office.commissionDirector"⟩⟩,⟨"scope.office.eachDepartment"⟩),
+  (⟨⟨"cn.office.auditorGeneral"⟩⟩,⟨"scope.office.listed"⟩),(⟨⟨"cn.office.secretaryGeneral"⟩⟩,⟨"scope.office.listed"⟩)]
+#guard composition.seatScope ⟨⟨"cn.office.president"⟩⟩ == none
 private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
 private def department : CnLaw.Objects.ObjectRef := .organization ⟨"cabinet-department"⟩
 private def ministry : OrgType := ⟨"prc.sc_ministry"⟩
 private def commission : OrgType := ⟨"prc.sc_commission"⟩
-#guard councilResponsibility.responsibleHere council .premier &&
-  !councilResponsibility.responsibleHere council .minister
-#guard departmentResponsibility.rules == [(ministry,.minister),(commission,.commissionDirector)]
+#guard councilResponsibility.responsibleHere council ⟨⟨"cn.office.premier"⟩⟩ &&
+  !councilResponsibility.responsibleHere council ⟨⟨"cn.office.minister"⟩⟩
+#guard departmentResponsibility.rules == [(ministry,⟨⟨"cn.office.minister"⟩⟩),(commission,⟨⟨"cn.office.commissionDirector"⟩⟩)]
 #guard ([.established,.negated,.undetermined] : List FactStatus).all fun belongs =>
   let memberOf := fun body owner kind =>
     if (body,owner,kind) == (department,⟨"cn-state-council"⟩,ministry) then belongs else .undetermined
-  departmentResponsibility.responsibilityAt department ministry .minister memberOf == belongs &&
-  departmentResponsibility.responsibilityAt department ministry .commissionDirector memberOf == .negated &&
-  departmentResponsibility.responsibilityAt council ministry .minister memberOf == .negated
+  departmentResponsibility.responsibilityAt department ministry ⟨⟨"cn.office.minister"⟩⟩ memberOf == belongs &&
+  departmentResponsibility.responsibilityAt department ministry ⟨⟨"cn.office.commissionDirector"⟩⟩ memberOf == .negated &&
+  departmentResponsibility.responsibilityAt council ministry ⟨⟨"cn.office.minister"⟩⟩ memberOf == .negated
 
 CNLAW-END-TESTS -/

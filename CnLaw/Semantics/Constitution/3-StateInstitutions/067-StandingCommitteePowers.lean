@@ -45,7 +45,7 @@ formalized_article article67
       | PUNCT "："
       -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；决定驻外全权代表的任免；决定同外国缔结的条约和重要协定的批准和废除；规定军人和外交人员的衔级制度和其他专门衔级制度；规定和决定授予国家的勋章和荣誉称号；决定特赦；在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；决定全国总动员或者局部动员；决定全国或者个别省、自治区、直辖市；全国人民代表大会授予的其他职权。
       | VERB collect_selected items :
-          (ClauseOperand (ClauseKey `action) ((ClauseKey `qualifier) ⊕ ObjectRef ⊕ Personnel.Office ⊕ ObjectId) (ClauseKey `delegation))
+          (ClauseOperand (ClauseKey `action) ((ClauseKey `qualifier) ⊕ ObjectRef ⊕ (ClauseKey `office) ⊕ ObjectId) (ClauseKey `delegation))
         -- AI 层级原文：动词短语｜（一）解释宪法，监督宪法的实施；
         | VERB source 67 "1[1].1"
           | PUNCT "（一）"
@@ -548,7 +548,7 @@ formalized_article article67
                         model premierInstitution3 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
                           { explanation := "此处明指国务院这一机关。", value := .term premierInstitution3 }
                     | NOUN "总理" =>
-                        model premierOffice : Personnel.Office := .premier =>
+                        model premierOffice : (ClauseKey `office) := ⟨⟨"cn.office.premier"⟩⟩ =>
                           { explanation := "提名人是国务院总理。", value := .term premierOffice }
                   | PART "的" []
                     , { explanation := "总理限定提名的来源。" }
@@ -564,19 +564,19 @@ formalized_article article67
               -- AI 层级原文：名词短语·修饰｜部长、委员会主任、审计长、秘书长的
               | NOUN .adjunction
                 | NOUN "部长" =>
-                    model ministerOffice : Personnel.Office := .minister =>
+                    model ministerOffice : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                       { explanation := "明列人选之一。", value := .term ministerOffice }
                 | PUNCT "、"
                 | NOUN "委员会主任" =>
-                    model commissionDirectorOffice : Personnel.Office := .commissionDirector =>
+                    model commissionDirectorOffice : (ClauseKey `office) := ⟨⟨"cn.office.commissionDirector"⟩⟩ =>
                       { explanation := "明列人选之一。", value := .term commissionDirectorOffice }
                 | PUNCT "、"
                 | NOUN "审计长" =>
-                    model auditorGeneralOffice : Personnel.Office := .auditorGeneral =>
+                    model auditorGeneralOffice : (ClauseKey `office) := ⟨⟨"cn.office.auditorGeneral"⟩⟩ =>
                       { explanation := "明列人选之一。", value := .term auditorGeneralOffice }
                 | PUNCT "、"
                 | NOUN "秘书长" =>
-                    model secretaryGeneralOffice : Personnel.Office := .secretaryGeneral =>
+                    model secretaryGeneralOffice : (ClauseKey `office) := ⟨⟨"cn.office.secretaryGeneral"⟩⟩ =>
                       { explanation := "明列人选之一。", value := .term secretaryGeneralOffice }
                 | PART "的" []
                   , { explanation := "共同限定人选的职位。" }
@@ -618,7 +618,7 @@ formalized_article article67
                         model militaryChairInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
                           { explanation := "此处明指中央军事委员会这一机关。", value := .term militaryChairInstitution2 }
                     | NOUN "主席" =>
-                        model militaryChairOffice : Personnel.Office := .militaryChair =>
+                        model militaryChairOffice : (ClauseKey `office) := ⟨⟨"cn.office.militaryChair"⟩⟩ =>
                           { explanation := "提名人是中央军事委员会主席。", value := .term militaryChairOffice }
                   | PART "的" []
                     , { explanation := "军委主席限定提名来源。" }
@@ -668,7 +668,7 @@ formalized_article article67
                         model directorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
                           { explanation := "此处明指国家监察委员会这一机关。", value := .term directorInstitution2 }
                     | NOUN "主任" =>
-                        model supervisionSubmitter : Personnel.Office := .supervisionDirector =>
+                        model supervisionSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.supervisionDirector"⟩⟩ =>
                           { explanation := "提请主体是国家监察委员会主任。", value := .term supervisionSubmitter }
                   | PART "的" []
                     , { explanation := "主任限定提请来源。" }
@@ -717,7 +717,7 @@ formalized_article article67
                         model courtInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
                           { explanation := "此处明指最高人民法院这一机关。", value := .term courtInstitution2 }
                     | NOUN "院长" =>
-                        model courtSubmitter : Personnel.Office := .courtPresident =>
+                        model courtSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.courtPresident"⟩⟩ =>
                           { explanation := "提请主体是最高人民法院院长。", value := .term courtSubmitter }
                   | PART "的" []
                     , { explanation := "院长限定提请来源。" }
@@ -783,7 +783,7 @@ formalized_article article67
                         model procuratorInstitution2 : CnLaw.Objects.ObjectRef := (.organization CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
                           { explanation := "此处明指最高人民检察院这一机关。", value := .term procuratorInstitution2 }
                     | NOUN "检察长" =>
-                        model procuratorSubmitter : Personnel.Office := .procuratorGeneral =>
+                        model procuratorSubmitter : (ClauseKey `office) := ⟨⟨"cn.office.procuratorGeneral"⟩⟩ =>
                           { explanation := "第一分句明示最高人民检察院检察长，不是检察院或省级检察长。", value := .term procuratorSubmitter }
                   | PART "的" []
                     , { explanation := "检察长限定提请的来源。" }
@@ -1333,7 +1333,7 @@ private def institutions (tree : RoseTree (SelectedNode StandingCommitteeDetails
       | _ => none
 
 private def officeHolders (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
-    List Personnel.Office :=
+    List (ClauseKey `office) :=
   tree.values.filterMap fun node =>
     node.binding.bind fun
       | .inr (.inr (.inl value)) => some value
@@ -1388,11 +1388,11 @@ private def personnelAgrees (e : Edition) (model : Authority) : Bool :=
   let latest := e == .amended2018
   match clausesAt model 9, clausesAt model 10, clausesAt model (if latest then 13 else 12) with
   | [cabinet], [military], [direct, approval] =>
-    (cabinet.conditions.flatMap officeHolders) == [.premier] &&
-      officeHolders cabinet.target == [.minister, .commissionDirector, .auditorGeneral, .secretaryGeneral] &&
-      (military.conditions.flatMap officeHolders) == [.militaryChair] &&
+    (cabinet.conditions.flatMap officeHolders) == [⟨⟨"cn.office.premier"⟩⟩] &&
+      officeHolders cabinet.target == [⟨⟨"cn.office.minister"⟩⟩, ⟨⟨"cn.office.commissionDirector"⟩⟩, ⟨⟨"cn.office.auditorGeneral"⟩⟩, ⟨⟨"cn.office.secretaryGeneral"⟩⟩] &&
+      (military.conditions.flatMap officeHolders) == [⟨⟨"cn.office.militaryChair"⟩⟩] &&
       (qualifiers military.target).contains ⟨⟨"cn.qualifier.otherMilitaryMembers"⟩⟩ &&
-      (direct.conditions.flatMap officeHolders) == [.procuratorGeneral] &&
+      (direct.conditions.flatMap officeHolders) == [⟨⟨"cn.office.procuratorGeneral"⟩⟩] &&
       (approval.conditions.flatMap officeHolders).isEmpty &&
       (approval.conditions.flatMap qualifiers).contains ⟨⟨"cn.qualifier.additionalApprovalClause"⟩⟩ &&
       (qualifiers approval.target).contains ⟨⟨"cn.qualifier.provincialProcuratorate"⟩⟩ &&

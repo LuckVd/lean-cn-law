@@ -35,7 +35,7 @@ formalized_article article84
                 model vacantOfficeState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficeState }
           | NOUN "主席" =>
-              model vacantOffice : Personnel.Office := election.electPresident =>
+              model vacantOffice : (ClauseKey `office) := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。", value := .term vacantOffice }
         | VERB "缺位" =>
             model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
@@ -52,7 +52,7 @@ formalized_article article84
         | ADP "由",
             { explanation := "引出本句承担者。", value := .term succession.successor }
         | NOUN "副主席" =>
-            model successor : Personnel.Office := election.electVicePresident =>
+            model successor : (ClauseKey `office) := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term successor }
       | VERB "继任" =>
           model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
@@ -62,7 +62,7 @@ formalized_article article84
         -- AI 层级原文：名词短语·修饰｜主席的
         | NOUN .adjunction
           | NOUN "主席" =>
-              model target : Personnel.Office := election.electPresident =>
+              model target : (ClauseKey `office) := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。", value := .term target }
           | PART "的",
               { explanation := "继任对象是主席职位。", value := .term succession.target }
@@ -70,11 +70,11 @@ formalized_article article84
             model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
               { explanation := "职位与具体持有人分开。", value := .term position }
       , { formalization := fun node =>
-          model root_field rule : (Personnel.Office × ObjectId × Personnel.Office) :=
+          model root_field rule : ((ClauseKey `office) × ObjectId × (ClauseKey `office)) :=
             (succession.successor, succession.succeed, succession.target) =>
           model successionAt :=
-            (fun (holder : Personnel.Office) (vacancyCase : ObjectId)
-                (vacant : ObjectId → Personnel.Office → FactStatus) =>
+            (fun (holder : (ClauseKey `office)) (vacancyCase : ObjectId)
+                (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
               FactStatus.all [.ofBool (holder == succession.successor),
                 vacant vacancyCase succession.vacantOffice,
                 (vacant vacancyCase succession.successor).not]) => node }
@@ -92,7 +92,7 @@ formalized_article article84
                 model vacantOfficeState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficeState }
           | NOUN "副主席" =>
-              model vacantOffice : Personnel.Office := election.electVicePresident =>
+              model vacantOffice : (ClauseKey `office) := election.electVicePresident =>
                 { explanation := "沿用第七十九条的国家职务。", value := .term vacantOffice }
         | VERB "缺位" =>
             model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
@@ -116,11 +116,11 @@ formalized_article article84
           model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
             { explanation := "本款为副主席缺位的补选。", value := .term byElection }
       , { formalization := fun node =>
-          model root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
+          model root_field authority : (CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office)) :=
             (electVice.elector, electVice.byElection, electVice.vacantOffice) =>
           model electionRequiredAt :=
             (fun (actor : CnLaw.Objects.ObjectRef) (vacancyCase : ObjectId)
-                (vacant : ObjectId → Personnel.Office → FactStatus) =>
+                (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
               FactStatus.all [.ofBool (actor == electVice.elector),
                 vacant vacancyCase electVice.vacantOffice,
                 (vacant vacancyCase election.electPresident).not]) => node }
@@ -140,12 +140,12 @@ formalized_article article84
           -- AI 层级原文：名词短语｜主席、副主席
           | NOUN collect_selected vacantOffices
             | NOUN "主席" =>
-                model vacantOfficesPresident : Personnel.Office := election.electPresident =>
+                model vacantOfficesPresident : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesPresident }
             | PUNCT "、",
               { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
             | NOUN "副主席" .conj =>
-                model vacantOfficesVice : Personnel.Office := election.electVicePresident =>
+                model vacantOfficesVice : (ClauseKey `office) := election.electVicePresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesVice }
         -- AI 层级原文：动词短语｜都缺位的
         | VERB
@@ -208,25 +208,25 @@ formalized_article article84
       -- AI 层级原文：名词短语｜主席职位
       | NOUN
         | NOUN "主席" =>
-            model actingOffice : Personnel.Office := election.electPresident =>
+            model actingOffice : (ClauseKey `office) := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term actingOffice }
         | NOUN "职位" =>
             model position : ObjectId := succession.position =>
               { explanation := "代理主席职位。", value := .term position }
       , { formalization := fun node =>
           model root_field rule :
-            (List Personnel.Office × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × Personnel.Office) :=
+            (List (ClauseKey `office) × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office)) :=
             (jointVacancy.vacantOffices, jointVacancy.elector, jointVacancy.byElection,
               jointVacancy.committee, jointVacancy.chair, jointVacancy.actingOffice) =>
           model bothVacant :=
-            (fun (vacancyCase : ObjectId) (vacant : ObjectId → Personnel.Office → FactStatus) =>
+            (fun (vacancyCase : ObjectId) (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
               FactStatus.all (jointVacancy.vacantOffices.map (vacant vacancyCase))) =>
           model electionRequiredAt :=
-            (fun (vacancyCase : ObjectId) (actor : CnLaw.Objects.ObjectRef) (vacant : ObjectId → Personnel.Office → FactStatus) =>
+            (fun (vacancyCase : ObjectId) (actor : CnLaw.Objects.ObjectRef) (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
               (FactStatus.ofBool (actor == jointVacancy.elector)).and (bothVacant vacancyCase vacant)) =>
           model actingAt :=
-            (fun (vacancyCase : ObjectId) (organ : CnLaw.Objects.ObjectRef) (role : ObjectId) (office : Personnel.Office)
-                (vacant : ObjectId → Personnel.Office → FactStatus)
+            (fun (vacancyCase : ObjectId) (organ : CnLaw.Objects.ObjectRef) (role : ObjectId) (office : (ClauseKey `office))
+                (vacant : ObjectId → (ClauseKey `office) → FactStatus)
                 (pending : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool
                 (organ == jointVacancy.committee && role == jointVacancy.chair && office == jointVacancy.actingOffice),
@@ -239,7 +239,7 @@ end CnLaw.Semantics.Constitution.PresidentialVacancies
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«084-PresidentialVacancies»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PresidentialVacancies
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -255,22 +255,22 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 private def event : ObjectId := ⟨"joint-case"⟩
-#guard jointVacancy.vacantOffices == [.president,.vicePresident]
+#guard jointVacancy.vacantOffices == [⟨⟨"cn.office.president"⟩⟩,⟨⟨"cn.office.vicePresident"⟩⟩]
 #guard states.all fun president => states.all fun vice => states.all fun waiting =>
   let vacant := fun caseId office =>
     if caseId != event then .undetermined
-    else if office == Personnel.Office.president then president else vice
+    else if office == (⟨⟨"cn.office.president"⟩⟩ : (ClauseKey `office)) then president else vice
   let pending := fun caseId body action period =>
     if (caseId,body,action,period) == (event,powerOrgans.npc,
         ⟨"cn.constitution.art84.byElection"⟩,⟨"cn.constitution.art84.pending"⟩)
     then waiting else .undetermined
-  succession.successionAt .vicePresident event vacant == president.and vice.not &&
-  succession.successionAt .president event vacant == .negated &&
+  succession.successionAt ⟨⟨"cn.office.vicePresident"⟩⟩ event vacant == president.and vice.not &&
+  succession.successionAt ⟨⟨"cn.office.president"⟩⟩ event vacant == .negated &&
   electVice.electionRequiredAt powerOrgans.npc event vacant == vice.and president.not &&
   jointVacancy.electionRequiredAt event powerOrgans.npc vacant == president.and vice &&
   jointVacancy.electionRequiredAt event standing.committee vacant == .negated &&
-  jointVacancy.actingAt event standing.committee offices.chair .president vacant pending ==
+  jointVacancy.actingAt event standing.committee offices.chair ⟨⟨"cn.office.president"⟩⟩ vacant pending ==
     FactStatus.all [president,vice,waiting] &&
-  jointVacancy.actingAt event standing.committee offices.secretary .president vacant pending == .negated
+  jointVacancy.actingAt event standing.committee offices.secretary ⟨⟨"cn.office.president"⟩⟩ vacant pending == .negated
 
 CNLAW-END-TESTS -/

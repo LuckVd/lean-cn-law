@@ -39,7 +39,7 @@ formalized_article article90
                 model ministry : OrgType := departmentResponsibility.ministry =>
                   { explanation := "国务院各部。", value := .term ministry }
           | NOUN "部长" =>
-              model minister : Personnel.Office := departmentResponsibility.ministerOffice =>
+              model minister : (ClauseKey `office) := departmentResponsibility.ministerOffice =>
                 { explanation := "负责本部工作的首长。", value := .term minister }
         | PUNCT "、",
           { explanation := "按部门类别配对各自负责人。", value := .term departments.heads }
@@ -50,7 +50,7 @@ formalized_article article90
                 model commission : OrgType := departmentResponsibility.commission =>
                   { explanation := "国务院各委员会。", value := .term commission }
           | NOUN "主任" =>
-              model director : Personnel.Office := departmentResponsibility.directorOffice =>
+              model director : (ClauseKey `office) := departmentResponsibility.directorOffice =>
                 { explanation := "负责本委员会工作的首长。", value := .term director }
     -- AI 层级原文：动词短语｜负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题
     | VERB
@@ -135,10 +135,10 @@ formalized_article article90
                 { explanation := "讨论决定的对象。", value := .term issue }
       , { formalization := fun node =>
           model root_field rule :
-            (List (OrgType × Personnel.Office) × ObjectId × List ObjectId × List ObjectId) :=
+            (List (OrgType × (ClauseKey `office)) × ObjectId × List ObjectId × List ObjectId) :=
             (departments.heads, departments.work, departments.meetingActions, departments.decisionActions) =>
           model canLeadMeeting :=
-            (fun (kind : OrgType) (office : Personnel.Office) (act meeting : ObjectId) =>
+            (fun (kind : OrgType) (office : (ClauseKey `office)) (act meeting : ObjectId) =>
               departments.heads.contains (kind, office) && departments.meetingActions.contains act &&
                 ((kind == departments.ministry && meeting == departments.ministryMeeting) ||
                   (kind == departments.commission &&
@@ -259,7 +259,7 @@ end CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«090-StateCouncilDepartmentalWork»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -278,11 +278,11 @@ private def commission : OrgType := ⟨"prc.sc_commission"⟩
 private def body : CnLaw.Objects.ObjectRef := .organization ⟨"a-ministry"⟩
 private def first : ObjectId := ⟨"publication-one"⟩
 private def other : ObjectId := ⟨"publication-two"⟩
-#guard departments.heads == [(ministry,.minister),(commission,.commissionDirector)]
-#guard departments.canLeadMeeting ministry .minister departments.convene departments.ministryMeeting
-#guard departments.canLeadMeeting commission .commissionDirector departments.chair departments.commissionWorkMeeting
-#guard !departments.canLeadMeeting ministry .minister departments.convene departments.commissionMeeting
-#guard !departments.canLeadMeeting ministry .commissionDirector departments.convene departments.ministryMeeting
+#guard departments.heads == [(ministry,⟨⟨"cn.office.minister"⟩⟩),(commission,⟨⟨"cn.office.commissionDirector"⟩⟩)]
+#guard departments.canLeadMeeting ministry ⟨⟨"cn.office.minister"⟩⟩ departments.convene departments.ministryMeeting
+#guard departments.canLeadMeeting commission ⟨⟨"cn.office.commissionDirector"⟩⟩ departments.chair departments.commissionWorkMeeting
+#guard !departments.canLeadMeeting ministry ⟨⟨"cn.office.minister"⟩⟩ departments.convene departments.commissionMeeting
+#guard !departments.canLeadMeeting ministry ⟨⟨"cn.office.commissionDirector"⟩⟩ departments.convene departments.ministryMeeting
 #guard publication.instruments == [publication.order,publication.instruction,publication.departmentalRule] &&
   publication.order != publication.orderBasis
 #guard states.all fun state =>

@@ -141,7 +141,7 @@ formalized_article article91
                   model cabinet : ObjectId := identity.cabinet =>
                     { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
             | NOUN "总理" =>
-                model premier : Personnel.Office := councilResponsibility.head =>
+                model premier : (ClauseKey `office) := councilResponsibility.head =>
                   { explanation := "领导主体为国务院总理。", value := .term premier }
           | VERB "领导" =>
               model lead : ObjectId := ⟨"cn.constitution.art91.lead"⟩ =>
@@ -214,14 +214,14 @@ formalized_article article91
                 { explanation := "禁止的是干涉。", value := .term interference }
       , { formalization := fun node =>
           model root_field rule :
-             (OrgType × ObjectId × Personnel.Office × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
+             (OrgType × ObjectId × (ClauseKey `office) × ObjectId × ObjectId × ObjectId × NKind × ObjectId) :=
             (independence.agency, independence.cabinet, independence.premier, independence.statute,
               independence.independent, independence.auditObject, independence.prohibition, independence.interference) =>
           model exerciseAt :=
-            (fun (organ : CnLaw.Objects.ObjectRef) (kind : OrgType) (authority : ObjectId) (leadership : Personnel.Office)
+            (fun (organ : CnLaw.Objects.ObjectRef) (kind : OrgType) (authority : ObjectId) (leadership : (ClauseKey `office))
                 (event : ObjectId)
                 (classified : CnLaw.Objects.ObjectRef → ObjectId → OrgType → FactStatus)
-                (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Personnel.Office → ObjectId → FactStatus) =>
+                (evidence : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → (ClauseKey `office) → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool ((kind,authority,leadership) ==
                 (independence.agency,independence.auditObject,independence.premier)),
                 .ofBool (organ != .organization independence.cabinet),
@@ -238,7 +238,7 @@ end CnLaw.Semantics.Constitution.StateCouncilAudit
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«091-StateCouncilAudit»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.StateCouncilAudit
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -268,16 +268,16 @@ private def organ : CnLaw.Objects.ObjectRef := .organization ⟨"audit-office"�
   let event : ObjectId := ⟨"audit-one"⟩
   let proof := fun actor occurrence authority office statute =>
     if (actor,occurrence,authority,office,statute) ==
-      (organ,event,audit.oversight,Personnel.Office.premier,independence.statute)
+      (organ,event,audit.oversight,(⟨⟨"cn.office.premier"⟩⟩ : (ClauseKey `office)),independence.statute)
     then state else .undetermined
   let classified := fun actor council kind =>
     if (actor,council,kind) == (organ,⟨"cn-state-council"⟩,auditType) then .established else .undetermined
-  independence.exerciseAt organ auditType audit.oversight .premier event classified proof == state &&
-  independence.exerciseAt organ auditType audit.oversight .minister event classified proof == .negated &&
-  independence.exerciseAt organ auditType audit.oversight .premier ⟨"audit-two"⟩ classified proof == .undetermined &&
-  independence.exerciseAt (.organization ⟨"cn-state-council"⟩) auditType audit.oversight .premier event
+  independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event classified proof == state &&
+  independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.minister"⟩⟩ event classified proof == .negated &&
+  independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ ⟨"audit-two"⟩ classified proof == .undetermined &&
+  independence.exerciseAt (.organization ⟨"cn-state-council"⟩) auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event
     (fun _ _ _ => .established) (fun _ _ _ _ _ => .established) == .negated &&
-  independence.exerciseAt organ auditType audit.oversight .premier event
+  independence.exerciseAt organ auditType audit.oversight ⟨⟨"cn.office.premier"⟩⟩ event
     (fun _ _ _ => .undetermined) (fun _ _ _ _ _ => .established) == .undetermined
 
 CNLAW-END-TESTS -/

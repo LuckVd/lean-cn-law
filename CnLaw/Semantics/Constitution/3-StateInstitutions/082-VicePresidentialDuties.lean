@@ -29,7 +29,7 @@ formalized_article article82
             model viceState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term viceState }
       | NOUN "副主席" =>
-          model vice : Personnel.Office := election.electVicePresident =>
+          model vice : (ClauseKey `office) := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。", value := .term vice }
     -- AI 层级原文：动词短语｜协助主席工作
     | VERB
@@ -39,17 +39,17 @@ formalized_article article82
       -- AI 层级原文：动词短语｜主席工作
       | VERB .ccomp
         | NOUN "主席" =>
-            model principal : Personnel.Office := election.electPresident =>
+            model principal : (ClauseKey `office) := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term principal }
         | VERB "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
               { explanation := "协助指向主席的工作。", value := .term work }
       , { formalization := fun node =>
           model root_field duty :
-            (NKind × Personnel.Office × Personnel.Office × ObjectId × ObjectId) :=
+            (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId) :=
             (.duty, assistance.vice, assistance.principal, assistance.assist, assistance.work) =>
           model assistanceAt :=
-            (fun (holder principal : Personnel.Office) (person occasion : ObjectId)
+            (fun (holder principal : (ClauseKey `office)) (person occasion : ObjectId)
                 (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               (FactStatus.ofBool (holder == assistance.vice && principal == assistance.principal)).and
                 (observed person occasion assistance.assist assistance.work)) => node }
@@ -63,7 +63,7 @@ formalized_article article82
             model viceState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term viceState }
       | NOUN "副主席" =>
-          model vice : Personnel.Office := election.electVicePresident =>
+          model vice : (ClauseKey `office) := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。", value := .term vice }
     -- AI 层级原文：动词短语｜受主席的委托，可以代行主席的部分职权
     | VERB
@@ -76,7 +76,7 @@ formalized_article article82
           -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN .adjunction
             | NOUN "主席" =>
-                model principal : Personnel.Office := election.electPresident =>
+                model principal : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term principal }
             | PART "的",
                 { explanation := "限定委托者为主席。", value := .term delegation.principal }
@@ -97,7 +97,7 @@ formalized_article article82
           -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN .adjunction
             | NOUN "主席" =>
-                model powerOwner : Personnel.Office := election.electPresident =>
+                model powerOwner : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term powerOwner }
             | PART "的",
                 { explanation := "限定为主席的职权。", value := .term delegation.powerOwner }
@@ -109,12 +109,12 @@ formalized_article article82
                 { explanation := "须核具体职权在此次委托范围内。", value := .term power }
       , { formalization := fun node =>
           model root_field permission :
-            (NKind × Personnel.Office × Personnel.Office × ObjectId × ObjectId × ObjectId) :=
+            (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
             (delegation.permissionKind, delegation.vice, delegation.principal, delegation.entrust,
               delegation.perform, delegation.partialExtent) =>
           model delegationAt :=
-            (fun (holder principal : Personnel.Office) (person event r delegatedPower : ObjectId)
-                (entrusted : Personnel.Office → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+            (fun (holder principal : (ClauseKey `office)) (person event r delegatedPower : ObjectId)
+                (entrusted : (ClauseKey `office) → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
                 (within : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
               FactStatus.all [.ofBool (holder == delegation.vice && principal == delegation.principal &&
                 principal == delegation.powerOwner),
@@ -127,7 +127,7 @@ end CnLaw.Semantics.Constitution.VicePresidentialDuties
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«082-VicePresidentialDuties»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.VicePresidentialDuties
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -144,17 +144,17 @@ private def who : ObjectId := ⟨"vice"⟩
 private def caseId : ObjectId := ⟨"case"⟩
 private def commission : ObjectId := ⟨"commission"⟩
 private def power : ObjectId := ⟨"power"⟩
-#guard assistance.assistanceAt .vicePresident .president who caseId (fun _ _ _ _ => .established) == .established
+#guard assistance.assistanceAt ⟨⟨"cn.office.vicePresident"⟩⟩ ⟨⟨"cn.office.president"⟩⟩ who caseId (fun _ _ _ _ => .established) == .established
 #guard states.all fun received => states.all fun covered =>
   let entrusted := fun issuer person event mandate _ =>
-    if (issuer,person,event,mandate) == (.president,who,caseId,commission) then received else .undetermined
+    if (issuer,person,event,mandate) == (⟨⟨"cn.office.president"⟩⟩,who,caseId,commission) then received else .undetermined
   let within := fun mandate event p _ _ =>
     if (mandate,event,p) == (commission,caseId,power) then covered else .undetermined
-  delegation.delegationAt .vicePresident .president who caseId commission power entrusted within ==
+  delegation.delegationAt ⟨⟨"cn.office.vicePresident"⟩⟩ ⟨⟨"cn.office.president"⟩⟩ who caseId commission power entrusted within ==
     received.and covered &&
-  delegation.delegationAt .vicePresident .vicePresident who caseId commission power entrusted within ==
+  delegation.delegationAt ⟨⟨"cn.office.vicePresident"⟩⟩ ⟨⟨"cn.office.vicePresident"⟩⟩ who caseId commission power entrusted within ==
     .negated &&
-  delegation.delegationAt .vicePresident .president who caseId commission ⟨"other"⟩ entrusted within ==
+  delegation.delegationAt ⟨⟨"cn.office.vicePresident"⟩⟩ ⟨⟨"cn.office.president"⟩⟩ who caseId commission ⟨"other"⟩ entrusted within ==
     received.and .undetermined
 
 CNLAW-END-TESTS -/
