@@ -139,7 +139,7 @@ def reviewed_sections() -> dict[str, str]:
         if not reference:
             continue
         witness = (ROOT / reference).resolve()
-        if not witness.is_relative_to(ROOT) or witness.suffix != ".lean":
+        if not witness.is_relative_to(ROOT.resolve()) or witness.suffix != ".lean":
             raise ValueError(f"Standalone witness must be a Lean file in the repository: {reference}")
         test = witness.read_text(encoding="utf-8")
         test = re.sub(r"\A-- @audit-tag [a-z0-9-]+\n", "", test, count=1)
@@ -302,10 +302,11 @@ def scan_compiled_bindings(model_modules: tuple[str, ...]) -> str:
     """Build and scan one exact import set, returning the immutable JSONL stream."""
     # Comparison descriptors are verifier code. Import them only when their
     # production owner participates, never in the article itself.
-    groups = [group for group in ASPECT_GROUPS if group[0] in model_modules]
-    model_modules = (*model_modules, *(check for _, _, check, _ in groups))
+    descriptors = [(name.rsplit(".", 1)[0], name)
+                   for name, (address, _, _) in ASPECT_CHECKS.items() if address[0] in model_modules]
+    model_modules = tuple(dict.fromkeys([*model_modules, *(check for check, _ in descriptors)]))
     emit = "".join(f'  out.putStrLn ({check}.describe "{name}" {name}).compress\n'
-                   for _, _, check, descriptors in groups for name in descriptors)
+                   for check, name in descriptors)
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     # Avoid formatting the entire JSONL stream as a single Lean diagnostic.
     # Keep #eval (MetaM uses the imported environment) and its failure status.
@@ -954,78 +955,47 @@ def projection_identity(binding: dict, aspect: str) -> list:
                                  "quotation", "meaningType")] + [aspect]
 
 
-# Only these audited model histories replace the corresponding old aspects.
-# Exact law, edition, printed provision and quotation remain part of the key.
-# The generated Lean equality checks the compiled model, not just the source.
-STATE_NATURE_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"
-STATE_NATURE_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature"
-# Historical projection type names are still used when matching the reviewed baseline.
-STATE_NAMESPACE = "CnLaw.Semantics.Constitution.StateInstitutions."
-GENERAL_PRINCIPLE_NAMESPACE = "CnLaw.Semantics.Constitution.GeneralPrinciple."
-SENTENCE_REPLACEMENTS = {
-    GENERAL_PRINCIPLE_NAMESPACE + history + "History": (STATE_NATURE_CHECK + "." + reviewed,
-                                            "List " + STATE_NAMESPACE + legacy)
-    for history, reviewed, legacy in [
-        ("stateNature", "nature", "StatePrinciple"),
-        ("fundamentalSystem", "system", "StatePrinciple"),
-        ("partyLeadership", "party", "StatePrinciple"),
-        ("prohibitUndermine", "ban", "FundamentalSystemSubject"),
-    ]
-}
+def comparison_contracts(registrations: dict):
+    """Independent reviewers opt into specific pinned snapshots. These links
+    select comparisons only. Compiled model, source and evidence still have
+    to match, and each generated Lean application checks its dependent type."""
+    from sync_registry import is_semantics_test
+
+    sentences, aspects, retained, reports = {}, {}, {}, {}
+    for source in registrations["sources"]:
+        for spec in source.get("comparisons", []):
+            owner = module_import(spec["owner"])
+            adapter = lean_name(spec["adapter"])
+            path = ROOT / source_path_for_module(adapter)
+            if not path.is_file() or not is_semantics_test(path, ROOT):
+                raise ValueError(f"Expected a test-only comparison adapter: {adapter}")
+            address = (owner, source["law"], source["edition"], spec["article"], spec.get("suffix", 0))
+            if bool(spec.get("sentences")) == bool(spec.get("aspects")):
+                raise ValueError(f"Expected one comparison mode: {adapter}")
+            report = spec.get("report")
+            if report not in (None, "binding", "projection") or reports.setdefault(adapter, report) != report:
+                raise ValueError(f"Ambiguous report reader: {adapter}")
+            for reader, field in spec.get("sentences", {}).items():
+                table = sentences.setdefault(address, {})
+                if reader in table:
+                    raise ValueError(f"Repeated checked sentence: {reader}")
+                table[lean_name(reader)] = lean_name(f"{adapter}.{field}")
+            for field, binding in spec.get("aspects", {}).items():
+                name = lean_name(f"{adapter}.{field}")
+                if name in aspects:
+                    raise ValueError(f"Repeated checked aspect: {name}")
+                aspects[name] = (address, lean_name(binding["reader"]), binding["paragraph"])
+            for reader, sentence in spec.get("retained", {}).items():
+                if reader in retained or not any(
+                    a == address and r == reader for a, r, _ in aspects.values()
+                ):
+                    raise ValueError(f"Unbound or repeated retained reader: {reader}")
+                retained[lean_name(reader)] = (adapter, address, lean_name(sentence))
+    return sentences, aspects, retained, reports
 
 
-# New comparisons do not acquire permission to replace an old projection.
-# Match a reviewed model history or sentence in exactly one module and printed edition.
-# Reader selection is independent of how the sentence declares its edition sources.
-ETHNIC_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
-ETHNIC_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations"
-RULE_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"
-RULE_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw"
-ECONOMY_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»"
-ECONOMY_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy"
-COLLECTIVE_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"
-COLLECTIVE_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective"
-RESOURCES_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»"
-RESOURCES_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionResources"
-LAND_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"
-LAND_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand"
-SENTENCE_CHECKS = {
-    (LAND_OWNER, "cn_01_001", "2018-03-11", 10, 0): {
-        "CnLaw.Semantics.Constitution.Land.urbanLandHistory": LAND_CHECK + ".current",
-    },
-    (RESOURCES_OWNER, "cn_01_001", "2018-03-11", 9, 0): {
-        f"CnLaw.Semantics.Constitution.NaturalResources.{sentence}History": f"{RESOURCES_CHECK}.{review}"
-        for sentence, review in (("resourceOwnership", "ownership"), ("protectResources", "duties"),
-                                 ("prohibitEncroachment", "ban"))
-    },
-    (COLLECTIVE_OWNER, "cn_01_001", "2018-03-11", 8, 0): {
-        f"CnLaw.Semantics.Constitution.CollectiveEconomy.{reader}": f"{COLLECTIVE_CHECK}.{review}"
-        for reader, review in (("ruralCooperatives", "rural"),
-                               ("boundedRuralRightsHistory", "rights"),
-                               ("urbanCooperativesHistory", "urban"),
-                               ("protectAndSupportHistory", "protection"))
-    },
-    (ECONOMY_OWNER, "cn_01_001", "2018-03-11", 7, 0): {
-        "CnLaw.Semantics.Constitution.StateOwnershipEconomy.protectEconomy":
-            ECONOMY_CHECK + ".guarantee",
-    },
-    # The pursuit duty is reported as a difference, never as verified coverage.
-    (RULE_OWNER, "cn_01_001", "2018-03-11", 5, 0): {
-        f"CnLaw.Semantics.Constitution.RuleOfLaw.{sentence}": f"{RULE_CHECK}.{review}"
-        for sentence, review in (("ruleOfLawState", "governance"), ("ruleOfLawStateHistory", "governance"),
-                                 ("legalUnity", "unity"), ("constitutionalSupremacy", "supremacy"),
-                                 ("complianceDuty", "compliance"), ("noPrivilege", "privilege"))
-    },
-    (STATE_NATURE_OWNER, "cn_01_001", "2018-03-11", 1, 0):
-        {history: reviewed for history, (reviewed, _) in SENTENCE_REPLACEMENTS.items()},
-    (ETHNIC_OWNER, "cn_01_001", "2018-03-11", 4, 0): {
-        "CnLaw.Semantics.Constitution.EthnicRelations.ethnicEqualityHistory": ETHNIC_CHECK + ".equality",
-        "CnLaw.Semantics.Constitution.EthnicRelations.protectionAndRelations": ETHNIC_CHECK + ".protection",
-        "CnLaw.Semantics.Constitution.EthnicRelations.minorityDevelopmentHistory": ETHNIC_CHECK + ".assistance",
-        "CnLaw.Semantics.Constitution.EthnicRelations.autonomousAreasInStateHistory": ETHNIC_CHECK + ".areas",
-        "CnLaw.Semantics.Constitution.EthnicRelations.culturalFreedomsHistory": ETHNIC_CHECK + ".freedoms",
-    },
-}
+SENTENCE_CHECKS, ASPECT_CHECKS, RETAINED_READERS, REPORT_READERS = comparison_contracts(
+    json.loads(REGISTRATIONS.read_text(encoding="utf-8")))
 
 
 def reviewed_sentence(binding: dict) -> str | None:
@@ -1065,78 +1035,35 @@ def projection_inventory(check: dict) -> dict | None:
     return {"owner": check["ownerImport"], "key": check["projectionKey"]}
 
 
-# The four Article 2 enumerations still run. Three changed their result types
-# to the actual node identities. Never let one OrganRef check pay for both
-# organ membership and the exercise relation on the same quotation.
-SOVEREIGNTY_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»"
-_OLD_ACTION = "CnLaw.Semantics.Shared.ActionVocabulary.Action"
-_MATTER = STATE_NAMESPACE + "PublicManagementMatter"
-SOVEREIGNTY_REPLACEMENTS = {
-    ("1", "List CnLaw.Objects.ObjectId"): "List " + STATE_NAMESPACE + "StatePrinciple",
-    ("2", "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)"):
-        f"List (CnLaw.Organization.OrgRef × {_OLD_ACTION})",
-    ("3", f"List (CnLaw.Objects.ObjectId × {_MATTER})"):
-        f"List\n  ({_OLD_ACTION} ×\n    {_MATTER})",
-}
-
-
-SOVEREIGNTY_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty"
-SOVEREIGNTY_ASPECTS = {
-    SOVEREIGNTY_CHECK + "." + aspect: (GENERAL_PRINCIPLE_NAMESPACE + history + "History", paragraph, old_type)
-    for aspect, history, paragraph, old_type in [
-        ("holder", "popularSovereignty", "1", "List CnLaw.Objects.ObjectId"),
-        ("organs", "powerOrgans", "2", "List CnLaw.Organization.OrgRef"),
-        ("exercise", "powerOrgans", "2", "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)"),
-        ("matters", "publicManagement", "3", f"List (CnLaw.Objects.ObjectId × {_MATTER})"),
-    ]
-}
-
-
-ORGANIZATION_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"
-ORGANIZATION_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization"
-_RETAINED_MODEL = ORGANIZATION_CHECK + ".accountability"
-ORGANIZATION_ASPECTS = {
-    ORGANIZATION_CHECK + "." + aspect: (history, paragraph, "List " + old_type)
-    for aspect, history, paragraph, old_type in [
-        ("centralism", GENERAL_PRINCIPLE_NAMESPACE + "democraticCentralismHistory", "1", STATE_NAMESPACE + "StatePrinciple"),
-        ("actors", GENERAL_PRINCIPLE_NAMESPACE + "representativeOriginHistory", "2", "CnLaw.Organization.OrgRef"),
-        ("modes", GENERAL_PRINCIPLE_NAMESPACE + "representativeOriginHistory", "2", STATE_NAMESPACE + "RepresentativeOrganRelation"),
-        ("classes", _RETAINED_MODEL, "3", "CnLaw.Organization.OrgType"),
-        ("duties", _RETAINED_MODEL, "3", STATE_NAMESPACE + "RepresentativeOrganRelation"),
-        ("division", GENERAL_PRINCIPLE_NAMESPACE + "centralLocalDivisionHistory", "4", STATE_NAMESPACE + "StatePrinciple"),
-    ]
-}
-ASPECT_GROUPS = (
-    (SOVEREIGNTY_OWNER, 2, SOVEREIGNTY_CHECK, SOVEREIGNTY_ASPECTS),
-    (ORGANIZATION_OWNER, 3, ORGANIZATION_CHECK, ORGANIZATION_ASPECTS),
-)
-
-
 def attach_aspects(bindings, rows, positions=()):
-    """Bind only compiled mappings with a unique exact edition model. The
-    generated dependent Lean application checks the model itself as well."""
-    # The compiled edition reader supplies the model. Independently require
-    # one realized tree for exactly that source before attributing its checks.
+    """Require exactly one independently realized tree for a retained reader."""
     for b in bindings:
-        if b["module"] != ORGANIZATION_CHECK or b["declaration"] != _RETAINED_MODEL:
+        reader = b.get("declaration")
+        if reader not in RETAINED_READERS:
             continue
+        adapter, (owner, law, edition, article, suffix), sentence = RETAINED_READERS[reader]
+        if b["module"] != adapter or (b["law"], b["edition"], b["article"], b["suffix"]) != (
+            law, edition, article, suffix
+        ):
+            raise ValueError(f"Incorrect retained reader source: {reader}")
         keys = ("registration", "law", "title", "edition", "article", "suffix", "paragraph", "quotation")
-        matches = [r for r in positions if r["module"] == ORGANIZATION_OWNER
-                   and r["sentence"] == GENERAL_PRINCIPLE_NAMESPACE + "stateOrganAccountability"
+        matches = [r for r in positions if r["module"] == owner
+                   and r["sentence"] == sentence
                    and all(r[k] == b[k] for k in keys)]
         if len(matches) != 1:
-            raise ValueError(f"Missing or ambiguous retained tree: {_RETAINED_MODEL}")
-        b["module"] = ORGANIZATION_OWNER
+            raise ValueError(f"Missing or ambiguous retained tree: {reader}")
+        b["module"] = owner
         b["mappedText"].extend(matches[0]["mappedText"])
     seen = set()
     for row in rows:
         name = row["declaration"]
-        (owner, article, _, aspects), = [g for g in ASPECT_GROUPS if name in g[3]]
-        history, paragraph, _ = aspects[name]
+        if name not in ASPECT_CHECKS:
+            raise ValueError(f"Unknown checked aspect: {name}")
+        (owner, law, edition, article, suffix), history, paragraph = ASPECT_CHECKS[name]
         matches = [b for b in bindings if b["module"] == owner and b.get("directModel")
-                   and b["registration"] == "registered" and (b["declaration"] == history if history == _RETAINED_MODEL else b.get("models") == [history])
+                   and b["registration"] == "registered" and (b["declaration"] == history if history in RETAINED_READERS else b.get("models") == [history])
                    and (b["law"], b["edition"], b["article"], b["suffix"], b["paragraph"], b["quotation"])
-                   == ("cn_01_001", "2018-03-11", article, 0, paragraph, row["quotation"])
+                   == (law, edition, article, suffix, paragraph, row["quotation"])
                    and sum(m["kind"] == "ordered" for m in b["mappedText"]) == 1]
         if len(matches) != 1 or name in seen or not row["terms"]:
             raise ValueError(f"Missing or ambiguous checked aspect: {name}")
@@ -1465,8 +1392,7 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
 REQUIRED_PROJECTION_FUNCTIONS = {
     *(name.rsplit(".", 1)[0] + ".regressions"
       for table in SENTENCE_CHECKS.values() for name in table.values()),
-    SOVEREIGNTY_CHECK + ".regressions",
-    ORGANIZATION_CHECK + ".regressions",
+    *(name.rsplit(".", 1)[0] + ".regressions" for name in ASPECT_CHECKS),
     "CnLawNormVerify.enumerationProjectionRegressions",
     "CnLawNormVerify.organizationActorRegressions",
 }
@@ -1520,8 +1446,9 @@ def verify_required_projections(registrations: dict, base: str, *, discover=None
           for table in SENTENCE_CHECKS.values() for name in table.values()),
         "CnLawNormVerify/CheckedSentence.lean", "CnLawNormVerify/ArticleAlignment.lean",
         "CnLawNormVerify/Adapter.lean", "CnLawNormVerify/Discovery.lean",
-        "CnLawNormVerify/MeaningReferences.lean", "CnLaw/Semantics/Constitution/Tests/Adapters/ConstitutionSovereignty.lean",
-        "CnLawNormVerify/CheckedAspect.lean", "CnLaw/Semantics/Constitution/Tests/Adapters/ConstitutionOrganization.lean",
+        *(source_path_for_module(adapter).as_posix() for adapter in REPORT_READERS),
+        "CnLawNormVerify/MeaningReferences.lean",
+        "CnLawNormVerify/CheckedAspect.lean",
         "CnLaw/Kernel/OrganizationIdentity.lean", "CnLaw/Kernel/LegalModel.lean",
         "scripts/generation/build_norm_verify.py", "scripts/verification/norm_verify_generation.py",
         "scripts/norm_verify_registrations.json",
@@ -1699,9 +1626,9 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                 if check.get("comparisonImport"):
                     comparator = check["comparisonImport"]
                     imports.append(comparator)
-                    if comparator in (RULE_CHECK, ECONOMY_CHECK):
+                    if REPORT_READERS.get(comparator) == "binding":
                         reports.add((comparator, lean_name(b["declaration"])))
-                    elif comparator in (COLLECTIVE_CHECK, RESOURCES_CHECK, LAND_CHECK):
+                    elif REPORT_READERS.get(comparator) == "projection":
                         # Fixed history declarations and the retained selection share one article.
                         reports.add((comparator, comparator + ".projection"))
                     reviewed = lean_name(check["arguments"][1]["declaration"])

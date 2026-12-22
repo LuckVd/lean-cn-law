@@ -21,7 +21,144 @@
       "statute": "CnLawNational.S.Constitution.S001.statute",
       "fingerprint": "CnLawNational.S.Constitution.S001.sha256",
       "sha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
-      "complete_text": "corpus/constitution-history/edition-2018.txt"
+      "complete_text": "corpus/constitution-history/edition-2018.txt",
+      "comparisons": [
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»",
+          "article": 1,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.GeneralPrinciple.stateNatureHistory": "nature",
+            "CnLaw.Semantics.Constitution.GeneralPrinciple.fundamentalSystemHistory": "system",
+            "CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadershipHistory": "party",
+            "CnLaw.Semantics.Constitution.GeneralPrinciple.prohibitUndermineHistory": "ban"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»",
+          "article": 2,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty",
+          "aspects": {
+            "holder": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.popularSovereigntyHistory",
+              "paragraph": "1"
+            },
+            "organs": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgansHistory",
+              "paragraph": "2"
+            },
+            "exercise": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgansHistory",
+              "paragraph": "2"
+            },
+            "matters": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.publicManagementHistory",
+              "paragraph": "3"
+            }
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»",
+          "article": 3,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization",
+          "aspects": {
+            "centralism": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.democraticCentralismHistory",
+              "paragraph": "1"
+            },
+            "actors": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.representativeOriginHistory",
+              "paragraph": "2"
+            },
+            "modes": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.representativeOriginHistory",
+              "paragraph": "2"
+            },
+            "classes": {
+              "reader": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.accountability",
+              "paragraph": "3"
+            },
+            "duties": {
+              "reader": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.accountability",
+              "paragraph": "3"
+            },
+            "division": {
+              "reader": "CnLaw.Semantics.Constitution.GeneralPrinciple.centralLocalDivisionHistory",
+              "paragraph": "4"
+            }
+          },
+          "retained": {
+            "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization.accountability": "CnLaw.Semantics.Constitution.GeneralPrinciple.stateOrganAccountability"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»",
+          "article": 4,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.EthnicRelations.ethnicEqualityHistory": "equality",
+            "CnLaw.Semantics.Constitution.EthnicRelations.protectionAndRelations": "protection",
+            "CnLaw.Semantics.Constitution.EthnicRelations.minorityDevelopmentHistory": "assistance",
+            "CnLaw.Semantics.Constitution.EthnicRelations.autonomousAreasInStateHistory": "areas",
+            "CnLaw.Semantics.Constitution.EthnicRelations.culturalFreedomsHistory": "freedoms"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»",
+          "article": 5,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw",
+          "report": "binding",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.RuleOfLaw.ruleOfLawState": "governance",
+            "CnLaw.Semantics.Constitution.RuleOfLaw.ruleOfLawStateHistory": "governance",
+            "CnLaw.Semantics.Constitution.RuleOfLaw.legalUnity": "unity",
+            "CnLaw.Semantics.Constitution.RuleOfLaw.constitutionalSupremacy": "supremacy",
+            "CnLaw.Semantics.Constitution.RuleOfLaw.complianceDuty": "compliance",
+            "CnLaw.Semantics.Constitution.RuleOfLaw.noPrivilege": "privilege"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»",
+          "article": 7,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy",
+          "report": "binding",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.StateOwnershipEconomy.protectEconomy": "guarantee"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»",
+          "article": 8,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective",
+          "report": "projection",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.CollectiveEconomy.ruralCooperatives": "rural",
+            "CnLaw.Semantics.Constitution.CollectiveEconomy.boundedRuralRightsHistory": "rights",
+            "CnLaw.Semantics.Constitution.CollectiveEconomy.urbanCooperativesHistory": "urban",
+            "CnLaw.Semantics.Constitution.CollectiveEconomy.protectAndSupportHistory": "protection"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»",
+          "article": 9,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionResources",
+          "report": "projection",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.NaturalResources.resourceOwnershipHistory": "ownership",
+            "CnLaw.Semantics.Constitution.NaturalResources.protectResourcesHistory": "duties",
+            "CnLaw.Semantics.Constitution.NaturalResources.prohibitEncroachmentHistory": "ban"
+          }
+        },
+        {
+          "owner": "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»",
+          "article": 10,
+          "adapter": "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand",
+          "report": "projection",
+          "sentences": {
+            "CnLaw.Semantics.Constitution.Land.urbanLandHistory": "current"
+          }
+        }
+      ]
     },
     {
       "declaration": "NormSemanticsPilot.organic",

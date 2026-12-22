@@ -7,8 +7,8 @@ upstream extraction ceilings upfront, diagnosing draft Lean files for quotation 
 material spans / ambiguous terms, and emitting zero-`sorry` verbatim Lean 4 boilerplate.
 
 Usage:
-  python scripts/normverify_scaffold.py inspect  --law-id cn_01_001 --articles 97 98 99
-  python scripts/normverify_scaffold.py diagnose --law-id cn_01_001 --articles 97 98 99 --lean-file CnLaw/Semantics/.../DeputiesAndPowers.lean
+  python scripts/normverify_scaffold.py inspect  --law-id LAW_ID --articles 1 2 3
+  python scripts/normverify_scaffold.py diagnose --law-id LAW_ID --articles 1 2 3 --lean-file PATH
   python scripts/normverify_scaffold.py scaffold --law-id cn_03_001 --articles 939 940 --namespace CnLaw.Semantics.CivilCommercial.Demo
 """
 
@@ -1609,7 +1609,7 @@ def _locate_quote_in_unit(
 def _unrepresented_structured_spans(quote: str, field_values: list[str], min_chars: int = 4) -> list[str]:
     """Detect contiguous clauses/phrases (>= min_chars material chars) in `quote` whose material
     bigrams are completely absent from `who/what/cond/exc/when/amt/scope` (flags `CnLawNational.N`
-    sub-clause omission candidates like Constitution Arts. 64, 91, 109, 110, 121)."""
+    sub-clause omission candidates in multi-clause records)."""
     mat_fields = ["".join(c for c in v if not c.isspace() and not _punctuation(c)) for v in field_values if v]
     known_bigrams = {mf[i : i + 2] for mf in mat_fields for i in range(len(mf) - 1)}
     suspects: list[str] = []
@@ -2972,7 +2972,7 @@ def diagnose_lean_file(
                             continue
                 idx_t += 1
             versioned_editions[dname] = ed_cases
-            # Parse `namedProjections := [(.amended2018, "currentTermScope"), ...]`
+            # Parse `namedProjections := [(.amended, "current"), ...]`
             for idx_t in range(len(dtoks) - 2):
                 if dtoks[idx_t].kind == "ident" and dtoks[idx_t].val == "namedProjections" and dtoks[idx_t + 1].val == ":=":
                     k = idx_t + 2
@@ -3997,8 +3997,6 @@ def _validate_lean_namespace(ns: str) -> str:
 
 def _render_source_expr(law_id: str, edition: str, art_no: ArticleNumber, path: str, quote: str) -> str:
     art_expr = lean_article_id(art_no)
-    if law_id == "cn_01_001" and edition == "2018-03-11":
-        return f"constitutionFamily.source .amended2018 {art_expr} {lean_str(path)} {lean_str(quote)}"
     return (
         f"CnLaw.LawSource.SourceText.inEdition ⟨{lean_str(law_id)}, {lean_str(edition)}⟩ "
         f"{art_expr} {lean_str(path)} {lean_str(quote)}"
@@ -4029,14 +4027,11 @@ def scaffold_lean_module(
     inspection = inspect_articles(
         law_id, articles, edition=edition, source_file=source_file, root=root
     )
-    use_constitution_family = law_id == "cn_01_001" and inspection["edition"] == "2018-03-11"
 
     lines: list[str] = [
         "import CnLaw.Kernel.LegalModel.Attributes",
         "import CnLaw.Semantics.Shared.ActionVocabulary",
     ]
-    if use_constitution_family:
-        lines.append("import CnLaw.Semantics.Constitution.Editions")
 
     art_labels = "、".join(a["label"] for a in inspection["articles"])
     lines.extend(
@@ -4071,8 +4066,6 @@ def scaffold_lean_module(
             "",
         ]
     )
-    if use_constitution_family:
-        lines.extend(["open CnLaw.Semantics.Constitution", ""])
 
     lines.extend(
         [
@@ -4386,7 +4379,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="subcommand", required=True)
 
     def add_common(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--law-id", required=True, help="Registered national law ID, e.g. cn_01_001 or cn_03_001")
+        p.add_argument("--law-id", required=True, help="Registered national law ID, e.g. cn_03_001")
         p.add_argument(
             "--articles",
             required=True,
@@ -4423,7 +4416,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     p_scaf = sub.add_parser("scaffold", help="Emit deterministic, zero-sorry verbatim Lean 4 boilerplate")
     add_common(p_scaf)
-    p_scaf.add_argument("--namespace", required=True, help="Target Lean 4 namespace, e.g. CnLaw.Semantics.Constitution.Demo")
+    p_scaf.add_argument("--namespace", required=True, help="Target Lean 4 namespace, e.g. CnLaw.Semantics.Example.Demo")
     p_scaf.add_argument("--output", type=Path, help="Optional output .lean path (writes UTF-8 with LF newlines)")
 
     return parser

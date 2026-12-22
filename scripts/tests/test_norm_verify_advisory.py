@@ -39,7 +39,94 @@ def article_mappings(units, terms):
     return excerpt_mappings((path, units[path], [term]) for path, term in terms.items())
 
 
+# Independent legacy expectations for the migration and wrong-binding regressions.
+STATE_NATURE_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"
+STATE_NATURE_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature"
+# Historical projection type names are still used when matching the reviewed baseline.
+STATE_NAMESPACE = "CnLaw.Semantics.Constitution.StateInstitutions."
+GENERAL_PRINCIPLE_NAMESPACE = "CnLaw.Semantics.Constitution.GeneralPrinciple."
+SENTENCE_REPLACEMENTS = {
+    GENERAL_PRINCIPLE_NAMESPACE + history + "History": (STATE_NATURE_CHECK + "." + reviewed,
+                                            "List " + STATE_NAMESPACE + legacy)
+    for history, reviewed, legacy in [
+        ("stateNature", "nature", "StatePrinciple"),
+        ("fundamentalSystem", "system", "StatePrinciple"),
+        ("partyLeadership", "party", "StatePrinciple"),
+        ("prohibitUndermine", "ban", "FundamentalSystemSubject"),
+    ]
+}
+
+
+ETHNIC_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
+RULE_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"
+RULE_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw"
+ECONOMY_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»"
+ECONOMY_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy"
+COLLECTIVE_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"
+COLLECTIVE_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective"
+LAND_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"
+LAND_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand"
+SOVEREIGNTY_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»"
+_OLD_ACTION = "CnLaw.Semantics.Shared.ActionVocabulary.Action"
+_MATTER = STATE_NAMESPACE + "PublicManagementMatter"
+SOVEREIGNTY_REPLACEMENTS = {
+    ("1", "List CnLaw.Objects.ObjectId"): "List " + STATE_NAMESPACE + "StatePrinciple",
+    ("2", "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)"):
+        f"List (CnLaw.Organization.OrgRef × {_OLD_ACTION})",
+    ("3", f"List (CnLaw.Objects.ObjectId × {_MATTER})"):
+        f"List\n  ({_OLD_ACTION} ×\n    {_MATTER})",
+}
+
+
+SOVEREIGNTY_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty"
+SOVEREIGNTY_ASPECTS = {
+    SOVEREIGNTY_CHECK + "." + aspect: (GENERAL_PRINCIPLE_NAMESPACE + history + "History", paragraph, old_type)
+    for aspect, history, paragraph, old_type in [
+        ("holder", "popularSovereignty", "1", "List CnLaw.Objects.ObjectId"),
+        ("organs", "powerOrgans", "2", "List CnLaw.Organization.OrgRef"),
+        ("exercise", "powerOrgans", "2", "List (CnLaw.Organization.OrgRef × CnLaw.Objects.ObjectId)"),
+        ("matters", "publicManagement", "3", f"List (CnLaw.Objects.ObjectId × {_MATTER})"),
+    ]
+}
+
+
+ORGANIZATION_OWNER = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"
+ORGANIZATION_CHECK = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization"
+_RETAINED_MODEL = ORGANIZATION_CHECK + ".accountability"
+ORGANIZATION_ASPECTS = {
+    ORGANIZATION_CHECK + "." + aspect: (history, paragraph, "List " + old_type)
+    for aspect, history, paragraph, old_type in [
+        ("centralism", GENERAL_PRINCIPLE_NAMESPACE + "democraticCentralismHistory", "1", STATE_NAMESPACE + "StatePrinciple"),
+        ("actors", GENERAL_PRINCIPLE_NAMESPACE + "representativeOriginHistory", "2", "CnLaw.Organization.OrgRef"),
+        ("modes", GENERAL_PRINCIPLE_NAMESPACE + "representativeOriginHistory", "2", STATE_NAMESPACE + "RepresentativeOrganRelation"),
+        ("classes", _RETAINED_MODEL, "3", "CnLaw.Organization.OrgType"),
+        ("duties", _RETAINED_MODEL, "3", STATE_NAMESPACE + "RepresentativeOrganRelation"),
+        ("division", GENERAL_PRINCIPLE_NAMESPACE + "centralLocalDivisionHistory", "4", STATE_NAMESPACE + "StatePrinciple"),
+    ]
+}
+
+
 class NormVerifyAdvisoryTest(unittest.TestCase):
+    def test_comparison_contracts_follow_the_registered_snapshot(self):
+        from generation import build_norm_verify as v
+        adapter = "CnLaw.Semantics.Example.Tests.Check"
+        owner = "CnLaw.Semantics.Example.Scope"
+        reviewer = dict(owner=owner, adapter=adapter, article=37, suffix=2,
+                        sentences={"Scope.model": "rule"}, report="binding")
+        source = dict(law="fixture", edition="v9", comparisons=[reviewer])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(v, "ROOT", pathlib.Path(tmp)):
+            file = v.ROOT / "CnLaw/Semantics/Example/Tests/Check.lean"
+            file.parent.mkdir(parents=True)
+            file.touch()
+            table, aspects, retained, reports = v.comparison_contracts(dict(sources=[source]))
+            self.assertEqual(table, {(owner, "fixture", "v9", 37, 2): {"Scope.model": adapter + ".rule"}})
+            self.assertFalse(aspects or retained)
+            self.assertEqual(reports, {adapter: "binding"})
+            for change in ({}, {"report": "guess"}, {"adapter": owner}, {"aspects": {"x": {}}}):
+                with self.assertRaises(ValueError):
+                    v.comparison_contracts(dict(sources=[
+                        dict(source, comparisons=[reviewer, dict(reviewer, **change)])]))
+
     def test_registered_sentence_checker_alone_triggers_required_discovery(self):
         from generation import build_norm_verify as v
 
@@ -864,14 +951,14 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         from generation import build_norm_verify as v
         ns = "CnLaw.Semantics.Constitution.RuleOfLaw."
         row = dict(kind="realized_positions", registration="registered", law="cn_01_001",
-                   edition="2018-03-11", article=5, suffix=0, module=v.RULE_OWNER,
+                   edition="2018-03-11", article=5, suffix=0, module=RULE_OWNER,
                    paragraph="1", quotation="fixture", sentence=ns+"ruleOfLawState",
                    declaration=ns+"article5.reviewProjection", retainedReader=ns+"ruleOfLawState.modelAt",
                    selectionWindow=ns+"article5.retainedEditions", selectionIndex=5,
                    selectionEditions=[None, None, None, "1999-03-15", "2004-03-14", "2018-03-11"],
                    mappedText=[{"kind":"ordered"}])
         check = v.sentence_projection(row, "Fixture.snapshot")
-        self.assertEqual(check["arguments"][1]["declaration"], v.RULE_CHECK + ".governance")
+        self.assertEqual(check["arguments"][1]["declaration"], RULE_CHECK + ".governance")
         self.assertIn("article5.retainedEditions 5)", v.coverage_model(row))
         retained_row = dict(row, retainedReader=ns+"ruleOfLawState.modelInEdition",
                             selectionIndex=2, selectionEditions=row["selectionEditions"][3:])
@@ -893,16 +980,16 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                        dict(selectionEditions=["2018-03-11"]*6)]:
             with self.assertRaises(ValueError):
                 v.model_argument(dict(row, **change))
-        for change in [dict(edition="2004-03-14"), dict(article=6), dict(module=v.ETHNIC_OWNER),
+        for change in [dict(edition="2004-03-14"), dict(article=6), dict(module=ETHNIC_OWNER),
                        dict(retainedReader=ns+"accountability.modelAt"), dict(mappedText=[])]:
             self.assertIsNone(v.sentence_projection(dict(row, **change), "Fixture.snapshot"))
 
     def test_article_two_node_identities_preserve_one_exact_enumeration_each(self):
         from generation import build_norm_verify as v
-        owner = v.SOVEREIGNTY_OWNER
+        owner = SOVEREIGNTY_OWNER
         def missing(old, new):
             return len(v.missing_projection_inventory(old, new, {owner}))
-        for (paragraph, new_type), old_type in v.SOVEREIGNTY_REPLACEMENTS.items():
+        for (paragraph, new_type), old_type in SOVEREIGNTY_REPLACEMENTS.items():
             prefix = ["cn_01_001", "2018-03-11", 2, 0, paragraph, "fixture"]
             old = dict(owner=owner, key=prefix + [old_type, "enumeration"])
             new = dict(owner=owner, key=prefix + [new_type, "enumeration"])
@@ -917,20 +1004,20 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 self.assertEqual(missing([old], [dict(new, key=changed)]), 1)
         organs = dict(owner=owner, key=prefix[:4] + ["2", "fixture", "List CnLaw.Organization.OrgRef", "enumeration"])
         exercise = dict(owner=owner, key=organs["key"][:6] +
-                        [f"List (CnLaw.Organization.OrgRef × {v._OLD_ACTION})", "enumeration"])
+                        [f"List (CnLaw.Organization.OrgRef × {_OLD_ACTION})", "enumeration"])
         self.assertEqual(missing([organs, exercise], [organs, organs]), 1)
 
     def test_retained_comparison_needs_one_realized_tree_and_its_own_reader(self):
         from generation import build_norm_verify as v
-        owner = v.ORGANIZATION_OWNER
+        owner = ORGANIZATION_OWNER
         anchor = dict(law="cn_01_001", edition="2018-03-11", article=3, suffix=0,
                       title="宪法", paragraph="3", registration="registered", quotation="fixture")
-        tree = dict(anchor, module=owner, sentence=v.GENERAL_PRINCIPLE_NAMESPACE + "stateOrganAccountability",
+        tree = dict(anchor, module=owner, sentence=GENERAL_PRINCIPLE_NAMESPACE + "stateOrganAccountability",
                     mappedText=[dict(kind="ordered")])
-        model = dict(anchor, module=v.ORGANIZATION_CHECK, directModel=True,
-                     declaration=v.ORGANIZATION_CHECK + ".accountability")
+        model = dict(anchor, module=ORGANIZATION_CHECK, directModel=True,
+                     declaration=ORGANIZATION_CHECK + ".accountability")
         rows = [dict(declaration=n, quotation="fixture", terms=["fixture"])
-                for n, (_, paragraph, _) in v.ORGANIZATION_ASPECTS.items() if paragraph == "3"]
+                for n, (_, paragraph, _) in ORGANIZATION_ASPECTS.items() if paragraph == "3"]
         self.assertEqual(len(rows), 2)
         for positions in ([], [tree, tree], [dict(tree, sentence="other")], [dict(tree, edition="old")],
                           [dict(tree, quotation="other")], [dict(tree, paragraph="2")]):
@@ -945,9 +1032,9 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
 
     def test_six_organization_aspects_replace_only_their_exact_prior_keys(self):
         from generation import build_norm_verify as v
-        owner = v.ORGANIZATION_OWNER
+        owner = ORGANIZATION_OWNER
         before, after = [], []
-        for name, (_, paragraph, old) in v.ORGANIZATION_ASPECTS.items():
+        for name, (_, paragraph, old) in ORGANIZATION_ASPECTS.items():
             prefix = ["cn_01_001", "2018-03-11", 3, 0, paragraph, "fixture"]
             before.append(dict(owner=owner, key=prefix + [old, "enumeration"]))
             after.append(dict(owner=owner, key=prefix + [name, "typedAspect"]))
@@ -959,13 +1046,13 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
 
     def test_checked_aspects_require_one_edition_binding_and_preserve_distinct_keys(self):
         from generation import build_norm_verify as v
-        owner = v.SOVEREIGNTY_OWNER
-        history = v.GENERAL_PRINCIPLE_NAMESPACE + "powerOrgansHistory"
+        owner = SOVEREIGNTY_OWNER
+        history = GENERAL_PRINCIPLE_NAMESPACE + "powerOrgansHistory"
         prefix = ["cn_01_001", "2018-03-11", 2, 0, "2", "fixture"]
         model = dict(zip(("law", "edition", "article", "suffix", "paragraph", "quotation"), prefix),
                      module=owner, directModel=True, registration="registered", models=[history],
                      mappedText=[{"kind":"ordered"}])
-        names = [name for name, (h, _, _) in v.SOVEREIGNTY_ASPECTS.items() if h == history]
+        names = [name for name, (h, _, _) in SOVEREIGNTY_ASPECTS.items() if h == history]
         self.assertEqual(len(names), 2)
         rows = [dict(declaration=name, quotation="fixture", terms=["fixture"]) for name in names]
         for models in ([], [model, model], [dict(model, edition="old")], [dict(model, models=[])],
@@ -974,7 +1061,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 v.attach_aspects(models, rows)
         v.attach_aspects([model], rows)
         self.assertEqual(model["checkedAspects"], names)
-        before = [dict(owner=owner, key=prefix + [v.SOVEREIGNTY_ASPECTS[n][2], "enumeration"]) for n in names]
+        before = [dict(owner=owner, key=prefix + [SOVEREIGNTY_ASPECTS[n][2], "enumeration"]) for n in names]
         after = [dict(owner=owner, key=prefix + [n, "typedAspect"]) for n in names]
         self.assertFalse(v.missing_projection_inventory(before, after, {owner}))
         self.assertEqual(len(v.missing_projection_inventory(before, after[:1] * 2, {owner})), 1)
@@ -982,8 +1069,8 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
 
     def test_typed_sentence_replaces_only_one_exact_reviewed_aspect(self):
         from generation import build_norm_verify as v
-        for history, (reviewed, legacy) in v.SENTENCE_REPLACEMENTS.items():
-            model = dict(module=v.STATE_NATURE_OWNER, directModel=True, registration="registered",
+        for history, (reviewed, legacy) in SENTENCE_REPLACEMENTS.items():
+            model = dict(module=STATE_NATURE_OWNER, directModel=True, registration="registered",
                          law="cn_01_001", edition="2018-03-11", article=1, suffix=0,
                          paragraph="1", quotation="fixture", declaration="Fixture.rule",
                          models=[history], mappedText=[{"kind":"ordered"}])
@@ -991,7 +1078,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             current = v.projection_inventory(check)
             old = {"owner":"Legacy", "key":current["key"][:6]+[legacy, "enumeration"]}
             def missing(before, now):
-                return v.missing_projection_inventory(before, now, {"Legacy",v.STATE_NATURE_OWNER})
+                return v.missing_projection_inventory(before, now, {"Legacy",STATE_NATURE_OWNER})
             self.assertEqual(missing([old],[current]),[])
             self.assertEqual(len(missing([old,old],[current])),1)
             self.assertEqual(len(missing([old,current],[current])),1)
@@ -1007,7 +1094,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             driver = v.render_required_projections([check], {"Fixture.snapshot":dict(
                 declaration="Fixture.snapshot", law="fixture", edition="v1", effective="2000-01-01",
                 sha256="1"*64, items="Fixture.N.items", statute="Fixture.S.statute",fingerprint="Fixture.S.sha256")})
-            self.assertIn("import " + v.STATE_NATURE_CHECK,driver)
+            self.assertIn("import " + STATE_NATURE_CHECK,driver)
             self.assertIn(reviewed,driver)
             self.assertIn("Fixture.rule",driver)
 
@@ -1015,14 +1102,14 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         from generation import build_norm_verify as v
         owner = "CnLaw.Semantics.Constitution.StateOwnershipEconomy."
         sentence = owner + "protectEconomy"
-        model = dict(module=v.ECONOMY_OWNER, kind="realized_positions", registration="registered",
+        model = dict(module=ECONOMY_OWNER, kind="realized_positions", registration="registered",
                      law="cn_01_001", edition="2018-03-11", article=7, suffix=0,
                      paragraph="1", quotation="fixture", declaration=owner + "article7.reviewProjection",
                      sentence=sentence, retainedReader=sentence + ".modelInEdition", selectionIndex=5,
                      selectionEditions=["v1", "v2", "v3", "v4", "2004-03-14", "2018-03-11"],
                      mappedText=[{"kind": "ordered"}])
         check = v.sentence_projection(model, "Fixture.snapshot")
-        self.assertEqual(check["arguments"][1]["declaration"], v.ECONOMY_CHECK + ".guarantee")
+        self.assertEqual(check["arguments"][1]["declaration"], ECONOMY_CHECK + ".guarantee")
         self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
         first = owner + "economicRole"
         self.assertIsNone(v.sentence_projection(dict(model, sentence=first,
@@ -1035,12 +1122,12 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
     def test_land_ownership_is_specific_to_one_reviewed_history(self):
         from generation import build_norm_verify as v
         ns = "CnLaw.Semantics.Constitution.Land."
-        binding = dict(module=v.LAND_OWNER, directModel=True, registration="registered",
+        binding = dict(module=LAND_OWNER, directModel=True, registration="registered",
                        law="cn_01_001", edition="2018-03-11", article=10, suffix=0,
                        paragraph="1", quotation="fixture", declaration="Fixture.rule",
                        models=[ns + "urbanLandHistory"], mappedText=[{"kind": "ordered"}])
         check = v.sentence_projection(binding, "Fixture.snapshot")
-        self.assertEqual(check["arguments"][1]["declaration"], v.LAND_CHECK + ".current")
+        self.assertEqual(check["arguments"][1]["declaration"], LAND_CHECK + ".current")
         self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
         source = dict(declaration="Fixture.snapshot", law=binding["law"], edition=binding["edition"],
                       effective="2018-03-11", sha256="1"*64, items="Fixture.N.items",
@@ -1048,9 +1135,9 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         driver, _, count = v.render_article_coverage(
             [binding], {"Fixture": [check]}, {"Fixture.snapshot": source}, {binding["module"]})
         self.assertEqual(count, 1)
-        self.assertIn(v.LAND_CHECK + ".checkedEvidence", driver)
-        self.assertEqual(driver.count(v.LAND_CHECK + ".results Fixture.snapshot"), 1)
-        self.assertIn(v.LAND_CHECK + ".projection.sentences.filter", driver)
+        self.assertIn(LAND_CHECK + ".checkedEvidence", driver)
+        self.assertEqual(driver.count(LAND_CHECK + ".results Fixture.snapshot"), 1)
+        self.assertIn(LAND_CHECK + ".projection.sentences.filter", driver)
         for change in (dict(edition="2004-03-14"), dict(models=binding["models"] * 2),
                        dict(models=[ns + "collectiveLandHistory"]), dict(mappedText=[])):
             self.assertIsNone(v.sentence_projection(dict(binding, **change), "Fixture.snapshot"))
@@ -1058,7 +1145,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
     def test_collective_comparisons_do_not_promote_the_operating_system(self):
         from generation import build_norm_verify as v
         ns = "CnLaw.Semantics.Constitution.CollectiveEconomy."
-        binding = dict(module=v.COLLECTIVE_OWNER, directModel=True, registration="registered",
+        binding = dict(module=COLLECTIVE_OWNER, directModel=True, registration="registered",
                        law="cn_01_001", edition="2018-03-11", article=8, suffix=0,
                        paragraph="1", quotation="fixture", declaration="Fixture.rule",
                        mappedText=[{"kind": "ordered"}])
@@ -1066,7 +1153,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                              ("protectAndSupport", "protection")):
             row = dict(binding, models=[ns + name + "History"])
             check = v.sentence_projection(row, "Fixture.snapshot")
-            self.assertEqual(check["arguments"][1]["declaration"], v.COLLECTIVE_CHECK + "." + target)
+            self.assertEqual(check["arguments"][1]["declaration"], COLLECTIVE_CHECK + "." + target)
             self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
             for change in (dict(edition="2004-03-14"), dict(models=row["models"] * 2), dict(article=7)):
                 self.assertIsNone(v.sentence_projection(dict(row, **change), "Fixture.snapshot"))
@@ -1077,16 +1164,16 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                    declaration=ns + "article8.reviewProjection", retainedReader=sentence + ".modelInEdition",
                    selectionIndex=5, selectionEditions=["v1", "v2", "v3", "v4", "2004-03-14", "2018-03-11"])
         check = v.sentence_projection(row, "Fixture.snapshot")
-        self.assertEqual(check["arguments"][1]["declaration"], v.COLLECTIVE_CHECK + ".rural")
+        self.assertEqual(check["arguments"][1]["declaration"], COLLECTIVE_CHECK + ".rural")
         with self.assertRaises(ValueError):
             v.sentence_projection(dict(row, selectionIndex=4), "Fixture.snapshot")
 
     def test_new_sentence_checks_are_scoped_without_legacy_substitutions(self):
         from generation import build_norm_verify as v
-        table = v.SENTENCE_CHECKS[v.ETHNIC_OWNER, "cn_01_001", "2018-03-11", 4, 0]
+        table = v.SENTENCE_CHECKS[ETHNIC_OWNER, "cn_01_001", "2018-03-11", 4, 0]
         self.assertEqual(len(table), 5)
         for history, reviewed in table.items():
-            model = dict(module=v.ETHNIC_OWNER, directModel=True, registration="registered",
+            model = dict(module=ETHNIC_OWNER, directModel=True, registration="registered",
                          law="cn_01_001", edition="2018-03-11", article=4, suffix=0,
                          paragraph="3", quotation="fixture", declaration="Fixture.rule",
                          models=[history], mappedText=[{"kind": "ordered"}])
@@ -1098,7 +1185,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 check = v.sentence_projection(model, "Fixture.snapshot")
                 self.assertEqual(check["arguments"][0], {"retained_reader":history, "index":5})
                 self.assertEqual(check["arguments"][1]["declaration"], reviewed)
-                for change in [dict(article=1), dict(edition="2004-03-14"), dict(module=v.STATE_NATURE_OWNER),
+                for change in [dict(article=1), dict(edition="2004-03-14"), dict(module=STATE_NATURE_OWNER),
                                dict(retainedReader="Other.modelInEdition"), dict(mappedText=[])]:
                     self.assertIsNone(v.sentence_projection(dict(model, **change), "Fixture.snapshot"))
                 for change in [dict(sentence="Other"), dict(selectionIndex=4)]:
@@ -1108,7 +1195,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             check = v.sentence_projection(model, "Fixture.snapshot")
             self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
             self.assertEqual(check["arguments"][1]["declaration"], reviewed)
-            for change in [dict(article=1), dict(edition="2004-03-14"), dict(module=v.STATE_NATURE_OWNER),
+            for change in [dict(article=1), dict(edition="2004-03-14"), dict(module=STATE_NATURE_OWNER),
                            dict(models=[]), dict(models=[history, history]), dict(mappedText=[])]:
                 self.assertIsNone(v.sentence_projection(dict(model, **change), "Fixture.snapshot"))
             current = v.projection_inventory(check)
