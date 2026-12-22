@@ -111,21 +111,39 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         from generation import build_norm_verify as v
         adapter = "CnLaw.Semantics.Example.Tests.Check"
         owner = "CnLaw.Semantics.Example.Scope"
-        reviewer = dict(owner=owner, adapter=adapter, article=37, suffix=2,
-                        sentences={"Scope.model": "rule"}, report="binding")
+        reviewer = dict(adapter=adapter, checks=["rule"], report="binding")
         source = dict(law="fixture", edition="v9", comparisons=[reviewer])
         with tempfile.TemporaryDirectory() as tmp, patch.object(v, "ROOT", pathlib.Path(tmp)):
             file = v.ROOT / "CnLaw/Semantics/Example/Tests/Check.lean"
             file.parent.mkdir(parents=True)
             file.touch()
-            table, aspects, retained, reports = v.comparison_contracts(dict(sources=[source]))
-            self.assertEqual(table, {(owner, "fixture", "v9", 37, 2): {"Scope.model": adapter + ".rule"}})
-            self.assertFalse(aspects or retained)
+            checks, reports = v.comparison_contracts(dict(sources=[source]))
+            self.assertEqual(checks, {adapter + ".rule": ("fixture", "v9")})
             self.assertEqual(reports, {adapter: "binding"})
             for change in ({}, {"report": "guess"}, {"adapter": owner}, {"aspects": {"x": {}}}):
                 with self.assertRaises(ValueError):
                     v.comparison_contracts(dict(sources=[
                         dict(source, comparisons=[reviewer, dict(reviewer, **change)])]))
+
+    def test_compiled_reader_requires_exact_unique_source_and_model(self):
+        from generation import build_norm_verify as v
+        name = "Fixture.Tests.Reader.current"
+        source = dict(module="Fixture.Article", registration="registered", law="fixture", edition="v4",
+                      article=37, suffix=2, paragraph="1", quotation="unchanged")
+        candidate = dict(source, directModel=True, models=["Scope.history"], mappedText=[{"kind": "ordered"}])
+        row = dict(source, declaration=name, reader="Scope.history")
+        with patch.dict(v.REVIEWERS, {name: ("fixture", "v4")}):
+            for change in ({"module": "Fixture.Other"}, {"paragraph": "2"}, {"suffix": 0},
+                           {"quotation": "different"}, {"reader": "Scope.other"}, {"edition": "v3"}):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    v.attach_reviews([candidate.copy()], [dict(row, **change)])
+            with self.assertRaises(ValueError):
+                v.attach_reviews([candidate.copy(), candidate.copy()], [row])
+            with self.assertRaises(ValueError):
+                v.attach_reviews([candidate.copy()], [row, row])
+            v.attach_reviews([candidate], [row])
+            self.assertEqual(v.reviewed_sentence(candidate), name)
+            self.assertIsNone(v.reviewed_sentence(dict(candidate, paragraph="2")))
 
     def test_registered_sentence_checker_alone_triggers_required_discovery(self):
         from generation import build_norm_verify as v
@@ -141,8 +159,8 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 patch.object(v, "baseline_projection_inventory", return_value=[]), \
                 patch.object(v, "with_validity_snapshots", return_value={}), \
                 patch.object(v, "registered_sources", return_value={}), \
-                patch.dict(v.SENTENCE_CHECKS, {"fixture": {"reader": "CnLawNormVerify.Future.check"}}):
-            modules = {name.rsplit(".", 1)[0] for table in v.SENTENCE_CHECKS.values() for name in table.values()}
+                patch.dict(v.REPORT_READERS, {"CnLawNormVerify.Future": None}):
+            modules = v.REPORT_READERS
             for module in sorted(modules):
                 with self.subTest(module=module), self.assertRaises(DiscoveryReached):
                     diff.return_value = (module.replace(".", "/") + ".lean\0").encode()
@@ -957,6 +975,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                    selectionWindow=ns+"article5.retainedEditions", selectionIndex=5,
                    selectionEditions=[None, None, None, "1999-03-15", "2004-03-14", "2018-03-11"],
                    mappedText=[{"kind":"ordered"}])
+        v.attach_reviews([row], [dict(row, declaration=RULE_CHECK + ".governance", reader=ns + "ruleOfLawState")])
         check = v.sentence_projection(row, "Fixture.snapshot")
         self.assertEqual(check["arguments"][1]["declaration"], RULE_CHECK + ".governance")
         self.assertIn("article5.retainedEditions 5)", v.coverage_model(row))
@@ -1016,17 +1035,18 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     mappedText=[dict(kind="ordered")])
         model = dict(anchor, module=ORGANIZATION_CHECK, directModel=True,
                      declaration=ORGANIZATION_CHECK + ".accountability")
-        rows = [dict(declaration=n, quotation="fixture", terms=["fixture"])
+        rows = [dict(anchor, module=owner, reader=tree["sentence"], retained=model["declaration"],
+                     declaration=n, terms=["fixture"])
                 for n, (_, paragraph, _) in ORGANIZATION_ASPECTS.items() if paragraph == "3"]
         self.assertEqual(len(rows), 2)
         for positions in ([], [tree, tree], [dict(tree, sentence="other")], [dict(tree, edition="old")],
                           [dict(tree, quotation="other")], [dict(tree, paragraph="2")]):
             with self.assertRaises(ValueError):
-                v.attach_aspects([dict(model, mappedText=[])], rows, positions)
+                v.attach_reviews([dict(model, mappedText=[])], rows, positions)
         with self.assertRaises(ValueError):
-            v.attach_aspects([], rows, [tree])
+            v.attach_reviews([], rows, [tree])
         reader = dict(model, mappedText=[])
-        v.attach_aspects([reader], rows, [tree])
+        v.attach_reviews([reader], rows, [tree])
         self.assertEqual(reader["checkedAspects"], [r["declaration"] for r in rows])
         self.assertEqual(tree["mappedText"], [dict(kind="ordered")])
 
@@ -1054,12 +1074,12 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                      mappedText=[{"kind":"ordered"}])
         names = [name for name, (h, _, _) in SOVEREIGNTY_ASPECTS.items() if h == history]
         self.assertEqual(len(names), 2)
-        rows = [dict(declaration=name, quotation="fixture", terms=["fixture"]) for name in names]
+        rows = [dict(model, reader=history, declaration=name, terms=["fixture"]) for name in names]
         for models in ([], [model, model], [dict(model, edition="old")], [dict(model, models=[])],
                        [dict(model, mappedText=[])], [dict(model, quotation="other")]):
             with self.assertRaises(ValueError):
-                v.attach_aspects(models, rows)
-        v.attach_aspects([model], rows)
+                v.attach_reviews(models, rows)
+        v.attach_reviews([model], rows)
         self.assertEqual(model["checkedAspects"], names)
         before = [dict(owner=owner, key=prefix + [SOVEREIGNTY_ASPECTS[n][2], "enumeration"]) for n in names]
         after = [dict(owner=owner, key=prefix + [n, "typedAspect"]) for n in names]
@@ -1074,6 +1094,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                          law="cn_01_001", edition="2018-03-11", article=1, suffix=0,
                          paragraph="1", quotation="fixture", declaration="Fixture.rule",
                          models=[history], mappedText=[{"kind":"ordered"}])
+            v.attach_reviews([model], [dict(model, declaration=reviewed, reader=history)])
             check = v.sentence_projection(model, "Fixture.snapshot")
             current = v.projection_inventory(check)
             old = {"owner":"Legacy", "key":current["key"][:6]+[legacy, "enumeration"]}
@@ -1108,6 +1129,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                      sentence=sentence, retainedReader=sentence + ".modelInEdition", selectionIndex=5,
                      selectionEditions=["v1", "v2", "v3", "v4", "2004-03-14", "2018-03-11"],
                      mappedText=[{"kind": "ordered"}])
+        v.attach_reviews([model], [dict(model, declaration=ECONOMY_CHECK + ".guarantee", reader=sentence)])
         check = v.sentence_projection(model, "Fixture.snapshot")
         self.assertEqual(check["arguments"][1]["declaration"], ECONOMY_CHECK + ".guarantee")
         self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
@@ -1126,6 +1148,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                        law="cn_01_001", edition="2018-03-11", article=10, suffix=0,
                        paragraph="1", quotation="fixture", declaration="Fixture.rule",
                        models=[ns + "urbanLandHistory"], mappedText=[{"kind": "ordered"}])
+        v.attach_reviews([binding], [dict(binding, declaration=LAND_CHECK + ".current", reader=ns + "urbanLandHistory")])
         check = v.sentence_projection(binding, "Fixture.snapshot")
         self.assertEqual(check["arguments"][1]["declaration"], LAND_CHECK + ".current")
         self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
@@ -1152,6 +1175,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         for name, target in (("boundedRuralRights", "rights"), ("urbanCooperatives", "urban"),
                              ("protectAndSupport", "protection")):
             row = dict(binding, models=[ns + name + "History"])
+            v.attach_reviews([row], [dict(row, declaration=COLLECTIVE_CHECK + "." + target, reader=ns + name + "History")])
             check = v.sentence_projection(row, "Fixture.snapshot")
             self.assertEqual(check["arguments"][1]["declaration"], COLLECTIVE_CHECK + "." + target)
             self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
@@ -1163,6 +1187,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         row = dict(binding, kind="realized_positions", directModel=False, sentence=sentence,
                    declaration=ns + "article8.reviewProjection", retainedReader=sentence + ".modelInEdition",
                    selectionIndex=5, selectionEditions=["v1", "v2", "v3", "v4", "2004-03-14", "2018-03-11"])
+        v.attach_reviews([row], [dict(row, declaration=COLLECTIVE_CHECK + ".rural", reader=sentence)])
         check = v.sentence_projection(row, "Fixture.snapshot")
         self.assertEqual(check["arguments"][1]["declaration"], COLLECTIVE_CHECK + ".rural")
         with self.assertRaises(ValueError):
@@ -1170,18 +1195,27 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
 
     def test_new_sentence_checks_are_scoped_without_legacy_substitutions(self):
         from generation import build_norm_verify as v
-        table = v.SENTENCE_CHECKS[ETHNIC_OWNER, "cn_01_001", "2018-03-11", 4, 0]
+        ns = "CnLaw.Semantics.Constitution.EthnicRelations."
+        adapter = "CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations."
+        table = {ns + key: adapter + value for key, value in [
+            ("ethnicEqualityHistory", "equality"), ("protectionAndRelations.modelInEdition", "protection"),
+            ("minorityDevelopmentHistory", "assistance"), ("autonomousAreasInStateHistory", "areas"),
+            ("culturalFreedomsHistory", "freedoms")]}
         self.assertEqual(len(table), 5)
         for history, reviewed in table.items():
             model = dict(module=ETHNIC_OWNER, directModel=True, registration="registered",
                          law="cn_01_001", edition="2018-03-11", article=4, suffix=0,
                          paragraph="3", quotation="fixture", declaration="Fixture.rule",
                          models=[history], mappedText=[{"kind": "ordered"}])
+            review = dict(model, declaration=reviewed, reader=history.removesuffix(".modelInEdition"))
             if history.endswith(".modelInEdition"):
+                with self.assertRaises(ValueError):
+                    v.attach_reviews([model], [review])
                 self.assertIsNone(v.sentence_projection(model, "Fixture.snapshot"))
                 model = dict(model, kind="realized_positions", directModel=False, models=[],
                              sentence=history.rsplit(".", 1)[0], retainedReader=history, selectionIndex=5,
                              selectionEditions=["v1", "v2", "v3", "v4", "2004-03-14", "2018-03-11"])
+                v.attach_reviews([model], [review])
                 check = v.sentence_projection(model, "Fixture.snapshot")
                 self.assertEqual(check["arguments"][0], {"retained_reader":history, "index":5})
                 self.assertEqual(check["arguments"][1]["declaration"], reviewed)
@@ -1192,6 +1226,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         v.sentence_projection(dict(model, **change), "Fixture.snapshot")
                 continue
+            v.attach_reviews([model], [review])
             check = v.sentence_projection(model, "Fixture.snapshot")
             self.assertIn(check["function"], v.REQUIRED_PROJECTION_FUNCTIONS)
             self.assertEqual(check["arguments"][1]["declaration"], reviewed)

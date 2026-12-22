@@ -300,13 +300,11 @@ def render_snapshot(source: dict) -> list[str]:
 
 def scan_compiled_bindings(model_modules: tuple[str, ...]) -> str:
     """Build and scan one exact import set, returning the immutable JSONL stream."""
-    # Comparison descriptors are verifier code. Import them only when their
-    # production owner participates, never in the article itself.
-    descriptors = [(name.rsplit(".", 1)[0], name)
-                   for name, (address, _, _) in ASPECT_CHECKS.items() if address[0] in model_modules]
-    model_modules = tuple(dict.fromkeys([*model_modules, *(check for check, _ in descriptors)]))
-    emit = "".join(f'  out.putStrLn ({check}.describe "{name}" {name}).compress\n'
-                   for check, name in descriptors)
+    # Only independent reviewer declarations are pinned. Lean resolves their
+    # actual production imports, model readers and edition-local addresses.
+    model_modules = tuple(dict.fromkeys([*model_modules, *REPORT_READERS]))
+    emit = "".join(f"  out.putStrLn (← discoverCheckedReader `{name}).compress\n"
+                   for name in REVIEWERS)
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     # Avoid formatting the entire JSONL stream as a single Lean diagnostic.
     # Keep #eval (MetaM uses the imported environment) and its failure status.
@@ -387,8 +385,12 @@ def discover_bindings(registrations: dict, all_models: bool = False,
                       f"{len(row['before'])} before / {len(row['after'])} after; "
                       "exact registered endpoint evidence is checked by conformance")
     bindings = [r for r in records if r["kind"] in {"scope", "value"}]
-    attach_aspects(bindings, [r for r in records if r["kind"] == "checked_aspect"],
-                   [r for r in records if r["kind"] == "realized_positions"])
+    positions = [r for r in records if r["kind"] == "realized_positions"]
+    reviews = [r for r in records if r["kind"] == "checked_reader"]
+    expected, _ = comparison_contracts(registrations)
+    if Counter(r["declaration"] for r in reviews) != Counter(expected.keys()):
+        raise ValueError("Missing or repeated compiled comparison reader")
+    attach_reviews(bindings, reviews, positions)
     models = [r for r in records if r["kind"] == "model"]
     model_types = [r for r in records if r["kind"] == "model_type"]
     declarations = [r for r in records if r["kind"] == "source"]
@@ -439,7 +441,7 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     print(f"Interpretation association: {len(reading_bindings)} of {len(bindings)} binding(s) with described, matching reading; "
           f"{len(reading_models)} of {len(models)} marked model declaration(s) referenced by those bindings (not legal confirmation).")
     print(f"Legal model association: {len(referenced_models)} of {len(models)} explicitly marked model declaration(s) directly referenced by binding bodies;")
-    marked = {r["module"] for r in records if r["kind"] != "checked_aspect"}
+    marked = {r["module"] for r in records if r["kind"] != "checked_reader"}
     # Unclassified includes both auxiliary modules and legal models not yet marked.
     print(f"NormVerify discovery: {len(bindings)} binding(s), {len(declarations)} declared legal source(s) in "
           f"{len(marked)} module(s); {len(set(model_modules) - marked)} consulted model/import candidates unclassified "
@@ -956,65 +958,58 @@ def projection_identity(binding: dict, aspect: str) -> list:
 
 
 def comparison_contracts(registrations: dict):
-    """Independent reviewers opt into specific pinned snapshots. These links
-    select comparisons only. Compiled model, source and evidence still have
-    to match, and each generated Lean application checks its dependent type."""
+    """Which independent checks were reviewed, not which models they read."""
     from sync_registry import is_semantics_test
 
-    sentences, aspects, retained, reports = {}, {}, {}, {}
-    for source in registrations["sources"]:
+    reviewers, reports = {}, {}
+    for source in registrations.get("sources", []):
         for spec in source.get("comparisons", []):
-            owner = module_import(spec["owner"])
             adapter = lean_name(spec["adapter"])
             path = ROOT / source_path_for_module(adapter)
             if not path.is_file() or not is_semantics_test(path, ROOT):
                 raise ValueError(f"Expected a test-only comparison adapter: {adapter}")
-            address = (owner, source["law"], source["edition"], spec["article"], spec.get("suffix", 0))
-            if bool(spec.get("sentences")) == bool(spec.get("aspects")):
-                raise ValueError(f"Expected one comparison mode: {adapter}")
+            if not spec.get("checks") or set(spec) - {"adapter", "report", "checks"}:
+                raise ValueError(f"Invalid comparison registration: {adapter}")
             report = spec.get("report")
             if report not in (None, "binding", "projection") or reports.setdefault(adapter, report) != report:
                 raise ValueError(f"Ambiguous report reader: {adapter}")
-            for reader, field in spec.get("sentences", {}).items():
-                table = sentences.setdefault(address, {})
-                if reader in table:
-                    raise ValueError(f"Repeated checked sentence: {reader}")
-                table[lean_name(reader)] = lean_name(f"{adapter}.{field}")
-            for field, binding in spec.get("aspects", {}).items():
+            for field in spec["checks"]:
                 name = lean_name(f"{adapter}.{field}")
-                if name in aspects:
-                    raise ValueError(f"Repeated checked aspect: {name}")
-                aspects[name] = (address, lean_name(binding["reader"]), binding["paragraph"])
-            for reader, sentence in spec.get("retained", {}).items():
-                if reader in retained or not any(
-                    a == address and r == reader for a, r, _ in aspects.values()
-                ):
-                    raise ValueError(f"Unbound or repeated retained reader: {reader}")
-                retained[lean_name(reader)] = (adapter, address, lean_name(sentence))
-    return sentences, aspects, retained, reports
+                if "." in field or name in reviewers:
+                    raise ValueError(f"Invalid or repeated checked reader: {name}")
+                reviewers[name] = (source["law"], source["edition"])
+    return reviewers, reports
 
 
-SENTENCE_CHECKS, ASPECT_CHECKS, RETAINED_READERS, REPORT_READERS = comparison_contracts(
-    json.loads(REGISTRATIONS.read_text(encoding="utf-8")))
+REVIEWERS, REPORT_READERS = comparison_contracts(json.loads(REGISTRATIONS.read_text(encoding="utf-8")))
+REVIEW_ADDRESS = ("module", "law", "edition", "article", "suffix", "paragraph", "quotation")
+
+
+def review_address(row):
+    return tuple(row.get(k) for k in REVIEW_ADDRESS)
 
 
 def reviewed_sentence(binding: dict) -> str | None:
     if (binding.get("registration") != "registered"
             or sum(m.get("kind") == "ordered" for m in binding.get("mappedText", [])) != 1):
         return None
-    address = tuple(binding.get(k) for k in ("module", "law", "edition", "article", "suffix"))
+    review = binding.get("checkedReader")
+    if not review or review_address(binding) != review_address(review):
+        return None
     if binding.get("kind") == "realized_positions" and binding.get("retainedReader"):
-        history = binding["sentence"]
         suffix = ".modelAt" if "selectionWindow" in binding else ".modelInEdition"
-        if binding["retainedReader"] != history + suffix:
+        if not binding["retainedReader"].endswith(suffix):
             return None
+        history = binding["retainedReader"].removesuffix(suffix)
     elif binding.get("directModel") and len(binding.get("models", [])) == 1:
         history = binding["models"][0]
         if history.endswith((".modelInEdition", ".modelAt")):
             return None
     else:
         return None
-    return SENTENCE_CHECKS.get(address, {}).get(history)
+    if history in (review["reader"], review.get("selected")):
+        return review["declaration"]
+    return None
 
 
 def sentence_projection(binding: dict, snapshot: str) -> dict | None:
@@ -1035,16 +1030,37 @@ def projection_inventory(check: dict) -> dict | None:
     return {"owner": check["ownerImport"], "key": check["projectionKey"]}
 
 
-def attach_aspects(bindings, rows, positions=()):
-    """Require exactly one independently realized tree for a retained reader."""
+def attach_reviews(bindings, rows, positions=()):
+    """Match compiled test readers to one realized tree or direct model."""
+    indexed = {}
+    for b in [*bindings, *positions]:
+        indexed.setdefault(review_address(b), []).append(b)
+    retained = {}
+    for row in rows:
+        name = row["declaration"]
+        if row.get("registration") != "registered" or REVIEWERS.get(name) != (row["law"], row["edition"]):
+            raise ValueError(f"Incorrect reviewed snapshot: {name}")
+        if "retained" in row:
+            key = row["retained"]
+            link = (name.rsplit(".", 1)[0], review_address(row), row["reader"])
+            if retained.setdefault(key, link) != link:
+                raise ValueError(f"Ambiguous retained reader: {key}")
+        if "terms" not in row:
+            matches = []
+            for b in indexed.get(review_address(row), []):
+                if reviewed_sentence(dict(b, checkedReader=row)):
+                    matches.append(b)
+            if len(matches) != 1 or "checkedReader" in matches[0]:
+                raise ValueError(f"Missing or ambiguous checked sentence: {name}")
+            matches[0]["checkedReader"] = row
+
     for b in bindings:
         reader = b.get("declaration")
-        if reader not in RETAINED_READERS:
+        if reader not in retained:
             continue
-        adapter, (owner, law, edition, article, suffix), sentence = RETAINED_READERS[reader]
-        if b["module"] != adapter or (b["law"], b["edition"], b["article"], b["suffix"]) != (
-            law, edition, article, suffix
-        ):
+        adapter, address, sentence = retained[reader]
+        owner = address[0]
+        if b["module"] != adapter or review_address(b)[1:] != address[1:]:
             raise ValueError(f"Incorrect retained reader source: {reader}")
         keys = ("registration", "law", "title", "edition", "article", "suffix", "paragraph", "quotation")
         matches = [r for r in positions if r["module"] == owner
@@ -1056,14 +1072,12 @@ def attach_aspects(bindings, rows, positions=()):
         b["mappedText"].extend(matches[0]["mappedText"])
     seen = set()
     for row in rows:
+        if "terms" not in row:
+            continue
         name = row["declaration"]
-        if name not in ASPECT_CHECKS:
-            raise ValueError(f"Unknown checked aspect: {name}")
-        (owner, law, edition, article, suffix), history, paragraph = ASPECT_CHECKS[name]
-        matches = [b for b in bindings if b["module"] == owner and b.get("directModel")
-                   and b["registration"] == "registered" and (b["declaration"] == history if history in RETAINED_READERS else b.get("models") == [history])
-                   and (b["law"], b["edition"], b["article"], b["suffix"], b["paragraph"], b["quotation"])
-                   == (law, edition, article, suffix, paragraph, row["quotation"])
+        matches = [b for b in bindings if b.get("directModel") and review_address(b) == review_address(row)
+                   and b["registration"] == "registered"
+                   and (b["declaration"] == row["retained"] if "retained" in row else b.get("models") == [row["reader"]])
                    and sum(m["kind"] == "ordered" for m in b["mappedText"]) == 1]
         if len(matches) != 1 or name in seen or not row["terms"]:
             raise ValueError(f"Missing or ambiguous checked aspect: {name}")
@@ -1390,9 +1404,7 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
 # Explicit typed projections with a resolved, reviewed snapshot. This is not a
 # list of statutes, semantic declarations or presumed legal interpretations.
 REQUIRED_PROJECTION_FUNCTIONS = {
-    *(name.rsplit(".", 1)[0] + ".regressions"
-      for table in SENTENCE_CHECKS.values() for name in table.values()),
-    *(name.rsplit(".", 1)[0] + ".regressions" for name in ASPECT_CHECKS),
+    *(adapter + ".regressions" for adapter in REPORT_READERS),
     "CnLawNormVerify.enumerationProjectionRegressions",
     "CnLawNormVerify.organizationActorRegressions",
 }
@@ -1442,8 +1454,6 @@ def verify_required_projections(registrations: dict, base: str, *, discover=None
                 if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
     verifier_changed = bool(changed_paths & {
         *(source_path_for_module(module).as_posix() for module in registered_reviewer_modules(registrations)),
-        *(source_path_for_module(name.rsplit(".", 1)[0]).as_posix()
-          for table in SENTENCE_CHECKS.values() for name in table.values()),
         "CnLawNormVerify/CheckedSentence.lean", "CnLawNormVerify/ArticleAlignment.lean",
         "CnLawNormVerify/Adapter.lean", "CnLawNormVerify/Discovery.lean",
         *(source_path_for_module(adapter).as_posix() for adapter in REPORT_READERS),

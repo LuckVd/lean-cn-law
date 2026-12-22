@@ -1,3 +1,4 @@
+import CnLawNormVerify.CheckedAspect
 import CnLawNormVerify.MeaningReferences
 import CnLaw.Syntax.Article
 import CnLaw.Kernel.LegalModel.Attributes
@@ -34,6 +35,57 @@ private structure ReadingMetadata where
 
 private def readingMetadata {α : Type} (m : LegalModel α) : ReadingMetadata :=
   ⟨m.provision, m.quotation, m.supporting, m.readingCompleteness⟩
+
+/-- Resolve an independent test reader to its actual compiled production
+selection. Unsupported expressions and ambiguous history inputs fail closed. -/
+unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
+  let env ← getEnv
+  let info ← getConstInfo decl
+  let aspect := info.type.isAppOf ``CnLawNormVerify.CheckedAspect.Aspect
+  let some model := (if aspect then info.type.getAppArgs[1]?.bind Expr.constName? else some decl)
+    | throwError "Expected a named reviewed model: {decl}"
+  let some (.defnInfo defn) := env.find? model | throwError "Missing definition: {model}"
+  unless defn.type.isAppOf ``LegalModel do throwError "Expected LegalModel: {model}"
+  let body := defn.value.consumeMData
+  let selection := if body.isAppOf ``Option.get then body.getAppArgs[1]!.consumeMData else body
+  let some fn := selection.getAppFn.constName? | throwError "Unsupported selection: {model}"
+  let history := fn == ``Versioned.ruleAt || fn == ``Versioned.ruleAt?
+  let (origin, reader) ← if history then do
+      let [key] := selection.getAppArgs.toList.filterMap fun arg => do
+        let id ← arg.constName?
+        let c ← env.find? id
+        guard (c.type.isAppOf ``Versioned)
+        return id
+        | throwError "Expected one versioned input: {model}"
+      pure (key, key)
+    else do
+      unless fn.getString! == "modelInEdition" || fn.getString! == "modelAt" do
+        throwError "Unsupported reader: {model}"
+      pure (fn, fn.getPrefix)
+  let some idx := env.getModuleIdxFor? origin | throwError "Missing owner: {origin}"
+  let metadataExpr ← Meta.mkAppM ``readingMetadata #[mkConst model]
+  let reading ← Meta.evalExpr ReadingMetadata (mkConst ``ReadingMetadata) metadataExpr
+  let p := reading.provision
+  let mut fields := identityFields p.law ++
+    [("kind", toJson "checked_reader"), ("declaration", toJson decl.toString),
+     ("module", toJson env.header.moduleNames[idx.toNat]!.toString),
+     ("article", articleJson p.article), ("suffix", articleSuffixJson p.article),
+     ("paragraph", toJson p.paragraph), ("quotation", toJson reading.quotation),
+     ("reader", toJson reader.toString), ("edition", toJson p.edition)]
+  if aspect then
+    let expr ← Meta.mkAppM ``CnLawNormVerify.CheckedAspect.describe #[toExpr decl.toString, mkConst decl]
+    let description ← Meta.evalExpr Json (mkConst ``Json) expr
+    let .ok terms := description.getObjVal? "terms" | throwError "Missing terms for {decl}"
+    fields := ("terms", terms) :: fields
+    unless history do fields := ("retained", toJson model.toString) :: fields
+  else if fn == ``Versioned.ruleAt? then
+    let some (.defnInfo versioned) := env.find? reader | throwError "Missing history: {reader}"
+    let [root] := versioned.value.getUsedConstants.toList.filter fun n =>
+      n.getString! == "model" && env.getModuleIdxFor? n == some idx &&
+      env.contains (n.getPrefix.str "syntax")
+      | throwError "Missing or ambiguous selected tree: {reader}"
+    fields := ("selected", toJson root.getPrefix.toString) :: fields
+  return Json.mkObj fields
 
 -- Keep the size of generated expressions bounded for large modules.
 -- A single interpreter compilation can evaluate several projections in
