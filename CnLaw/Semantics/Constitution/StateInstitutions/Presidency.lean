@@ -253,7 +253,7 @@ def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     (applicableDecision : OrgId → Act → FactStatus) : FactStatus :=
   match act with
   | .promulgate =>
-    (FactStatus.ofBool (office == PresidentialElection.election.electPresident &&
+    (FactStatus.ofBool ((Personnel.Office.ofClauseKey PresidentialElection.election.electPresident == some office) &&
       LegislativePower.legislation.actors.contains (.organization issuer))).and
       (applicableDecision issuer act)
   | _ =>

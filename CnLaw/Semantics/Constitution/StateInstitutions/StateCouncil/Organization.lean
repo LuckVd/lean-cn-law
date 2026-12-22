@@ -102,9 +102,9 @@ example : councilOffices.contains .president = false := by decide
 国务院实行总理负责制，各部、各委员会各自实行部长、主任负责制。不同负责制度不可互相替代。 -/
 @[legal_model, deprecated "Use StateCouncilOrganization's typed responsibility rules." (since := "2026-12-21")]
 def responsibleOffice : Body → Office
-  | .council => StateCouncilOrganization.councilResponsibility.head
-  | .ministry => StateCouncilOrganization.departmentResponsibility.ministerOffice
-  | .commission => StateCouncilOrganization.departmentResponsibility.directorOffice
+  | .council => (Office.ofClauseKey StateCouncilOrganization.councilResponsibility.head).get (by decide +kernel)
+  | .ministry => (Office.ofClauseKey StateCouncilOrganization.departmentResponsibility.ministerOffice).get (by decide +kernel)
+  | .commission => (Office.ofClauseKey StateCouncilOrganization.departmentResponsibility.directorOffice).get (by decide +kernel)
 
 
 @[legal_model] def councilResponsibilityModelBinding : LegalModel (Body → Office) :=
