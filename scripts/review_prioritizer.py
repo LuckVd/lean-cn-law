@@ -216,7 +216,7 @@ def llm_score_line(llm: Any) -> str | None:
 # Only discard typographic separators. Decimal points, signs, comparison
 # operators and other numeric punctuation carry meaning in a quotation.
 _QUOTE_PUNCT_RE = re.compile(r"""[\s，。、；：？！…;?"'“”‘’()（）\[\]【】{}《》〈〉]+""")
-_QUOTE_NUMBER_RE = re.compile(r"[<>!=≤≥≠＜＞＝]*[+\-−＋－]?\d+(?:[.,，．]\d+)*(?:[%％‰])?")
+_QUOTE_NUMBER_RE = re.compile(r"[<>!=≤≥≠＜＞＝]*[+\-−＋－]?(?:\d+(?:[.,，．]\d+)*|\.\d+)(?:[%％‰])?")
 
 
 def clean_quote_text(text: Any) -> str:
