@@ -109,20 +109,119 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 - `Semantics/Composition/Interpret` 可以在给定词典和组合规则后枚举解释。它不提供本法的词义、时效、法源和法律证据。不要从语法推定默认法律解释，或为不同法律解释复制同一棵树。
 - 同一词模型的普通审阅值由 Lean 自动补出，省掉 `value := .term 同名变量`。不同变量、时变取值和解释证据保留。不要为减少关键字删除仍有作用的读者。
 
-| 入口 | 结论 | 实际调用与边界 |
+### 自定义语法逐项核查
+
+本表按仓库 `264b6faa3` 和锁定的 Linglib `38d5d882a15ffb8c6158692683228daed20533ab` 核对。检查 Git 跟踪的 Lean 源文件时忽略注释和字符串，区分定义与调用。九个文件中有 60 条 `syntax`、15 条 `elab`、3 条 `macro`、1 条局部作用域记法，另有 15 个解析类别。多种上下文可以共享一个关键字。解析类别、展开规则、Lean 原有连接词与字段名都不单算作者关键字。
+
+先看三个问题。删掉后能否由选中版的同一棵树唯一恢复？若不能，Lean 的类型或已有绑定能否唯一恢复？两者均不能时，保留最小的法律判断或接口选择。表中“候选”仍需正反对照，通过前沿用现行语法。
+
+#### 正式条文
+
+| 入口 | 处理 | 可以推导的部分与必须保留的内容 |
 |---|---|---|
-| `formalized_article`、`S`、缩进树、词性、依存及修饰标记 | 作者提供句法与挂接。 | 第三条监察机关的词面不变，改并列为宾语或移入旁支均失败。内核采用 Linglib 的树与角色。 |
-| `retained_from`、`through` | 词和短语共用窗口及选版。作者说明实际沿用范围。 | 第三条监察机关和顿号在 2018 年前缺席；起点可从所属句取得。第六十三条选中版次后仍保留法定项号。 |
-| `source`、句级 `inserted_from` | 法源地址共用内部表示。首次新增仍单独声明。 | 改号或调位时在同一节点登记多个地址窗口。第一条句级 `inserted_from` 登记新增事件；单纯移动地址不能产生该事件。查重叠、漏版和同文错位。 |
-| `model …` | 词与短语共用入口，由所在节点决定绑定。能推得类型时可省注解；短语根字段保留类型。 | 第一条「工」直接写 `model workerStatus : ObjectId := … => { explanation := … }`，同一条的短语用 `model workerClassLiteral := … => node` 登记解释。括号可作为普通 Lean 分组，存量关键字仍可读取。 |
-| `root_field`、`root_time_field`、`exposes` | 句内值、句级字段、时点及公开引用各有语义。同名公开投影自动取得。 | 第一条 `feature` 接收时点类型和时钟。公开同名字段直接写 `exposes`；另一处同文「制度」不能替代 `classificationRef` 的目标。 |
-| `[]`、`[-n]`、具名关系、短语绑定及复核注记 | 从直接父层推导唯一关系；作者说明多读法或额外法律限定。 | 第一条「以」「为」共享父关系并各自保留锚点。第十条顿号随各版共同的直属并列关系绑定，旧版「出租」独立选入。 |
-| `collect`、`model` | 能由上述短语导出推得时省略。有序收集用 `collect`，短语局部求值与词模型共用 `model`。 | 第六十三条同型成员从直接编号项推导，`collect offices` 省目标类型；第六十二条异型 `ClauseOperand` 需要共同目标类型以选择强制转换。第十条 `model otherMeans` 构造本支限定，不能用列表代替或借用旁支。 |
-| `condition_input`、句头解释、`node_competition%` | 证据角色由作者标记，键从该词自己的模型取得。解释与反例仍需独立证据。 | 第三十七条两处「决定」分别取检察院、法院各自的键；原文不变而两键互换仍失败。缺词模直接报错。第一条竞争解释仍需已知且不同的答案。 |
-| `export_term`、`use_term`、`as`、`only`、`default`、分段词形、`models` | 定义与复用分别绑定实际词节点。作者提供词义、分段范围和尚不能从树推得的专门释义。 | 第一条「工农联盟」的模型说明保留联盟及成员证据边界；第四条外显的「民族」复用原术语，同时从本节点的词模取得条件键。 |
-| `edition_family`、`edition_keys`、`legacy_suffix`、`deprecated_aliases` | 仅在法源登记层维护。 | 作者在登记层给出真实版别身份、日期及历史别名；条文生成稳定的历史名称。 |
-| `with_windows`、`node_version`、旧括号树、`at_slot`、`register_term_models`、`reviewed_clause` | 测试兼容或内部生成。 | `RetainedTree` 用旧树独立对照缺席、跨版错绑和不同款位；`TerminologyCatalogue` 直接测下层目录注册。正式条文无手写 `at_slot`，门禁仍定位拒绝；`reviewed_clause` 的 `of` 由条文宏生成。 |
-| `as_value`、`history_suffixes`、作者句级 `at .retained`、`reviewed_clause of_temporal` | 已删除无调用或重复入口。 | 第一条原局部别名未被引用；其余三个拼法在生产及夹具中均无调用。历史名称继续从法源登记生成。 |
-| 生成与审计入口 | 生成或技术夹具专用。 | `term_declaration_id%`、`formalized_node_id%`、`owned_organization_word%`、`index_shared_organization%`、`selected_scope%` 各自保留原用途。词典、复核投影和覆盖清单由导出命令生成。 |
+| `formalized_article` | 保留 | 声明边界、公开名与默认法源上下文，Linglib 不产生 Lean 声明。 |
+| `S` | 保留 | 确定句根和稳定身份，句内编号项、分号不能另切句。 |
+| 缩进竖线、词性、依存、短语标记 | 部分推导 | `Tree.terminals`、`yield`、`positionedTerminals` 给出顺序与位置。真实 `.conj`、`.obj`、`.amod` 和不同挂接由作者选择。不能按相同词性补并列。 |
+| `source` | 共用 | 条、句和任意深度子节点共享地址选择。可继承唯一上层坐标。树路径不能给出改号后的法律地址。外部档案核对印本。 |
+| `retained_from` | 共用 | 只在范围发生变化处声明。节点存在窗口与地址窗口各自选版，不能互推。 |
+| `through` | 共用 | 终点包含当版。仅给终点时复用上层起点，不填假版次。 |
+| `inserted_from` | 保留 | 第 001 条句级新增要输出首次新增事件。后起的地址也可能由迁入产生。 |
+| `model` | 已合并 | 词、短语共用。Lean 可推导确定类型和自身审阅值。第 086 条的数量只显示 `viceSeat.2`，不可替换成整对。 |
+| `root_field` | 保留 | 局部值与句级公开字段可完全同型。语法位置不决定公开契约。 |
+| `root_time_field` | 合并候选 | 已知需要公开后，可试由实际应用类型推断是否传入时间。普通高阶函数也能以类型为参数。第 001 条须分别核 `workers`、`alliance` 和还需要时钟的 `feature`。 |
+| `exposes` | 部分推导 | 同名已可省目标名。是否让其他条文引用和改名目标仍需声明，不能把全部局部值变成公开接口。 |
+| `collect` | 部分推导 | 由所在短语取当版直属成员。唯一同型时省集合类型。第 062 条异型分句须保留提名范围，第 063 条可直接读职位。单一中心语不是集合。 |
+| `export_term` | 保留 | 定义词义与稳定术语身份。已有成员和唯一模型可以随术语导出。 |
+| `export_term 名称[…]` | 部分推导 | 只有分段等于直属词节点且语义一致才可省。简称、异形和特殊组合须有依据。 |
+| `models` | 保留 | 给出候选解释及其约束。第 001 条工农联盟不能由并列推出全员参加。 |
+| `use_term` | 部分推导 | 复用同一术语，唯一模型直接绑定。第 007、016 条复用完整定中短语时按本版核原词、依存和类型。 |
+| `as` | 部分推导 | 无需局部别名时直接复用。确有新名字或公开角色时保留。 |
+| `only` | 保留 | 不写继承全部，写出表示缩小解释范围。句法相同也能有不同适用范围。 |
+| `default` | 保留 | 沿用已有默认时省略。改变默认读法不能按出现顺序猜。 |
+| `condition_input` | 部分推导 | 证据键从该节点值取。是否是条件属法律判断。第 037 条两处“决定”不能互借。 |
+| `node_competition% … using …` | 部分推导 | 候选由节点发现，逐对区分证明仍需证据。Linglib 的 `derive`、`interpret` 在给定词典与组合规则下计算解释，不证明法律读法彼此不同。 |
+| `[]` | 推导候选 | 直接父关系唯一时可尝试省标记。第 001 条“以”“为”仍须保持两个原文落点、同一个关系。 |
+| `[-n]` | 保留 | 从直接父层额外上行 n 层，用 Gorn 地址定位，越界拒绝。祖先中的哪个关系适用未必唯一。 |
+| `[名称]`、`[左, 右]` | 部分推导 | 直属唯一关系可复用。跨支、歧义及多义连接不能用最近词替代。 |
+| `(名称 := 值)`、`(名称)`、`⟨表达式⟩` | 迁移候选 | 分别核关系定义、指回和低层构造。仅在 `model` 或已有父关系保留相同锚点、类型和导出时迁移。 |
+| `=>`、逗号后的审阅记录、句头模型 | 部分推导 | 省同名词值、可从子节点取得的参数和重复接线。保留解释、字段选择、读法、范围和不能从树得到的法律结论。这些记录字段不是新的宏。 |
+| `⊩[ ]` | 保留为可选记法 | [Projection](../../../CnLaw/Syntax/Projection.lean) 的肯定证据查询。否定与缺证仍用三态查询，不能从有语法节点推知事实成立。 |
+
+#### 版次、内部展开与兼容
+
+| 入口 | 处理及理由 |
+|---|---|
+| `edition_family`、`for`、`titled` | 登记一次法源身份和标题。没有独立证据不能从句子自动创建身份。 |
+| `registered`、`pending` | 法源状态选择，后者不能冒充已登记。两者是经过检查的标识符。 |
+| `enacted`、`amended`、日期对与 `_` | 成文、修订、版别日及未知生效日分别保留，不能从词序推出。 |
+| `edition_keys` | 版次目录生成键的下层入口，不让条文作者另列一份。 |
+| `legacy_suffix` | 兼容旧名后缀。仅旧读者仍需要时保留。 |
+| `deprecated_aliases` | 兼容别名弃用日期，不等于法条失效日。 |
+| `in … with_windows …` | 显式窗口的底层接入。正式作者用登记默认值。 |
+| `node_version`、`absent` | 旧测试验证分支存在和整支缺席。迁出夹具后再评估移除。 |
+| 括号树、竖线后的任意项 | 技术夹具兼容，正式作者写缩进树。不能把不透明表达式当作可分析的子树。 |
+| `at_slot` | 正式文件禁写。由节点和父路径产生内部锚点，保留独立错挂反例。 |
+| `register_term_models` | 低层目录测试，作者通过术语定义提供候选，避免另建一表。 |
+| `reviewed_clause … of … at .retained … aliases_by_edition …` | [旧句入口](../../../CnLaw/Syntax/Sentence.lean) 用于生成版次读者。正式条文不手写。 |
+| `with_review_adapter` | 仅兼容特殊审阅类型。投影不同不能按词面合并。 |
+| `clause_field` | [版次字段](../../../CnLaw/Kernel/LegalModel/EditionBindings.lean) 从 Lean 投影同时取声明名和取值函数。只供展开。 |
+| `term_declaration_id%` | 取得术语声明身份，不能用词面代替。 |
+| `formalized_node_id%` | 校验确实来自生成节点，不能接受任意同名定义。 |
+| `owned_organization_word%` | 记录定义机关的词节点。作者不另填归属表。 |
+| `index_shared_organization%` | 从引用反查已定义机关。与上项区分定义和使用，可共用索引读取。 |
+| `selected_scope%` | 校验局部求值没有引用禁止的旁支。不能让全句同型值代替。 |
+| `loweredArticleSentence` | 解析类别，承载展开后的法源表达式。条文作者只写 `source`。 |
+
+#### 查询、审计和导出
+
+| 入口 | 处理及理由 |
+|---|---|
+| `#lookup_terminology` | 交互查询，复用术语索引。词的定义不能从字面唯一识别。 |
+| `terminology_authority_citations` | 单独导出依据，保留出处。 |
+| `terminology_index` | 汇总定义与引用，和上项可共享遍历，不能丢失引用方向。 |
+| `lexical_catalogue` | 汇总词典定义，包含尚未被其他条文引用的定义。 |
+| `node_competition_reports` | 收集已提交的竞争解释证书。 |
+| `node_competition_inventory` | 独立收集应有的候选，不能只从上项反推，否则漏交证书会消失。 |
+| `article_review_projections` | 对外展示句子与字段，和查询共用同一棵树。 |
+| `article_projected_model_checks` | 查各版实际模型绑定，展示完整不代表检查通过。 |
+| `normverify_compiled_articles` | 从编译环境发现条文，不能用目录名猜法源。 |
+| `normverify_modalities` | 读取模态。缺角色时不能据此宣称语义一致。 |
+| `normverify_simple_effects` | 读简单规范效果。与模态共用 `discoverEffects`。 |
+| `normverify_relational_effects` | 同一遍历函数读取关系及角色。不能将三个返回类型混成无类型结果。 |
+| `#articleLayers` | 语法审查工具。须能发现尚未生成语义的节点，不依赖模型审阅结果倒推。 |
+
+#### 属性的边界
+
+下列属性不应变成第二套条文建模语言。带参数的五种属性有专用解析声明，其余使用 Lean 原生标签登记。
+
+| 属性 | 处理及理由 |
+|---|---|
+| `indexed_organization_name` | 旧机关名索引。正式作者用定义和复用节点，名称相同不能推出身份相同。 |
+| `norm_verify_defer` | 延后原因属审计输入，不从语法猜测，也不代表通过。 |
+| `legal_auxiliary` | 生成及旧兼容使用，正式作者禁写。 |
+| `legal_versioned_mapping` | 版本映射由条文展开，作用域取实际窗口。 |
+| `legal_versioned_components` | 生成有序审阅分量，核对条文模型与词值。 |
+| `legal_source` | 来源登记，继承已有地址。 |
+| `legal_model` | 实质模型由树生成，正式作者禁写。 |
+| `legal_organization` | 机关定义由拥有该词义的节点提供。 |
+| `legal_organization_use` | 复用节点导出引用方向，不能再定义一次。 |
+| `legal_organization_distinction` | 同名机关的区分须有独立依据。 |
+| `legal_action`、`legal_non_action` | 旧类型的正反分类。词性不能判定是否构成法律动作。 |
+| `legal_validity_event` | 效力事件来自法源，不能按文本变化猜。 |
+| `legal_edition_family` | 从版次登记生成。 |
+| `edition_selection` | 由登记集合导出有限选择，不再枚举。 |
+| `legal_provision_change` | 变迁关系需要法源证据。 |
+| `norm_projection` | 旧核验入口。新条文由类型化节点发现，不要求另写。 |
+| `legal_versioned_model` | 版本模型从条文生成。 |
+| `lexical_catalogue` | 标记词典定义。与同名读取命令共享登记，不是两份目录。 |
+| `terminology_projection` | 生成术语定义与引用的索引来源。 |
+| `article_projected_model_coverage` | 标记分版绑定检查。 |
+| `article_review_projection` | 标记前端审阅投影，不代替覆盖检查。 |
+| `formalized_node_payload` | 用于查验节点归属，避免接受同名的树外值。 |
+| `node_competition_report` | 标记实际证书，须与应有候选独立对照。 |
+
+实现入口见 [Article](../../../CnLaw/Syntax/Article.lean)、[EditionRegistry](../../../CnLaw/Syntax/EditionRegistry.lean)、[属性](../../../CnLaw/Kernel/LegalModel/Attributes.lean)、[机关索引](../../../CnLaw/Kernel/TemporalOrganization.lean)、[Norm 发现](../../../CnLawNormVerify/ArticleAlignment.lean) 和[层级审查](../../../CnLawNormVerify/ArticleLayers.lean)。Linglib 的 `DependencyGraph.ofArcs` 接受给定依存边，不能决定某条法律的修饰边。先沿现有 `PhraseStructure.Tree` 和 Gorn 地址取值，不为这些入口另建依存树。
+
+已退出作者入口的旧写法包括 `as_value`、`history_suffixes`、作者句级 `at .retained`、`reviewed_clause of_temporal`、`model_word`、`model_phrase`、`bind_selected`、`collect_selected` 和 `locate_sources`。不要另加同义入口。
 
 每组迁移先写明作者少写了什么，再用同一输入比较各版原文、树、法源地址、术语、实际查询及导出。只合并解析或选版实现时，作者继续使用原有写法。

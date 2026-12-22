@@ -22,7 +22,7 @@ description: "Lean 4 法条形式化建模与旧模型迁移、漏洞反例证�
 最短路径：[运行最小夹具](syntax-worked-examples.md)，选同结构实条，写树后跑层级标注、Lean 专项和 `author_preflight.py`。以下是写作检查项，可以交叉进行，不是固定顺序。链接的完整夹具可运行，树片段需放回夹具，分析时不要把结构候选与法律解释混在一起。
 
 1. **先看最小例子，再独立写。** 先按[冷工作区命令](syntax-worked-examples.md)跑最小夹具；简单实条可看[宪法第三十五条](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/035-PoliticalFreedoms.lean)，再按需读宪法第一条的 [`stateNature` 树与术语、`fundamentalSystem` 竞争解释、`partyLeadership` 的 2018 年新增句](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/001-StateNature.lean)；用声明名查找。用自己的话说明主干、修饰、证据和沿用范围，不照搬旧模型。
-2. **先逐版验句法，再验模型。** 按[逐条复核示例](article-audit.md)核句界、主从句、并列连接与共享范围、否定、例外、数量和指代。宪法第 1 至 48 条顺序复核时从第 1 条起逐条记录，缺项标待核，不能跳条或以局部通过放行。
+2. **先逐版验句法，再验模型。** 先查[宏关键字及可推导范围](article-audit.md#自定义语法逐项核查)，再按[逐条复核示例](article-audit.md)核句界、主从句、并列连接与共享范围、否定、例外、数量和指代。宪法第 1 至 48 条顺序复核时从第 1 条起逐条记录，缺项标待核，不能跳条或以局部通过放行。
    - **列全有原文依据、结构实质不同的句法候选。** 逐一试挂主从句、修饰语、条件、否定和量词，核对真正的并列及共享成分。记下原文片段、各自挂接和依据；不以相邻或标点为并列的充分证据，不穷举无依据的组合。
    - **比较并暂定最有依据的结构。** 用语序、虚词、标点和同版上下文说明它为何优于其他读法、其他读法为何保留或排除。证据不足以分高下就标待核，不硬选默认。区分句法候选、同一句法下的法律解释和历史版次差异。
      - **拿不准时查原始句法指南。** 分不清状语与从句、修饰挂接或并列边界时，先查[《宾州汉语树库标注指南》](https://www.cs.brandeis.edu/~clp/ctb/parseguide.3rd.ch.pdf)的动词短语附加语（§ IV.3）、并列（§ VII）、从句（§ VIII）或标点（§ IX）；若需核对并列成分共享哪些修饰语，再查 [Universal Dependencies 的共享依存](https://universaldependencies.org/u/overview/enhanced-syntax.html#conjoined-verbs-and-verb-phrases)。用最相近的例子回查法条原文，把参考章节和取舍记在分析笔记，不抄进作者树。两个状语修饰同一谓语组，不另造共同成分；介词作中心语的状语可用 `ADP .adjunction`。明确逐项适用才在原状语节点标 `adjunctDistribution := .distributive`；由内核连至各谓语，不逐项手写，也不据此推定授权。指南只辅助句法判断，不替法条决定默认读法、法律含义或效力。仍有歧义就保留候选。
