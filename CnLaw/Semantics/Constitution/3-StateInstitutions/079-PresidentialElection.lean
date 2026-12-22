@@ -174,7 +174,7 @@ formalized_article article79
             model tenureVicePresident : (ClauseKey `office) := ⟨⟨"cn.office.vicePresident"⟩⟩ =>
               { explanation := "国家副主席职务。", value := .term tenureVicePresident }
     -- AI 层级原文：动词短语｜每届任期同全国人民代表大会每届任期相同连续任职不得超过两届
-    | VERB bind_selected tenureAssessment :=
+    | VERB model tenureAssessment :=
         (fun (offices : List (ClauseKey `office)) =>
           let ceiling := oldHoldingLimit.map (fun (_, _, _, _, limit) => limit)
           some (offices, referenceBody, congressTerm, ceiling,
@@ -212,7 +212,7 @@ formalized_article article79
       | PUNCT "，" through .amended2004
       -- AI 层级原文：动词短语｜连续任职不得超过两届
       | VERB .conj through .amended2004
-          bind_selected oldHoldingLimit := ((consecutive, holding, historicalKind, exceed, limit))
+          model oldHoldingLimit := ((consecutive, holding, historicalKind, exceed, limit))
         | ADV "连续" =>
             model consecutive : ObjectId := ⟨"cn.constitution.art79.consecutive"⟩ =>
               { explanation := "上限仅涉及连续任职。", value := .term consecutive }

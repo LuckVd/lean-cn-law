@@ -36,7 +36,7 @@ formalized_article article16
           model ownedEnterprise : ObjectId := operateAutonomously.runEnterprise =>
             { explanation := "新版的主体仍是企业，不能以国有资产代替。" }
     -- AI 层级原文：介词短语·修饰｜在服从国家的统一领导和全面完成国家计划的前提下，
-    | ADP .adjunction through .amended1988 bind_selected conditions :=
+    | ADP .adjunction through .amended1988 model conditions :=
         ((follow, leadership, leader), (fulfill, plan, planIssuer), unity, precondition, legacyConditions)
       | ADP "在",
           { explanation := "引出同句旧版列明的两项共同前提。", value := .term operateAutonomously.legacyConditions }
@@ -92,7 +92,7 @@ formalized_article article16
             { explanation := "旧版明确要求两项共同成立；此处不引用别条同形的「领导」解释。" }
       | PUNCT "，"
     -- AI 层级原文：动词短语｜在法律规定的范围内，有经营管理的自主权
-    | VERB bind_selected operatingAssessment :=
+    | VERB model operatingAssessment :=
         (fun (earlier later : Option (ObjectId × ObjectId)) (conditions : Option
           ((ObjectId × ObjectId × ObjectId) × (ObjectId × ObjectId × ObjectId) × ObjectId × ObjectId × Bool)) => do
            let [(kind, enterprise)] := [earlier, later].reduceOption | none
@@ -162,7 +162,7 @@ formalized_article article16
                 { explanation := "各版均保留法律范围条件；旧版另要求服从统一领导并全面完成国家计划。",
                   value := .term right }
       -- AI 层级原文：动词短语｜，有经营管理的自主权
-      | VERB through .amended1988 bind_selected original :=
+      | VERB through .amended1988 model original :=
           (holding, oldOperation, oldManagement, oldRight)
         | PUNCT "，"
         | VERB "有" =>
@@ -183,7 +183,7 @@ formalized_article article16
               model oldRight : NKind := .right =>
                 { explanation := "旧版以名词「自主权」明示权利；条件仍由原文限定。" }
       -- AI 层级原文：动词短语｜有权自主经营
-      | VERB retained_from .amended1993 bind_selected revised := (autonomous operation newRight)
+      | VERB retained_from .amended1993 model revised := (autonomous operation newRight)
         | AUX "有权" =>
             model newRight : NKind := .right =>
               { explanation := "新版在法定范围内有自主经营的权利。" }
@@ -208,7 +208,7 @@ formalized_article article16
     | NOUN "国营企业" through .amended1988 use_term operateAutonomously.stateRunTerm
     -- AI 层级原文：名词短语｜国有企业
     | NOUN "国有企业" retained_from .amended1993 use_term operateAutonomously.stateOwnedTerm
-    | VERB bind_selected managementAssessment := (fun kind enterprise =>
+    | VERB model managementAssessment := (fun kind enterprise =>
            (enterprise, democracy, methods, fun (scope : FactStatus)
                (classify legal modes : ObjectId → ObjectId → FactStatus) =>
              let covered := classify kind enterprise

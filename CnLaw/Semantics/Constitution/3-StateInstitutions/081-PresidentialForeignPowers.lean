@@ -36,7 +36,7 @@ formalized_article article81
           model president : (ClauseKey `office) := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。", value := .term president }
     -- AI 层级原文：动词短语｜代表中华人民共和国，进行国事活动接受外国使节
-    | VERB bind_selected directMeasures :=
+    | VERB model directMeasures :=
         ([(represent, Sum.inl representedState), (receive, Sum.inr envoy)] ++ stateAffair.toList)
       -- AI 层级原文：动词短语｜代表中华人民共和国
       | VERB
@@ -49,7 +49,7 @@ formalized_article article81
                 { explanation := "限定中华人民共和国。", value := .term representedState }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜进行国事活动
-      | VERB .conj retained_from .amended2004 bind_selected stateAffair := ((conduct, Sum.inr affairs))
+      | VERB .conj retained_from .amended2004 model stateAffair := ((conduct, Sum.inr affairs))
         | VERB "进行" =>
             model conduct : ObjectId := ⟨"cn.constitution.art81.conduct"⟩ =>
               { explanation := "新增的国事活动职权。", value := .term conduct }
@@ -72,7 +72,7 @@ formalized_article article81
                 { explanation := "本行为的对象是外国使节。", value := .term envoy }
     | PUNCT "；"
     -- AI 层级原文：动词短语｜根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定
-    | VERB bind_selected assessDecision :=
+    | VERB model assessDecision :=
         (fun (president : (ClauseKey `office)) (direct : List (ObjectId × (ObjectId ⊕ ObjectId)))
             (receive : ObjectId) (foreignEnvoy : (ClauseKey `qualifier)) =>
           let dependent := agents.map (fun act => (act, [plenipotentiary])) ++

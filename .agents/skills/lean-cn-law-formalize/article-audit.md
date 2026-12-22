@@ -4,7 +4,7 @@
 
 每个正式句在所属版次和法定款内都有一基句号。第一款第二句记作 `1[2]`，原有 `1` 仍指第一款。由正式树绑定的法源和该款的句节点顺序生成地址，再用独立档案校对全部地址及原文。构建条文后运行 `python scripts/verification/check_sentence_sources.py`。检查按版次拒绝重复、缺句、错位和额外款；同一句跨版换款或换序，分别核对各自的地址。
 
-在支配成员的短语根写 `collect 名称`。范围由树上的位置决定，成员顺序取当版原文。第三条的 `collect listedOrgans` 收集机关，第四十二条的 `collect measures` 只收集「通过各种途径」管辖的三项。需要自己计算局部判断时才用 `bind_selected`，例如第十条核对征收与征用是否不同。
+在支配成员的短语根写 `collect 名称`。范围由树上的位置决定，成员顺序取当版原文。第三条的 `collect listedOrgans` 收集机关，第四十二条的 `collect measures` 只收集「通过各种途径」管辖的三项。短语需要局部判断时直接写 `model 名称 := 表达式`。例如第十条用 `model compensatedModes := (taking != requisition)` 核对两个行为不同。表达式只能读取本短语的局部成员，不能借用邻支证据。普通 Lean 参数与全局常量仍可使用。
 
 并列成员有不同数量的局部修饰时，保留每个成员的中心与修饰范围。第二十四条用 `collect programScope` 取得四组教育，末组「纪律和法制」共用一个「教育」，展开后才是五个主题。第十九条的 `collect educationScope` 同时保留动作、宾语中心和本项限定。第三十四条的「居住」修饰「期限」，只给「居住」不能替代完整因素。用同文交换「理想」「道德」绑定的反例检查组内归属。
 
@@ -50,7 +50,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 `retained_from … through …` 选出登记版次，含首尾。条文上的范围是句子的默认值，句子另写范围时按句子的声明选版，词和标点的起止版紧跟节点。没有 `through` 时只沿有窗口证据的连续版次选择。范围本身不证明某个解释适用于全部版次。
 
-句内新增只标在发生变化的节点。[第四条第一款第二句](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean) 的两个顿号各写 `| PUNCT "、" through .amended2004`，新增性质写 `| ADJ "和谐" .conj retained_from .amended2018 =>` 后接原有词模。未写的一端取句子的版次边界。范围颠倒、端点超出句子或窗口缺证均不能当作节点缺席。在对应的 S 节点用 `source 4 "1"` 登记条款位置。需要句级解释或组合时，把解释写在地址之后。条级已有 `source` 时，句子可只写款位；内核按登记版次取所属条号和当版节点。缺锚点或冲突先核原有地址。缺文、错版或重文检查档案，禁止手传索引、猜条号或按年份重写模型。把同类型并列词放在 `collect qualities` 下，由内核依树序收集该版实际存在的词。用 `bind_selected` 组合本短语内的词、子短语结果及同节点先前的绑定。跨支组合放到共同父节点或句首。把 `groups` 从“各民族……关系”移到“合法的权利和利益”下，内核会拒绝读取另一支的 `community`。句首只组合语义结果，不手写查版、逐词读取、可选名单或年份判断。不能把缺少法源解释为词项缺席。
+句内新增只标在发生变化的节点。[第四条第一款第二句](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean) 的两个顿号各写 `| PUNCT "、" through .amended2004`，新增性质写 `| ADJ "和谐" .conj retained_from .amended2018 =>` 后接原有词模。未写的一端取句子的版次边界。范围颠倒、端点超出句子或窗口缺证均不能当作节点缺席。在对应的 S 节点用 `source 4 "1"` 登记条款位置。需要句级解释或组合时，把解释写在地址之后。条级已有 `source` 时，句子可只写款位；内核按登记版次取所属条号和当版节点。缺锚点或冲突先核原有地址。缺文、错版或重文检查档案，禁止手传索引、猜条号或按年份重写模型。把同类型并列词放在 `collect qualities` 下，由内核依树序收集该版实际存在的词。用 `model` 组合本短语内的词、子短语结果及同节点先前的绑定。跨支组合放到共同父节点或句首。把 `groups` 从“各民族……关系”移到“合法的权利和利益”下，内核会拒绝读取另一支的 `community`。句首只组合语义结果，不手写查版、逐词读取、可选名单或年份判断。不能把缺少法源解释为词项缺席。
 
 回归要检查早期三项、2018 年四项，互换两版的树必须失败。再把权利和利益的持有人从少数民族错接到各民族，字面不变也应被拒绝。正文未变而款位顺移时，在同一节点声明各版的 `source` 窗口。
 
@@ -68,7 +68,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 在分版短语根写 `through .amended1988 collect operated` 或 `retained_from .amended1993 collect owned`。整支不生效时集合为空；当版生效的集合不得为空。按语义核成员顺序、数量及配对，例如每版只能有一个经济主体和对应中心词。用重叠、漏版、错主体及颠倒“巩固和发展”的反例验证。
 
-整支分版且各词类型不同，像[第八条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/008-CollectiveEconomy.lean)的「农村中的」，在短语根用 `retained_from .amended1993 bind_selected ruralRange := (qualifyRange (withinArea ruralContext))`。生效版须读全本短语内各词，结果为 `some`，旧版整支缺席才返回 `none`。这里仅支持直接绑定词，不嵌套另一组选择。独立检查 1993 年同时限定责任制和合作经济，1999 年起只限定后者。删掉或重复「中」「的」任一绑定，或把「其他」挂到前一组，均应使回归失败。
+整支分版且各词类型不同，像[第八条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/008-CollectiveEconomy.lean)的「农村中的」，在短语根用 `retained_from .amended1993 model ruralRange := (qualifyRange (withinArea ruralContext))`。生效版须读全本短语内各词，结果为 `some`，旧版整支缺席才返回 `none`。这里仅支持直接绑定词，不嵌套另一组选择。独立检查 1993 年同时限定责任制和合作经济，1999 年起只限定后者。删掉或重复「中」「的」任一绑定，或把「其他」挂到前一组，均应使回归失败。
 
 新增整句在句首写 `| S partyLeadership source 1 "2" inserted_from .amended2018`。它沿用 `retained_from` 的版次选择规则，但只在首版标记新增。仅从某版开始建模不表示该版新增。例中改回 `retained_from` 后原文仍可拼合，第一条的 `ClauseLineage.complete` 应拒绝漏标。作者不用在宏外再写句名或条号。
 
@@ -117,7 +117,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `model …` | 词与短语共用入口，由所在节点决定绑定。能推得类型时可省注解；短语根字段保留类型。 | 第一条「工」直接写 `model workerStatus : ObjectId := … => { explanation := … }`，同一条的短语用 `model workerClassLiteral := … => node` 登记解释。括号可作为普通 Lean 分组，存量关键字仍可读取。 |
 | `root_field`、`root_time_field`、`exposes` | 句内值、句级字段、时点及公开引用各有语义。同名公开投影自动取得。 | 第一条 `feature` 接收时点类型和时钟。公开同名字段直接写 `exposes`；另一处同文「制度」不能替代 `classificationRef` 的目标。 |
 | `[]`、`[-n]`、具名关系、短语绑定及复核注记 | 从直接父层推导唯一关系；作者说明多读法或额外法律限定。 | 第一条「以」「为」共享父关系并各自保留锚点。第十条顿号随各版共同的直属并列关系绑定，旧版「出租」独立选入。 |
-| `collect`、`bind_selected` | 能由上述短语导出推得时省略。一般有序收集与局部求值分别保留。 | 第六十三条同型成员从直接编号项推导，`collect offices` 省目标类型；第六十二条异型 `ClauseOperand` 需要共同目标类型以选择强制转换。第十条 `bind_selected otherMeans` 构造本支限定，不能用列表代替或借用旁支。 |
+| `collect`、`model` | 能由上述短语导出推得时省略。有序收集用 `collect`，短语局部求值与词模型共用 `model`。 | 第六十三条同型成员从直接编号项推导，`collect offices` 省目标类型；第六十二条异型 `ClauseOperand` 需要共同目标类型以选择强制转换。第十条 `model otherMeans` 构造本支限定，不能用列表代替或借用旁支。 |
 | `condition_input`、句头解释、`node_competition%` | 证据角色由作者标记，键从该词自己的模型取得。解释与反例仍需独立证据。 | 第三十七条两处「决定」分别取检察院、法院各自的键；原文不变而两键互换仍失败。缺词模直接报错。第一条竞争解释仍需已知且不同的答案。 |
 | `export_term`、`use_term`、`as`、`only`、`default`、分段词形、`models` | 定义与复用分别绑定实际词节点。作者提供词义、分段范围和尚不能从树推得的专门释义。 | 第一条「工农联盟」的模型说明保留联盟及成员证据边界；第四条外显的「民族」复用原术语，同时从本节点的词模取得条件键。 |
 | `edition_family`、`edition_keys`、`legacy_suffix`、`deprecated_aliases` | 仅在法源登记层维护。 | 作者在登记层给出真实版别身份、日期及历史别名；条文生成稳定的历史名称。 |

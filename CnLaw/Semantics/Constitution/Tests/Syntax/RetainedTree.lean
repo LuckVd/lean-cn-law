@@ -300,7 +300,7 @@ end ProjectedWordChecks
 -- Only actual references to an out-of-phrase local fail. A nested binder may shadow it.
 example (neighbor : Nat) : Nat := neighbor + selected_scope% [neighbor] ((fun neighbor => neighbor + 1) 2)
 
-/-- error: bind_selected cannot read neighbor outside this phrase -/
+/-- error: model cannot read neighbor outside this phrase -/
 #guard_msgs in
 example (neighbor : Nat) : Nat := selected_scope% [neighbor] (neighbor + 1)
 
@@ -329,7 +329,7 @@ private def duringTest (start stop : Option Edition) : RetainedNode Edition Revi
 #guard (duringTest (some .enacted1982) none .amended2018).isNone
 #guard (duringTest none (some .amended2004) .amended1999).isNone
 
-/-- error: bind_selected cannot read neighbor outside this phrase -/
+/-- error: model cannot read neighbor outside this phrase -/
 #guard_msgs in
 example (neighbor : Nat) : Nat :=
   selected_scope% [neighbor] (show Nat from by exact neighbor)

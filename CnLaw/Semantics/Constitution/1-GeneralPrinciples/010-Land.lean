@@ -352,13 +352,13 @@ formalized_article article10
                 { explanation := "依范围、公共利益和法律依据判断权力；依法行使后另判断本版列明的补偿义务。",
                   value := .term exercise }
         -- AI 层级原文：动词短语｜征用
-        | VERB through .amended1999 bind_selected singleMode := earlierRequisition
+        | VERB through .amended1999 model singleMode := earlierRequisition
           | VERB "征用" =>
               model earlierRequisition : ObjectId := ⟨"cn.constitution.art10.requisition"⟩ =>
                   { explanation := "2004 年以前本款只列征用；不把另一版新增的征收或补偿倒填。"
                     value := .term earlierRequisition }
         -- AI 层级原文：动词短语｜征收或者征用并给予补偿
-        | VERB retained_from .amended2004 bind_selected compensatedModes := (taking != requisition)
+        | VERB retained_from .amended2004 model compensatedModes := (taking != requisition)
           -- AI 层级原文：动词短语｜征收或者征用
           | VERB
             | VERB "征收" =>
@@ -446,7 +446,7 @@ formalized_article article10
                 { explanation := "对象是土地，不把下一句有条件的使用权转让并入此项。"
                   value := .term sell }
         -- AI 层级原文：动词短语｜、出租
-        | VERB .conj through .enacted1982 bind_selected listedRental := rental
+        | VERB .conj through .enacted1982 model listedRental := rental
           | PUNCT "、"
           | VERB "出租" =>
               model rental : ObjectId := ⟨"cn.constitution.art10.rental"⟩ =>
@@ -456,7 +456,7 @@ formalized_article article10
               FactStatus.or =>
               { explanation := "任一被禁止行为均可满足行为条件，末项另须非法。", value := .term eitherConduct }
         -- AI 层级原文：动词短语｜以其他形式非法转让
-        | VERB .conj bind_selected otherMeans := (mannerOf alternativeManner mannerHead transfer)
+        | VERB .conj model otherMeans := (mannerOf alternativeManner mannerHead transfer)
           -- AI 层级原文：介词短语·修饰｜以其他形式
           | ADP .adjunction
             | ADP "以" =>

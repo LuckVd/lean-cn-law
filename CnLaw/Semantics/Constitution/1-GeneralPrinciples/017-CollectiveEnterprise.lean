@@ -35,7 +35,7 @@ formalized_article article17
               { explanation := "这里是一般组织类别，不限于第八条农村经济组织，也不由名称推定已归类。",
                 value := .term organization }
     -- AI 层级原文：介词短语·修饰｜在接受国家计划指导和遵守有关法律的前提下
-    | ADP .adjunction bind_selected prerequisites :=
+    | ADP .adjunction model prerequisites :=
         (if historical.isSome != legacyConjunction.isSome then none else
           some (legacyConjunction, fun (scope : FactStatus) (lawEvidence : ObjectId → ObjectId → ObjectId → FactStatus)
               (planEvidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
@@ -51,7 +51,7 @@ formalized_article article17
         -- AI 层级原文：动词短语·修饰｜接受国家计划指导和遵守有关法律的
         | VERB .adjunction
           -- AI 层级原文：动词短语｜接受国家计划指导
-          | VERB through .amended1988 bind_selected historical :=
+          | VERB through .amended1988 model historical :=
               (planDirection, guidance, guidancePlan, guidanceIssuer)
             | VERB "接受" =>
                 model planDirection : ObjectId := ⟨"cn.constitution.art17.planGuidance"⟩ =>
@@ -97,7 +97,7 @@ formalized_article article17
             { explanation := "回指在字引出的整组前提。", value := .term underCondition }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜有独立进行经济活动的自主权
-    | VERB bind_selected assessAutonomy :=
+    | VERB model assessAutonomy :=
         (fun organization domain collectiveCharacter (prerequisites :
             Option (Option (FactStatus → FactStatus → FactStatus) ×
               (FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -176,7 +176,7 @@ formalized_article article17
     -- AI 层级原文：动词短语｜依照法律规定实行民主管理
     | VERB
       -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction through .amended1988 bind_selected before := (managementBasis oldStatute oldLaw)
+      | ADP .adjunction through .amended1988 model before := (managementBasis oldStatute oldLaw)
         | ADP "依照" =>
             model managementBasis : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               democraticManagement.accordingTo =>
@@ -211,7 +211,7 @@ formalized_article article17
         , { formalization := fun node => use_term democraticManagement.democraticManagementTerm => node }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题
-    | VERB bind_selected assessGovernance :=
+    | VERB model assessGovernance :=
         (fun (organization domain collectiveCharacter : ObjectId)
             (democracy : Bool → CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) NKind FactStatus)
             (before : Option ((ObjectId → ObjectId → FactStatus) → FactStatus))
@@ -240,7 +240,7 @@ formalized_article article17
                (typedDuty.activeStatus (scope, category, before.elim FactStatus.established (· legal)),
                  (result.1, result.2.1, issue))))
       -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
-      | ADP .adjunction through .amended1988 bind_selected actor := (actingBody (workersOf antecedent workers) everyone)
+      | ADP .adjunction through .amended1988 model actor := (actingBody (workersOf antecedent workers) everyone)
         | ADP "由" =>
             model actingBody : (ObjectId × ObjectId → ScopeQuantifier → ObjectId × ObjectId × ScopeQuantifier) :=
               (fun (organization, workers) quantifier => (organization, workers, quantifier)) =>
@@ -261,7 +261,7 @@ formalized_article article17
                 { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。",
                   value := .term workers }
       -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction retained_from .amended1993 bind_selected after := (actionBasis newStatute newLaw)
+      | ADP .adjunction retained_from .amended1993 model after := (actionBasis newStatute newLaw)
         | ADP "依照" =>
             model actionBasis : (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
               democraticManagement.accordingTo =>

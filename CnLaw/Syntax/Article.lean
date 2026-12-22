@@ -3182,7 +3182,7 @@ syntax (name := articleSourceParagraphWindows) atomic(
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
-syntax "bind_selected " ident " := " term:max : articlePhraseExport
+syntax articleModelIntro ident " := " term:max : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
   "|" ident ("." ident)* (articleNodeWindow)?
@@ -3933,7 +3933,7 @@ elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
   for id in forbidden.getElems do
     if let some decl := (← getLCtx).findFromUserName? id.getId then
       if e.containsFVar decl.fvarId then
-        logErrorAt id m!"bind_selected cannot read {id} outside this phrase"
+        logErrorAt id m!"model cannot read {id} outside this phrase"
   return e
 
 private structure SelectedPhrase where
@@ -4059,7 +4059,7 @@ private def termSelection (root key : TSyntax `ident)
   let some child := labels[i]? | Macro.throwErrorAt root "missing head"
   let PhraseStructure.Tree.Label.terminal _ head := child.value | Macro.throwErrorAt root "expected a lexical head"
   if head.getId == modifier.getId then Macro.throwErrorAt root "modifier cannot also be the head"
-  `(articlePhraseExport| bind_selected $key:ident := ($head:ident, $modifier:ident))
+  `(articlePhraseExport| model $key:ident := ($head:ident, $modifier:ident))
 
 private def inheritCollectedWords (sources : Array CollectedSource)
     (scope : Option (TSyntax `articleEditionScope)) (termId tag : TSyntax `ident)
@@ -4146,7 +4146,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
         pure (some (← fixedCoordination .anonymous id children))
       else pure none
       bindings := bindings.push ⟨id, value, selectedMembers (), windows, numbered, operandType⟩
-    | `(articlePhraseExport| bind_selected $id:ident := $value:term) =>
+    | `(articlePhraseExport| model $id:ident := $value:term) =>
       let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)
       bindings := bindings.push ⟨id, some value, members, windows, false, none⟩
     | _ => keep := keep.push spec

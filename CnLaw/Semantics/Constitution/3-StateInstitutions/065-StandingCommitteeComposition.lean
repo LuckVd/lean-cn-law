@@ -192,7 +192,7 @@ formalized_article article65
             (fun verified person instant => verified person instant incompatibility.committee) =>
             { explanation := "在查询时点核定同一人是否为本常委会组成人员。", value := .term membership }
     -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
-    | VERB bind_selected incompatibilityAssessment :=
+    | VERB model incompatibilityAssessment :=
         (fun (committee : ObjectRef)
             (membership : (ObjectId → Int → ObjectRef → FactStatus) → ObjectId → Int → FactStatus) =>
             let conflictAt := fun (person : ObjectId) (instant : Int) (category : Option OrgType)

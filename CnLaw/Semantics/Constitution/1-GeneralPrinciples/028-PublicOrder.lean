@@ -28,7 +28,7 @@ formalized_article article28
           { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。",
             value := .term state }
     -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
-    | VERB bind_selected orderAssessment := (fun (state : ObjectId) => do
+    | VERB model orderAssessment := (fun (state : ObjectId) => do
            let historical := previous.bind fun restrict => oldActivity.map restrict
            guard (previous.isSome == oldActivity.isSome && threat.isSome == crime.isSome &&
              previous.isSome != threat.isSome)
@@ -109,7 +109,7 @@ formalized_article article28
                   model securityResidual : ObjectId := ⟨"cn.constitution.art28.securityResidual"⟩ =>
                     { explanation := "这是第一分支的剩余类别，必须按所选版次核对应适用范围。", value := .term securityResidual }
               -- AI 层级原文：名词短语｜反革命的
-              | NOUN through .amended1993 bind_selected previous := (priorScope historicalClass)
+              | NOUN through .amended1993 model previous := (priorScope historicalClass)
                 | NOUN "反革命" =>
                     model historicalClass : ObjectId := ⟨"cn.constitution.art28.historicalClass"⟩ =>
                         { explanation := "仅沿用旧版所说的历史分类。", value := .term historicalClass }
@@ -117,7 +117,7 @@ formalized_article article28
                     model priorScope : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                       { explanation := "旧版分类限定活动。", value := .term priorScope }
               -- AI 层级原文：动词短语·修饰｜危害国家安全的
-              | VERB .adjunction retained_from .amended1999 bind_selected threat :=
+              | VERB .adjunction retained_from .amended1999 model threat :=
                   (harmScope securityHarm nationalSecurity, securityCountry)
                 | VERB "危害" =>
                     model securityHarm : ObjectId := ⟨"cn.constitution.art28.securityHarm"⟩ =>
@@ -135,12 +135,12 @@ formalized_article article28
                     model harmScope : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                       { explanation := "危害关系以国家安全为客体。", value := .term harmScope }
           -- AI 层级原文：名词短语｜活动
-          | NOUN through .amended1993 bind_selected oldActivity := historicalActivity
+          | NOUN through .amended1993 model oldActivity := historicalActivity
             | NOUN "活动" =>
                 model historicalActivity : ObjectId := ⟨"cn.constitution.art28.historicalSecurityActivity"⟩ =>
                   { explanation := "只指旧版所述活动类别。", value := .term historicalActivity }
           -- AI 层级原文：名词短语｜犯罪活动
-          | NOUN retained_from .amended1999 bind_selected crime := (modernClass, modernActivity)
+          | NOUN retained_from .amended1999 model crime := (modernClass, modernActivity)
             | NOUN "犯罪" =>
                 model modernClass : ObjectId := ⟨"cn.constitution.art28.modernCrime"⟩ =>
                     { explanation := "新版两项都以犯罪活动为中心；不能仅凭危害描述确认犯罪。"

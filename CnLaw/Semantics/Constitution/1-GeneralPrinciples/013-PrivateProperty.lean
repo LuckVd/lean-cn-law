@@ -204,7 +204,7 @@ formalized_article article13
         model state : ObjectId := stateNature.subject.id =>
           { explanation := "保护义务的主体，不指定受理个案的机关。", value := .term state }
     -- AI 层级原文：动词短语｜依照法律规定保护公民的私有财产的继承权
-    | VERB bind_selected protectedRights :=
+    | VERB model protectedRights :=
         (match earlier, later with
          | some ((asset, nature), propertyClaim, (inherited, action)), none
          | none, some ((asset, nature), propertyClaim, (inherited, action)) =>
@@ -213,7 +213,7 @@ formalized_article article13
            else none
          | _, _ => none)
       -- AI 层级原文：介词短语·修饰｜依照法律规定
-      | ADP .adjunction bind_selected ruleSource := (accordingTo statute law)
+      | ADP .adjunction model ruleSource := (accordingTo statute law)
         | ADP "依照" =>
             model accordingTo : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               PropertyAttribution.mk =>
@@ -262,7 +262,7 @@ formalized_article article13
                 (fun classify holder => classify holder) =>
                   { explanation := "权利主体为公民，新版两项共用。", value := .term belongsTo }
         -- AI 层级原文：名词短语｜私有财产的继承权
-        | NOUN through .amended1999 bind_selected earlier :=
+        | NOUN through .amended1999 model earlier :=
             (inheritanceOf (historicalAsset, historicalPrivateCharacter) (historicalInheritance, inheritanceAction))
           -- AI 层级原文：名词短语·修饰｜私有财产的
           | NOUN .adjunction
@@ -290,7 +290,7 @@ formalized_article article13
                     { explanation := "旧版只单列此项；它的对象是私有财产。"
                       value := .term historicalInheritance }
         -- AI 层级原文：名词短语｜私有财产权和继承权
-        | NOUN retained_from .amended2004 bind_selected later :=
+        | NOUN retained_from .amended2004 model later :=
             (pairedClaims (currentAsset, currentPrivateCharacter) propertyRights
               (currentInheritance, currentInheritanceAction))
           -- AI 层级原文：名词短语｜私有财产权

@@ -165,6 +165,11 @@ run_cmd do
   let binding := " sample : Nat := 1 => { explanation := \"fixture\" }"
   unless (Parser.runParserCategory env `term ("model" ++ binding)).isOk do
     throwError "unified model failed to parse"
+  let phrase := fun keyword => Parser.runParserCategory env `articlePhraseExport (keyword ++ " parts := (a, b)")
+  unless (phrase "model").isOk do
+    throwError "phrase-local model failed to parse"
+  if (phrase "bind_selected").isOk then
+    throwError "obsolete phrase keyword still parses"
   for name in ["model_word", "model_phrase"] do
     if (Parser.runParserCategory env `term (name ++ binding)).isOk then
       throwError "removed model keyword still parses: {name}"

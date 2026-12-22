@@ -80,8 +80,8 @@ formalized_article article4
             model protect : ObjectId := ⟨"cn.constitution.art4.protectRightsInterests"⟩ =>
               { explanation := "保障的对象是后接的合法权利和合法利益。", value := .term protect }
         -- AI 层级原文：名词短语｜各少数民族的合法的权利和利益
-        | NOUN bind_selected owners := (entitlement minority goods)
-          bind_selected lawfulGoods := (lawfulScope lawful owners.property)
+        | NOUN model owners := (entitlement minority goods)
+          model lawfulGoods := (lawfulScope lawful owners.property)
           -- AI 层级原文：名词短语·修饰｜各少数民族的
           | NOUN .adjunction
             | DET "各" =>
@@ -104,7 +104,7 @@ formalized_article article4
                   PropertyAttribution.mk =>
                   { explanation := "合法性同时限定两个并列对象。", value := .term lawfulScope }
           -- AI 层级原文：名词短语｜权利和利益
-          | NOUN bind_selected goods := (goodsPair rights interests)
+          | NOUN model goods := (goodsPair rights interests)
             | NOUN "权利" =>
                 model rights : ObjectId := ⟨"cn.constitution.art4.protectedRights"⟩ =>
                   { explanation := "权利是受保障对象之一；本句不另列其具体内容。", value := .term rights }
@@ -119,7 +119,7 @@ formalized_article article4
       -- AI 层级原文：动词短语｜维护和发展各民族的平等、团结、互助关系
       | VERB .conj
         -- AI 层级原文：动词短语｜维护和发展
-        | VERB bind_selected actions := (actionPair maintain develop)
+        | VERB model actions := (actionPair maintain develop)
           | VERB "维护" =>
               model maintain : ObjectId := ⟨"cn.constitution.art4.maintainRelations"⟩ =>
                 { explanation := "与「发展」共享后接的各民族关系，而非前一分句的权利和利益。", value := .term maintain }
@@ -131,7 +131,7 @@ formalized_article article4
               model develop : ObjectId := ⟨"cn.constitution.art4.developRelations"⟩ =>
                 { explanation := "与「维护」并行；两项职责均取该版所列的民族关系。", value := .term develop }
         -- AI 层级原文：名词短语｜各民族的平等、团结、互助关系
-        | NOUN bind_selected groups := (relationScope community [relation])
+        | NOUN model groups := (relationScope community [relation])
           -- AI 层级原文：名词短语·修饰｜各民族的
           | NOUN .adjunction
             | DET "各" =>

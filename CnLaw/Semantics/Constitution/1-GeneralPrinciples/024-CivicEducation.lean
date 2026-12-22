@@ -243,7 +243,7 @@ formalized_article article24
     -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想
     | VERB
       -- AI 层级原文：动词短语｜倡导社会主义核心价值观，
-      | VERB retained_from .amended2018 bind_selected advocacy :=
+      | VERB retained_from .amended2018 model advocacy :=
           (coreValues, fun (evidence : ObjectId → ObjectId → ObjectId → FactStatus) =>
             (evidence advocate coreValues coreCharacter).and (evidence advocate coreValues valuesIdeology))
         | VERB "倡导" =>
@@ -327,7 +327,7 @@ formalized_article article24
                   { explanation := "此项是国家提倡的公德，不产生个人制裁。", value := .term civicVirtue }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜在人民中进行爱国主义、集体主义和国际主义、共产主义的教育
-      | VERB .conj bind_selected teachPublic :=
+      | VERB .conj model teachPublic :=
           (fun (evidence : ObjectId → ObjectId → ObjectId → FactStatus) (topic : ObjectId) =>
             let group := among audience inside
             let program := subjectScope publicProgram topic
@@ -353,7 +353,7 @@ formalized_article article24
           -- AI 层级原文：名词短语·修饰｜爱国主义、集体主义和国际主义、共产主义的
           | NOUN .adjunction
             -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义
-            | NOUN bind_selected publicTopics := (patriotism :: (joint collectivism internationalism ++ [communism]))
+            | NOUN model publicTopics := (patriotism :: (joint collectivism internationalism ++ [communism]))
               | NOUN "爱国主义" =>
                   model patriotism : ObjectId := ⟨"cn.constitution.art24.patriotism"⟩ =>
                       { explanation := "本组教育内容之一，不是个人行为禁令。", value := .term patriotism }
@@ -382,7 +382,7 @@ formalized_article article24
                 { explanation := "与四类教育内容共用。", value := .term publicProgram }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜进行辩证唯物主义和历史唯物主义的教育
-      | VERB .conj bind_selected teachMaterialism :=
+      | VERB .conj model teachMaterialism :=
           (fun (evidence : ObjectId → ObjectId → ObjectId → FactStatus) (aspect topic : ObjectId) =>
             let program := doctrineScope materialistProgram topic
             (evidence materialistEducation program.subject program.property).and
@@ -434,7 +434,7 @@ formalized_article article24
         -- AI 层级原文：名词短语｜资本主义的、封建主义的和其他的腐朽思想
         | NOUN
           -- AI 层级原文：名词短语·修饰｜资本主义的、封建主义的和其他的
-          | NOUN .adjunction bind_selected objections :=
+          | NOUN .adjunction model objections :=
               (fun target => capitalism target capitalist :: alternatives (feudalScope target feudal) (otherScope target remainingThought))
             -- AI 层级原文：名词短语｜资本主义的
             | NOUN

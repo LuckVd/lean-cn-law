@@ -161,7 +161,7 @@ formalized_article article8
     -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
     | NOUN
       -- AI 层级原文：介词短语｜农村中的
-      | ADP .adjunction retained_from .amended1993 bind_selected ruralRange := (qualifyRange (withinArea ruralContext))
+      | ADP .adjunction retained_from .amended1993 model ruralRange := (qualifyRange (withinArea ruralContext))
         | NOUN "农村" =>
             model ruralContext : ObjectId := ⟨"cn.constitution.art8.ruralContext"⟩ =>
                 { explanation := "改文后前置的农村范围；1993 年默认覆盖两个并列成分。"
@@ -176,7 +176,7 @@ formalized_article article8
                 { explanation := "农村中共同限定同一版的各并列项。", value := .term qualifyRange }
       -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和
       | NOUN through .amended1988
-        bind_selected earlyForms := (communeScope, [communes, cooperatives], earlyCoordination)
+        model earlyForms := (communeScope, [communes, cooperatives], earlyCoordination)
         -- AI 层级原文：名词短语｜农村人民公社
         | NOUN export_term ruralCommunesTerm
           | NOUN "农村" =>
@@ -196,7 +196,7 @@ formalized_article article8
                 { explanation := "连接人民公社、农业生产合作社与其后的合作经济。", value := .term earlyCoordination }
       -- AI 层级原文：名词短语｜家庭联产承包为主的责任制和
       | NOUN retained_from .amended1993 through .amended1993
-        bind_selected householdForm :=
+        model householdForm :=
           (madePrimary (historicHousehold, outputLink, historicContracting) priority,
             responsibility, historicCoordination)
         -- AI 层级原文：名词短语｜家庭联产承包为主的责任制

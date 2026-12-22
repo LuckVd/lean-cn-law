@@ -197,7 +197,7 @@ formalized_article article6
           -- AI 层级原文：动词短语·修饰｜人剥削人的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜人剥削人
-            | VERB bind_selected exploitationRoles := (exploiterKind, exploitedKind, exploitationAct)
+            | VERB model exploitationRoles := (exploiterKind, exploitedKind, exploitationAct)
               | NOUN "人" =>
                   model exploiterKind : (Lean.Name × UD.DepRel) := (`person, .nsubj) =>
                       { explanation := "剥削关系的行为主体类别；不指认现实个人。"
@@ -229,7 +229,7 @@ formalized_article article6
           -- AI 层级原文：动词短语·修饰｜各尽所能，按劳分配的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜各尽所能
-            | VERB bind_selected contributionRule := (eachContributor, contribution, ability)
+            | VERB model contributionRule := (eachContributor, contribution, ability)
               | ADV "各" =>
                   model eachContributor : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "分指各自所能，不把个人能力换成统一标准。", value := .term eachContributor }
@@ -249,7 +249,7 @@ formalized_article article6
             | PUNCT "、" retained_from .amended1999
             -- AI 层级原文：动词短语｜按劳分配
             | VERB .conj export_term workBasedDistributionTerm
-              bind_selected distributionRule := (distributionLabour, distribution)
+              model distributionRule := (distributionLabour, distribution)
               -- AI 层级原文：介词短语·修饰｜按劳
               | ADP .adjunction
                 | ADP "按" =>

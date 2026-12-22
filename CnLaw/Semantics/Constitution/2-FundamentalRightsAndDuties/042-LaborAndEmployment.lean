@@ -290,7 +290,7 @@ formalized_article article42
         -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织
         | NOUN
           -- AI 层级原文：名词短语｜国营企业
-          | NOUN through .amended1988 bind_selected earlier := (runEnterprise, stateRun)
+          | NOUN through .amended1988 model earlier := (runEnterprise, stateRun)
             | ADJ "国营" .amod =>
                 model stateRun : ObjectId := operateAutonomously.stateRun =>
                   { explanation := "旧版按国营性质核对。" }
@@ -299,7 +299,7 @@ formalized_article article42
                   { explanation := "沿用第十六条的企业类别。" }
             , { formalization := fun node => use_term operateAutonomously.stateRunTerm => node }
           -- AI 层级原文：名词短语｜国有企业
-          | NOUN retained_from .amended1993 bind_selected later := (ownedEnterprise, stateOwned)
+          | NOUN retained_from .amended1993 model later := (ownedEnterprise, stateOwned)
             | ADJ "国有" .amod =>
                 model stateOwned : ObjectId := operateAutonomously.stateOwned =>
                   { explanation := "新版按国有性质核对。" }
@@ -326,7 +326,7 @@ formalized_article article42
           model worker : ObjectId := ⟨"cn.constitution.art42.worker"⟩ =>
             { explanation := "限定为在上述两类组织劳动的人。" }
     -- AI 层级原文：动词短语｜都应当以国家主人翁的态度对待自己的劳动
-    | VERB bind_selected conductAssessment :=
+    | VERB model conductAssessment :=
         (fun (earlier later : Option (ObjectId × ObjectId)) (worker : ObjectId)
             (employmentOf : ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId)
             (eitherEmployer : FactStatus → FactStatus → FactStatus) (collectiveOrganization urbanRural : ObjectId) =>

@@ -39,7 +39,7 @@ formalized_article article15
         model state : ObjectId := stateNature.subject.id =>
           { explanation := "历版共用的规范主体。", value := .term state }
     -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
-    | ADP .adjunction through .amended1988 bind_selected foundation := (onFoundation basis oldIdeology institutionalBasis)
+    | ADP .adjunction through .amended1988 model foundation := (onFoundation basis oldIdeology institutionalBasis)
       | ADP "在",
           { explanation := "与「上」共同引出下述制度基础。", value := .term establishSystem.onFoundation }
       -- AI 层级原文：名词短语｜社会主义公有制基础
@@ -66,7 +66,7 @@ formalized_article article15
           model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
             { explanation := "是国家实行制度，而非允许某一主体自行选择制度。", value := .term implement }
       -- AI 层级原文：名词短语｜计划经济
-      | NOUN through .amended1988 bind_selected oldSystem := (planned, plannedDomain, (none : Option ObjectId))
+      | NOUN through .amended1988 model oldSystem := (planned, plannedDomain, (none : Option ObjectId))
         | NOUN "计划" =>
             model planned : ObjectId := ⟨"cn.constitution.art15.plannedEconomy"⟩ =>
                 { explanation := "整个计划经济是旧版实行的体制。", value := .term planned }
@@ -75,7 +75,7 @@ formalized_article article15
               { explanation := "计划经济属于经济体制。", value := .term plannedDomain }
         , { formalization := fun node => export_term plannedEconomyTerm => node }
       -- AI 层级原文：名词短语｜社会主义市场经济
-      | NOUN retained_from .amended1993 bind_selected newSystem := (market, marketDomain, some marketIdeology)
+      | NOUN retained_from .amended1993 model newSystem := (market, marketDomain, some marketIdeology)
         | NOUN "社会主义" =>
             model marketIdeology : ObjectId := stateNature.ideology =>
               { explanation := "只修饰本分支所实行的市场经济，不恢复旧版公有制基础状语。", value := .term marketIdeology }
@@ -287,13 +287,13 @@ formalized_article article15
          scopeNote := "新版「依法」约束国家的禁止，不把法条写成针对行为人另加的动作条件。",
          value := assessedProhibition issuer })
     -- AI 层级原文：名词短语｜国家
-    | NOUN retained_from .amended1993 bind_selected issuer := prohibitingState
+    | NOUN retained_from .amended1993 model issuer := prohibitingState
       | NOUN "国家" =>
           model prohibitingState : ObjectId := stateNature.subject.id =>
             { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。"
               value := .term prohibitingState }
     -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
-    | VERB bind_selected assessedProhibition := (fun (issuer : Option ObjectId) => do
+    | VERB model assessedProhibition := (fun (issuer : Option ObjectId) => do
            guard (issuer.isSome == legal.isSome && legal.isSome != plan.isSome)
            guard (orderEconomicDomain == publicOwnershipFoundation.economicDomain &&
              orderSocialScope == prohibitDisorder.orderSocialScope)
@@ -313,7 +313,7 @@ formalized_article article15
                (inScope, legalStatus, actor organization, actor person, actions disruption socialOrder,
                 oldPlan.elim .negated (fun (act, target, _, _) => actions act target))))
       -- AI 层级原文：介词短语·修饰｜依法
-      | ADP .adjunction retained_from .amended1993 bind_selected legal := (accordingTo legalBasis)
+      | ADP .adjunction retained_from .amended1993 model legal := (accordingTo legalBasis)
         | ADP "依" =>
             model accordingTo :
               (ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
@@ -374,7 +374,7 @@ formalized_article article15
                     { explanation := "扰乱的客体是该经济秩序，不用经济计划代替。", value := .term socialOrder }
 
         -- AI 层级原文：动词短语｜，破坏国家经济计划
-        | VERB .conj through .amended1988 bind_selected plan :=
+        | VERB .conj through .amended1988 model plan :=
             (planHarm, nationalPlan, planningState, planEconomicDomain)
           | PUNCT "，"
           | VERB "破坏" =>

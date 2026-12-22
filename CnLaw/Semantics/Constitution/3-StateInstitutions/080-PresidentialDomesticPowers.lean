@@ -39,7 +39,7 @@ formalized_article article80
           model headOfState : (ClauseKey `office) := election.electPresident =>
             { explanation := "复用第七十九条的国家主席职务。", value := .term headOfState }
     -- AI 层级原文：动词短语｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令宣布进入紧急状态，宣布战争状态，发布动员令
-    | VERB bind_selected assessDecision :=
+    | VERB model assessDecision :=
         (fun (headOfState : (ClauseKey `office)) =>
           let ordinary := [(promulgation, legalDocument),
             (appointment, ⟨cabinetInstitution.key⟩), (award, awardTarget), (award, honoraryTitle),
@@ -70,7 +70,7 @@ formalized_article article80
         | ADP "根据",
             { explanation := "将有权机关的决定作为下列行动的共同依据。", value := .term (⟨"cn.constitution.art80.decisionKind"⟩ : ObjectId) }
         -- AI 层级原文：名词短语｜全国人民代表大会的决定和全国人民代表大会常务委员会的决定
-        | NOUN bind_selected bodies := ([congressDecisionBody, committeeDecisionBody])
+        | NOUN model bodies := ([congressDecisionBody, committeeDecisionBody])
           -- AI 层级原文：名词短语｜全国人民代表大会的决定
           | NOUN
             -- AI 层级原文：专名短语·修饰｜全国人民代表大会的
@@ -187,7 +187,7 @@ formalized_article article80
       -- AI 层级原文：动词短语｜发布戒严令宣布进入紧急状态
       | VERB .conj
         -- AI 层级原文：动词短语｜发布戒严令
-        | VERB through .amended1999 bind_selected priorStatus := ((martial, martialOrder))
+        | VERB through .amended1999 model priorStatus := ((martial, martialOrder))
           | VERB "发布" =>
               model martial : ObjectId := ⟨"cn.presidency.action.publishMartialLaw"⟩ =>
                 { explanation := "2004年修改前发布戒严令。", value := .term martial }
@@ -195,7 +195,7 @@ formalized_article article80
               model martialOrder : ObjectId := ⟨"cn.constitution.art80.martialOrder"⟩ =>
                 { explanation := "旧版明确列举的戒严令。", value := .term martialOrder }
         -- AI 层级原文：动词短语｜宣布进入紧急状态
-        | VERB .conj retained_from .amended2004 bind_selected laterStatus := ((emergency, emergencyStatus))
+        | VERB .conj retained_from .amended2004 model laterStatus := ((emergency, emergencyStatus))
           | VERB "宣布" =>
               model emergency : ObjectId := ⟨"cn.presidency.action.announceEmergency"⟩ =>
                 { explanation := "2004年修改起宣布进入紧急状态。", value := .term emergency }

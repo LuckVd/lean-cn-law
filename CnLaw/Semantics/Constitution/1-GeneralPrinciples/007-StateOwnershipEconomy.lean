@@ -86,7 +86,7 @@ formalized_article article7
           model leadershipLink : ObjectId := ⟨"cn.constitution.art7.hasLeadingRole"⟩ =>
               { explanation := "第二个「是」表达在国民经济中的主导地位，不是前面的所有制说明。" }
       -- AI 层级原文：名词短语｜国民经济中的主导力量
-      | NOUN bind_selected scopedForce := (scopeLink context (leading, leadingCharacter))
+      | NOUN model scopedForce := (scopeLink context (leading, leadingCharacter))
         -- AI 层级原文：介词短语·修饰｜国民经济中的
         | ADP .adjunction
           -- AI 层级原文：名词短语｜国民经济
@@ -148,7 +148,7 @@ formalized_article article7
                 (fun economy consolidation development => ⟨economy, [consolidation, development]⟩) =>
                   { explanation := "巩固和发展都属于当版所指经济，不仅限定巩固。" }
         -- AI 层级原文：名词短语｜巩固和发展
-        | NOUN bind_selected both := (aspectPair secure develop)
+        | NOUN model both := (aspectPair secure develop)
           | NOUN "巩固" =>
               model secure : ObjectId := ⟨"cn.constitution.art7.consolidation"⟩ =>
                 { explanation := "保障的一个方面，不与「发展」等同。" }

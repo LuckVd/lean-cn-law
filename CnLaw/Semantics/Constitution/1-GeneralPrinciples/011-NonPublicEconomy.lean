@@ -371,9 +371,9 @@ formalized_article article11
                 effect := .duty }) =>
               { explanation := "主体类别之外，还须有权利或利益合法的证据。", value := .term protection }
       -- AI 层级原文：名词短语｜个体经济的合法的权利和利益
-      | NOUN bind_selected owners :=
+      | NOUN model owners :=
           (entitlement (individualScope, privateEconomy.map Prod.fst, other.map Prod.fst) goods)
-        bind_selected lawfulObjects := (lawfulScope lawfulness owners.property)
+        model lawfulObjects := (lawfulScope lawfulness owners.property)
         -- AI 层级原文：名词短语·修饰｜个体经济的
         | NOUN .adjunction
           -- AI 层级原文：名词短语｜个体经济
@@ -387,7 +387,7 @@ formalized_article article11
                   { explanation := "保护对象所属的第一个经济类别，历版沿用。", value := .term individualScope }
             , { formalization := fun node => use_term individualSupplement.individualEconomyTerm => node }
           -- AI 层级原文：名词短语｜、私营经济
-          | NOUN .conj retained_from .amended1999 bind_selected privateEconomy := (privateScope, privateCharacter)
+          | NOUN .conj retained_from .amended1999 model privateEconomy := (privateScope, privateCharacter)
             | PUNCT "、"
             | ADJ "私营" =>
                 model privateCharacter : ObjectId := permitPrivateEconomy.privateCharacter =>
@@ -396,7 +396,7 @@ formalized_article article11
                 model privateScope : ObjectId := permitPrivateEconomy.privateEconomy =>
                   { explanation := "此句自 1999 年起另列私营经济。", value := .term privateScope }
           -- AI 层级原文：名词短语｜等非公有制经济
-          | NOUN retained_from .amended2004 bind_selected other := (extendTo otherScope otherCharacter)
+          | NOUN retained_from .amended2004 model other := (extendTo otherScope otherCharacter)
             | PART "等" =>
                 model extendTo : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
                   { explanation := "纳入经核属非公有制的其他经济。", value := .term extendTo }
@@ -422,7 +422,7 @@ formalized_article article11
                 PropertyAttribution.mk =>
                   { explanation := "合法性同时限定两项，分别取证。", value := .term lawfulScope }
         -- AI 层级原文：名词短语｜权利和利益
-        | NOUN bind_selected goods := (joint right interest)
+        | NOUN model goods := (joint right interest)
           | NOUN "权利" =>
               model right : ObjectId := ⟨"cn.constitution.art11.protectedRight"⟩ =>
                   { explanation := "保护客体之一，与利益分别取证。", value := .term right }
@@ -768,12 +768,12 @@ formalized_article article11
     -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理
     | VERB
       -- AI 层级原文：动词短语｜鼓励、支持和引导非公有制经济的发展
-      | VERB bind_selected promotion := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
+      | VERB model promotion := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
           (promotes : ObjectId → ObjectId → FactStatus) =>
             let status := (force.and (classify promotionEconomy)).and (promotes goal.subject goal.property)
             incentives.map fun act => (NKind.duty, act, status))
         -- AI 层级原文：动词短语｜鼓励、支持和引导
-        | VERB bind_selected incentives := (jointPromotion encourage support guide)
+        | VERB model incentives := (jointPromotion encourage support guide)
           | VERB "鼓励" =>
               model encourage : ObjectId := ⟨"cn.constitution.art11.encourage"⟩ =>
                   { explanation := "促进发展，并不决定具体资助。", value := .term encourage }
@@ -789,7 +789,7 @@ formalized_article article11
               model guide : ObjectId := ⟨"cn.constitution.art11.guide"⟩ =>
                   { explanation := "此处是促进发展，不是依法监管。", value := .term guide }
         -- AI 层级原文：名词短语｜非公有制经济的发展
-        | NOUN bind_selected goal := (developmentOf promotionEconomy development)
+        | NOUN model goal := (developmentOf promotionEconomy development)
           -- AI 层级原文：名词短语·修饰｜非公有制经济的
           | NOUN .adjunction
             -- AI 层级原文：名词短语｜非公有制经济
@@ -810,7 +810,7 @@ formalized_article article11
                   { explanation := "三项促进动作共同指向发展，不要求发展结果已经发生。", value := .term development }
       | PUNCT "，" []
       -- AI 层级原文：动词短语｜并对非公有制经济依法实行监督和管理
-      | VERB .conj bind_selected regulation := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
+      | VERB .conj model regulation := (fun (force : FactStatus) (classify : ObjectId → FactStatus)
           (byLaw : ObjectId → ObjectId → ObjectId → FactStatus) =>
             let status := force.and (regulatorTarget classify supervisionEconomy)
             measures.map fun act =>
@@ -853,7 +853,7 @@ formalized_article article11
             model implementation : ObjectId := ⟨"cn.constitution.art11.lawfulImplementation"⟩ =>
                 { explanation := "两项监管行为的实行须有适用的法律依据。", value := .term implementation }
         -- AI 层级原文：动词短语｜监督和管理
-        | VERB bind_selected measures := (jointRegulation supervise manage)
+        | VERB model measures := (jointRegulation supervise manage)
           | VERB "监督" =>
               model supervise : ObjectId := ⟨"cn.constitution.art11.supervise"⟩ =>
                   { explanation := "对非公有制经济依法实施监督。", value := .term supervise }
