@@ -3418,19 +3418,40 @@ private partial def hasStablePrinting (line : TSyntax `articleIndentedLine) : Bo
     window.isNone && children.any hasStablePrinting
   | _ => !containsVersionedNode line.raw
 
-/-- A single group has one head and explicitly attached direct conjuncts.
-Only the final separator may be a coordinator. No surface token determines
-grouping or legal meaning. A shared head must stay outside this group. -/
-private def simpleCoordination (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+/-- A single group has one head. Only the final separator may be a
+coordinator. No surface token determines grouping or legal meaning.
+An unmarked collection additionally needs uniform, fixed lexical members. -/
+private def simpleCoordination (children : Array (TSyntax `articleIndentedLine))
+    (unmarked : Option Name := none) : Bool :=
   children.size >= 3 && children.size % 2 == 1 &&
     children.toList.zipIdx.all fun (child, index) =>
       let pos := child.raw[1].getId
       if index % 2 == 0 then
-        ![`CCONJ, `PUNCT].contains pos && directConjunct child == (index != 0) &&
-          hasStablePrinting child
+        match unmarked with
+        | some tag => pos == tag && child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf &&
+            child.raw[3].getArgs.isEmpty
+        | none => ![`CCONJ, `PUNCT].contains pos && directConjunct child == (index != 0) &&
+            hasStablePrinting child
       else
         pos == (if index + 2 == children.size then `CCONJ else `PUNCT) &&
-          !containsVersionedNode child.raw
+          !containsVersionedNode child.raw &&
+          (unmarked.isNone || ((child.raw.isOfKind `CnLaw.Syntax.articleWrittenLeaf ||
+            child.raw.isOfKind `CnLaw.Syntax.articleWrittenReviewedLeaf) && child.raw[3].getArgs.isEmpty))
+
+private def flatCollection (line : Syntax) : Bool := Id.run do
+  unless line.isOfKind `CnLaw.Syntax.articleIndentedPhrase do return false
+  let `(articleIndentedLine| | $tag:ident collect $_:ident $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨line⟩ : TSyntax `articleIndentedLine) | return false
+  return [`NOUN, `VERB].contains tag.getId && !containsVersionedNode line &&
+    simpleCoordination children (some tag.getId)
+
+private def inferCollectedDependencies (line : Syntax) : Syntax := Id.run do
+  unless flatCollection line do return line
+  -- Preserve the original tokens, term exports, evidence and source locations.
+  let parts := line[7].getArgs.mapIdx fun i child =>
+    if i == 0 || i % 2 == 1 then child else
+      child.setArg 3 (mkNullNode #[mkAtomFrom child ".", mkIdentFrom child `conj])
+  return line.setArg 7 (line[7].setArgs parts)
 
 /-- Only structural words marked by the direct phrase's attachment
 can omit a grammatical link. A named projection or pair is a different
@@ -3769,8 +3790,9 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
   let #[id] := exports.filterMap (fun spec => match spec with
     | `(articlePhraseExport| collect $id:ident) => some id
     | _ => none) | none
-  guard (!containsVersionedNode parent.raw && children.any directConjunct)
-  guard (explicit || simpleCoordination children)
+  unless flatCollection parent.raw do
+    guard (!containsVersionedNode parent.raw && children.any directConjunct)
+    guard (explicit || simpleCoordination children)
   return (id, pos, text)
 
 private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
@@ -4712,7 +4734,8 @@ macro_rules
     let mut inheritedChecks : Array (TSyntax `term) := #[]
     let mut insertions : Array (TSyntax `term) := #[]
     let mut collectedSources : Array CollectedSource := #[]
-    for authoredItem in items do
+    for item in items do
+      let authoredItem : TSyntax `articleSentenceSpec := ⟨item.raw.rewriteBottomUp inferCollectedDependencies⟩
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
             authoredItem.raw.isOfKind `CnLaw.Syntax.articleSourceAddressInForce) then

@@ -52,7 +52,7 @@ formalized_article article41
                 model criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
                   { explanation := "国家机关是这一短语所列的主体类别之一。" }
             | CCONJ "和"
-            | NOUN "国家工作人员" .conj =>
+            | NOUN "国家工作人员" =>
                 model criticizedOfficial : ObjectId := ⟨"cn.constitution.art41.stateOfficial"⟩ =>
                   { explanation := "与国家机关并列，不等同于所有个人。" }
       | PUNCT "，"
@@ -72,7 +72,7 @@ formalized_article article41
                 model criticism : ObjectId := ⟨"cn.constitution.art41.criticism"⟩ =>
                   { explanation := "批评不要求预先证明被批评者违法。" }
             | CCONJ "和"
-            | NOUN "建议" .conj =>
+            | NOUN "建议" =>
                 model suggestion := serveAndAnswer.suggestions =>
                   { explanation := "同一建议概念，本句确认公民提出权，第二十七条另规定机关听取义务。" }
           | PART "的",
@@ -117,7 +117,7 @@ formalized_article article41
                     model reportedOrgan := oversight.criticizedOrgan =>
                       { explanation := "国家机关是这一短语所列的主体类别之一。" }
                 | CCONJ "和"
-                | NOUN "国家工作人员" .conj =>
+                | NOUN "国家工作人员" =>
                     model reportedOfficial := oversight.criticizedOfficial =>
                       { explanation := "与国家机关并列，不等同于所有个人。" }
             | PART "的",
@@ -162,11 +162,11 @@ formalized_article article41
                 model appeal : ObjectId := ⟨"cn.constitution.art41.appeal"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
             | PUNCT "、"
-            | NOUN "控告" .conj export_term accusationTerm =>
+            | NOUN "控告" export_term accusationTerm =>
                 model accusation : ObjectId := ⟨"cn.constitution.art41.accusation"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
             | CCONJ "或者"
-            | NOUN "检举" .conj export_term reportTerm =>
+            | NOUN "检举" export_term reportTerm =>
                 model report : ObjectId := ⟨"cn.constitution.art41.report"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。" }
           | PART "的",
@@ -208,8 +208,10 @@ formalized_article article41
           | VERB "捏造" =>
               model fabricate : ObjectId := ⟨"cn.constitution.art41.fabricate"⟩ =>
                 { explanation := "捏造事实，与歪曲是两个可独立满足的分支。" }
-          | CCONJ "或者"
-          | VERB "歪曲" .conj =>
+          | CCONJ "或者" =>
+              model eitherAlteration := FactStatus.any =>
+                { explanation := "捏造、歪曲任一行为即可满足该分支，仍须核同一事实上的诬告陷害。" }
+          | VERB "歪曲" =>
               model distort : ObjectId := ⟨"cn.constitution.art41.distort"⟩ =>
                 { explanation := "歪曲事实，不等同于证据不足。" }
         | NOUN "事实" =>
@@ -226,7 +228,7 @@ formalized_article article41
           model root_field abuseRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × (ObjectId → FactStatus)) NKind FactStatus) :=
             { applies := fun (scope, citizen, evidence) =>
-                let falsehood := FactStatus.any (oversight.alterations.map evidence)
+                let falsehood := oversight.eitherAlteration (oversight.alterations.map evidence)
                 scope.and (citizen.and (oversight.performsAbuse falsehood (evidence oversight.maliciousAccusation)))
               blocked := fun _ => .negated
               effect := oversight.abuseBan } =>
@@ -259,12 +261,14 @@ formalized_article article41
                 model petitionAppeal := oversight.appeal =>
                   { explanation := "所列提交方式之一，分别判断。" }
           | PUNCT "、"
-          | NOUN "控告" .conj =>
+          | NOUN "控告" =>
               use_term oversight.accusationTerm =>
                 model petitionAccusation := oversight.accusation =>
                   { explanation := "所列提交方式之一，分别判断。" }
-          | CCONJ "或者"
-          | NOUN "检举" .conj =>
+          | CCONJ "或者" =>
+              model anySubmission := FactStatus.any =>
+                { explanation := "三种事项任一项已提交即可，不要求三项齐备。" }
+          | NOUN "检举" =>
               use_term oversight.reportTerm =>
                 model petitionReport := oversight.report =>
                   { explanation := "所列提交方式之一，分别判断。" }
@@ -308,7 +312,7 @@ formalized_article article41
           model root_field handlingRule :
             (CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus × (ObjectId → FactStatus)) (NKind × List ObjectId) FactStatus) :=
             { applies := fun (scope, citizen, responsible, submitted) =>
-                let eligible := FactStatus.any (handlePetitions.petitions.map submitted)
+                let eligible := handlePetitions.anySubmission (handlePetitions.petitions.map submitted)
                 scope.and (citizen.and (responsible.and eligible))
               blocked := fun _ => .negated
               effect := (handlePetitions.dutyModality, handlePetitions.performanceKeys.map Prod.fst) } =>
@@ -345,7 +349,7 @@ formalized_article article41
             model suppress : ObjectId := ⟨"cn.constitution.art41.suppress"⟩ =>
               { explanation := "压制独立判断，不要求同时有报复。" }
         | CCONJ "和"
-        | VERB "打击报复" .conj =>
+        | VERB "打击报复" =>
             model retaliate : ObjectId := ⟨"cn.constitution.art41.retaliate"⟩ =>
               { explanation := "报复独立判断，不要求同时有压制。" }
       , { formalization := fun node =>
@@ -381,7 +385,7 @@ formalized_article article41
                   model responsibleOrgan := oversight.criticizedOrgan =>
                     { explanation := "国家机关是这一短语所列的主体类别之一。" }
               | CCONJ "和"
-              | NOUN "国家工作人员" .conj =>
+              | NOUN "国家工作人员" =>
                   model responsibleOfficial := oversight.criticizedOfficial =>
                     { explanation := "与国家机关并列，不等同于所有个人。" }
             | VERB "侵犯" =>

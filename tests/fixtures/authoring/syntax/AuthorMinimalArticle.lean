@@ -138,6 +138,21 @@ formalized_article modifierExample retained_from .enacted2020 where
     (fun w => w.scopeFacets.map (·.description)) == [["ofAx"], ["ofAx"]]
 #guard qualified.components.any (fun w => w.text == "x" && w.explanation == "Local modifier.")
 
+formalized_article implicitCollection retained_from .enacted2020 where
+  | S choices source 8 "1"
+    | NOUN collect alternatives
+      | NOUN "A" =>
+          model a : ObjectId := ⟨"fixture.a"⟩ => { explanation := "First." }
+      | PUNCT "/"
+      | NOUN "B" =>
+          model b : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
+      | CCONJ "or" =>
+          model anyOf := (fun (xs : List Bool) => xs.any id) => { explanation := "Alternative." }
+      | NOUN "C" =>
+          model c : ObjectId := ⟨"fixture.c"⟩ => { explanation := "Third." }
+
+#guard choices.alternatives == [choices.a, choices.b, choices.c]
+
 open Lean in
 run_cmd do
   -- Quoted identifiers carry macro scopes unlike tags in parsed author input.
