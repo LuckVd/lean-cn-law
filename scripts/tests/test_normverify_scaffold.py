@@ -394,6 +394,33 @@ class NormVerifyScaffoldInspectTests(unittest.TestCase):
 
 
 class RegisteredItemPathTests(unittest.TestCase):
+    def test_forwarded_family_requires_a_unique_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "CnLaw/Semantics"
+            folder.mkdir(parents=True)
+            for law in ("A", "B"):
+                (folder / f"{law}.lean").write_text(
+                    f'edition_family for registered "{law}" titled "Example" where\n'
+                    '  enacted ("2000-01-01", 20000101)\n', encoding="utf-8")
+            alias = folder / "Alias.lean"
+            source = "import CnLaw.Semantics.Alias"
+            one = "import CnLaw.Semantics.A\nabbrev oldFamily := editionFamily\n"
+            alias.write_text(one, encoding="utf-8")
+            read = scaffold._load_imported_edition_families
+            self.assertEqual(read(source, Path(tmp))["oldFamily"]["enacted2000"], ("A", "2000-01-01"))
+            alias.write_text("import CnLaw.Semantics.B\n" + one, encoding="utf-8")
+            self.assertNotIn("oldFamily", read(source, Path(tmp)))
+
+    def test_registered_lead_and_omitted_separators(self):
+        units = {"1": "Powers\na) first\nb) second", "1.2": "b) second", "1.1": "a) first"}
+        self.assertEqual(scaffold._item_lead(units, "1"), "Powers")
+        self.assertIsNone(scaffold._item_lead({"1": "Powers:\na) first"}, "1"))
+        self.assertIsNone(scaffold._item_lead({**units, "1.1": "other"}, "1"))
+        self.assertTrue(scaffold._separator("؛"))
+        for invalid in ("", "but", ";A", " "):
+            self.assertFalse(scaffold._separator(invalid))
+
+
     def test_uses_unique_registered_child_text_with_any_label(self):
         units = {"1.2": "without a label", "1": "Intro: a) first; without a label",
                  "1.1": "a) first;"}

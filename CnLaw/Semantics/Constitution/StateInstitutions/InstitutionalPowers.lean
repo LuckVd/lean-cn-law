@@ -202,16 +202,14 @@ theorem stateLegislativePower_iff (actor : OrgId) :
      scopeNote := "各项对象和条件分别核验。" },[npcscOrgId]⟩
 
 @[legal_model] def standingPowerIntroductionMapping : LegalModel.EnumerationMapping standingPowerIntroduction :=
-  { entries := [("全国人民代表大会常务委员会行使下列职权",[npcscOrgId])] }
+  { entries := [("全国人民代表大会常务委员会行使下列职权：",[npcscOrgId])] }
 
 @[legal_model, legal_organization_use] def standingPowerIntroductionRefs : OrganizationReferences standingPowerIntroductionMapping :=
   ⟨fun organ => some (.organization organ)⟩
 
 @[norm_projection] def standingPowerIntroductionProjection : LegalModel.EnumerationProjection standingPowerIntroduction :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := [],introductionSuffix := some "行使下列职权："
-    decode := fun text => do
-      let phrase ← text.dropSuffix? "："
-      standingPowerIntroductionMapping.decode phrase.toString }
+    decode := standingPowerIntroductionMapping.decode }
 
 /-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :

@@ -1,3 +1,4 @@
+import UnicodeBasic
 import CnLawNormVerify.Comparison
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.OrganizationIdentity
@@ -79,15 +80,16 @@ private def joinRecordQuotes (separators quotes : List String) : Option String :
   let first :: rest := quotes | none
   guard (rest.length == separators.length)
   guard (separators.all (fun s =>
-    !s.isEmpty && s.toList.all (fun c => ['，','；','。','、','：',',',';'].contains c)))
+    !s.isEmpty && s.toList.all Unicode.GeneralCategory.isPunctuation))
   return first ++ String.join ((separators.zip rest).map (fun (sep,quote) => sep ++ quote))
 
 private def projectionCombinedQuote (projection : LegalModel.EnumerationProjection model)
     (quotes : List String) : Option String := joinRecordQuotes projection.recordSeparators quotes
 
-example : joinRecordQuotes ["，"] ["甲","乙。"] = some "甲，乙。" ∧
-    joinRecordQuotes ["但"] ["甲","乙。"] = none ∧
-    joinRecordQuotes ["，","；"] ["甲","乙。"] = none := by decide
+#guard joinRecordQuotes ["؛"] ["A","B"] == some "A؛B"
+#guard joinRecordQuotes ["but"] ["A","B"] == none
+#guard joinRecordQuotes [""] ["A","B"] == none
+#guard joinRecordQuotes [",",";"] ["A","B"] == none
 
 private def projectionRows (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Option (List Norm) :=
@@ -129,14 +131,14 @@ private def compareIntroduction [DecidableEq α] (model : LegalModel (List α))
   let [parent] := snapshot.items.filter (fun item =>
     item.loc.sec.lawId == snapshot.law && item.loc.sec.articleId == model.provision.article &&
       item.loc.path == model.provision.paragraph && item.loc.valid) | none
-  guard (!projection.actor.isEmpty && !rows.isEmpty && suffix.endsWith "：" &&
+  guard (!projection.actor.isEmpty && !suffix.isEmpty &&
     model.quotation == projection.actor ++ suffix &&
     projection.focus == .statement && projection.paragraphRelations == [projection.relation] &&
     projection.prerequisites.isEmpty && projection.exceptions.isEmpty &&
     projection.territorialScope.isNone && projection.proceduralTiming.isNone &&
     projection.quantityConstraint.isNone && !projection.joinPrintedLines &&
     projection.recordSeparators.isEmpty &&
-    rows.all (fun r => (snapshot.childPathForQuote? parent r.quote).isSome))
+    snapshot.matchesIntroduction parent model.quotation rows)
   let values ← projection.decode (projection.actor ++ suffix)
   return rows.all (fun r => r.who == projection.actor && r.kind == relationKind projection.relation) &&
     decide (values.Perm model.expected)
@@ -162,23 +164,23 @@ private def introductionRegressions [DecidableEq α] (model : LegalModel (List �
     (projection.introductionSuffix.bind (fun suffix => projection.decode (projection.actor ++ suffix))).any
       (fun actual => !decide (actual.Perm (model.expected.filter (fun x => decide (x ≠ value))))) else [])
 
-/-- AI: A source-structure-only comparison checks the actual Norm record, not
-an invented tuple of model values. Only terminal full-stop omission is a permissible
-difference between a complete composition quote and its extracted subject/predicate. -/
-private def compareSourceComposition (quotation subject : String) (r : Norm) : Bool :=
-  let body := if quotation.endsWith "。" then (quotation.dropEnd 1).toString else quotation
-  r.kind == .definition && r.quote == quotation && !subject.isEmpty &&
-    r.who == subject && !r.what.isEmpty &&
-    (r.who ++ r.what == body || r.who ++ r.what == quotation) &&
-    r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty &&
-    r.amt.isEmpty && r.refs.isEmpty
+/-- A flat record has no sentence tree. A missing tail cannot be certified
+as a boundary from its spelling. Leave the omission unresolved. -/
+private def compareSourceComposition (quotation subject : String) (r : Norm) : Option Bool :=
+  if !(r.kind == .definition && r.quote == quotation && !subject.isEmpty &&
+      r.who == subject && !r.what.isEmpty &&
+      r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty &&
+      r.amt.isEmpty && r.refs.isEmpty) then some false
+  else if r.who ++ r.what == quotation then some true
+  else if quotation.startsWith (r.who ++ r.what) then none
+  else some false
 
 private def sourceCompositionRegressions (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
   let source := projectionRecord model projection snapshot
-  let agrees := compareSourceComposition model.quotation projection.actor
+  let agrees := fun r => compareSourceComposition model.quotation projection.actor r == some true
   [source.any agrees,
-    !source.any (fun r => agrees {r with quote := r.quote ++ "。"}),
+    !source.any (fun r => agrees {r with quote := r.quote ++ "synthetic-extra"}),
     !source.any (fun r => agrees {r with who := r.who ++ "synthetic-wrong-subject"}),
     !source.any (fun r => agrees {r with what := ""}),
     !source.any (fun r => agrees {r with scope := "synthetic-unsupported-scope"}),
@@ -207,7 +209,7 @@ private def sourceCompositionRegressions (model : LegalModel (List α))
     (lookup model.provision {snapshot with items := []}).decode some == none] ++
   (if projection.joinPrintedLines then
     [model.quotation != sourceQuote,
-      !quoteMatches (fun r => {r with quote := r.quote ++ "。" })]
+      !quoteMatches (fun r => {r with quote := r.quote ++ "synthetic-extra" })]
     else []) ++
   (if projection.prerequisites.isEmpty then [] else
     [compare (fun r => {r with cond := []}) == none]) ++
@@ -360,7 +362,7 @@ inductive ProjectionDiagnosis where
         | none => .recordSelectionUnresolved
         | some record =>
           if projection.sourceStructureOnly then
-            if compareSourceComposition model.quotation projection.actor record then
+            if compareSourceComposition model.quotation projection.actor record != some false then
               .structuredUndetermined
             else .structuredDivergence
           else

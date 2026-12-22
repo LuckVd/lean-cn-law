@@ -45,8 +45,8 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
@@ -561,11 +561,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",61,0,"2","全国人民代表大会举行会议的时候，选举主席团主持会议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»"],"spans":[[0,25]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1","全国人民代表大会行使下列职权："],"owners":["CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers"],"spans":[[0,14]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1","全国人民代表大会行使下列职权："],"owners":["CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers"],"spans":[[0,15]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1","全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举国家监察委员会主任；\n（八）选举最高人民法院院长；\n（九）选举最高人民检察院检察长；\n（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十一）审查和批准国家的预算和预算执行情况的报告；\n（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十三）批准省、自治区和直辖市的建置；\n（十四）决定特别行政区的设立及其制度；\n（十五）决定战争和和平的问题；\n（十六）应当由最高国家权力机关行使的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»"],"spans":[[0,14],[19,23],[28,32],[33,35],[40,42],[43,47],[48,50],[51,55],[57,59],[60,64],[69,80],[81,84],[91,100],[101,103],[104,111],[112,114],[117,122],[123,125],[126,134],[135,139],[140,144],[145,151],[152,155],[156,159],[160,162],[167,178],[181,190],[191,193],[194,209],[210,212],[217,228],[233,243],[248,260],[265,267],[268,274],[275,281],[282,288],[289,291],[297,299],[300,304],[305,307],[308,314],[315,317],[323,325],[327,345],[346,348],[354,357],[358,361],[362,365],[366,368],[374,381],[382,384],[386,388],[394,398],[399,401],[402,404],[413,423],[426,428]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1","全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举国家监察委员会主任；\n（八）选举最高人民法院院长；\n（九）选举最高人民检察院检察长；\n（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十一）审查和批准国家的预算和预算执行情况的报告；\n（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十三）批准省、自治区和直辖市的建置；\n（十四）决定特别行政区的设立及其制度；\n（十五）决定战争和和平的问题；\n（十六）应当由最高国家权力机关行使的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»"],"spans":[[0,15],[19,23],[28,32],[33,35],[40,42],[43,47],[48,50],[51,55],[57,59],[60,64],[69,80],[81,84],[91,100],[101,103],[104,111],[112,114],[117,122],[123,125],[126,134],[135,139],[140,144],[145,151],[152,155],[156,159],[160,162],[167,178],[181,190],[191,193],[194,209],[210,212],[217,228],[233,243],[248,260],[265,267],[268,274],[275,281],[282,288],[289,291],[297,299],[300,304],[305,307],[308,314],[315,317],[323,325],[327,345],[346,348],[354,357],[358,361],[362,365],[366,368],[374,381],[382,384],[386,388],[394,398],[399,401],[402,404],[413,423],[426,428]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1","全国人民代表大会行使下列职权：（一）修改宪法；（二）监督宪法的实施；（三）制定和修改刑事、民事、国家机构的和其他的基本法律；（四）选举中华人民共和国主席、副主席；（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（七）选举国家监察委员会主任；（八）选举最高人民法院院长；（九）选举最高人民检察院检察长；（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；（十一）审查和批准国家的预算和预算执行情况的报告；（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；（十三）批准省、自治区和直辖市的建置；（十四）决定特别行政区的设立及其制度；（十五）决定战争和和平的问题；（十六）应当由最高国家权力机关行使的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»"],"spans":[[0,14],[18,22],[26,30],[31,33],[37,39],[40,44],[45,47],[48,52],[54,56],[57,61],[65,76],[77,80],[86,95],[96,98],[99,106],[107,109],[112,117],[118,120],[121,129],[130,134],[135,139],[140,146],[147,150],[151,154],[155,157],[161,172],[175,184],[185,187],[188,203],[204,206],[210,221],[225,235],[239,251],[255,257],[258,264],[265,271],[272,278],[279,281],[286,288],[289,293],[294,296],[297,303],[304,306],[311,313],[315,333],[334,336],[341,344],[345,348],[349,352],[353,355],[360,367],[368,370],[372,374],[379,383],[384,386],[387,389],[397,407],[410,412]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1","全国人民代表大会行使下列职权：（一）修改宪法；（二）监督宪法的实施；（三）制定和修改刑事、民事、国家机构的和其他的基本法律；（四）选举中华人民共和国主席、副主席；（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（七）选举国家监察委员会主任；（八）选举最高人民法院院长；（九）选举最高人民检察院检察长；（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；（十一）审查和批准国家的预算和预算执行情况的报告；（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；（十三）批准省、自治区和直辖市的建置；（十四）决定特别行政区的设立及其制度；（十五）决定战争和和平的问题；（十六）应当由最高国家权力机关行使的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»"],"spans":[[0,15],[18,22],[26,30],[31,33],[37,39],[40,44],[45,47],[48,52],[54,56],[57,61],[65,76],[77,80],[86,95],[96,98],[99,106],[107,109],[112,117],[118,120],[121,129],[130,134],[135,139],[140,146],[147,150],[151,154],[155,157],[161,172],[175,184],[185,187],[188,203],[204,206],[210,221],[225,235],[239,251],[255,257],[258,264],[265,271],[272,278],[279,281],[286,288],[289,293],[294,296],[297,303],[304,306],[311,313],[315,333],[334,336],[341,344],[345,348],[349,352],[353,355],[360,367],[368,370],[372,374],[379,383],[384,386],[387,389],[397,407],[410,412]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1.1","（一）修改宪法；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers","CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»"],"spans":[[3,7]],"unmappedClauses":[]}
 
@@ -649,11 +649,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",66,0,"2","委员长、副委员长连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»"],"spans":[[0,18]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[0,19]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[0,20]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权：\n（一）解释宪法，监督宪法的实施；\n（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；\n（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；\n（四）解释法律；\n（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；\n（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；\n（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；\n（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；\n（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；\n（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；\n（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；\n（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；\n（十四）决定驻外全权代表的任免；\n（十五）决定同外国缔结的条约和重要协定的批准和废除；\n（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；\n（十七）规定和决定授予国家的勋章和荣誉称号；\n（十八）决定特赦；\n（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；\n（二十）决定全国总动员或者局部动员；\n（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；\n（二十二）全国人民代表大会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»"],"spans":[[0,19],[24,28],[29,33],[34,36],[41,43],[44,49],[50,60],[61,65],[66,70],[76,88],[89,100],[101,109],[110,112],[113,117],[118,121],[122,129],[134,138],[144,156],[157,159],[160,166],[167,173],[174,178],[179,183],[185,188],[189,195],[200,205],[206,213],[214,221],[222,228],[229,236],[237,239],[244,251],[253,255],[256,261],[262,266],[267,269],[270,272],[277,280],[281,284],[285,296],[298,300],[301,303],[304,311],[312,317],[318,320],[326,338],[341,346],[347,349],[350,354],[355,360],[361,364],[365,368],[369,371],[377,389],[392,401],[402,404],[405,420],[421,423],[431,440],[441,443],[444,456],[457,459],[467,475],[476,478],[479,490],[491,494],[495,502],[503,509],[517,527],[528,530],[531,544],[545,548],[549,556],[557,565],[566,571],[572,575],[576,579],[580,588],[589,591],[597,605],[606,608],[614,616],[617,621],[622,624],[625,629],[630,632],[633,635],[641,645],[646,650],[651,655],[656,664],[670,672],[673,679],[680,682],[683,687],[693,697],[704,716],[717,744],[745,747],[748,750],[751,757],[758,760],[766,779],[786,795],[796,799],[800,809],[816,826],[827,831]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权：\n（一）解释宪法，监督宪法的实施；\n（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；\n（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；\n（四）解释法律；\n（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；\n（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；\n（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；\n（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；\n（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；\n（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；\n（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；\n（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；\n（十四）决定驻外全权代表的任免；\n（十五）决定同外国缔结的条约和重要协定的批准和废除；\n（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；\n（十七）规定和决定授予国家的勋章和荣誉称号；\n（十八）决定特赦；\n（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；\n（二十）决定全国总动员或者局部动员；\n（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；\n（二十二）全国人民代表大会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»"],"spans":[[0,20],[24,28],[29,33],[34,36],[41,43],[44,49],[50,60],[61,65],[66,70],[76,88],[89,100],[101,109],[110,112],[113,117],[118,121],[122,129],[134,138],[144,156],[157,159],[160,166],[167,173],[174,178],[179,183],[185,188],[189,195],[200,205],[206,213],[214,221],[222,228],[229,236],[237,239],[244,251],[253,255],[256,261],[262,266],[267,269],[270,272],[277,280],[281,284],[285,296],[298,300],[301,303],[304,311],[312,317],[318,320],[326,338],[341,346],[347,349],[350,354],[355,360],[361,364],[365,368],[369,371],[377,389],[392,401],[402,404],[405,420],[421,423],[431,440],[441,443],[444,456],[457,459],[467,475],[476,478],[479,490],[491,494],[495,502],[503,509],[517,527],[528,530],[531,544],[545,548],[549,556],[557,565],[566,571],[572,575],[576,579],[580,588],[589,591],[597,605],[606,608],[614,616],[617,621],[622,624],[625,629],[630,632],[633,635],[641,645],[646,650],[651,655],[656,664],[670,672],[673,679],[680,682],[683,687],[693,697],[704,716],[717,744],[745,747],[748,750],[751,757],[758,760],[766,779],[786,795],[796,799],[800,809],[816,826],[827,831]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；（十四）决定驻外全权代表的任免；（十五）决定同外国缔结的条约和重要协定的批准和废除；（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；（十七）规定和决定授予国家的勋章和荣誉称号；（十八）决定特赦；（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；（二十）决定全国总动员或者局部动员；（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；（二十二）全国人民代表大会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»"],"spans":[[0,19],[23,27],[28,32],[33,35],[39,41],[42,47],[48,58],[59,63],[64,68],[73,85],[86,97],[98,106],[107,109],[110,114],[115,118],[119,126],[130,134],[139,151],[152,154],[155,161],[162,168],[169,173],[174,178],[180,183],[184,190],[194,199],[200,207],[208,215],[216,222],[223,230],[231,233],[237,244],[246,248],[249,254],[255,259],[260,262],[263,265],[269,272],[273,276],[277,288],[290,292],[293,295],[296,303],[304,309],[310,312],[317,329],[332,337],[338,340],[341,345],[346,351],[352,355],[356,359],[360,362],[367,379],[382,391],[392,394],[395,410],[411,413],[420,429],[430,432],[433,445],[446,448],[455,463],[464,466],[467,478],[479,482],[483,490],[491,497],[504,514],[515,517],[518,531],[532,535],[536,543],[544,552],[553,558],[559,562],[563,566],[567,575],[576,578],[583,591],[592,594],[599,601],[602,606],[607,609],[610,614],[615,617],[618,620],[625,629],[630,634],[635,639],[640,648],[653,655],[656,662],[663,665],[666,670],[675,679],[685,697],[698,725],[726,728],[729,731],[732,738],[739,741],[746,759],[765,774],[775,778],[779,788],[794,804],[805,809]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权：（一）解释宪法，监督宪法的实施；（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；（四）解释法律；（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；（十四）决定驻外全权代表的任免；（十五）决定同外国缔结的条约和重要协定的批准和废除；（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；（十七）规定和决定授予国家的勋章和荣誉称号；（十八）决定特赦；（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；（二十）决定全国总动员或者局部动员；（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；（二十二）全国人民代表大会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»"],"spans":[[0,20],[23,27],[28,32],[33,35],[39,41],[42,47],[48,58],[59,63],[64,68],[73,85],[86,97],[98,106],[107,109],[110,114],[115,118],[119,126],[130,134],[139,151],[152,154],[155,161],[162,168],[169,173],[174,178],[180,183],[184,190],[194,199],[200,207],[208,215],[216,222],[223,230],[231,233],[237,244],[246,248],[249,254],[255,259],[260,262],[263,265],[269,272],[273,276],[277,288],[290,292],[293,295],[296,303],[304,309],[310,312],[317,329],[332,337],[338,340],[341,345],[346,351],[352,355],[356,359],[360,362],[367,379],[382,391],[392,394],[395,410],[411,413],[420,429],[430,432],[433,445],[446,448],[455,463],[464,466],[467,478],[479,482],[483,490],[491,497],[504,514],[515,517],[518,531],[532,535],[536,543],[544,552],[553,558],[559,562],[563,566],[567,575],[576,578],[583,591],[592,594],[599,601],[602,606],[607,609],[610,614],[615,617],[618,620],[625,629],[630,634],[635,639],[640,648],[653,655],[656,662],[663,665],[666,670],[675,679],[685,697],[698,725],[726,728],[729,731],[732,738],[739,741],[746,759],[765,774],[775,778],[779,788],[794,804],[805,809]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.1","（一）解释宪法，监督宪法的实施；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»"],"spans":[[3,7],[8,15]],"unmappedClauses":[]}
 
@@ -4402,6 +4402,30 @@ end
     CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw.governance
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。","List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Unit ×\n    CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.FactStatus)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdges
+    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdgesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。","List (Option CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Semantics.Constitution.LocalOrgans.Unit)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphEdgesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"3","自治区、自治州、自治县都是民族自治地方。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","CnLaw.Objects.ObjectId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4586,30 +4610,6 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.standingItem1BindingReview
     CnLaw.Semantics.Constitution.standingItem1Binding
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。","List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Unit ×\n    CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.FactStatus)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdges
-    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdgesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。","List (Option CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Semantics.Constitution.LocalOrgans.Unit)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphEdgesBinding
-    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"3","自治区、自治州、自治县都是民族自治地方。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasBinding
-    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
@@ -5620,7 +5620,7 @@ end
     CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorConsecutiveLimitProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。","List CnLaw.Objects.ObjectRef","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。","List CnLaw.Organization.OrgRef","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -5716,7 +5716,7 @@ end
     CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTermEqualityProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。","List CnLaw.Objects.ObjectRef","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。","List CnLaw.Organization.OrgRef","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -5868,7 +5868,7 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation","key":["cn_01_001","2018-03-11",116,0,"1","民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。","List (CnLaw.Objects.ObjectRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation","key":["cn_01_001","2018-03-11",116,0,"1","民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。","List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -5884,7 +5884,7 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation","key":["cn_01_001","2018-03-11",116,0,"1","民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。","List (CnLaw.Objects.ObjectRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation","key":["cn_01_001","2018-03-11",116,0,"1","民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。","List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions

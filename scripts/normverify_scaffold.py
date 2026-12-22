@@ -24,6 +24,7 @@ from pathlib import Path
 import re
 import sys
 import time
+import unicodedata
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +64,25 @@ from parsers import (  # noqa: E402
 )
 from statute_catalog import instrument_body_digest  # noqa: E402
 
-PUNCT_EXEMPT = frozenset("，。；：、！？（）,.!?;:")
+
+def _punctuation(char: str) -> bool:
+    return unicodedata.category(char).startswith("P")
+
+
+def _separator(text: str) -> bool:
+    return bool(text) and all(map(_punctuation, text))
+
+
+def _item_lead(units: dict[str, str], parent: str) -> str | None:
+    """Use the registered parent/child join, never a printed numbering convention."""
+    lead, boundary, rest = units.get(parent, "").partition("\n")
+    if lead and boundary and any(
+        path.rpartition(".")[0] == parent and body and rest.startswith(body)
+        for path, body in units.items()
+    ):
+        return lead
+    return None
+
 
 NKIND_TO_RELATION: dict[str, str] = {
     "power": "authority",
@@ -973,7 +992,7 @@ def compute_unit_offsets_and_material(units: dict[str, str]) -> tuple[dict[str, 
     if not units or "0" not in units:
         return {}, set()
     whole = units["0"]
-    material = {i for i, c in enumerate(whole) if not c.isspace() and c not in PUNCT_EXEMPT}
+    material = {i for i, c in enumerate(whole) if not c.isspace() and not _punctuation(c)}
     unit_offsets: dict[str, int] = {"0": 0}
     paragraphs = [path for path in units if path != "0" and "." not in path]
     ordered = [str(i) for i in range(1, len(paragraphs) + 1)]
@@ -1591,11 +1610,11 @@ def _unrepresented_structured_spans(quote: str, field_values: list[str], min_cha
     """Detect contiguous clauses/phrases (>= min_chars material chars) in `quote` whose material
     bigrams are completely absent from `who/what/cond/exc/when/amt/scope` (flags `CnLawNational.N`
     sub-clause omission candidates like Constitution Arts. 64, 91, 109, 110, 121)."""
-    mat_fields = ["".join(c for c in v if not c.isspace() and c not in PUNCT_EXEMPT) for v in field_values if v]
+    mat_fields = ["".join(c for c in v if not c.isspace() and not _punctuation(c)) for v in field_values if v]
     known_bigrams = {mf[i : i + 2] for mf in mat_fields for i in range(len(mf) - 1)}
     suspects: list[str] = []
-    for clause in re.split(r"[，,；;。！？!?\n]+", quote):
-        mat_chars = [(idx, c) for idx, c in enumerate(clause) if not c.isspace() and c not in PUNCT_EXEMPT]
+    for clause in "".join("\n" if _punctuation(c) else c for c in quote).splitlines():
+        mat_chars = [(idx, c) for idx, c in enumerate(clause) if not c.isspace() and not _punctuation(c)]
         if len(mat_chars) < min_chars:
             continue
         mat_str = "".join(c for _, c in mat_chars)
@@ -1659,7 +1678,7 @@ def inspect_articles(
             umat = (
                 len({i for i in range(uoff, uoff + len(utext)) if i in material})
                 if uoff is not None
-                else sum(1 for c in utext if not c.isspace() and c not in PUNCT_EXEMPT)
+                else sum(1 for c in utext if not c.isspace() and not _punctuation(c))
             )
             unit_rows.append(
                 {
@@ -1865,8 +1884,7 @@ def inspect_articles(
                 if r.read and r.kind != "empty" and r.quote:
                     by_rec_quote.setdefault(r.quote, []).append(r)
             for rq, rq_recs in by_rec_quote.items():
-                # Skip leading intro lines ending with '：' when printed items follow
-                if rq.endswith("："):
+                if rq == _item_lead(units, p_str):
                     continue
                 combined_fields: list[str] = []
                 for r in rq_recs:
@@ -1928,7 +1946,7 @@ def inspect_articles(
                         break
                     if idx_q > 0:
                         sep = joined_check[cursor:pos_q]
-                        if sep and all(c in "，；。、：,;" for c in sep):
+                        if _separator(sep):
                             seps.append(sep)
                         else:
                             ok_sep = False
@@ -1971,12 +1989,10 @@ def inspect_articles(
                             ),
                         }
                     )
-                elif p_unit and "\n" in p_unit:
-                    intro_line = p_unit.split("\n", 1)[0]
+                elif (intro_line := _item_lead(units, p_str)) is not None:
                     p_off = unit_offsets.get(p_str)
                     if (
                         p_off is not None
-                        and intro_line.endswith("：")
                         and all(r.printed_item_ordinal is not None for r in p_recs)
                     ):
                         intro_pos = {p_off + i for i in range(len(intro_line))} & material
@@ -1991,7 +2007,7 @@ def inspect_articles(
                                     "message": (
                                         f"Paragraph {p_str!r} leading clause {intro_line!r} is not in child item quotes, "
                                         "but CAN reach `complete` by adding an `EnumerationProjection` with "
-                                        "`introductionSuffix := some \"...：\"` on the intro excerpt once all child items verify."
+                                        "`introductionSuffix := some \"...\"` on the intro excerpt once all child items verify."
                                     ),
                                 }
                             )
@@ -2244,15 +2260,17 @@ def _tokenize_stripped_lean(cleaned: str) -> list[_Tok]:
 def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str, dict[str, tuple[str, str]]]:
     """Load `@[legal_edition_family]` constructor -> `(law_id, edition)` maps from imported modules + current file."""
     families: dict[str, dict[str, tuple[str, str]]] = {}
-    sources_to_scan = [cleaned_source]
-    for imp in re.findall(r"^import\s+([A-Za-z0-9_.]+)", cleaned_source, flags=re.MULTILINE):
-        if imp.startswith("CnLaw.Semantics."):
-            imp_path = (root / Path(*imp.split("."))).with_suffix(".lean")
-            if imp_path.is_file():
-                imported = imp_path.read_text(encoding="utf-8")
-                if "legal_edition_family" in imported or "edition_family for" in imported:
-                    sources_to_scan.append(strip_lean_comments_preserving_strings(imported))
+    alias_re = re.compile(r'^abbrev\s+([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*editionFamily\s*$', re.MULTILINE)
 
+    def imports(text: str):
+        for imp in re.findall(r"^import\s+(CnLaw\.Semantics\.[A-Za-z0-9_.]+)", text, flags=re.MULTILINE):
+            path = (root / Path(*imp.split("."))).with_suffix(".lean")
+            if path.is_file():
+                imported = path.read_text(encoding="utf-8")
+                if any(key in imported for key in ("legal_edition_family", "edition_family for", "editionFamily")):
+                    yield strip_lean_comments_preserving_strings(imported)
+
+    sources_to_scan = [cleaned_source, *imports(cleaned_source)]
     pair_re = re.compile(
         r"\(\.([A-Za-z_][A-Za-z0-9_]*)\s*,\s*⟨\s*(?:⟨\s*\"([^\"]+)\"\s*,\s*\"([^\"]+)\"\s*⟩|([A-Za-z_][A-Za-z0-9_]*))"
     )
@@ -2267,9 +2285,15 @@ def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str
     )
     group_re = re.compile(r'(?m)^\s*(enacted|amended)\b(.*?)(?=^\s*(?:enacted|amended)\b|\Z)', re.DOTALL)
     entry_re = re.compile(r'\("([^"]+)",\s*([0-9]+|_)\)')
-    alias_re = re.compile(r'^abbrev\s+([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*editionFamily\s*$', re.MULTILINE)
     for text in sources_to_scan:
-        for registry in registry_re.finditer(text):
+        registries = list(registry_re.finditer(text))
+        # A forwarding alias may import its registry. Never pick the first
+        # family in a module that sees multiple candidate registries.
+        if not registries and alias_re.search(text):
+            registries = [match for src in imports(text) for match in registry_re.finditer(src)]
+            if len(registries) != 1:
+                registries = []
+        for registry in registries:
             instrument, body = registry.groups()
             declared: dict[str, tuple[str, str]] = {}
             short: dict[str, list[tuple[str, str]]] = {}
@@ -3700,7 +3724,8 @@ def diagnose_lean_file(
                     if (
                         cand_recs
                         and proj["actor"]
-                        and proj["introductionSuffix"].endswith("：")
+                        and proj["introductionSuffix"]
+                        and b["quotation"] == _item_lead(units, b["paragraph"])
                         and b["quotation"] == proj["actor"] + proj["introductionSuffix"]
                         and all(r.who == proj["actor"] and (not exp_kind or r.kind == exp_kind) for r in cand_recs)
                     ):
@@ -3713,7 +3738,7 @@ def diagnose_lean_file(
                                 "line": proj["line"],
                                 "message": (
                                     f"Line {proj['line']} (`{proj['declaration']}`): `introductionSuffix` projection "
-                                    "must match `actor ++ introductionSuffix == quotation` ending in '：' and match "
+                                    "must match `actor ++ introductionSuffix == quotation` at the registered item lead and match "
                                     "every printed child item's `(who, kind)`."
                                 ),
                             }
@@ -3737,7 +3762,7 @@ def diagnose_lean_file(
                 if not seps:
                     combined_quote: str | None = "".join(r.quote for _, r in scoped_candidates)
                 elif len(scoped_candidates) >= 1 and len(seps) == len(scoped_candidates) - 1 and all(
-                    s and all(c in "，；。、：,;" for c in s) for s in seps
+                    _separator(s) for s in seps
                 ):
                     combined_quote = scoped_candidates[0][1].quote + "".join(
                         sep + r.quote for sep, (_, r) in zip(seps, scoped_candidates[1:])

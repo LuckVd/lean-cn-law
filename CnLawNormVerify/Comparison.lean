@@ -104,12 +104,33 @@ private def matchChildQuote (texts : String × List (StructuralPath × String))
   let [(path, _)] := texts.2.filter (fun row => row.2.contains quote) | none
   return path
 
+private def Snapshot.itemTexts? (s : Snapshot) (item : Item) :
+    Option (String × List (StructuralPath × String)) := do
+  guard (item.loc.valid && item.loc.sec.lawId == s.law && item.read)
+  let parent ← canonicalPath? item.loc.path
+  recordedChildTexts? s item.loc.sec parent
+
+/-- The source renderer joins the complete lead and registered items by
+newlines. Neither the label nor the order of extracted records is evidence. -/
+private def isRecordedLead (texts : String × List (StructuralPath × String))
+    (lead : String) : Bool :=
+  !lead.isEmpty && !lead.contains '\n' &&
+    texts.2.any fun (_, body) => !body.isEmpty && texts.1.startsWith (lead ++ "\n" ++ body)
+
+#guard isRecordedLead ("Powers\na) first\nb) second", [([1,2],"b) second"), ([1,1],"a) first")]) "Powers" &&
+    !isRecordedLead ("Other\na) first", [([1,1],"a) first")]) "Powers" &&
+    !isRecordedLead ("Powers\na) first", [([1,1],"other")]) "Powers"
+
+def Snapshot.matchesIntroduction (s : Snapshot) (item : Item) (lead : String)
+    (rows : List Norm) : Bool :=
+  (s.itemTexts? item).any fun texts =>
+    isRecordedLead texts lead && !rows.isEmpty &&
+      rows.all fun row => (matchChildQuote texts row.quote).isSome
+
 /-- Path of a parent record's quote when the registered source proves it
 belongs to one child. Missing or ambiguous evidence yields no candidate. -/
 def Snapshot.childPathForQuote? (s : Snapshot) (item : Item) (quote : String) : Option String := do
-  guard (item.loc.valid && item.loc.sec.lawId == s.law && item.read)
-  let parent ← canonicalPath? item.loc.path
-  let texts ← recordedChildTexts? s item.loc.sec parent
+  let texts ← s.itemTexts? item
   let path ← matchChildQuote texts quote
   return String.intercalate "." (path.map toString)
 

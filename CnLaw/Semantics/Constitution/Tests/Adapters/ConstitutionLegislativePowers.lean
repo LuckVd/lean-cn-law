@@ -24,7 +24,7 @@ private def basicLegislationEntries : List (String × List (Function × BasicLaw
 
 @[legal_auxiliary "核对第六十二条原有的独立规范短语"]
 private def congressIntroductionEntries : List (String × List CnLaw.Objects.ObjectId) :=
-  [("全国人民代表大会行使下列职权",[npcOrgId])]
+  [("全国人民代表大会行使下列职权：",[npcOrgId])]
 
 @[legal_auxiliary "第六十二条前段核验所用的行为、类别和共同主体"]
 private abbrev LegislativeCoverage :=
@@ -119,8 +119,6 @@ private def congressPowerIntroductionReading : CnLaw.Interpretation.Reading CnLa
 
 @[norm_projection] def congressPowerIntroductionProjection : EnumerationProjection congressPowerIntroduction :=
   { relation := .authority,actor := "全国人民代表大会",prerequisites := [],introductionSuffix := some "行使下列职权："
-    decode := fun text => do
-      let phrase ← text.dropSuffix? "："
-      congressPowerIntroductionMapping.decode phrase.toString }
+    decode := congressPowerIntroductionMapping.decode }
 
 end CnLaw.Semantics.Constitution.LegislativePowers
