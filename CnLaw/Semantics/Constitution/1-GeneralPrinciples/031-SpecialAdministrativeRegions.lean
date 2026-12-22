@@ -85,7 +85,7 @@ formalized_article article31
           -- AI 层级原文：名词短语｜特别行政区
           | NOUN
             | ADJ "特别" =>
-                model specialCategory : ObjectId := establishSpecialRegion.specialCategory =>
+                model specialCategory := establishSpecialRegion.specialCategory =>
                   { explanation := "沿用首句的特区类别性质，不确认制度已经实施。" }
             | NOUN "行政区" =>
                 model root_field region : ObjectId := establishSpecialRegion.region =>
@@ -123,7 +123,7 @@ formalized_article article31
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model legislator : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
+              model legislator := powerOrgans.npc =>
                 { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
       -- AI 层级原文：介词短语·修饰｜以法律
       | ADP .adjunction
@@ -132,7 +132,7 @@ formalized_article article31
               { explanation := "分别核对立法形式，不以立法机关正确替代法律形式。" }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm =>
-              model law : ObjectId := constitutionalSupremacy.nationalLaw =>
+              model law := constitutionalSupremacy.nationalLaw =>
                 { explanation := "形式限于法律，不能以某机关的其他文件替代。" }
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art31.prescribeRegime"⟩ =>

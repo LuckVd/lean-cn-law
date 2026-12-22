@@ -26,10 +26,10 @@ formalized_article article17
     | NOUN export_term collectiveOrganizationTerm
       | ADJ "集体" =>
           model collectiveCharacter : ObjectId := ⟨"cn.constitution.art17.collectiveCharacter"⟩ =>
-            { explanation := "限定组织的集体性质，不要求是第八条的农村组织。", value := .term collectiveCharacter }
+            { explanation := "限定组织的集体性质，不要求是第八条的农村组织。" }
       | NOUN "经济" =>
-          model domain : ObjectId := publicOwnershipFoundation.economicDomain =>
-            { explanation := "限定组织所在的经济领域。", value := .term domain }
+          model domain := publicOwnershipFoundation.economicDomain =>
+            { explanation := "限定组织所在的经济领域。" }
       | NOUN "组织" =>
           model organization : ObjectId := ⟨"cn.constitution.art17.collectiveEconomicOrganization"⟩ =>
               { explanation := "这里是一般组织类别，不限于第八条农村经济组织，也不由名称推定已归类。",
@@ -45,7 +45,7 @@ formalized_article article17
                 planEvidence accept target plan issuer))))
       | ADP "在" =>
           model withinScope : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
-            { explanation := "在该前提下的权利限于本款活动。", value := .term withinScope }
+            { explanation := "在该前提下的权利限于本款活动。" }
       -- AI 层级原文：名词短语｜接受国家计划指导和遵守有关法律的前提
       | NOUN
         -- AI 层级原文：动词短语·修饰｜接受国家计划指导和遵守有关法律的
@@ -60,37 +60,37 @@ formalized_article article17
             -- AI 层级原文：名词短语｜国家计划指导
             | NOUN
               | NOUN "国家" =>
-                  model guidanceIssuer : ObjectId := stateNature.subject.id =>
-                    { explanation := "国家为旧版计划指导所属主体。", value := .term guidanceIssuer }
+                  model guidanceIssuer := stateNature.subject.id =>
+                    { explanation := "国家为旧版计划指导所属主体。" }
               | NOUN "计划" =>
                   model guidancePlan : ObjectId := ⟨"cn.constitution.art17.guidancePlan"⟩ =>
-                    { explanation := "旧版的计划对象，不延续到 1993 年后的本款条件。", value := .term guidancePlan }
+                    { explanation := "旧版的计划对象，不延续到 1993 年后的本款条件。" }
               | NOUN "指导" =>
                   model guidance : ObjectId := ⟨"cn.constitution.art17.nationalPlanGuidance"⟩ =>
-                    { explanation := "接受的客体是计划指导，不是全面完成计划。", value := .term guidance }
+                    { explanation := "接受的客体是计划指导，不是全面完成计划。" }
           | CCONJ "和" through .amended1988 =>
               model legacyConjunction := FactStatus.and =>
-                { explanation := "旧版的两项前提共同成立。", value := .term legacyConjunction }
+                { explanation := "旧版的两项前提共同成立。" }
           -- AI 层级原文：动词短语｜遵守有关法律
           | VERB
             | VERB "遵守" =>
                 model compatibleLaw : ObjectId := ⟨"cn.constitution.art17.complyRelevantLaw"⟩ =>
-                    { explanation := "各版均要求遵守有关法律。", value := .term compatibleLaw }
+                    { explanation := "各版均要求遵守有关法律。" }
             -- AI 层级原文：名词短语｜有关法律
             | NOUN
               | ADJ "有关" =>
                   model relevance : ObjectId := ⟨"cn.constitution.art17.legalRelevance"⟩ =>
-                    { explanation := "只要求遵守有关法律，不把不相干的法律当证据。", value := .term relevance }
+                    { explanation := "只要求遵守有关法律，不把不相干的法律当证据。" }
               | NOUN "法律" =>
                   model law : ObjectId := ⟨"cn.constitution.art17.relevantStatute"⟩ =>
-                    { explanation := "与该经济活动有关的法律。", value := .term law }
+                    { explanation := "与该经济活动有关的法律。" }
           | PART "的" =>
               model asCondition : (ObjectId → FactStatus → PropertyAttribution ObjectId FactStatus) :=
                 (fun key status => ⟨key, status⟩) =>
                   { explanation := "前提所限定的是本款自主权，不是第二款的管理职责。", value := .term asCondition }
         | NOUN "前提" =>
             model precondition : ObjectId := ⟨"cn.constitution.art17.autonomyPrecondition"⟩ =>
-              { explanation := "新旧版列明的前提不同，不能自动沿用已删条件。", value := .term precondition }
+              { explanation := "新旧版列明的前提不同，不能自动沿用已删条件。" }
       | ADP "下" =>
           model underCondition : (PropertyAttribution ObjectId FactStatus → FactStatus) :=
             (fun premise => if premise.subject == economicAutonomy.precondition then premise.property else .negated) =>
@@ -136,15 +136,15 @@ formalized_article article17
                   { explanation := "核所问是否属独立进行经济活动；不以已实际进行为享有权利的条件。", value := .term independent }
           | VERB "进行" =>
               model conduct : ObjectId := ⟨"cn.constitution.art17.conductActivity"⟩ =>
-                { explanation := "自主权指行为的独立进行，不另设给付。", value := .term conduct }
+                { explanation := "自主权指行为的独立进行，不另设给付。" }
           -- AI 层级原文：名词短语｜经济活动
           | NOUN
             | NOUN "经济" =>
-                model activityDomain : ObjectId := publicOwnershipFoundation.economicDomain =>
-                  { explanation := "所进行的是经济活动。", value := .term activityDomain }
+                model activityDomain := publicOwnershipFoundation.economicDomain =>
+                  { explanation := "所进行的是经济活动。" }
             | NOUN "活动" =>
                 model activity : ObjectId := ⟨"cn.constitution.art17.economicActivity"⟩ =>
-                  { explanation := "是权利指向的活动，不等同于企业身份。", value := .term activity }
+                  { explanation := "是权利指向的活动，不等同于企业身份。" }
           | PART "的" =>
               model attributed : (ObjectId → NKind → PropertyAttribution ObjectId NKind) :=
                 (fun act kind => ⟨act, kind⟩) =>
@@ -164,14 +164,14 @@ formalized_article article17
     -- AI 层级原文：名词短语｜集体经济组织
     | NOUN
       | ADJ "集体" =>
-          model collectiveCharacter : ObjectId := economicAutonomy.collectiveCharacter =>
-            { explanation := "复用首款的集体性质。", value := .term collectiveCharacter }
+          model collectiveCharacter := economicAutonomy.collectiveCharacter =>
+            { explanation := "复用首款的集体性质。" }
       | NOUN "经济" =>
-          model domain : ObjectId := publicOwnershipFoundation.economicDomain =>
-            { explanation := "与首款是同一组织所属领域。", value := .term domain }
+          model domain := publicOwnershipFoundation.economicDomain =>
+            { explanation := "与首款是同一组织所属领域。" }
       | NOUN "组织" =>
-          model organization : ObjectId := economicAutonomy.organization =>
-              { explanation := "直接复用首款的同一组织类别。", value := .term organization }
+          model organization := economicAutonomy.organization =>
+              { explanation := "直接复用首款的同一组织类别。" }
       , { formalization := fun node => use_term economicAutonomy.collectiveOrganizationTerm => node }
     -- AI 层级原文：动词短语｜依照法律规定实行民主管理
     | VERB
@@ -185,7 +185,7 @@ formalized_article article17
         | NOUN
           | NOUN "法律" =>
               model oldStatute : ObjectId := ⟨"cn.constitution.art17.managementStatute"⟩ =>
-                { explanation := "旧版法律限定实行民主管理这一支。", value := .term oldStatute }
+                { explanation := "旧版法律限定实行民主管理这一支。" }
           | NOUN "规定" =>
               model oldLaw : ObjectId := ⟨"cn.constitution.art17.managementLegalBasis"⟩ =>
                 { explanation := "旧版「依照法律规定」直接连接实行民主管理。",
@@ -204,10 +204,10 @@ formalized_article article17
       | NOUN
         | ADJ "民主" =>
             model democraticCharacter : ObjectId := ⟨"cn.constitution.art17.democraticCharacter"⟩ =>
-              { explanation := "限定实行的是民主管理。", value := .term democraticCharacter }
+              { explanation := "限定实行的是民主管理。" }
         | NOUN "管理" =>
             model management : ObjectId := ⟨"cn.constitution.art17.democraticManagement"⟩ =>
-              { explanation := "制度性管理不代替具体人事和经营管理决定。", value := .term management }
+              { explanation := "制度性管理不代替具体人事和经营管理决定。" }
         , { formalization := fun node => use_term democraticManagement.democraticManagementTerm => node }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题
@@ -248,14 +248,14 @@ formalized_article article17
         -- AI 层级原文：名词短语｜它的全体劳动者
         | NOUN
           | PRON "它" =>
-                model antecedent : ObjectId := democraticGovernance.organization =>
-                  { explanation := "指本句的集体经济组织。", value := .term antecedent }
+                model antecedent := democraticGovernance.organization =>
+                  { explanation := "指本句的集体经济组织。" }
           | PART "的" =>
               model workersOf : (ObjectId → ObjectId → ObjectId × ObjectId) := Prod.mk =>
-                { explanation := "劳动者须属于代词回指的那个组织。", value := .term workersOf }
+                { explanation := "劳动者须属于代词回指的那个组织。" }
           | DET "全体" =>
                 model everyone : ScopeQuantifier := .universal =>
-                  { explanation := "限定该组织劳动者整体，未规定表决一致。", value := .term everyone }
+                  { explanation := "限定该组织劳动者整体，未规定表决一致。" }
           | NOUN "劳动者" =>
               model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
                 { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。",
@@ -270,7 +270,7 @@ formalized_article article17
         | NOUN
           | NOUN "法律" =>
               model newStatute : ObjectId := ⟨"cn.constitution.art17.decisionStatute"⟩ =>
-                { explanation := "新版法律依据关联后续人事与决定。", value := .term newStatute }
+                { explanation := "新版法律依据关联后续人事与决定。" }
           | NOUN "规定" =>
               model newLaw : ObjectId := ⟨"cn.constitution.art17.decisionLegalBasis"⟩ =>
                 { explanation := "新版明确给人事和重大决策组留下法定依据。"
@@ -289,22 +289,22 @@ formalized_article article17
           | VERB
             | VERB "选举" =>
                 model elect : ObjectId := ⟨"cn.constitution.art17.elect"⟩ =>
-                    { explanation := "选举管理人员。", value := .term elect }
+                    { explanation := "选举管理人员。" }
             | CCONJ "和" =>
                   model both : (FactStatus → FactStatus → FactStatus × FactStatus) :=
                     (fun election removal => (election, removal)) =>
                       { explanation := "两种行为各自取证，互不代答。", value := .term both }
             | VERB "罢免" .conj =>
                 model remove : ObjectId := ⟨"cn.constitution.art17.remove"⟩ =>
-                    { explanation := "罢免管理人员；与选举分开。", value := .term remove }
+                    { explanation := "罢免管理人员；与选举分开。" }
           -- AI 层级原文：名词短语｜管理人员
           | NOUN
             | NOUN "管理" =>
                 model personnelRole : ObjectId := ⟨"cn.constitution.art17.managingPersonnelRole"⟩ =>
-                  { explanation := "选任和罢免限于具有管理角色的人员。", value := .term personnelRole }
+                  { explanation := "选任和罢免限于具有管理角色的人员。" }
             | NOUN "人员" =>
                 model personnel : ObjectId := ⟨"cn.constitution.art17.managingPersonnel"⟩ =>
-                  { explanation := "两项人事行为共享这个客体。", value := .term personnel }
+                  { explanation := "两项人事行为共享这个客体。" }
           , { description := "选举、罢免共用管理人员这一对象。"
               syntaxRef := some `personnelOperations }
         | PUNCT "，"
@@ -333,20 +333,20 @@ formalized_article article17
               | NOUN
                 | NOUN "经营" =>
                     model operations : ObjectId := ⟨"cn.constitution.art17.businessOperations"⟩ =>
-                      { explanation := "限定重大问题涉及经营管理。", value := .term operations }
+                      { explanation := "限定重大问题涉及经营管理。" }
                 | NOUN "管理" =>
                     model administration : ObjectId := ⟨"cn.constitution.art17.businessAdministration"⟩ =>
-                      { explanation := "与经营共同限定重大问题。", value := .term administration }
+                      { explanation := "与经营共同限定重大问题。" }
               | PART "的" =>
                   model concerns : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                     (fun business management => (business, management)) =>
                       { explanation := "问题限于经营管理中的重大事项。", value := .term concerns }
             | ADJ "重大" =>
                 model major : ObjectId := ⟨"cn.constitution.art17.majorCharacter"⟩ =>
-                  { explanation := "不是任意日常经营管理问题。", value := .term major }
+                  { explanation := "不是任意日常经营管理问题。" }
             | NOUN "问题" =>
                 model majorQuestion : ObjectId := ⟨"cn.constitution.art17.majorQuestion"⟩ =>
-                    { explanation := "决策限于经营管理的重大问题。", value := .term majorQuestion }
+                    { explanation := "决策限于经营管理的重大问题。" }
         , { description := "人事与重大经营决策构成并列谓语组。"
             syntaxRef := some `collectiveOperations
             formalization := fun node =>

@@ -28,30 +28,30 @@ formalized_article article26
         | VERB collect actions
           | VERB "保护" =>
               model protect : ObjectId := ⟨"cn.constitution.art26.protect"⟩ =>
-                { explanation := "保护两类环境。", value := .term protect }
+                { explanation := "保护两类环境。" }
           | CCONJ "和" []
           | VERB "改善" .conj =>
               model improve : ObjectId := ⟨"cn.constitution.art26.improve"⟩ =>
-                { explanation := "改善两类环境，不必与保护同时为一个行动。", value := .term improve }
+                { explanation := "改善两类环境，不必与保护同时为一个行动。" }
         -- AI 层级原文：名词短语｜生活环境和生态环境
         | NOUN collect environments
           -- AI 层级原文：名词短语｜生活环境
           | NOUN export_term livingEnvironmentTerm
             | NOUN "生活" =>
                 model livingScope : ObjectId := ⟨"cn.constitution.art26.livingScope"⟩ =>
-                  { explanation := "限定生活环境，不当作生态环境的同义词。", value := .term livingScope }
+                  { explanation := "限定生活环境，不当作生态环境的同义词。" }
             | NOUN "环境" =>
                 model livingEnvironment : ObjectId := ⟨"cn.constitution.art26.livingEnvironment"⟩ =>
-                  { explanation := "保护及改善的生活环境对象。", value := .term livingEnvironment }
+                  { explanation := "保护及改善的生活环境对象。" }
           | CCONJ "和" []
           -- AI 层级原文：名词短语｜生态环境
           | NOUN .conj export_term ecologicalEnvironmentTerm
             | NOUN "生态" =>
                 model ecologicalScope : ObjectId := ⟨"cn.constitution.art26.ecologicalScope"⟩ =>
-                  { explanation := "生态环境的限定，与生活环境并列。", value := .term ecologicalScope }
+                  { explanation := "生态环境的限定，与生活环境并列。" }
             | NOUN "环境" =>
                 model ecologicalEnvironment : ObjectId := ⟨"cn.constitution.art26.ecologicalEnvironment"⟩ =>
-                  { explanation := "保护及改善的生态环境对象。", value := .term ecologicalEnvironment }
+                  { explanation := "保护及改善的生态环境对象。" }
         , { description := "保护、改善均作用于两类环境；查询某项职责无需同时证明两种动作或两种环境。",
             formalization := fun node =>
               model root_field protection :
@@ -68,15 +68,15 @@ formalized_article article26
         | VERB collect abatementActions
           | VERB "防" =>
               model prevent : ObjectId := ⟨"cn.constitution.art26.prevent"⟩ =>
-                { explanation := "防治中的预防行动。", value := .term prevent }
+                { explanation := "防治中的预防行动。" }
           | VERB "治" .conj =>
               model remedy : ObjectId := ⟨"cn.constitution.art26.remedy"⟩ =>
-                { explanation := "防治中的治理行动。", value := .term remedy }
+                { explanation := "防治中的治理行动。" }
         -- AI 层级原文：名词短语｜污染和其他公害
         | NOUN collect hazardScope
           | NOUN "污染" export_term pollutionTerm =>
               model pollution : ObjectId := ⟨"cn.constitution.art26.pollution"⟩ =>
-                { explanation := "防治对象之一。", value := .term pollution }
+                { explanation := "防治对象之一。" }
           | CCONJ "和",
               { explanation := "两项均受防治支配，其他只限定公害。",
                 value := .term protectEnvironment.hazards }
@@ -84,10 +84,10 @@ formalized_article article26
           | NOUN .conj
             | ADJ "其他" =>
                 model openHazard : ObjectId := ⟨"cn.constitution.art26.openHazard"⟩ =>
-                  { explanation := "污染之外另列一个开放公害类。", value := .term openHazard }
+                  { explanation := "污染之外另列一个开放公害类。" }
             | NOUN "公害" =>
                 model otherHazard : ObjectId := ⟨"cn.constitution.art26.otherHazard"⟩ =>
-                  { explanation := "其他公害的开放类别，须逐案核证。", value := .term otherHazard }
+                  { explanation := "其他公害的开放类别，须逐案核证。" }
           , { formalization := fun node =>
                 model root_field hazards : List ObjectId :=
                   (protectEnvironment.hazardScope.map Prod.fst) => node }
@@ -130,8 +130,8 @@ formalized_article article26
   -- AI 层级原文：句子｜国家组织和鼓励植树造林，保护林木。
   | S forests source 26 "2"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
-          { explanation := "组织、鼓励与保护的共同国家主体。", value := .term state }
+        model state := stateNature.subject.id =>
+          { explanation := "组织、鼓励与保护的共同国家主体。" }
     -- AI 层级原文：动词短语｜组织和鼓励植树造林，保护林木
     | VERB
       -- AI 层级原文：动词短语｜组织和鼓励植树造林
@@ -140,29 +140,29 @@ formalized_article article26
         | VERB collect plantingActions
           | VERB "组织" =>
               model organizePlanting : ObjectId := ⟨"cn.constitution.art26.organizePlanting"⟩ =>
-                { explanation := "组织植树造林，与鼓励分开。", value := .term organizePlanting }
+                { explanation := "组织植树造林，与鼓励分开。" }
           | CCONJ "和" []
           | VERB "鼓励" .conj =>
               model encouragePlanting : ObjectId := ⟨"cn.constitution.art26.encouragePlanting"⟩ =>
-                { explanation := "鼓励不等于授予个案补贴。", value := .term encouragePlanting }
+                { explanation := "鼓励不等于授予个案补贴。" }
         -- AI 层级原文：动词短语｜植树造林
         | VERB
           -- AI 层级原文：动词短语｜植树
           | VERB
             | VERB "植" =>
                 model plant : ObjectId := ⟨"cn.constitution.art26.plant"⟩ =>
-                  { explanation := "具体植树活动，不把树已经成林当成先决条件。", value := .term plant }
+                  { explanation := "具体植树活动，不把树已经成林当成先决条件。" }
             | NOUN "树" =>
                 model plantedTree : ObjectId := ⟨"cn.constitution.art26.plantedTree"⟩ =>
-                  { explanation := "植的直接对象，和后项成林目标分开。", value := .term plantedTree }
+                  { explanation := "植的直接对象，和后项成林目标分开。" }
           -- AI 层级原文：动词短语｜造林
           | VERB .conj
             | VERB "造" =>
                 model afforest : ObjectId := ⟨"cn.constitution.art26.afforest"⟩ =>
-                  { explanation := "指造林活动，不要求先后顺序，不与保育现有林木等同。", value := .term afforest }
+                  { explanation := "指造林活动，不要求先后顺序，不与保育现有林木等同。" }
             | NOUN "林" =>
                 model plantingTrees : ObjectId := ⟨"cn.constitution.art26.plantingTrees"⟩ =>
-                  { explanation := "组织或鼓励的完整植树造林活动。", value := .term plantingTrees }
+                  { explanation := "组织或鼓励的完整植树造林活动。" }
         , { description := "组织和鼓励共同作用于植树造林，不在这里设定实际批准或给付。",
             formalization := fun node =>
               model root_field planting :
@@ -179,10 +179,10 @@ formalized_article article26
       | VERB .conj
         | VERB "保护" =>
             model protectTrees : ObjectId := ⟨"cn.constitution.art26.protectTrees"⟩ =>
-              { explanation := "保护林木与植树造林各为一道规范。", value := .term protectTrees }
+              { explanation := "保护林木与植树造林各为一道规范。" }
         | NOUN "林木" =>
             model trees : ObjectId := ⟨"cn.constitution.art26.trees"⟩ =>
-              { explanation := "保育的特定对象；不推断个案采伐权。", value := .term trees }
+              { explanation := "保育的特定对象；不推断个案采伐权。" }
         , { description := "保护林木另为一项职责，不以已开展植树造林为前提。",
             formalization := fun node =>
               model root_field conservation :

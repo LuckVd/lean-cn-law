@@ -23,16 +23,16 @@ formalized_article article8
     | NOUN
       | NOUN "农村" =>
           model root_field ruralScope : ObjectId := ⟨"cn.constitution.art8.ruralScope"⟩ =>
-            { explanation := "限定组织位于农村经济语境，并非以居住事实代替参加关系。", value := .term ruralScope }
+            { explanation := "限定组织位于农村经济语境，并非以居住事实代替参加关系。" }
       | NOUN "集体" =>
-          model collectiveScope : ObjectId := publicOwnershipFoundation.collectiveOwnership =>
-            { explanation := "沿用第六条的集体所有制概念，不把家庭承包解释成家庭所有。", value := .term collectiveScope }
+          model collectiveScope := publicOwnershipFoundation.collectiveOwnership =>
+            { explanation := "沿用第六条的集体所有制概念，不把家庭承包解释成家庭所有。" }
       | NOUN "经济" =>
-          model economicScope : ObjectId := publicOwnershipFoundation.economicDomain =>
-            { explanation := "限定组织的活动领域。", value := .term economicScope }
+          model economicScope := publicOwnershipFoundation.economicDomain =>
+            { explanation := "限定组织的活动领域。" }
       | NOUN "组织" =>
           model actorHead : ObjectId := ⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩ =>
-            { explanation := "中心词指组织类别，不认定具体成员或法人登记。", value := .term actorHead }
+            { explanation := "中心词指组织类别，不认定具体成员或法人登记。" }
       , { description := "整个农村集体经济组织是本句主体，不推定其成员身份或法人登记。"
           formalization := fun node =>
             model root_field actor : ObjectId := ruralOperatingSystem.actorHead =>
@@ -56,13 +56,13 @@ formalized_article article8
             | NOUN export_term householdOperationTerm
               | NOUN "家庭" =>
                   model root_field operationHousehold : ObjectId := ⟨"cn.constitution.art8.householdOperationUnit"⟩ =>
-                    { explanation := "以家庭为经营层面的单位，不直接写定土地所有人。", value := .term operationHousehold }
+                    { explanation := "以家庭为经营层面的单位，不直接写定土地所有人。" }
               | VERB "承包" =>
                   model root_field contracting : ObjectId := ⟨"cn.constitution.art8.householdContracting"⟩ =>
-                    { explanation := "家庭经营的承包环节，不等同于已经有效订约。", value := .term contracting }
+                    { explanation := "家庭经营的承包环节，不等同于已经有效订约。" }
               | NOUN "经营" =>
                   model householdOperationHead : ObjectId := ⟨"cn.constitution.art8.householdContractOperation"⟩ =>
-                    { explanation := "这里的经营是制度的基础，不等同于国家保护义务。", value := .term householdOperationHead }
+                    { explanation := "这里的经营是制度的基础，不等同于国家保护义务。" }
               , { description := "家庭承包经营是双层体制的基础，不把集体所有变为家庭所有。"
                   formalization := fun node =>
                     model root_field householdOperation : ObjectId := ruralOperatingSystem.householdOperationHead =>
@@ -84,10 +84,10 @@ formalized_article article8
             | VERB collect operationModes
               | VERB "统" =>
                   model unifiedOperation : ObjectId := ⟨"cn.constitution.art8.unifiedOperation"⟩ =>
-                    { explanation := "指体制中的统一经营一侧，不预设具体经营范围。", value := .term unifiedOperation }
+                    { explanation := "指体制中的统一经营一侧，不预设具体经营范围。" }
               | VERB "分" .conj =>
                   model separateOperation : ObjectId := ⟨"cn.constitution.art8.separateOperation"⟩ =>
-                    { explanation := "指体制中的分散经营一侧，不从这一字推定合同条款。", value := .term separateOperation }
+                    { explanation := "指体制中的分散经营一侧，不从这一字推定合同条款。" }
             | VERB "结合" =>
                 model root_field integration : ObjectId := ⟨"cn.constitution.art8.integratedCollectiveAndSeparateOperation"⟩ =>
                   { explanation := "统与分结合是同一双层体制的另一特征，不另建第三层。",
@@ -100,13 +100,13 @@ formalized_article article8
         | NOUN export_term twoTierOperationTerm
           | ADJ "双层" =>
               model levelCount : Nat := 2 =>
-                { explanation := "体制是双层，不把「统分结合」另外计作第三层。", value := .term levelCount }
+                { explanation := "体制是双层，不把「统分结合」另外计作第三层。" }
           | NOUN "经营" =>
               model operationDomain : ObjectId := ⟨"cn.constitution.art8.operationDomain"⟩ =>
-                { explanation := "层次划分属于经营体制，不规定两个所有权层级。", value := .term operationDomain }
+                { explanation := "层次划分属于经营体制，不规定两个所有权层级。" }
           | NOUN "体制" =>
               model systemHead : ObjectId := ⟨"cn.constitution.art8.twoTierOperation"⟩ =>
-                { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。", value := .term systemHead }
+                { explanation := "整个体制承接基础与统分结合，不把两个特征当成两个独立体制。" }
           , { description := "中心词共同承接前面两项规定，不直接决定某项承包合同。"
               formalization := fun node =>
                 model root_field system : ObjectId := ruralOperatingSystem.systemHead =>
@@ -180,8 +180,8 @@ formalized_article article8
         -- AI 层级原文：名词短语｜农村人民公社
         | NOUN export_term ruralCommunesTerm
           | NOUN "农村" =>
-              model communeScope : ObjectId := ruralOperatingSystem.ruralScope =>
-                  { explanation := "早期农村修饰人民公社；不把农村人民公社回填到其他版次。", value := .term communeScope }
+              model communeScope := ruralOperatingSystem.ruralScope =>
+                  { explanation := "早期农村修饰人民公社；不把农村人民公社回填到其他版次。" }
           | NOUN "人民公社" =>
               model communes : ObjectId := ⟨"cn.constitution.art8.ruralPeopleCommunes"⟩ =>
                 { explanation := "只在早期原文列入；不把它回填到改文后的经营体制。"
@@ -189,7 +189,7 @@ formalized_article article8
         | PUNCT "、"
         | NOUN "农业生产合作社" export_term agriculturalCooperativeTerm =>
             model cooperatives : ObjectId := ⟨"cn.constitution.art8.agriculturalProductionCooperatives"⟩ =>
-              { explanation := "早期原文明确列举的组织形态。", value := .term cooperatives }
+              { explanation := "早期原文明确列举的组织形态。" }
         | CCONJ "和" =>
             model earlyCoordination : (List ObjectId → ObjectId → List ObjectId) :=
               List.concat =>
@@ -206,14 +206,14 @@ formalized_article article8
             -- AI 层级原文：名词短语｜家庭联产承包
             | NOUN
               | NOUN "家庭" =>
-                  model historicHousehold : ObjectId := ruralOperatingSystem.operationHousehold =>
-                      { explanation := "指家庭单位；这个旧版责任制不等同于后来的双层体制。", value := .term historicHousehold }
+                  model historicHousehold := ruralOperatingSystem.operationHousehold =>
+                      { explanation := "指家庭单位；这个旧版责任制不等同于后来的双层体制。" }
               | VERB "联产" =>
                   model outputLink : ObjectId := ⟨"cn.constitution.art8.linkedOutput"⟩ =>
-                      { explanation := "联产限定旧版承包责任制，不由本条推定合同指标。", value := .term outputLink }
+                      { explanation := "联产限定旧版承包责任制，不由本条推定合同指标。" }
               | VERB "承包" =>
-                  model historicContracting : ObjectId := ruralOperatingSystem.contracting =>
-                      { explanation := "承包是这一版的责任制中的环节，不推定具体合同。", value := .term historicContracting }
+                  model historicContracting := ruralOperatingSystem.contracting =>
+                      { explanation := "承包是这一版的责任制中的环节，不推定具体合同。" }
             | AUX "为" =>
                 model madePrimary :
                   (ObjectId × ObjectId × ObjectId → ObjectId →
@@ -222,7 +222,7 @@ formalized_article article8
                     { explanation := "把主导属性接到家庭联产承包这一整个方式上。", value := .term madePrimary }
             | NOUN "主" =>
                 model priority : ObjectId := ⟨"cn.constitution.art8.historicPrimaryMethod"⟩ =>
-                    { explanation := "1993 年的为主不等于排除其他合作形式。", value := .term priority }
+                    { explanation := "1993 年的为主不等于排除其他合作形式。" }
             | PART "的" []
           | NOUN "责任制" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art8.householdContractResponsibility"⟩ =>
@@ -244,19 +244,19 @@ formalized_article article8
           | NOUN
             | NOUN "生产" =>
                 model production : ObjectId := ⟨"cn.constitution.art8.productionCooperation"⟩ =>
-                  { explanation := "列举的合作经济形式之一。", value := .term production }
+                  { explanation := "列举的合作经济形式之一。" }
             | PUNCT "、" []
             | NOUN "供销" .conj =>
                 model supply : ObjectId := ⟨"cn.constitution.art8.supplyCooperation"⟩ =>
-                  { explanation := "列举的合作经济形式之一。", value := .term supply }
+                  { explanation := "列举的合作经济形式之一。" }
             | PUNCT "、" []
             | NOUN "信用" .conj =>
                 model credit : ObjectId := ⟨"cn.constitution.art8.creditCooperation"⟩ =>
-                  { explanation := "列举的合作经济形式之一。", value := .term credit }
+                  { explanation := "列举的合作经济形式之一。" }
             | PUNCT "、" []
             | NOUN "消费" .conj =>
                 model consumption : ObjectId := ⟨"cn.constitution.art8.consumerCooperation"⟩ =>
-                  { explanation := "列举的合作经济形式之一。", value := .term consumption }
+                  { explanation := "列举的合作经济形式之一。" }
             | PART "等" =>
                 model openExamples : Bool := true =>
                   { explanation := "这组合作经济形式是举例，并未封闭分类。"
@@ -267,14 +267,14 @@ formalized_article article8
                     { explanation := "各种涵盖各合作形式，等保留开放列举。", value := .term allForms }
             | NOUN "形式" =>
                 model ways : ObjectId := ⟨"cn.constitution.art8.cooperativeForms"⟩ =>
-                    { explanation := "中心词承接开放的合作形式列举。", value := .term ways }
+                    { explanation := "中心词承接开放的合作形式列举。" }
           | PART "的" =>
               model formQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                 (fun aspect head => ⟨head, aspect⟩) =>
                   { explanation := "形式限定合作经济。", value := .term formQualifier }
         | NOUN "合作" =>
             model cooperationCharacter : ObjectId := ⟨"cn.constitution.art8.cooperationCharacter"⟩ =>
-                { explanation := "分类对象须为合作经济，不是所有农村经济。", value := .term cooperationCharacter }
+                { explanation := "分类对象须为合作经济，不是所有农村经济。" }
         | NOUN "经济" =>
             model forms : ObjectId := ⟨"cn.constitution.art8.ruralCooperativeEconomy"⟩ =>
               { explanation := "「等」表明形式列举开放，未列明不等于不属于合作经济。",
@@ -287,24 +287,24 @@ formalized_article article8
     -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
     | NOUN
       | NOUN "社会主义" =>
-          model socialistCharacter : ObjectId := stateNature.ideology =>
-              { explanation := "限定所分类到的所有制经济，不推断单项产权。", value := .term socialistCharacter }
+          model socialistCharacter := stateNature.ideology =>
+              { explanation := "限定所分类到的所有制经济，不推断单项产权。" }
       -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
       | NOUN .adjunction
         | NOUN "劳动群众" =>
-            model ownersAsGroup : ObjectId := publicOwnershipFoundation.workersAsGroup =>
-                { explanation := "复用第六条的集体来源，非事实上的个人成员。", value := .term ownersAsGroup }
+            model ownersAsGroup := publicOwnershipFoundation.workersAsGroup =>
+                { explanation := "复用第六条的集体来源，非事实上的个人成员。" }
         | NOUN "集体" =>
-            model collectiveCharacter : ObjectId := publicOwnershipFoundation.collectiveOwner =>
-                { explanation := "复用第六条集体归属，不指认任一现实资产。", value := .term collectiveCharacter }
+            model collectiveCharacter := publicOwnershipFoundation.collectiveOwner =>
+                { explanation := "复用第六条集体归属，不指认任一现实资产。" }
         | NOUN "所有制" =>
-            model category : ObjectId := publicOwnershipFoundation.collectiveOwnership =>
+            model category := publicOwnershipFoundation.collectiveOwnership =>
               { explanation := "引用第六条的劳动群众集体所有制；在本句作为被分类经济的所有制性质。",
                 value := .term category }
         , { formalization := fun node => use_term publicOwnershipFoundation.collectiveOwnershipTerm => node }
       | NOUN "经济" =>
-          model economicCategoryHead : ObjectId := publicOwnershipFoundation.economicDomain =>
-              { explanation := "所分类的是经济，不能把属性当作主体资格。", value := .term economicCategoryHead }
+          model economicCategoryHead := publicOwnershipFoundation.economicDomain =>
+              { explanation := "所分类的是经济，不能把属性当作主体资格。" }
       , { description := "界定农村合作经济的所有制类别，不认定个案财产归属。"
           formalization := fun node =>
             model classification : NKind := .definition => node }
@@ -323,17 +323,17 @@ formalized_article article8
         -- AI 层级原文：名词短语｜农村集体经济组织
         | NOUN export_term ruralCollectiveOrganizationTerm
           | NOUN "农村" =>
-              model rightsRuralScope : ObjectId := ruralOperatingSystem.ruralScope =>
-                { explanation := "参加对象限于农村集体经济组织，不等同于住在农村。", value := .term rightsRuralScope }
+              model rightsRuralScope := ruralOperatingSystem.ruralScope =>
+                { explanation := "参加对象限于农村集体经济组织，不等同于住在农村。" }
           | NOUN "集体" =>
-              model rightsCollectiveScope : ObjectId := ruralOperatingSystem.collectiveScope =>
-                { explanation := "限定组织类别，不直接认定集体成员资格。", value := .term rightsCollectiveScope }
+              model rightsCollectiveScope := ruralOperatingSystem.collectiveScope =>
+                { explanation := "限定组织类别，不直接认定集体成员资格。" }
           | NOUN "经济" =>
-              model rightsEconomicScope : ObjectId := ruralOperatingSystem.economicScope =>
-                { explanation := "指参加关系的经济领域，不能因为是同一个地点就纳入。", value := .term rightsEconomicScope }
+              model rightsEconomicScope := ruralOperatingSystem.economicScope =>
+                { explanation := "指参加关系的经济领域，不能因为是同一个地点就纳入。" }
           | NOUN "组织" =>
-              model rightsOrganizationHead : ObjectId := ruralOperatingSystem.actor =>
-                { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。", value := .term rightsOrganizationHead }
+              model rightsOrganizationHead := ruralOperatingSystem.actor =>
+                { explanation := "沿用参加关系中的组织类别，实际参加仍须证据。" }
           , { description := "参加关系的组织一端；早期版已出现，不把它的定义移到后来新增的第一句。"
               formalization := fun node =>
                 model root_field participatingOrganization : ObjectId := boundedRuralRights.rightsOrganizationHead =>
@@ -372,17 +372,17 @@ formalized_article article8
             | VERB .adjunction
               | NOUN "法律" =>
                   model scopeLaw : ObjectId := ⟨"cn.constitution.art8.applicableScopeLaw"⟩ =>
-                    { explanation := "要求核实适用于所问活动的规范，不以一般“合法”标签代替。", value := .term scopeLaw }
+                    { explanation := "要求核实适用于所问活动的规范，不以一般“合法”标签代替。" }
               | VERB "规定" =>
                   model scopePrescription : ObjectId := ⟨"cn.constitution.art8.prescribedScope"⟩ =>
-                    { explanation := "规范必须确实规定相关活动范围，不能以法源存在代替。", value := .term scopePrescription }
+                    { explanation := "规范必须确实规定相关活动范围，不能以法源存在代替。" }
               | PART "的" =>
                   model prescribedBy : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                     (fun law prescription scope => ⟨scope, (law, prescription)⟩) =>
                       { explanation := "法律规定限定范围的规范依据。", value := .term prescribedBy }
             | NOUN "范围" =>
                 model statutoryScopeHead : ObjectId := ⟨"cn.constitution.art8.statutoryActivityScope"⟩ =>
-                  { explanation := "法定范围须分别核对到动作和对象。", value := .term statutoryScopeHead }
+                  { explanation := "法定范围须分别核对到动作和对象。" }
             , { description := "整个「法律规定的范围」来自适用规范，不由本款的活动列表代替。"
                 formalization := fun node =>
                   model root_field statutoryScope : ObjectId := boundedRuralRights.statutoryScopeHead =>
@@ -412,16 +412,16 @@ formalized_article article8
               | PUNCT "、" []
               | NOUN "自留山" .conj export_term retainedHillTerm =>
                   model root_field hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
-                    { explanation := "与自留地分别列入经营范围。", value := .term hill }
+                    { explanation := "与自留地分别列入经营范围。" }
               | PUNCT "、" []
               -- AI 层级原文：名词短语｜家庭副业
               | NOUN .conj export_term householdSidelineTerm
                 | NOUN "家庭" .compound =>
-                    model sidelineHousehold : ObjectId := ruralOperatingSystem.operationHousehold =>
-                      { explanation := "限定副业是家庭副业，不等同于任意经营。", value := .term sidelineHousehold }
+                    model sidelineHousehold := ruralOperatingSystem.operationHousehold =>
+                      { explanation := "限定副业是家庭副业，不等同于任意经营。" }
                 | NOUN "副业" =>
                     model sidelineHead : ObjectId := ⟨"cn.constitution.art8.householdSideline"⟩ =>
-                      { explanation := "与自留地、自留山各为经营对象，不把饲养并入这一名词。", value := .term sidelineHead }
+                      { explanation := "与自留地、自留山各为经营对象，不把饲养并入这一名词。" }
                 , { description := "经营的第三个对象，不解释为无限范围的营业权。"
                     formalization := fun node =>
                       model root_field sideline : ObjectId := boundedRuralRights.sidelineHead =>
@@ -435,7 +435,7 @@ formalized_article article8
           | VERB .conj
             | VERB "饲养" =>
                 model root_field raise : ObjectId := ⟨"cn.constitution.art8.raiseRetainedLivestock"⟩ =>
-                  { explanation := "另一谓语；专门作用于后接自留畜。", value := .term raise }
+                  { explanation := "另一谓语；专门作用于后接自留畜。" }
             | NOUN "自留畜" export_term retainedLivestockTerm =>
                 model root_field livestock : ObjectId := ⟨"cn.constitution.art8.retainedLivestock"⟩ =>
                   { explanation := "饲养的对象；该权利也受法律规定范围限制。",
@@ -498,34 +498,34 @@ formalized_article article8
         | NOUN
           | NOUN "手工业" =>
               model root_field handicrafts : ObjectId := ⟨"cn.constitution.art8.handicrafts"⟩ =>
-                { explanation := "城镇合作经济例示涉及的行业之一。", value := .term handicrafts }
+                { explanation := "城镇合作经济例示涉及的行业之一。" }
           | PUNCT "、" []
           | NOUN "工业" .conj =>
               model root_field industry : ObjectId := ⟨"cn.constitution.art8.industry"⟩ =>
-                { explanation := "与手工业等分别列举。", value := .term industry }
+                { explanation := "与手工业等分别列举。" }
           | PUNCT "、" []
           | NOUN "建筑业" .conj =>
               model root_field construction : ObjectId := ⟨"cn.constitution.art8.construction"⟩ =>
-                { explanation := "建筑行业中的合作经济是该分类的例子。", value := .term construction }
+                { explanation := "建筑行业中的合作经济是该分类的例子。" }
           | PUNCT "、" []
           | NOUN "运输业" .conj =>
               model root_field transport : ObjectId := ⟨"cn.constitution.art8.transport"⟩ =>
-                { explanation := "运输行业中的合作经济是该分类的例子。", value := .term transport }
+                { explanation := "运输行业中的合作经济是该分类的例子。" }
           | PUNCT "、" []
           | NOUN "商业" .conj =>
               model root_field commerce : ObjectId := ⟨"cn.constitution.art8.commerce"⟩ =>
-                { explanation := "商业行业中的合作经济是该分类的例子。", value := .term commerce }
+                { explanation := "商业行业中的合作经济是该分类的例子。" }
           | PUNCT "、" []
           | NOUN "服务业" .conj =>
               model root_field services : ObjectId := ⟨"cn.constitution.art8.services"⟩ =>
-                { explanation := "服务行业中的合作经济是该分类的例子。", value := .term services }
+                { explanation := "服务行业中的合作经济是该分类的例子。" }
           | PART "等" =>
               model root_field openIndustries : Bool := true =>
                 { explanation := "行业列举开放，不因一个行业未列名而直接排除其合作经济。"
                   value := .term openIndustries }
           | NOUN "行业" =>
               model industryDomain : ObjectId := ⟨"cn.constitution.art8.industryDomain"⟩ =>
-                { explanation := "行业限定合作经济的活动领域，列举仍开放。", value := .term industryDomain }
+                { explanation := "行业限定合作经济的活动领域，列举仍开放。" }
         | PART "的" =>
             model industryQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
               (fun aspect head => ⟨head, aspect⟩) =>
@@ -539,15 +539,15 @@ formalized_article article8
                 ruralCooperatives.allForms =>
                   { explanation := "各种针对合作形式，并非行业清单封闭。", value := .term allUrbanForms }
           | NOUN "形式" =>
-              model urbanWays : ObjectId := ruralCooperatives.ways =>
-                { explanation := "各种形式是同一分类下的方式，不限制为前款列出的四种。", value := .term urbanWays }
+              model urbanWays := ruralCooperatives.ways =>
+                { explanation := "各种形式是同一分类下的方式，不限制为前款列出的四种。" }
           | PART "的" =>
               model urbanFormQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
                 ruralCooperatives.formQualifier =>
                   { explanation := "各形式限定合作经济。", value := .term urbanFormQualifier }
         | NOUN "合作" =>
-            model urbanCooperation : ObjectId := ruralCooperatives.cooperationCharacter =>
-              { explanation := "只分类有合作性质的经营体，不把所有城镇企业都归入。", value := .term urbanCooperation }
+            model urbanCooperation := ruralCooperatives.cooperationCharacter =>
+              { explanation := "只分类有合作性质的经营体，不把所有城镇企业都归入。" }
         | NOUN "经济" =>
             model root_field form : ObjectId := ⟨"cn.constitution.art8.urbanCooperativeEconomy"⟩ =>
               { explanation := "分类的是这些行业中的合作经济形式，不是相关行业的全部经营体。",
@@ -566,24 +566,24 @@ formalized_article article8
       -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
       | NOUN
         | NOUN "社会主义" =>
-            model urbanIdeology : ObjectId := stateNature.ideology =>
-              { explanation := "修饰分类结果所指的所有制经济，不等同于资产权属认定。", value := .term urbanIdeology }
+            model urbanIdeology := stateNature.ideology =>
+              { explanation := "修饰分类结果所指的所有制经济，不等同于资产权属认定。" }
         -- AI 层级原文：名词短语·修饰｜劳动群众集体所有制
         | NOUN .adjunction
           | NOUN "劳动群众" =>
-              model urbanWorkers : ObjectId := publicOwnershipFoundation.workersAsGroup =>
-                { explanation := "复用第六条的劳动群众概念，不认定个案成员。", value := .term urbanWorkers }
+              model urbanWorkers := publicOwnershipFoundation.workersAsGroup =>
+                { explanation := "复用第六条的劳动群众概念，不认定个案成员。" }
           | NOUN "集体" =>
-              model urbanCollective : ObjectId := publicOwnershipFoundation.collectiveOwner =>
-                { explanation := "群体归属不是个人产权证明。", value := .term urbanCollective }
+              model urbanCollective := publicOwnershipFoundation.collectiveOwner =>
+                { explanation := "群体归属不是个人产权证明。" }
           | NOUN "所有制" =>
               model root_field category : ObjectId := publicOwnershipFoundation.collectiveOwnership =>
                 { explanation := "复用第六条的同一所有制性质，不据此认定单个企业的法律登记。"
                   value := .term category }
           , { formalization := fun node => use_term publicOwnershipFoundation.collectiveOwnershipTerm => node }
         | NOUN "经济" =>
-            model urbanClassHead : ObjectId := publicOwnershipFoundation.economicDomain =>
-              { explanation := "分类结果是经济领域的所有制类别。", value := .term urbanClassHead }
+            model urbanClassHead := publicOwnershipFoundation.economicDomain =>
+              { explanation := "分类结果是经济领域的所有制类别。" }
       , { description := "未列名行业不能仅凭不在清单中而排除；仍须核实是城镇合作经济。"
           formalization := fun node =>
             model classification : NKind := .definition =>
@@ -638,16 +638,16 @@ formalized_article article8
             | NOUN
               | NOUN "城乡" =>
                   model territorialScope : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralScope"⟩ =>
-                    { explanation := "城乡都纳入，不能以农村范围排除城镇。", value := .term territorialScope }
+                    { explanation := "城乡都纳入，不能以农村范围排除城镇。" }
               | NOUN "集体" =>
-                  model protectedCollective : ObjectId := publicOwnershipFoundation.collectiveOwnership =>
-                    { explanation := "此处限定组织类型，而不推定某个组织的权利。", value := .term protectedCollective }
+                  model protectedCollective := publicOwnershipFoundation.collectiveOwnership =>
+                    { explanation := "此处限定组织类型，而不推定某个组织的权利。" }
               | NOUN "经济" =>
-                  model protectedEconomicDomain : ObjectId := publicOwnershipFoundation.economicDomain =>
-                    { explanation := "组织必须属于这里所说的集体经济领域。", value := .term protectedEconomicDomain }
+                  model protectedEconomicDomain := publicOwnershipFoundation.economicDomain =>
+                    { explanation := "组织必须属于这里所说的集体经济领域。" }
               | NOUN "组织" =>
                   model protectionHead : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩ =>
-                    { explanation := "中心词指应保护的组织类别，不是国有经济。", value := .term protectionHead }
+                    { explanation := "中心词指应保护的组织类别，不是国有经济。" }
               , { description := "城乡均在保护范围，不等同为某个具名集体组织。"
                   formalization := fun node =>
                     model root_field organizations : ObjectId := protectAndSupport.protectionHead =>
@@ -681,7 +681,7 @@ formalized_article article8
                     { explanation := "权利和利益分项核证。", value := .term protectedPair }
             | NOUN "利益" .conj =>
                 model root_field interests : ObjectId := ⟨"cn.constitution.art8.protectedInterests"⟩ =>
-                  { explanation := "与权利并列，单独核对合法性。", value := .term interests }
+                  { explanation := "与权利并列，单独核对合法性。" }
         , { description := "两类保护对象分别核对同一类合法性要求；不把它套到后文的促进发展。"
             formalization := fun node =>
               model protectionFor :
@@ -700,35 +700,35 @@ formalized_article article8
         | VERB
           | VERB "鼓励" =>
               model root_field encourage : ObjectId := ⟨"cn.constitution.art8.encourageDevelopment"⟩ =>
-                { explanation := "促进发展的方式之一，不等于个案给付或奖励权。", value := .term encourage }
+                { explanation := "促进发展的方式之一，不等于个案给付或奖励权。" }
           | PUNCT "、" []
           | VERB "指导" .conj =>
               model root_field guide : ObjectId := ⟨"cn.constitution.art8.guideDevelopment"⟩ =>
-                { explanation := "促进发展的方式之一，不直接创设指令权限。", value := .term guide }
+                { explanation := "促进发展的方式之一，不直接创设指令权限。" }
           | CCONJ "和" =>
               model supportActions : (ObjectId → ObjectId → ObjectId → List ObjectId) :=
                 (fun encourage guide assist => [encourage, guide, assist]) =>
                   { explanation := "三个动作共享发展对象。", value := .term supportActions }
           | VERB "帮助" .conj =>
               model root_field assist : ObjectId := ⟨"cn.constitution.art8.assistDevelopment"⟩ =>
-                { explanation := "促进发展的方式之一，本句没有设定具体给付数额。", value := .term assist }
+                { explanation := "促进发展的方式之一，本句没有设定具体给付数额。" }
         -- AI 层级原文：名词短语｜集体经济的发展
         | NOUN
           -- AI 层级原文：名词短语·修饰｜集体经济的
           | NOUN .adjunction
             | NOUN "集体" =>
-                model promotedCollective : ObjectId := publicOwnershipFoundation.collectiveOwnership =>
-                  { explanation := "限定扶持对象是集体经济，不把具体组织的合法性条件套过来。", value := .term promotedCollective }
+                model promotedCollective := publicOwnershipFoundation.collectiveOwnership =>
+                  { explanation := "限定扶持对象是集体经济，不把具体组织的合法性条件套过来。" }
             | NOUN "经济" =>
-                model promotionDomain : ObjectId := publicOwnershipFoundation.economicDomain =>
-                  { explanation := "被促进的是集体经济，不是任一户的个案权益。", value := .term promotionDomain }
+                model promotionDomain := publicOwnershipFoundation.economicDomain =>
+                  { explanation := "被促进的是集体经济，不是任一户的个案权益。" }
             | PART "的" =>
                 model developmentOf : (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                   (fun collective domain development => ⟨development, (collective, domain)⟩) =>
                     { explanation := "发展限于集体经济。", value := .term developmentOf }
           | NOUN "发展" =>
               model developmentHead : ObjectId := ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩ =>
-                { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。", value := .term developmentHead }
+                { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }
           , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。"
               formalization := fun node =>
                 model root_field development : ObjectId := protectAndSupport.developmentHead =>

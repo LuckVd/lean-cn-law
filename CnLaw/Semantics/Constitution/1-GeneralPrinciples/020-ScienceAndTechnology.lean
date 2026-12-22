@@ -26,7 +26,7 @@ formalized_article article20
       | VERB
         | VERB "发展" =>
             model developScience : ObjectId := ⟨"cn.constitution.art20.developScience"⟩ =>
-              { explanation := "发展自然科学与社会科学事业。", value := .term developScience }
+              { explanation := "发展自然科学与社会科学事业。" }
         -- AI 层级原文：名词短语｜自然科学和社会科学事业
         | NOUN
           -- AI 层级原文：名词短语·修饰｜自然科学和社会科学
@@ -35,7 +35,7 @@ formalized_article article20
             | NOUN export_term naturalScienceTerm
               | ADJ "自然" =>
                   model nature : ObjectId := ⟨"cn.constitution.art20.nature"⟩ =>
-                    { explanation := "限定自然科学领域，不包括另一支社会科学。", value := .term nature }
+                    { explanation := "限定自然科学领域，不包括另一支社会科学。" }
               | NOUN "科学" =>
                   model naturalScience : ObjectId := ⟨"cn.constitution.art20.naturalScience"⟩ =>
                     { explanation := "发展对象之一，与社会科学共享中心词「事业」。",
@@ -45,19 +45,19 @@ formalized_article article20
             | NOUN .conj export_term socialScienceTerm
               | ADJ "社会" =>
                   model society : ObjectId := ⟨"cn.constitution.art20.society"⟩ =>
-                    { explanation := "限定社会科学领域，事业的中心词与自然科学共享。", value := .term society }
+                    { explanation := "限定社会科学领域，事业的中心词与自然科学共享。" }
               | NOUN "科学" =>
                   model socialScience : ObjectId := ⟨"cn.constitution.art20.socialScience"⟩ =>
-                    { explanation := "另一发展领域，不与自然科学等义。", value := .term socialScience }
+                    { explanation := "另一发展领域，不与自然科学等义。" }
           | NOUN "事业" =>
               model undertaking : ObjectId := ⟨"cn.constitution.art20.undertaking"⟩ =>
-                { explanation := "国家发展的是两种科学事业，不是任意成果或知识。", value := .term undertaking }
+                { explanation := "国家发展的是两种科学事业，不是任意成果或知识。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜普及科学和技术知识
       | VERB .conj
         | VERB "普及" =>
             model popularizeKnowledge : ObjectId := ⟨"cn.constitution.art20.popularizeKnowledge"⟩ =>
-              { explanation := "普及科学与技术两类知识。", value := .term popularizeKnowledge }
+              { explanation := "普及科学与技术两类知识。" }
         -- AI 层级原文：名词短语｜科学和技术知识
         | NOUN
           -- AI 层级原文：名词短语·修饰｜科学和技术
@@ -73,7 +73,7 @@ formalized_article article20
                     value := .term technicalKnowledge }
           | NOUN "知识" =>
               model knowledge : ObjectId := ⟨"cn.constitution.art20.knowledge"⟩ =>
-                { explanation := "科学和技术皆限定知识，不等同于成果奖励。", value := .term knowledge }
+                { explanation := "科学和技术皆限定知识，不等同于成果奖励。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜奖励科学研究成果和技术发明创造
       | VERB .conj
@@ -91,27 +91,27 @@ formalized_article article20
             | NOUN .adjunction
               | NOUN "科学" =>
                   model science : ObjectId := ⟨"cn.constitution.art20.science"⟩ =>
-                    { explanation := "限定研究的科学性质。", value := .term science }
+                    { explanation := "限定研究的科学性质。" }
               | NOUN "研究" =>
                   model research : ObjectId := ⟨"cn.constitution.art20.research"⟩ =>
-                    { explanation := "与成果构成来源关系，不凭有活动就认定有成果。", value := .term research }
+                    { explanation := "与成果构成来源关系，不凭有活动就认定有成果。" }
             | NOUN "成果" =>
                 model researchResult : ObjectId := ⟨"cn.constitution.art20.researchResult"⟩ =>
-                  { explanation := "奖励对象之一，具体成果须另证。", value := .term researchResult }
+                  { explanation := "奖励对象之一，具体成果须另证。" }
           | CCONJ "和" []
           -- AI 层级原文：名词短语｜技术发明创造
           | NOUN .conj export_term technicalInventionTerm
             | NOUN "技术" =>
                 model technicalCharacter : ObjectId := ⟨"cn.constitution.art20.technicalCharacter"⟩ =>
-                  { explanation := "限定发明创造的技术方面。", value := .term technicalCharacter }
+                  { explanation := "限定发明创造的技术方面。" }
             -- AI 层级原文：名词短语｜发明创造
             | NOUN
               | NOUN "发明" =>
                   model inventiveCharacter : ObjectId := ⟨"cn.constitution.art20.inventiveCharacter"⟩ =>
-                    { explanation := "是发明创造短语的一部分，不单设另一奖励项目。", value := .term inventiveCharacter }
+                    { explanation := "是发明创造短语的一部分，不单设另一奖励项目。" }
               | NOUN "创造" =>
                   model invention : ObjectId := ⟨"cn.constitution.art20.invention"⟩ =>
-                    { explanation := "第二类奖励对象，不要求同时属于研究成果。", value := .term invention }
+                    { explanation := "第二类奖励对象，不要求同时属于研究成果。" }
           , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
       , { description := "发展事业、普及知识和奖励成果分开；一个目标的证据不替代另一个。"
           formalization := fun node =>

@@ -31,17 +31,17 @@ formalized_article article21
       | VERB
         | VERB "发展" =>
             model developServices : ObjectId := ⟨"cn.constitution.art21.developServices"⟩ =>
-              { explanation := "发展医疗卫生事业。", value := .term developServices }
+              { explanation := "发展医疗卫生事业。" }
         -- AI 层级原文：名词短语｜医疗卫生事业
         | NOUN export_term healthServicesTerm
           -- AI 层级原文：名词短语｜医疗卫生
           | NOUN
             | NOUN "医疗" =>
                 model serviceCare : ObjectId := ⟨"cn.constitution.art21.medicalCare"⟩ =>
-                  { explanation := "医疗是事业的一个服务方面。", value := .term serviceCare }
+                  { explanation := "医疗是事业的一个服务方面。" }
             | NOUN "卫生" =>
                 model serviceHygiene : ObjectId := ⟨"cn.constitution.art21.healthServicesAspect"⟩ =>
-                  { explanation := "卫生是事业的另一个方面，不直接认定个案治疗。", value := .term serviceHygiene }
+                  { explanation := "卫生是事业的另一个方面，不直接认定个案治疗。" }
           | NOUN "事业" =>
               model healthServices : ObjectId := ⟨"cn.constitution.art21.healthServices"⟩ =>
                 { explanation := "医疗卫生事业的发展任务，不直接产生给付资格。",
@@ -51,14 +51,14 @@ formalized_article article21
       | VERB .conj
         | VERB "发展" =>
             model developMedicines : ObjectId := ⟨"cn.constitution.art21.developMedicines"⟩ =>
-              { explanation := "现代医药、我国传统医药是两个发展对象。", value := .term developMedicines }
+              { explanation := "现代医药、我国传统医药是两个发展对象。" }
         -- AI 层级原文：名词短语｜现代医药和我国传统医药
         | NOUN
           -- AI 层级原文：名词短语｜现代医药
           | NOUN export_term modernMedicineTerm
             | ADJ "现代" =>
                 model modern : ObjectId := ⟨"cn.constitution.art21.modernMedicineAspect"⟩ =>
-                  { explanation := "限定第一项所指医药，不能把现代性质代给另一项。", value := .term modern }
+                  { explanation := "限定第一项所指医药，不能把现代性质代给另一项。" }
             | NOUN "医药" =>
                 model modernMedicine : ObjectId := ⟨"cn.constitution.art21.modernMedicine"⟩ =>
                   { explanation := "发展医药的对象之一，和本国传统医药并列。",
@@ -68,11 +68,11 @@ formalized_article article21
           -- AI 层级原文：名词短语｜我国传统医药
           | NOUN .conj export_term domesticTraditionalMedicineTerm
             | PRON "我国" =>
-                model domesticTradition : ObjectId := stateNature.subject.id =>
-                  { explanation := "只修饰本国传统医药，不修饰现代医药。", value := .term domesticTradition }
+                model domesticTradition := stateNature.subject.id =>
+                  { explanation := "只修饰本国传统医药，不修饰现代医药。" }
             | ADJ "传统" =>
                 model traditional : ObjectId := ⟨"cn.constitution.art21.traditionalMedicineAspect"⟩ =>
-                  { explanation := "限定第二项医药的传统性质。", value := .term traditional }
+                  { explanation := "限定第二项医药的传统性质。" }
             | NOUN "医药" =>
                 model traditionalMedicine : ObjectId := ⟨"cn.constitution.art21.traditionalMedicine"⟩ =>
                   { explanation := "「我国」直接限定此项；并列不代表对任一疗法作同等效果认定。",
@@ -84,11 +84,11 @@ formalized_article article21
         | VERB collect measures
           | VERB "鼓励" =>
               model encourageFacilities : ObjectId := ⟨"cn.constitution.art21.encourageFacilities"⟩ =>
-                { explanation := "政策上的鼓励；不从此认定设施审批。", value := .term encourageFacilities }
+                { explanation := "政策上的鼓励；不从此认定设施审批。" }
           | CCONJ "和" []
           | VERB "支持" .conj =>
               model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
-                { explanation := "与鼓励共用举办设施的从句。", value := .term supportFacilities }
+                { explanation := "与鼓励共用举办设施的从句。" }
         -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
         | S
           -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
@@ -96,17 +96,17 @@ formalized_article article21
             -- AI 层级原文：名词短语｜农村集体经济组织
             | NOUN
               | ADJ "农村" =>
-                  model ruralScope : ObjectId := ruralOperatingSystem.ruralScope =>
-                    { explanation := "复用第八条的农村范围。", value := .term ruralScope }
+                  model ruralScope := ruralOperatingSystem.ruralScope =>
+                    { explanation := "复用第八条的农村范围。" }
               | ADJ "集体" =>
-                  model collectiveScope : ObjectId := ruralOperatingSystem.collectiveScope =>
-                    { explanation := "复用集体性质，不把同段的街道组织放入其中。", value := .term collectiveScope }
+                  model collectiveScope := ruralOperatingSystem.collectiveScope =>
+                    { explanation := "复用集体性质，不把同段的街道组织放入其中。" }
               | NOUN "经济" =>
-                  model economicScope : ObjectId := ruralOperatingSystem.economicScope =>
-                    { explanation := "限定第一类为经济组织。", value := .term economicScope }
+                  model economicScope := ruralOperatingSystem.economicScope =>
+                    { explanation := "限定第一类为经济组织。" }
               | NOUN "组织" =>
-                  model ruralOrganization : ObjectId := boundedRuralRights.participatingOrganization =>
-                    { explanation := "第一类承接第八条农村集体经济组织。", value := .term ruralOrganization }
+                  model ruralOrganization := boundedRuralRights.participatingOrganization =>
+                    { explanation := "第一类承接第八条农村集体经济组织。" }
               , { formalization := fun node => use_term boundedRuralRights.ruralCollectiveOrganizationTerm => node }
             | PUNCT "、"
             -- AI 层级原文：名词短语｜国家企业事业组织
@@ -114,21 +114,21 @@ formalized_article article21
               -- AI 层级原文：名词短语·修饰｜国家
               | NOUN .adjunction
                 | NOUN "国家" =>
-                    model nationalProvider : ObjectId := stateNature.subject.id =>
-                      { explanation := "同时限定企业组织和事业组织，不引申为政府机关。", value := .term nationalProvider }
+                    model nationalProvider := stateNature.subject.id =>
+                      { explanation := "同时限定企业组织和事业组织，不引申为政府机关。" }
               -- AI 层级原文：名词短语｜企业事业组织
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜企业事业
                 | NOUN .adjunction collect stateBodies
                   | NOUN "企业" =>
-                      model enterprise : ObjectId := encourageSocialEducation.enterpriseBranch =>
-                        { explanation := "复用第十九条国家企业事业组织的企业侧。", value := .term enterprise }
+                      model enterprise := encourageSocialEducation.enterpriseBranch =>
+                        { explanation := "复用第十九条国家企业事业组织的企业侧。" }
                   | NOUN "事业" .conj =>
-                      model institution : ObjectId := encourageSocialEducation.institutionBranch =>
-                        { explanation := "复用第十九条的事业侧。", value := .term institution }
+                      model institution := encourageSocialEducation.institutionBranch =>
+                        { explanation := "复用第十九条的事业侧。" }
                 | NOUN "组织" =>
-                    model stateInstitution : ObjectId := encourageSocialEducation.stateInstitution =>
-                      { explanation := "第二类组织承接第十九条的范围。", value := .term stateInstitution }
+                    model stateInstitution := encourageSocialEducation.stateInstitution =>
+                      { explanation := "第二类组织承接第十九条的范围。" }
               , { formalization := fun node => use_term encourageSocialEducation.stateEnterpriseInstitutionTerm => node }
             | CCONJ "和",
                 { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term FactStatus.or }
@@ -136,15 +136,15 @@ formalized_article article21
             | NOUN .conj export_term streetOrganizationsTerm
               | NOUN "街道" =>
                   model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>
-                    { explanation := "限定街道组织，不能凭所在地推定为街道办事处。", value := .term streetScope }
+                    { explanation := "限定街道组织，不能凭所在地推定为街道办事处。" }
               | NOUN "组织" =>
                   model streetOrganization : ObjectId := ⟨"cn.constitution.art21.streetOrganization"⟩ =>
-                    { explanation := "组织类型，并非直接指一个街道办事处。", value := .term streetOrganization }
+                    { explanation := "组织类型，并非直接指一个街道办事处。" }
           -- AI 层级原文：动词短语｜举办各种医疗卫生设施
           | VERB
             | VERB "举办" =>
                 model hostingHealthFacility : ObjectId := ⟨"cn.constitution.art21.hostingHealthFacility"⟩ =>
-                  { explanation := "所鼓励的行为是举办各种医疗卫生设施。", value := .term hostingHealthFacility }
+                  { explanation := "所鼓励的行为是举办各种医疗卫生设施。" }
             -- AI 层级原文：名词短语｜各种医疗卫生设施
             | NOUN
               | DET "各种",
@@ -152,14 +152,14 @@ formalized_article article21
               -- AI 层级原文：名词短语｜医疗卫生
               | NOUN
                 | NOUN "医疗" =>
-                    model facilityCare : ObjectId := promotePublicHealth.serviceCare =>
-                      { explanation := "两种鼓励行为均指举办医疗或卫生设施。", value := .term facilityCare }
+                    model facilityCare := promotePublicHealth.serviceCare =>
+                      { explanation := "两种鼓励行为均指举办医疗或卫生设施。" }
                 | NOUN "卫生" =>
-                    model facilityHygiene : ObjectId := promotePublicHealth.serviceHygiene =>
-                      { explanation := "同一设施须有医疗卫生用途之一。", value := .term facilityHygiene }
+                    model facilityHygiene := promotePublicHealth.serviceHygiene =>
+                      { explanation := "同一设施须有医疗卫生用途之一。" }
               | NOUN "设施" =>
                   model facility : ObjectId := ⟨"cn.constitution.art21.healthcareFacility"⟩ =>
-                    { explanation := "是举办的客体，医疗卫生是其用途范围。", value := .term facility }
+                    { explanation := "是举办的客体，医疗卫生是其用途范围。" }
         , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
             formalization := fun node =>
               model root_field support :
@@ -215,19 +215,19 @@ formalized_article article21
       | VERB .conj
         | VERB "开展" =>
             model runHealthActivities : ObjectId := ⟨"cn.constitution.art21.runHealthActivities"⟩ =>
-              { explanation := "国家开展群众性的卫生活动，独立于上一分句。", value := .term runHealthActivities }
+              { explanation := "国家开展群众性的卫生活动，独立于上一分句。" }
         -- AI 层级原文：名词短语｜群众性的卫生活动
         | NOUN
           -- AI 层级原文：形容词短语·修饰｜群众性的
           | ADJ .adjunction
             | ADJ "群众性" =>
                 model massParticipation : ObjectId := ⟨"cn.constitution.art21.massParticipation"⟩ =>
-                  { explanation := "只限定卫生活动，不前移到举办设施或药品发展。", value := .term massParticipation }
+                  { explanation := "只限定卫生活动，不前移到举办设施或药品发展。" }
             | PART "的",
                 { explanation := "群众性限定卫生活动。", value := .term promotePublicHealth.massParticipation }
           | NOUN "卫生" =>
-              model activityHygiene : ObjectId := promotePublicHealth.serviceHygiene =>
-                { explanation := "国家开展活动的卫生领域。", value := .term activityHygiene }
+              model activityHygiene := promotePublicHealth.serviceHygiene =>
+                { explanation := "国家开展活动的卫生领域。" }
           | NOUN "活动" =>
               model healthActivities : ObjectId := ⟨"cn.constitution.art21.healthActivities"⟩ =>
                 { explanation := "国家开展的群众性卫生活动，不是前项所支持的唯一设施类型。",
@@ -237,13 +237,13 @@ formalized_article article21
       | VERB .conj
         | VERB "保护" =>
             model protectHealth : ObjectId := ⟨"cn.constitution.art21.protectHealth"⟩ =>
-              { explanation := "保护人民健康，不是给付或个案效果。", value := .term protectHealth }
+              { explanation := "保护人民健康，不是给付或个案效果。" }
         -- AI 层级原文：名词短语｜人民健康
         | NOUN
           | NOUN "人民" =>
               use_term popularSovereignty.peopleTerm =>
-                model people : ObjectId := popularSovereignty.holder =>
-                  { explanation := "人民是健康的主体，国家是履行职责的主体。", value := .term people }
+                model people := popularSovereignty.holder =>
+                  { explanation := "人民是健康的主体，国家是履行职责的主体。" }
           | NOUN "健康" =>
               model publicHealth : ObjectId := ⟨"cn.constitution.art21.publicHealth"⟩ =>
                 { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。",
@@ -278,41 +278,41 @@ formalized_article article21
   -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。
   | S promoteSports source 21 "2"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
-          { explanation := "体育三项职责共同的法定主体。", value := .term state }
+        model state := stateNature.subject.id =>
+          { explanation := "体育三项职责共同的法定主体。" }
     -- AI 层级原文：动词短语｜发展体育事业，开展群众性的体育活动，增强人民体质
     | VERB
       -- AI 层级原文：动词短语｜发展体育事业
       | VERB
         | VERB "发展" =>
             model developSports : ObjectId := ⟨"cn.constitution.art21.developSports"⟩ =>
-              { explanation := "发展体育事业。", value := .term developSports }
+              { explanation := "发展体育事业。" }
         -- AI 层级原文：名词短语｜体育事业
         | NOUN export_term sportsServicesTerm
           | NOUN "体育" =>
               model sportsDomain : ObjectId := ⟨"cn.constitution.art21.sportsDomain"⟩ =>
-                { explanation := "体育事业的领域，不沿用医疗卫生事业。", value := .term sportsDomain }
+                { explanation := "体育事业的领域，不沿用医疗卫生事业。" }
           | NOUN "事业" =>
               model sportServices : ObjectId := ⟨"cn.constitution.art21.sportServices"⟩ =>
-                { explanation := "体育事业是第二款独立的职责领域。", value := .term sportServices }
+                { explanation := "体育事业是第二款独立的职责领域。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜开展群众性的体育活动
       | VERB .conj
         | VERB "开展" =>
             model runSports : ObjectId := ⟨"cn.constitution.art21.runSports"⟩ =>
-              { explanation := "群众性的体育活动，与上款的卫生活动不同。", value := .term runSports }
+              { explanation := "群众性的体育活动，与上款的卫生活动不同。" }
         -- AI 层级原文：名词短语｜群众性的体育活动
         | NOUN
           -- AI 层级原文：形容词短语·修饰｜群众性的
           | ADJ .adjunction
             | ADJ "群众性" =>
                 model massParticipation : ObjectId := ⟨"cn.constitution.art21.sportsMassParticipation"⟩ =>
-                  { explanation := "此处群众性只限定体育活动，不代用卫生活动。", value := .term massParticipation }
+                  { explanation := "此处群众性只限定体育活动，不代用卫生活动。" }
             | PART "的",
                 { explanation := "群众性限定体育活动。", value := .term promoteSports.massParticipation }
           | NOUN "体育" =>
-              model activityDomain : ObjectId := promoteSports.sportsDomain =>
-                { explanation := "体育活动与培养体质目的关联，非卫生设施。", value := .term activityDomain }
+              model activityDomain := promoteSports.sportsDomain =>
+                { explanation := "体育活动与培养体质目的关联，非卫生设施。" }
           | NOUN "活动" =>
               model sportsActivities : ObjectId := ⟨"cn.constitution.art21.sportsActivities"⟩ =>
                 { explanation := "群众性在本款限定体育活动，不复用上款卫生活动的对象。",
@@ -322,13 +322,13 @@ formalized_article article21
       | VERB .conj
         | VERB "增强" =>
             model strengthenPhysique : ObjectId := ⟨"cn.constitution.art21.strengthenPhysique"⟩ =>
-              { explanation := "目标是人民体质，不断言个体已达标。", value := .term strengthenPhysique }
+              { explanation := "目标是人民体质，不断言个体已达标。" }
         -- AI 层级原文：名词短语｜人民体质
         | NOUN
           | NOUN "人民" =>
               use_term popularSovereignty.peopleTerm =>
-                model people : ObjectId := popularSovereignty.holder =>
-                  { explanation := "人民是体质的主体，国家是履行职责的主体。", value := .term people }
+                model people := popularSovereignty.holder =>
+                  { explanation := "人民是体质的主体，国家是履行职责的主体。" }
           | NOUN "体质" =>
               model physique : ObjectId := ⟨"cn.constitution.art21.physique"⟩ =>
                 { explanation := "第三项以增强人民体质为目标，不推出具体公民的结果。",

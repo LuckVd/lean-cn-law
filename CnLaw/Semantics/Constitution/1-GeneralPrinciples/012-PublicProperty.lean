@@ -23,8 +23,8 @@ formalized_article article12
       | NOUN .adjunction
         | NOUN "社会主义" =>
             use_term stateNature.socialismTerm =>
-              model publicIdeology : ObjectId := stateNature.ideology =>
-                { explanation := "修饰公共财产，不单以政治制度推定具体财产权属。", value := .term publicIdeology }
+              model publicIdeology := stateNature.ideology =>
+                { explanation := "修饰公共财产，不单以政治制度推定具体财产权属。" }
         | PART "的" =>
             model socialistScope :
               (ObjectId → ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
@@ -34,7 +34,7 @@ formalized_article article12
       | NOUN
         | ADJ "公共" .amod =>
             model root_field publicCharacter : ObjectId := ⟨"cn.constitution.art12.publicCharacter"⟩ =>
-              { explanation := "限定财产的公共性质，不等同于只归国家所有。", value := .term publicCharacter }
+              { explanation := "限定财产的公共性质，不等同于只归国家所有。" }
         | NOUN "财产" =>
             model root_field propertyDomain : ObjectId := ⟨"cn.constitution.art12.propertyDomain"⟩ =>
               { explanation := "中心词为财产，公有制或组织身份本身不是这里的客体。",
@@ -51,20 +51,20 @@ formalized_article article12
     | ADJ
       | ADJ "神圣" =>
           model solemnCharacter : ObjectId := ⟨"cn.constitution.art12.solemnCharacter"⟩ =>
-            { explanation := "表明原则的郑重性质，不直接规定限制或处罚的等级。", value := .term solemnCharacter }
+            { explanation := "表明原则的郑重性质，不直接规定限制或处罚的等级。" }
       -- AI 层级原文：动词短语｜不可侵犯
       | VERB
         | ADV "不" =>
             model deny : (Bool → Bool) := Bool.not =>
-              { explanation := "否定可侵犯，不否定财产的公共性质。", value := .term deny }
+              { explanation := "否定可侵犯，不否定财产的公共性质。" }
         -- AI 层级原文：动词短语｜可侵犯
         | VERB
           | AUX "可" =>
               model permissible : Bool := true =>
-                { explanation := "这里的可指规范上的许可，不断言现实中不能发生侵犯。", value := .term permissible }
+                { explanation := "这里的可指规范上的许可，不断言现实中不能发生侵犯。" }
           | VERB "侵犯" =>
               model infringement : ObjectId := ⟨"cn.constitution.art12.infringement"⟩ =>
-                { explanation := "首款的概括性行为，不限于下款具体列举的侵占、破坏。", value := .term infringement }
+                { explanation := "首款的概括性行为，不限于下款具体列举的侵占、破坏。" }
       , { description := "本句陈述不可侵犯原则；具体行为、主体和客体由下款禁令另行判断。",
           formalization := fun node =>
             model root_field principle : NKind := .purpose =>
@@ -85,30 +85,30 @@ formalized_article article12
   | S protectProperty source 12 "2"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。", value := .term state }
+          { explanation := "国家负保护职责，不指定一个具体机关承担个案措施。" }
     -- AI 层级原文：动词短语｜保护社会主义的公共财产
     | VERB
       | VERB "保护" =>
           model protection : ObjectId := ⟨"cn.constitution.art12.protectPublicProperty"⟩ =>
-            { explanation := "国家对首款所涉公共财产负保护职责。", value := .term protection }
+            { explanation := "国家对首款所涉公共财产负保护职责。" }
       -- AI 层级原文：名词短语｜社会主义的公共财产
       | NOUN
         -- AI 层级原文：名词短语·修饰｜社会主义的
         | NOUN .adjunction
           | NOUN "社会主义" =>
               use_term stateNature.socialismTerm =>
-                model protectedIdeology : ObjectId := stateNature.ideology =>
-                  { explanation := "承接第一款的法定修饰范围。", value := .term protectedIdeology }
+                model protectedIdeology := stateNature.ideology =>
+                  { explanation := "承接第一款的法定修饰范围。" }
           | PART "的",
               { explanation := "与首款同一修饰关系。", value := .term inviolability.socialistScope }
         -- AI 层级原文：名词短语｜公共财产
         | NOUN
           | ADJ "公共" .amod =>
-              model protectedCharacter : ObjectId := inviolability.publicCharacter =>
-                { explanation := "保护的公共性质与首款相同。", value := .term protectedCharacter }
+              model protectedCharacter := inviolability.publicCharacter =>
+                { explanation := "保护的公共性质与首款相同。" }
           | NOUN "财产" =>
-              model protectedProperty : ObjectId := inviolability.property =>
-                { explanation := "保护职责指向首款的整个公共财产类别。", value := .term protectedProperty }
+              model protectedProperty := inviolability.property =>
+                { explanation := "保护职责指向首款的整个公共财产类别。" }
         , { formalization := fun node => use_term inviolability.socialistPublicPropertyTerm => node }
       , { formalization := fun node =>
             model root_field protectedClass :
@@ -135,27 +135,27 @@ formalized_article article12
     | VERB
       | VERB "禁止" =>
           model prohibitionKind : NKind := .prohibition =>
-            { explanation := "本句结论是禁止，不由此推断处罚。", value := .term prohibitionKind }
+            { explanation := "本句结论是禁止，不由此推断处罚。" }
       -- AI 层级原文：从句｜任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产
       | S
         -- AI 层级原文：名词短语｜任何组织或者个人
         | NOUN
           | DET "任何" .det =>
               model anyActor : ScopeQuantifier := .universal =>
-                { explanation := "组织和个人共用同一个全称主体范围。", value := .term anyActor }
+                { explanation := "组织和个人共用同一个全称主体范围。" }
           -- AI 层级原文：名词短语｜组织或者个人
           | NOUN
             | NOUN "组织" =>
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art12.organization"⟩ =>
-                    { explanation := "本禁令的法定主体类别之一。", value := .term organization }
+                    { explanation := "本禁令的法定主体类别之一。" }
             | CCONJ "或者" =>
                 model actorAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
-                  { explanation := "组织、个人是独立主体分支，任一成立即可。", value := .term actorAlternative }
+                  { explanation := "组织、个人是独立主体分支，任一成立即可。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art12.person"⟩ =>
-                    { explanation := "本禁令的法定主体类别之一。", value := .term person }
+                    { explanation := "本禁令的法定主体类别之一。" }
         -- AI 层级原文：动词短语｜用任何手段侵占或者破坏国家的和集体的财产
         | VERB collect actions
           -- AI 层级原文：介词短语·修饰｜用任何手段
@@ -171,7 +171,7 @@ formalized_article article12
             | NOUN
               | DET "任何" =>
                   model anyMeans : ScopeQuantifier := .universal =>
-                    { explanation := "手段不限；不要求某一种手段已有证据。", value := .term anyMeans }
+                    { explanation := "手段不限；不要求某一种手段已有证据。" }
               | NOUN "手段" =>
                   model means : ObjectId := ⟨"cn.constitution.art12.means"⟩ =>
                     { explanation := "方式范围限定同一行为，任何手段不是另一个行为或被侵害客体。",
@@ -181,13 +181,13 @@ formalized_article article12
           | VERB
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art12.encroach"⟩ =>
-                  { explanation := "与破坏择一，使用同一个财产范围。", value := .term encroach }
+                  { explanation := "与破坏择一，使用同一个财产范围。" }
             | CCONJ "或者" =>
                 model conductAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
-                  { explanation := "侵占和破坏是独立行为分支，不要求同时成立。", value := .term conductAlternative }
+                  { explanation := "侵占和破坏是独立行为分支，不要求同时成立。" }
             | VERB "破坏" .conj =>
                 model destroy : ObjectId := ⟨"cn.constitution.art12.destroy"⟩ =>
-                  { explanation := "与侵占择一，适用同样的主体和客体。", value := .term destroy }
+                  { explanation := "与侵占择一，适用同样的主体和客体。" }
           -- AI 层级原文：名词短语｜国家的和集体的财产
           | NOUN
             -- AI 层级原文：名词短语·修饰｜国家的和集体的
@@ -196,7 +196,7 @@ formalized_article article12
               | NOUN
                 | NOUN "国家" =>
                     model stateAssets : ObjectId := ⟨"cn.constitution.art12.stateAssets"⟩ =>
-                      { explanation := "国家财产这一权属分支，不据名称推定权属。", value := .term stateAssets }
+                      { explanation := "国家财产这一权属分支，不据名称推定权属。" }
                 | PART "的" =>
                     model ownershipOf :
                       (ObjectId → (ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
@@ -204,17 +204,17 @@ formalized_article article12
                         { explanation := "国家为权属一支，财产中心词由两支共用。", value := .term ownershipOf }
               | CCONJ "和" =>
                   model ownershipAlternative : (FactStatus → FactStatus → FactStatus) := FactStatus.or =>
-                    { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。", value := .term ownershipAlternative }
+                    { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。" }
               -- AI 层级原文：名词短语｜集体的
               | NOUN .conj
                 | NOUN "集体" =>
                     model collectiveAssets : ObjectId := ⟨"cn.constitution.art12.collectiveAssets"⟩ =>
-                      { explanation := "集体财产是独立分支，不要求同时属于国家。", value := .term collectiveAssets }
+                      { explanation := "集体财产是独立分支，不要求同时属于国家。" }
                 | PART "的",
                     { explanation := "集体为另一权属分支，共享财产中心词。", value := .term prohibitPropertyHarm.ownershipOf }
             | NOUN "财产" =>
-                model assets : ObjectId := inviolability.propertyDomain =>
-                  { explanation := "两类权属均须针对该行为指向的财产，不是针对另一笔资产。", value := .term assets }
+                model assets := inviolability.propertyDomain =>
+                  { explanation := "两类权属均须针对该行为指向的财产，不是针对另一笔资产。" }
             , { description := "两个修饰语共享「财产」，保护两类财产，不要求个案同时属于国家和集体。",
                 formalization := fun node =>
                   model root_field ownershipObject :

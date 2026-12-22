@@ -26,14 +26,14 @@ formalized_article article29
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
               model root_field state : ObjectId := stateNature.subject.id =>
-                { explanation := "复用第一条的国家组织身份。", value := .term state }
+                { explanation := "复用第一条的国家组织身份。" }
         | PART "的",
           { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
       -- AI 层级原文：名词短语｜武装力量
       | NOUN
         | ADJ "武装" =>
             model root_field armed : ObjectId := ⟨"cn.constitution.art29.armedForcesCharacter"⟩ =>
-              { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。", value := .term armed }
+              { explanation := "用于区分法律所指机构类别，不描述装备或活动实施。" }
         | NOUN "力量" =>
             model root_field forces : ObjectId := complianceDuty.armedForces =>
               { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。",
@@ -43,10 +43,10 @@ formalized_article article29
     | VERB
       | VERB "属于" =>
           model institutionalBelonging : ObjectId := ⟨"cn.constitution.art29.constitutionalBelonging"⟩ =>
-            { explanation := "连接整体与人民；不是个体物权、指挥权限或行动许可。", value := .term institutionalBelonging }
+            { explanation := "连接整体与人民；不是个体物权、指挥权限或行动许可。" }
       | NOUN "人民" =>
           use_term popularSovereignty.peopleTerm =>
-            model holder : ObjectId := popularSovereignty.holder =>
+            model holder := popularSovereignty.holder =>
               { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。",
                 value := .term holder }
       , { formalization := fun node =>
@@ -73,7 +73,7 @@ formalized_article article29
           { explanation := "任务归于前句武装力量。", value := .term constitutionalMissions.forces }
       | NOUN "任务" =>
           model mandate : ObjectId := ⟨"cn.constitution.art29.institutionalMission"⟩ =>
-            { explanation := "列举任务，不是某一机构命令的授权书。", value := .term mandate }
+            { explanation := "列举任务，不是某一机构命令的授权书。" }
     | AUX "是",
       { explanation := "引出六项并列任务。", value := .term constitutionalMissions.mandate }
     -- AI 层级原文：动词短语｜巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务
@@ -82,16 +82,16 @@ formalized_article article29
       | VERB
         | VERB "巩固" =>
             model consolidation : ObjectId := ⟨"cn.constitution.art29.constitutionalConsolidation"⟩ =>
-              { explanation := "条文中的一项法定任务的行为。", value := .term consolidation }
+              { explanation := "条文中的一项法定任务的行为。" }
         | NOUN "国防" =>
             model consolidate : ObjectId := ⟨"cn.constitution.art29.consolidateDefense"⟩ =>
-              { explanation := "按条文记录任务种类，不规定操作方案。", value := .term consolidate }
+              { explanation := "按条文记录任务种类，不规定操作方案。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜抵抗侵略
       | VERB .conj
         | VERB "抵抗" =>
             model resistance : ObjectId := ⟨"cn.constitution.art29.constitutionalResistance"⟩ =>
-              { explanation := "记录制度上的防御任务，不说明行动具体方式。", value := .term resistance }
+              { explanation := "记录制度上的防御任务，不说明行动具体方式。" }
         | NOUN "侵略" =>
             model resist : ObjectId := ⟨"cn.constitution.art29.resistAggression"⟩ =>
               { explanation := "按条文记录防御性任务，不确认个案发生或谁能行动。",
@@ -101,29 +101,29 @@ formalized_article article29
       | VERB .conj
         | VERB "保卫" =>
             model protectCountry : ObjectId := ⟨"cn.constitution.art29.protectCountryAction"⟩ =>
-              { explanation := "与祖国这一任务对象相连。", value := .term protectCountry }
+              { explanation := "与祖国这一任务对象相连。" }
         | NOUN "祖国" =>
             model homeland : ObjectId := ⟨"cn.constitution.art29.protectHomeland"⟩ =>
-              { explanation := "祖国是这一项的保护对象。", value := .term homeland }
+              { explanation := "祖国是这一项的保护对象。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜保卫人民的和平劳动
       | VERB .conj
         | VERB "保卫" =>
             model protectWork : ObjectId := ⟨"cn.constitution.art29.protectPeacefulWorkAction"⟩ =>
-              { explanation := "与和平劳动这一任务对象相连。", value := .term protectWork }
+              { explanation := "与和平劳动这一任务对象相连。" }
         -- AI 层级原文：名词短语｜人民的和平劳动
         | NOUN
           -- AI 层级原文：名词短语·修饰｜人民的
           | NOUN .adjunction
             | NOUN "人民" =>
               use_term popularSovereignty.peopleTerm =>
-                model workers : ObjectId := popularSovereignty.holder =>
-                  { explanation := "和平劳动的主体。", value := .term workers }
+                model workers := popularSovereignty.holder =>
+                  { explanation := "和平劳动的主体。" }
             | PART "的",
               { explanation := "人民限定和平劳动。", value := .term constitutionalMissions.workers }
           | ADJ "和平" =>
               model peacefulCharacter : ObjectId := ⟨"cn.constitution.art29.peacefulCharacter"⟩ =>
-                { explanation := "限定人民劳动对象的性质，不关连其他任务。", value := .term peacefulCharacter }
+                { explanation := "限定人民劳动对象的性质，不关连其他任务。" }
           | NOUN "劳动" =>
               model peacefulLabor : ObjectId := ⟨"cn.constitution.art29.peacefulLabor"⟩ =>
                 { explanation := "此项明确保护人民的和平劳动，与前一项对象不同。",
@@ -133,15 +133,15 @@ formalized_article article29
       | VERB .conj
         | VERB "参加" =>
             model participation : ObjectId := ⟨"cn.constitution.art29.participateNationalBuilding"⟩ =>
-              { explanation := "描述参与国家建设的任务。", value := .term participation }
+              { explanation := "描述参与国家建设的任务。" }
         -- AI 层级原文：名词短语｜国家建设事业
         | NOUN
           | NOUN "国家" =>
-              model nationalState : ObjectId := stateNature.subject.id =>
-                { explanation := "限定建设事业属于国家范围。", value := .term nationalState }
+              model nationalState := stateNature.subject.id =>
+                { explanation := "限定建设事业属于国家范围。" }
           | NOUN "建设" =>
               model buildingAction : ObjectId := ⟨"cn.constitution.art29.nationBuildingAction"⟩ =>
-                { explanation := "为参与对象的事业活动，不与第二款武装力量建设混同。", value := .term buildingAction }
+                { explanation := "为参与对象的事业活动，不与第二款武装力量建设混同。" }
           | NOUN "事业" =>
               model nationBuilding : ObjectId := ⟨"cn.constitution.art29.nationBuilding"⟩ =>
                 { explanation := "另列参加国家建设的任务，不是具体项目的授权。",
@@ -151,15 +151,15 @@ formalized_article article29
       | VERB .conj
         | ADV "努力" =>
             model effort : ObjectId := ⟨"cn.constitution.art29.effortToServe"⟩ =>
-              { explanation := "只支配为人民服务，不修饰全部任务。", value := .term effort }
+              { explanation := "只支配为人民服务，不修饰全部任务。" }
         -- AI 层级原文：介词短语·修饰｜为人民
         | ADP .adjunction
           | ADP "为",
             { explanation := "引出服务对象。", value := .term constitutionalMissions.beneficiaries }
           | NOUN "人民" =>
               use_term popularSovereignty.peopleTerm =>
-                model beneficiaries : ObjectId := popularSovereignty.holder =>
-                  { explanation := "服务对象，区别于承担任务的武装力量。", value := .term beneficiaries }
+                model beneficiaries := popularSovereignty.holder =>
+                  { explanation := "服务对象，区别于承担任务的武装力量。" }
         | VERB "服务" =>
             model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
               { explanation := "另列为人民服务；「努力」只限定这一项。",
@@ -200,15 +200,15 @@ formalized_article article29
   -- AI 层级原文：句子｜国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。
   | S buildDefenseInstitutions source 29 "2"
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
-          { explanation := "加强建设和增强国防力量的国家职责。", value := .term state }
+        model state := stateNature.subject.id =>
+          { explanation := "加强建设和增强国防力量的国家职责。" }
     -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设，增强国防力量
     | VERB
       -- AI 层级原文：动词短语｜加强武装力量的革命化、现代化、正规化的建设
       | VERB
         | VERB "加强" =>
             model strengthen : ObjectId := ⟨"cn.constitution.art29.strengthenDefenseInstitutions"⟩ =>
-              { explanation := "国家义务之一，修饰建设。", value := .term strengthen }
+              { explanation := "国家义务之一，修饰建设。" }
         -- AI 层级原文：名词短语｜武装力量的革命化、现代化、正规化的建设
         | NOUN
           -- AI 层级原文：名词短语·修饰｜武装力量的革命化、现代化、正规化的
@@ -219,7 +219,7 @@ formalized_article article29
               | NOUN
                 | ADJ "武装" =>
                     model root_field armed : ObjectId := armedForcesBelong.armed =>
-                      { explanation := "复用同条第一款的机构类别限定。", value := .term armed }
+                      { explanation := "复用同条第一款的机构类别限定。" }
                 | NOUN "力量" =>
                     model root_field forces : ObjectId := armedForcesBelong.forces =>
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。",
@@ -231,35 +231,35 @@ formalized_article article29
             | NOUN collect directions
               | NOUN "革命化" =>
                   model revolutionary : ObjectId := ⟨"cn.constitution.art29.revolutionary"⟩ =>
-                    { explanation := "建设方向之一。", value := .term revolutionary }
+                    { explanation := "建设方向之一。" }
               | PUNCT "、"
               | NOUN "现代化" .conj =>
                   model modernized : ObjectId := ⟨"cn.constitution.art29.modernized"⟩ =>
-                    { explanation := "独立列举的现代化方向。", value := .term modernized }
+                    { explanation := "独立列举的现代化方向。" }
               | PUNCT "、"
               | NOUN "正规化" .conj =>
                   model regularized : ObjectId := ⟨"cn.constitution.art29.regularized"⟩ =>
-                    { explanation := "独立列举的正规化方向。", value := .term regularized }
+                    { explanation := "独立列举的正规化方向。" }
             | PART "的",
               { explanation := "三个方向共享建设。", value := .term buildDefenseInstitutions.directions }
           | NOUN "建设" =>
               model building : ObjectId := ⟨"cn.constitution.art29.institutionalBuilding"⟩ =>
-                { explanation := "三个方向共同限定建设，不承诺具体执行手段。", value := .term building }
+                { explanation := "三个方向共同限定建设，不承诺具体执行手段。" }
         , { description := "三个方向共同限定建设，不能由方向名称推出具体措施。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜增强国防力量
       | VERB .conj
         | VERB "增强" =>
             model augment : ObjectId := ⟨"cn.constitution.art29.augmentDefenseCapacity"⟩ =>
-              { explanation := "后项独立职责，不等同于前三个建设方向。", value := .term augment }
+              { explanation := "后项独立职责，不等同于前三个建设方向。" }
         -- AI 层级原文：名词短语｜国防力量
         | NOUN export_term defenseCapacityTerm
           | NOUN "国防" =>
               model defenseDomain : ObjectId := ⟨"cn.constitution.art29.defenseDomain"⟩ =>
-                { explanation := "限定力量的国防领域。", value := .term defenseDomain }
+                { explanation := "限定力量的国防领域。" }
           | NOUN "力量" =>
               model defenseCapacity : ObjectId := ⟨"cn.constitution.art29.defenseCapacity"⟩ =>
-                { explanation := "第二项职责的国防力量，不和武装力量概念混同。", value := .term defenseCapacity }
+                { explanation := "第二项职责的国防力量，不和武装力量概念混同。" }
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field buildFor : (ObjectId → List (ObjectId × ObjectId) × Option ObjectId) :=

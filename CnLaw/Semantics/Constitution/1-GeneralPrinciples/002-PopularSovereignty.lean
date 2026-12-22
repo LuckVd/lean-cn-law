@@ -100,7 +100,7 @@ formalized_article article2
         | NOUN export_term statePowerTerm
           | NOUN "国家" =>
               model powerState : TemporalOrganization := stateNature.subject =>
-                { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。", value := .term powerState }
+                { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。" }
           | NOUN "权力" =>
               model root_field statePower : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.statePower"⟩ =>
@@ -117,7 +117,7 @@ formalized_article article2
       , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
     | VERB "是" =>
         model identification : NKind := .definition =>
-          { explanation := "列明两类行使机关，不授予个案权限。", value := .term identification }
+          { explanation := "列明两类行使机关，不授予个案权限。" }
     -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
     | NOUN
       | PROPN "全国人民代表大会" export_term npcTerm =>
@@ -142,7 +142,7 @@ formalized_article article2
                     value := .term levelQuantifier }
             | NOUN "级" =>
                 model level : ObjectId := ⟨"cn.constitution.art2.organLevel"⟩ =>
-                  { explanation := "层级是范围的一部分；不凭该词枚举具体辖级。", value := .term level }
+                  { explanation := "层级是范围的一部分；不凭该词枚举具体辖级。" }
           , { description := "以地方为范围，覆盖被修饰的机关实际具有的各个层级；不固定为人大的层级清单。"
               formalization := fun node =>
                 model localLevels :=
@@ -189,7 +189,7 @@ formalized_article article2
         | NOUN
           | NOUN "法律" =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
-                { explanation := "法律限定具体规定的来源，不把任意文件作为法律。", value := .term statute }
+                { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
           | NOUN "规定" condition_input =>
               model root_field legalBasis : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.legalBasis"⟩ =>
@@ -212,7 +212,7 @@ formalized_article article2
                   value := .term openMeansScope }
           | NOUN "途径" =>
               model channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩ =>
-                { explanation := "表示人民参与管理的途径，不替代法律依据。", value := .term channel }
+                { explanation := "表示人民参与管理的途径，不替代法律依据。" }
           | CCONJ "和" []
           | NOUN "形式" .conj condition_input =>
               model root_field channels : CnLaw.Objects.ObjectId :=
@@ -236,8 +236,8 @@ formalized_article article2
           -- AI 层级原文：名词短语｜国家事务
           | NOUN
             | NOUN "国家" =>
-                model stateDomain : ObjectId := stateNature.subject.id =>
-                  { explanation := "限定国家事务是国家层面的管理对象，不指行使者。", value := .term stateDomain }
+                model stateDomain := stateNature.subject.id =>
+                  { explanation := "限定国家事务是国家层面的管理对象，不指行使者。" }
             | NOUN "事务" =>
                 model root_field stateAffairs : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.stateAffairs"⟩ =>
@@ -249,17 +249,17 @@ formalized_article article2
         -- AI 层级原文：动词短语｜管理经济和文化事业
         | VERB .conj
           | VERB "管理" =>
-              model manageEconomy : ObjectId := publicManagement.action =>
-                { explanation := "", value := .term manageEconomy }
+              model manageEconomy := publicManagement.action =>
+                { explanation := "" }
           -- AI 层级原文：名词短语｜经济和文化事业
           | NOUN export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
             | NOUN "经济" =>
                 model economyFacet : ObjectId := ⟨"cn.constitution.art2.economicAffairsFacet"⟩ =>
-                  { explanation := "有别于文化方面，共用事业的中心词。", value := .term economyFacet }
+                  { explanation := "有别于文化方面，共用事业的中心词。" }
             | CCONJ "和" []
             | NOUN "文化" .conj =>
                 model cultureFacet : ObjectId := ⟨"cn.constitution.art2.culturalAffairsFacet"⟩ =>
-                  { explanation := "有别于经济方面，共用事业的中心词。", value := .term cultureFacet }
+                  { explanation := "有别于经济方面，共用事业的中心词。" }
             | NOUN "事业" =>
                 model root_field economyCulture : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.economyCultureAffairs"⟩ =>
@@ -271,13 +271,13 @@ formalized_article article2
         -- AI 层级原文：动词短语｜管理社会事务
         | VERB .conj
           | VERB "管理" =>
-              model manageSociety : ObjectId := publicManagement.action =>
-                { explanation := "", value := .term manageSociety }
+              model manageSociety := publicManagement.action =>
+                { explanation := "" }
           -- AI 层级原文：名词短语｜社会事务
           | NOUN
             | NOUN "社会" =>
                 model socialFacet : ObjectId := ⟨"cn.constitution.art2.socialAffairsFacet"⟩ =>
-                  { explanation := "限制社会事务范围，不将社会与国家机关混同。", value := .term socialFacet }
+                  { explanation := "限制社会事务范围，不将社会与国家机关混同。" }
             | NOUN "事务" =>
                 model root_field socialAffairs : CnLaw.Objects.ObjectId :=
                   ⟨"cn.constitution.socialAffairs"⟩ =>

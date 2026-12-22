@@ -26,7 +26,7 @@ formalized_article article23
       | VERB
         | VERB "培养" =>
             model train : ObjectId := ⟨"cn.constitution.art23.train"⟩ =>
-              { explanation := "以各种专业人才为培养对象。", value := .term train }
+              { explanation := "以各种专业人才为培养对象。" }
         -- AI 层级原文：名词短语｜为社会主义服务的各种专业人才
         | NOUN
           -- AI 层级原文：动词短语·修饰｜为社会主义服务的
@@ -36,11 +36,11 @@ formalized_article article23
               | ADP "为",
                   { explanation := "引出服务的对象。", value := .term developTalent.serviceObject }
               | NOUN "社会主义" =>
-                  model serviceObject : ObjectId := stateNature.ideology =>
-                    { explanation := "作为培养对象的服务方向，不加在扩大队伍上。", value := .term serviceObject }
+                  model serviceObject := stateNature.ideology =>
+                    { explanation := "作为培养对象的服务方向，不加在扩大队伍上。" }
             | VERB "服务" =>
                 model service : ObjectId := ⟨"cn.constitution.art23.service"⟩ =>
-                  { explanation := "服务方向直接限定专业人才，不自动限定知识分子类别。", value := .term service }
+                  { explanation := "服务方向直接限定专业人才，不自动限定知识分子类别。" }
             | PART "的",
                 { explanation := "服务方向限定所培养的人才。", value := .term developTalent.service }
             , { description := "服务方向直接限定本项培养对象，不自动改写下文的知识分子类别。" }
@@ -50,7 +50,7 @@ formalized_article article23
           | NOUN export_term professionalsTerm
             | ADJ "专业" =>
                 model professionalCharacter : ObjectId := ⟨"cn.constitution.art23.professionalCharacter"⟩ =>
-                  { explanation := "限定人才的专业性质，不把它和知识分子概念等同。", value := .term professionalCharacter }
+                  { explanation := "限定人才的专业性质，不把它和知识分子概念等同。" }
             | NOUN "人才" =>
                 model professionals : ObjectId := ⟨"cn.constitution.art23.professionals"⟩ =>
                   { explanation := "培养对象不因「各种」成为封闭专业名单，也不等同于知识分子队伍。",
@@ -76,7 +76,7 @@ formalized_article article23
       | VERB .conj
         | VERB "扩大" =>
             model expand : ObjectId := ⟨"cn.constitution.art23.expand"⟩ =>
-              { explanation := "扩大知识分子队伍，不视为某人的任职资格。", value := .term expand }
+              { explanation := "扩大知识分子队伍，不视为某人的任职资格。" }
         -- AI 层级原文：名词短语｜知识分子的队伍
         | NOUN
           -- AI 层级原文：名词短语·修饰｜知识分子的
@@ -89,7 +89,7 @@ formalized_article article23
                 { explanation := "知识分子限定队伍的构成。", value := .term developTalent.intellectuals }
           | NOUN "队伍" =>
               model intellectualBody : ObjectId := ⟨"cn.constitution.art23.intellectualBody"⟩ =>
-                { explanation := "扩大的是知识分子的整体队伍，而非提升某个个人的资格。", value := .term intellectualBody }
+                { explanation := "扩大的是知识分子的整体队伍，而非提升某个个人的资格。" }
         , { formalization := fun node =>
               model root_field expansionRole : (ObjectId × ObjectId × ObjectId) :=
                 (developTalent.expand, developTalent.intellectualBody, developTalent.intellectuals) => node }
@@ -100,7 +100,7 @@ formalized_article article23
         | VERB
           | VERB "创造" =>
               model enable : ObjectId := ⟨"cn.constitution.art23.enable"⟩ =>
-                { explanation := "创造条件与后项发挥作用有目的关系。", value := .term enable }
+                { explanation := "创造条件与后项发挥作用有目的关系。" }
           | NOUN "条件" =>
               model conditions : ObjectId := ⟨"cn.constitution.art23.enablingConditions"⟩ =>
                 { explanation := "为后项发挥作用创造条件；不由此确定给付、岗位或既有贡献。",
@@ -110,10 +110,10 @@ formalized_article article23
         | VERB .conj
           | ADV "充分" =>
               model fully : ObjectId := ⟨"cn.constitution.art23.fully"⟩ =>
-                { explanation := "仅修饰发挥，不把充分解释为培养人数或扩大规模的门槛。", value := .term fully }
+                { explanation := "仅修饰发挥，不把充分解释为培养人数或扩大规模的门槛。" }
           | VERB "发挥" =>
               model exercise : ObjectId := ⟨"cn.constitution.art23.exerciseRole"⟩ =>
-                { explanation := "发挥作用是创造条件所支持的目标，不证明作用已经实现。", value := .term exercise }
+                { explanation := "发挥作用是创造条件所支持的目标，不证明作用已经实现。" }
           -- AI 层级原文：名词短语｜他们在社会主义现代化建设中的作用
           | NOUN
             -- AI 层级原文：动词短语·修饰｜他们在社会主义现代化建设中的
@@ -129,14 +129,14 @@ formalized_article article23
                 -- AI 层级原文：名词短语｜社会主义现代化建设
                 | NOUN
                   | NOUN "社会主义" =>
-                      model modernizationIdeology : ObjectId := stateNature.ideology =>
-                        { explanation := "修饰建设语境，不能同前句服务对象混成一个条件。", value := .term modernizationIdeology }
+                      model modernizationIdeology := stateNature.ideology =>
+                        { explanation := "修饰建设语境，不能同前句服务对象混成一个条件。" }
                   | NOUN "现代化" =>
                       model modernizationGoal : ObjectId := ⟨"cn.constitution.art23.modernizationGoal"⟩ =>
-                        { explanation := "限定建设的目标方面，与个人已完成的工作分开。", value := .term modernizationGoal }
+                        { explanation := "限定建设的目标方面，与个人已完成的工作分开。" }
                   | NOUN "建设" =>
                       model modernization : ObjectId := ⟨"cn.constitution.art23.modernization"⟩ =>
-                        { explanation := "作用发生的社会主义现代化建设语境。", value := .term modernization }
+                        { explanation := "作用发生的社会主义现代化建设语境。" }
                 | ADP "中",
                     { explanation := "与在共同限定作用的场域。", value := .term developTalent.modernization }
               | PART "的",

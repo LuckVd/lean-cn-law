@@ -54,7 +54,7 @@ formalized_article article16
               -- AI 层级原文：名词短语·修饰｜国家的
               | NOUN .adjunction
                 | NOUN "国家" =>
-                    model leader : ObjectId := stateNature.subject.id =>
+                    model leader := stateNature.subject.id =>
                       { explanation := "旧版服从的是国家的统一领导。" }
                 | PART "的" []
               | ADJ "统一" =>
@@ -74,11 +74,11 @@ formalized_article article16
                   { explanation := "限定所需完成国家计划的程度，不能以部分完成替代。" }
             | VERB "完成" =>
                 model fulfill := operateAutonomously.completePlan =>
-                    { explanation := "全面完成国家计划是另一项旧版条件。", value := .term fulfill }
+                    { explanation := "全面完成国家计划是另一项旧版条件。" }
             -- AI 层级原文：名词短语｜国家计划
             | NOUN
               | NOUN "国家" =>
-                  model planIssuer : ObjectId := stateNature.subject.id =>
+                  model planIssuer := stateNature.subject.id =>
                     { explanation := "限定计划所属的主体，而非完成计划的企业。" }
               | NOUN "计划" =>
                   model plan : ObjectId := ⟨"cn.constitution.art16.statePlan"⟩ =>
@@ -192,7 +192,7 @@ formalized_article article16
               (fun action modality => ⟨action, modality⟩) =>
                 { explanation := "自主限定经营，权利不因此扩张到所有管理事项。" }
         | VERB "经营" =>
-            model operation : ObjectId := operateAutonomously.oldOperation =>
+            model operation := operateAutonomously.oldOperation =>
               { explanation := "新版明确的是在法定范围内自主经营。" }
     | PUNCT "。"
 

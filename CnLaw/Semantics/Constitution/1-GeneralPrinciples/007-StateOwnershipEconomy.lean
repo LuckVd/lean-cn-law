@@ -61,19 +61,19 @@ formalized_article article7
       | NOUN
         | NOUN "社会主义" =>
             use_term stateNature.socialismTerm =>
-              model socialist : ObjectId := stateNature.ideology =>
+              model socialist := stateNature.ideology =>
                 { explanation := "限定版内所说的全民所有制经济，不推断存量资产的归属。" }
         -- AI 层级原文：名词短语·修饰｜全民所有制
         | NOUN .adjunction
           | NOUN "全民" =>
-              model allPeopleHolder : ObjectId := publicOwnershipFoundation.allPeopleOwner =>
+              model allPeopleHolder := publicOwnershipFoundation.allPeopleOwner =>
                   { explanation := "复用第六条对全民归属的表达，不确认个人持有份额。" }
           | NOUN "所有制" =>
-              model ownership : ObjectId := publicOwnershipFoundation.ownershipByAll =>
+              model ownership := publicOwnershipFoundation.ownershipByAll =>
                 { explanation := "沿用第六条全民所有制概念；此处限定所说明的经济。" }
           , { formalization := fun node => use_term publicOwnershipFoundation.ownershipByAllTerm => node }
         | NOUN "经济" =>
-            model ownershipEconomyHead : ObjectId := publicOwnershipFoundation.economicDomain =>
+            model ownershipEconomyHead := publicOwnershipFoundation.economicDomain =>
                 { explanation := "经济是被说明其所有制的对象，不替换前面的主体。" }
       , { formalization := fun node =>
           if (economicRole.explanationAtNode node).join.isSome then
@@ -92,7 +92,7 @@ formalized_article article7
           -- AI 层级原文：名词短语｜国民经济
           | NOUN export_term nationalEconomyTerm
             | NOUN "国民" =>
-                model nationalScope : ObjectId := stateNature.subject.id =>
+                model nationalScope := stateNature.subject.id =>
                     { explanation := "限定为全国层面的经济范围，不取作一个行业或具名经济组织。" }
             | NOUN "经济" =>
                 model context : ObjectId := ⟨"cn.constitution.art7.nationalEconomy"⟩ =>
@@ -127,7 +127,7 @@ formalized_article article7
            let aspects := protectedAspects subject both.1 both.2
            return (state, aspects.subject, (aspects.property, guarantee)) })
     | NOUN "国家" =>
-        model state : ObjectId := stateNature.subject.id =>
+        model state := stateNature.subject.id =>
           { explanation := "国家承担保障义务，不指定个案承担机构。" }
     -- AI 层级原文：动词短语｜保障国营经济的巩固和发展
     | VERB

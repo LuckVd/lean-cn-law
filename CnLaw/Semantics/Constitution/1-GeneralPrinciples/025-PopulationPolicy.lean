@@ -19,7 +19,7 @@ formalized_article article25
   | S populationPolicy source 25 "1"
     | NOUN "国家" =>
         model root_field state : ObjectId := stateNature.subject.id =>
-          { explanation := "政策的国家主体，不能据此指定具体执法机关。", value := .term state }
+          { explanation := "政策的国家主体，不能据此指定具体执法机关。" }
     -- AI 层级原文：动词短语｜推行计划生育，使人口的增长同经济和社会发展计划相适应
     | VERB
       -- AI 层级原文：动词短语｜推行计划生育
@@ -32,7 +32,7 @@ formalized_article article25
         | NOUN export_term familyPlanningTerm
           | NOUN "计划" =>
               model birthPlanning : ObjectId := ⟨"cn.constitution.art25.plannedBirthPolicyCharacter"⟩ =>
-                { explanation := "限定生育政策，不是经济社会发展计划。", value := .term birthPlanning }
+                { explanation := "限定生育政策，不是经济社会发展计划。" }
           | VERB "生育" =>
               model policy : ObjectId := ⟨"cn.constitution.art25.familyPlanning"⟩ =>
                 { explanation := "本句推行的政策；不从中推断某一时期的具体生育数量规定。",
@@ -42,7 +42,7 @@ formalized_article article25
       | VERB .conj
         | VERB "使" =>
             model goal : ObjectId := ⟨"cn.constitution.art25.populationAlignmentGoal"⟩ =>
-              { explanation := "引出实施政策的目的，不证明目的达成。", value := .term goal }
+              { explanation := "引出实施政策的目的，不证明目的达成。" }
         -- AI 层级原文：从句｜人口的增长同经济和社会发展计划相适应
         | S
           -- AI 层级原文：名词短语｜人口的增长
@@ -51,7 +51,7 @@ formalized_article article25
             | NOUN .adjunction
               | NOUN "人口" =>
                   model population : ObjectId := ⟨"cn.constitution.art25.population"⟩ =>
-                    { explanation := "增长所指为人口，不是某个个人或户。", value := .term population }
+                    { explanation := "增长所指为人口，不是某个个人或户。" }
               | PART "的",
                 { explanation := "限定增长的主体为人口。", value := .term populationPolicy.population }
             | NOUN "增长" =>
@@ -69,15 +69,15 @@ formalized_article article25
                 -- AI 层级原文：名词短语·修饰｜经济和社会
                 | NOUN .adjunction collect dimensions
                   | NOUN "经济" =>
-                      model economicScope : ObjectId := publicOwnershipFoundation.economicDomain =>
-                        { explanation := "发展计划的经济维度之一。", value := .term economicScope }
+                      model economicScope := publicOwnershipFoundation.economicDomain =>
+                        { explanation := "发展计划的经济维度之一。" }
                   | CCONJ "和" []
                   | NOUN "社会" .conj =>
                       model socialScope : ObjectId := ⟨"cn.constitution.art25.socialDevelopmentDomain"⟩ =>
-                        { explanation := "发展计划的社会维度，不能由经济维度代替。", value := .term socialScope }
+                        { explanation := "发展计划的社会维度，不能由经济维度代替。" }
                 | NOUN "发展" =>
                     model development : ObjectId := ⟨"cn.constitution.art25.developmentInPlan"⟩ =>
-                      { explanation := "同一个发展计划含经济与社会两方面。", value := .term development }
+                      { explanation := "同一个发展计划含经济与社会两方面。" }
                 | NOUN "计划" =>
                     model developmentPlan : ObjectId :=
                       ⟨"cn.constitution.art25.economicAndSocialDevelopmentPlan"⟩ =>

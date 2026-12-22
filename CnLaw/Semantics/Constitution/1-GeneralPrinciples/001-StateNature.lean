@@ -72,11 +72,11 @@ formalized_article article1
                             model workerStatus : ObjectId := ⟨"cn.constitution.art1.worker"⟩ =>
                                 { explanation := "给出工人身份的限定，不仅凭该字断言任何人的身份。" }
                         | NOUN "人" =>
-                            model workerPersonKind : ObjectId := CnLaw.Objects.RelationClaims.Category.person =>
+                            model workerPersonKind := CnLaw.Objects.RelationClaims.Category.person =>
                                 { explanation := "给出文义判断中的人的类别条件。" }
                         , { description := "「工人」作为定语，内部的「工」给出身份限定，「人」给出对象类别条件。" }
                       | NOUN "阶级" =>
-                          model workerClassHead : ObjectId := CnLaw.Objects.RelationClaims.Category.socialClass =>
+                          model workerClassHead := CnLaw.Objects.RelationClaims.Category.socialClass =>
                             { explanation := "是社会阶级类别；「工人」限定它，不凭词形认定成员。" }
                       , { description :=
                             "「工人」修饰「阶级」。四项是并行判断，不是四选一。" ++
@@ -558,7 +558,7 @@ formalized_article article1
           -- AI 层级原文：名词短语｜组织或者个人
           | NOUN
             | NOUN "组织" export_term organizationTerm =>
-                  model organizationCategory : ObjectId := CnLaw.Objects.RelationClaims.Category.organization =>
+                  model organizationCategory := CnLaw.Objects.RelationClaims.Category.organization =>
                   model organizationInterpretations :
                     (CnLaw.Syntax.NodeCompetition.Alternatives
                       (String × CnLaw.Syntax.ActorScopeReading)) :=
@@ -602,7 +602,7 @@ formalized_article article1
                     (.term (prohibitUndermine.organizationCategory, prohibitUndermine.personCategory))
                   scopeFacets := [⟨"并列范围", "满足所选解释下的任一分支即可，不要求同时具备两类身份。"⟩] }
             | NOUN "个人" .conj export_term personTerm =>
-                  model personCategory : ObjectId := stateNature.workerPersonKind =>
+                  model personCategory := stateNature.workerPersonKind =>
                   model personInterpretations :
                     (CnLaw.Syntax.NodeCompetition.Alternatives
                       (String × CnLaw.Syntax.ActorScopeReading)) :=

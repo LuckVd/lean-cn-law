@@ -45,10 +45,10 @@ formalized_article article5
           | VERB
             | VERB "治" =>
                 model governs : ObjectId := ⟨"cn.constitution.art5.governUnderLaw"⟩ =>
-                  { explanation := "治理对象为本句国家；治理方式由「依法」另行限定。", value := .term governs }
+                  { explanation := "治理对象为本句国家；治理方式由「依法」另行限定。" }
             | NOUN "国" =>
-                model governedState : ObjectId := ruleOfLawState.state =>
-                  { explanation := "治国的对象与句首同属本款所指的国家，非其他国家。", value := .term governedState }
+                model governedState := ruleOfLawState.state =>
+                  { explanation := "治国的对象与句首同属本款所指的国家，非其他国家。" }
           , { description := "「依法」修饰治国；整个「依法治国」是国家实行的治理原则。"
               formalization := fun node =>
                 model root_field governing : ObjectId := ruleOfLawState.governs =>
@@ -74,10 +74,10 @@ formalized_article article5
           | NOUN
             | NOUN "法治" =>
                 model aimKind : ObjectId := ⟨"cn.constitution.art5.ruleOfLawStateKind"⟩ =>
-                  { explanation := "限定建设目标的法治性质，不等同于目标已经实现。", value := .term aimKind }
+                  { explanation := "限定建设目标的法治性质，不等同于目标已经实现。" }
             | NOUN "国家" =>
                 model stateAim : ObjectId := ⟨"cn.constitution.art5.socialistRuleOfLawState"⟩ =>
-                  { explanation := "国家形态是建设目标，不是现成登记的另一国家。", value := .term stateAim }
+                  { explanation := "国家形态是建设目标，不是现成登记的另一国家。" }
           , { description := "整个短语是建设目标，不是另登记一个现实国家。"
               formalization := fun node =>
                 model root_field target : ObjectId := ruleOfLawState.stateAim =>
@@ -113,7 +113,7 @@ formalized_article article5
           | NOUN export_term socialistLegalSystemTerm
             | NOUN "社会主义" =>
                 use_term stateNature.socialismTerm =>
-                  model socialist : ObjectId := stateNature.ideology =>
+                  model socialist := stateNature.ideology =>
                     { explanation := "复用社会主义术语；这里修饰法制而非国家目标。"
                       value := .term socialist }
             | NOUN "法制" =>
@@ -172,10 +172,10 @@ formalized_article article5
         | NOUN .conj export_term administrativeRegulationTerm
           | NOUN "行政" =>
               model administrativeScope : ObjectId := ⟨"cn.constitution.art5.administrativeScope"⟩ =>
-                { explanation := "行政性质限定这里的法规类别；不是对所有行政文件的判断。", value := .term administrativeScope }
+                { explanation := "行政性质限定这里的法规类别；不是对所有行政文件的判断。" }
           | NOUN "法规" =>
               model adminHead : ObjectId := ⟨"cn.constitution.art5.administrativeRegulation"⟩ =>
-                { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。", value := .term adminHead }
+                { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "本款列出的一类规范，不自动纳入部门规章。"
               formalization := fun node =>
                 model root_field administrativeRegulation : ObjectId := constitutionalSupremacy.adminHead => node }
@@ -187,10 +187,10 @@ formalized_article article5
         | NOUN .conj export_term localRegulationTerm
           | ADJ "地方性" =>
               model localScope : ObjectId := ⟨"cn.constitution.art5.localScope"⟩ =>
-                { explanation := "地方性限定这里的法规类别；不据此推定每一时点的制发机关。", value := .term localScope }
+                { explanation := "地方性限定这里的法规类别；不据此推定每一时点的制发机关。" }
           | NOUN "法规" =>
               model localHead : ObjectId := ⟨"cn.constitution.art5.localRegulation"⟩ =>
-                { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。", value := .term localHead }
+                { explanation := "中心词采用本短语限定的法规类别，不把两类法规混用。" }
           , { description := "这里只列规范类别，不向早期版本回填现行制发主体。"
               formalization := fun node =>
                 model root_field localRegulation : ObjectId := constitutionalSupremacy.localHead => node }
@@ -271,15 +271,15 @@ formalized_article article5
       | NOUN
         | DET "一切" =>
             model publicScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-              { explanation := "覆盖并列的国家机关和武装力量。", value := .term publicScope }
+              { explanation := "覆盖并列的国家机关和武装力量。" }
         -- AI 层级原文：名词短语｜国家机关
         | NOUN export_term stateAuthorityTerm
           | NOUN "国家" =>
-              model organState : ObjectId := stateNature.subject.id =>
-                { explanation := "限定所说国家机关所属国家，不从国家身份倒推出机关。", value := .term organState }
+              model organState := stateNature.subject.id =>
+                { explanation := "限定所说国家机关所属国家，不从国家身份倒推出机关。" }
           | NOUN "机关" =>
               model stateOrganHead : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩ =>
-                { explanation := "中心词指该类机关；是否属于这类仍须核证。", value := .term stateOrganHead }
+                { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
           , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。"
               formalization := fun node =>
                 model root_field stateOrgans : ObjectId := complianceDuty.stateOrganHead =>
@@ -300,10 +300,10 @@ formalized_article article5
         | NOUN
           | DET "各" =>
               model partyScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                { explanation := "逐一约束各政党。", value := .term partyScope }
+                { explanation := "逐一约束各政党。" }
           | NOUN "政党" =>
               model root_field parties : ObjectId := ⟨"cn.constitution.art5.politicalParties"⟩ =>
-                { explanation := "政党类别，不缩成具体单一政党。", value := .term parties }
+                { explanation := "政党类别，不缩成具体单一政党。" }
         | CCONJ "和" =>
             model civilBodies : ((CnLaw.LegalModel.ScopeQuantifier × ObjectId) →
                   (CnLaw.LegalModel.ScopeQuantifier × ObjectId) → List (CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
@@ -313,29 +313,29 @@ formalized_article article5
         | NOUN .conj
           | DET "各" =>
               model associationScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                { explanation := "逐一约束各社会团体。", value := .term associationScope }
+                { explanation := "逐一约束各社会团体。" }
           | NOUN "社会团体" export_term socialAssociationsTerm =>
               model root_field associations : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩ =>
-                { explanation := "另一并列主体，本句未给出登记识别标准。", value := .term associations }
+                { explanation := "另一并列主体，本句未给出登记识别标准。" }
       | PUNCT "、" []
       -- AI 层级原文：名词短语｜各企业事业组织
       | NOUN .conj
         | DET "各" =>
             model unitScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-              { explanation := "企业组织、事业组织共享这个范围。", value := .term unitScope }
+              { explanation := "企业组织、事业组织共享这个范围。" }
         -- AI 层级原文：名词短语｜企业事业组织
         | NOUN
           -- AI 层级原文：名词短语·修饰｜企业事业
           | NOUN .adjunction
             | NOUN "企业" =>
                 model enterpriseKind : ObjectId := ⟨"cn.constitution.art5.enterpriseOrganization"⟩ =>
-                  { explanation := "企业分支修饰组织，不加国有条件。", value := .term enterpriseKind }
+                  { explanation := "企业分支修饰组织，不加国有条件。" }
             | NOUN "事业" .conj =>
                 model institutionKind : ObjectId := ⟨"cn.constitution.art5.institutionOrganization"⟩ =>
-                  { explanation := "事业分支同样修饰组织，不要求同时是企业。", value := .term institutionKind }
+                  { explanation := "事业分支同样修饰组织，不要求同时是企业。" }
           | NOUN "组织" =>
               model unitsHead : ObjectId := ⟨"cn.constitution.art5.enterpriseAndInstitutionOrganizations"⟩ =>
-                { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。", value := .term unitsHead }
+                { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
           , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。"
               formalization := fun node =>
                 model root_field units : ObjectId := complianceDuty.unitsHead =>
@@ -351,10 +351,10 @@ formalized_article article5
               value := .term quantified }
       | AUX "必须" =>
           model root_field modality : NKind := .duty =>
-            { explanation := "规定规范遵守义务，不授予个案职权。", value := .term modality }
+            { explanation := "规定规范遵守义务，不授予个案职权。" }
       | VERB "遵守" =>
           model root_field compliance : ObjectId := ⟨"cn.constitution.art5.complyWithLaw"⟩ =>
-            { explanation := "对象为后接的宪法和法律。", value := .term compliance }
+            { explanation := "对象为后接的宪法和法律。" }
       -- AI 层级原文：名词短语｜宪法和法律
       | NOUN
         | NOUN "宪法" =>
@@ -433,7 +433,7 @@ formalized_article article5
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm =>
                 model root_field constitution : ObjectId := complianceDuty.constitution =>
-                  { explanation := "违反所涉法源之一。", value := .term constitution }
+                  { explanation := "违反所涉法源之一。" }
           | CCONJ "和" =>
               model violationSources : (ObjectId → ObjectId → ObjectId × ObjectId) :=
                 Prod.mk =>
@@ -455,7 +455,7 @@ formalized_article article5
     | VERB
       | AUX "必须" =>
           model root_field modality : NKind := .duty =>
-            { explanation := "规定追究要求，不推定个案责任已经成立。", value := .term modality }
+            { explanation := "规定追究要求，不推定个案责任已经成立。" }
       -- AI 层级原文：动词短语｜予以追究
       | VERB
         | VERB "予以" =>
@@ -512,7 +512,7 @@ formalized_article article5
     | NOUN
       | DET "任何" =>
           model root_field subjects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "组织和个人均不预先排除，具体主体类型另核。", value := .term subjects }
+            { explanation := "组织和个人均不预先排除，具体主体类型另核。" }
       -- AI 层级原文：名词短语｜组织或者个人
       | NOUN
         | NOUN "组织" =>
@@ -556,14 +556,14 @@ formalized_article article5
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm =>
                   model root_field constitution : ObjectId := constitutionalSupremacy.constitution =>
-                    { explanation := "宪法是这里的规范边界之一。", value := .term constitution }
+                    { explanation := "宪法是这里的规范边界之一。" }
             | CCONJ "和" =>
                 model boundaries : (ObjectId → ObjectId → List ObjectId) :=
                   complianceDuty.sources =>
                     { explanation := "分别保留宪法和法律作为规范边界。", value := .term boundaries }
             | NOUN "法律" .conj =>
                 model root_field laws : ObjectId := complianceDuty.laws =>
-                  { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。", value := .term laws }
+                  { explanation := "与宪法并列，不借用前款并列中的狭义法律类型。" }
           | PART "的" =>
               model restrictedPrivilege : (ObjectId → ObjectId → List ObjectId → PropertyAttribution ObjectId (ObjectId × List ObjectId)) :=
                 (fun obj rel laws => ⟨obj, (rel, laws)⟩) =>

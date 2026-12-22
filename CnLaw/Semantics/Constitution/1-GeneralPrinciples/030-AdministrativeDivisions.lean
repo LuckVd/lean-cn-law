@@ -32,7 +32,7 @@ formalized_article article30
         | NOUN .adjunction
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm =>
-                model state : ObjectId := stateNature.subject.id =>
+                model state := stateNature.subject.id =>
                   { explanation := "复用第一条的国家身份；划分是对该国行政区域的类型关系。",
                     value := .term state }
           | PART "的",
@@ -41,18 +41,18 @@ formalized_article article30
         | NOUN
           | ADJ "行政" =>
               model administrative : ObjectId := ⟨"cn.constitution.art30.administrativeCharacter"⟩ =>
-                { explanation := "区域的行政用途，不是任意地理区域。", value := .term administrative }
+                { explanation := "区域的行政用途，不是任意地理区域。" }
           | NOUN "区域" =>
               model territories : ObjectId := ⟨"cn.constitution.art30.administrativeTerritories"⟩ =>
-                { explanation := "本款划分的客体，不证明现实隶属。", value := .term territories }
+                { explanation := "本款划分的客体，不证明现实隶属。" }
       -- AI 层级原文：动词短语｜划分如下
       | VERB
         | VERB "划分" =>
             model system : ObjectId := ⟨"cn.classification.administrative-division"⟩ =>
-              { explanation := "登记本条的行政区划体系；各处分为引出该体系的具体规则。", value := .term system }
+              { explanation := "登记本条的行政区划体系；各处分为引出该体系的具体规则。" }
         | ADV "如下" =>
             model root_field heading : NKind := .definition =>
-              { explanation := "引出本款三个印刷编号，不是另一个区划类别。", value := .term heading }
+              { explanation := "引出本款三个印刷编号，不是另一个区划类别。" }
         , { formalization := fun node =>
               model classificationBasis :
                   (Edition → CnLaw.LegalModel.ConceptReading →
@@ -81,29 +81,29 @@ formalized_article article30
       | PUNCT "（"
       | NUM "一" =>
           model firstPart : Nat := 1 =>
-            { explanation := "印刷的条内序号。", value := .term firstPart }
+            { explanation := "印刷的条内序号。" }
       | PUNCT "）"
       | NOUN "全国" =>
-          model wholeCountry : ObjectId := stateNature.subject.id =>
-            { explanation := "全国在本项承接第一行中华人民共和国。", value := .term wholeCountry }
+          model wholeCountry := stateNature.subject.id =>
+            { explanation := "全国在本项承接第一行中华人民共和国。" }
       -- AI 层级原文：动词短语｜分为省、自治区、直辖市
       | VERB
         | VERB "分为" =>
             model nationalDivision : ObjectId := ⟨"cn.constitution.art30.nationalDivision"⟩ =>
-              { explanation := "明列全国直接划分的行政区类型。", value := .term nationalDivision }
+              { explanation := "明列全国直接划分的行政区类型。" }
         -- AI 层级原文：名词短语｜省、自治区、直辖市
         | NOUN collect nationalUnits
           | NOUN "省" =>
               model kindProvince : ObjectId := ⟨"cn.category.administrative-division.province"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindProvince }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "自治区" .conj export_term autonomousRegionTerm =>
               model kindAutonomousRegion : ObjectId := ⟨"cn.category.administrative-division.autonomous-region"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousRegion }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj export_term municipalityTerm =>
               model kindMunicipality : ObjectId := ⟨"cn.category.administrative-division.municipality"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindMunicipality }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           , { description := "这里登记全国直接划分的普通行政区划类型；特别行政区由第31条另行规定。",
               formalization := fun node =>
                 model nationalPartition :
@@ -115,39 +115,39 @@ formalized_article article30
       | PUNCT "（"
       | NUM "二" =>
           model secondPart : Nat := 2 =>
-            { explanation := "印刷的条内序号。", value := .term secondPart }
+            { explanation := "印刷的条内序号。" }
       | PUNCT "）"
       -- AI 层级原文：名词短语｜省、自治区
       | NOUN collect provincialParents
         | NOUN "省" =>
-            model kindProvince1 : ObjectId := divisionOutline.kindProvince =>
-              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindProvince1 }
+            model kindProvince1 := divisionOutline.kindProvince =>
+              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
         | PUNCT "、"
         | NOUN "自治区" .conj =>
-            model kindAutonomousRegion1 : ObjectId := divisionOutline.kindAutonomousRegion =>
-              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousRegion1 }
+            model kindAutonomousRegion1 := divisionOutline.kindAutonomousRegion =>
+              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
       -- AI 层级原文：动词短语｜分为自治州、县、自治县、市
       | VERB
         | VERB "分为" =>
             model provinceDivision : ObjectId := ⟨"cn.constitution.art30.provinceDivision"⟩ =>
-              { explanation := "明列省、自治区的行政区类型关系。", value := .term provinceDivision }
+              { explanation := "明列省、自治区的行政区类型关系。" }
         -- AI 层级原文：名词短语｜自治州、县、自治县、市
         | NOUN collect provincialUnits
           | NOUN "自治州" export_term autonomousPrefectureTerm =>
               model kindAutonomousPrefecture : ObjectId := ⟨"cn.category.administrative-division.autonomous-prefecture"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousPrefecture }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "县" .conj =>
               model kindCounty : ObjectId := ⟨"cn.category.administrative-division.county"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindCounty }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "自治县" .conj export_term autonomousCountyTerm =>
               model kindAutonomousCounty : ObjectId := ⟨"cn.category.administrative-division.autonomous-county"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousCounty }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "市" .conj =>
               model kindCity : ObjectId := ⟨"cn.category.administrative-division.city"⟩ =>
-                { explanation := "省或自治区划分出的市，未指定行政级别。", value := .term kindCity }
+                { explanation := "省或自治区划分出的市，未指定行政级别。" }
           , { description := "省和自治区分别可以划分为这四种类别，不证明某个具体市的上下级关系。",
               formalization := fun node =>
                 model provincialPartition :
@@ -159,35 +159,35 @@ formalized_article article30
       | PUNCT "（"
       | NUM "三" =>
           model thirdPart : Nat := 3 =>
-            { explanation := "印刷的条内序号。", value := .term thirdPart }
+            { explanation := "印刷的条内序号。" }
       | PUNCT "）"
       -- AI 层级原文：名词短语｜县、自治县
       | NOUN collect countyParents
         | NOUN "县" =>
-            model kindCounty1 : ObjectId := divisionOutline.kindCounty =>
-              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindCounty1 }
+            model kindCounty1 := divisionOutline.kindCounty =>
+              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
         | PUNCT "、"
         | NOUN "自治县" .conj =>
-            model kindAutonomousCounty1 : ObjectId := divisionOutline.kindAutonomousCounty =>
-              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindAutonomousCounty1 }
+            model kindAutonomousCounty1 := divisionOutline.kindAutonomousCounty =>
+              { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
       -- AI 层级原文：动词短语｜分为乡、民族乡、镇
       | VERB
         | VERB "分为" =>
             model countyDivision : ObjectId := ⟨"cn.constitution.art30.countyDivision"⟩ =>
-              { explanation := "明列县和自治县的划分关系。", value := .term countyDivision }
+              { explanation := "明列县和自治县的划分关系。" }
         -- AI 层级原文：名词短语｜乡、民族乡、镇
         | NOUN collect countyUnits
           | NOUN "乡" =>
               model kindTownship : ObjectId := ⟨"cn.category.administrative-division.township"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindTownship }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "民族乡" .conj export_term ethnicTownshipTerm =>
               model kindEthnicTownship : ObjectId := ⟨"cn.category.administrative-division.ethnic-township"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindEthnicTownship }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "镇" .conj =>
               model kindTown : ObjectId := ⟨"cn.category.administrative-division.town"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindTown }
+                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           , { formalization := fun node =>
                 model countyPartition : (Nat × ObjectId × List ObjectId × List ObjectId) :=
                   (divisionOutline.thirdPart, divisionOutline.countyDivision, divisionOutline.countyParents, divisionOutline.countyUnits) => node }
@@ -198,8 +198,8 @@ formalized_article article30
     -- AI 层级原文：名词短语｜直辖市和较大的市
     | NOUN collect parentScope
       | NOUN "直辖市" =>
-          model municipalityKind : ObjectId := divisionOutline.kindMunicipality =>
-            { explanation := "本句第一类市，复用同条首款的类型。", value := .term municipalityKind }
+          model municipalityKind := divisionOutline.kindMunicipality =>
+            { explanation := "本句第一类市，复用同条首款的类型。" }
       | CCONJ "和",
         { explanation := "两类市均可划分区、县。", value := .term cityDivision.parents }
       -- AI 层级原文：名词短语｜较大的市
@@ -215,8 +215,8 @@ formalized_article article30
           | PART "的",
             { explanation := "只修饰第二类市。", value := .term cityDivision.cityKind }
         | NOUN "市" =>
-            model cityKind : ObjectId := divisionOutline.kindCity =>
-              { explanation := "须有「较大的市」的法定资格，不由同名推定。", value := .term cityKind }
+            model cityKind := divisionOutline.kindCity =>
+              { explanation := "须有「较大的市」的法定资格，不由同名推定。" }
       , { description := "「较大的」只限定后项「市」，其法律资格不能由市名或人口阈值自行确定。",
           formalization := fun node =>
             model root_field parents : List ObjectId := (cityDivision.parentScope.map Prod.fst) => node }
@@ -224,16 +224,16 @@ formalized_article article30
     | VERB
       | VERB "分为" =>
           model divide : ObjectId := ⟨"cn.constitution.art30.citySubdivision"⟩ =>
-            { explanation := "表达类型关系而非批准真实地区划分。", value := .term divide }
+            { explanation := "表达类型关系而非批准真实地区划分。" }
       -- AI 层级原文：名词短语｜区、县
       | NOUN collect units
         | NOUN "区" =>
             model district : ObjectId := ⟨"cn.category.administrative-division.municipal-district"⟩ =>
-              { explanation := "按本款语境解释为市辖区。", value := .term district }
+              { explanation := "按本款语境解释为市辖区。" }
         | PUNCT "、"
         | NOUN "县" .conj =>
-            model countyKind : ObjectId := divisionOutline.kindCounty =>
-              { explanation := "是本款明列的另一单位类型。", value := .term countyKind }
+            model countyKind := divisionOutline.kindCounty =>
+              { explanation := "是本款明列的另一单位类型。" }
         , { description := "此句的「区」按市辖区理解，参照第95条；不把其他上下文的「区」一概认作市辖区。",
             formalization := fun node =>
               model municipalRule : (ObjectId × List ObjectId) := (cityDivision.divide, cityDivision.units) =>
@@ -252,26 +252,26 @@ formalized_article article30
   -- AI 层级原文：句子｜自治州分为县、自治县、市。
   | S prefectureDivision source 30 "2"
     | NOUN "自治州" =>
-        model prefectureKind : ObjectId := divisionOutline.kindAutonomousPrefecture =>
-          { explanation := "本句限定被划分的地域类型。", value := .term prefectureKind }
+        model prefectureKind := divisionOutline.kindAutonomousPrefecture =>
+          { explanation := "本句限定被划分的地域类型。" }
     -- AI 层级原文：动词短语｜分为县、自治县、市
     | VERB
       | VERB "分为" =>
           model divide : ObjectId := ⟨"cn.constitution.art30.prefectureSubdivision"⟩ =>
-            { explanation := "限定自治州可划分的下级地域类别。", value := .term divide }
+            { explanation := "限定自治州可划分的下级地域类别。" }
       -- AI 层级原文：名词短语｜县、自治县、市
       | NOUN collect units
         | NOUN "县" =>
-            model countyKind : ObjectId := divisionOutline.kindCounty =>
-              { explanation := "自治州可划分的类型之一。", value := .term countyKind }
+            model countyKind := divisionOutline.kindCounty =>
+              { explanation := "自治州可划分的类型之一。" }
         | PUNCT "、"
         | NOUN "自治县" .conj =>
-            model autonomousCountyKind : ObjectId := divisionOutline.kindAutonomousCounty =>
-              { explanation := "与县分开的自治类别。", value := .term autonomousCountyKind }
+            model autonomousCountyKind := divisionOutline.kindAutonomousCounty =>
+              { explanation := "与县分开的自治类别。" }
         | PUNCT "、"
         | NOUN "市" .conj =>
-            model cityKind : ObjectId := divisionOutline.kindCity =>
-              { explanation := "此处的市是自治州划分的对象，未指明级别或具体隶属事实。", value := .term cityKind }
+            model cityKind := divisionOutline.kindCity =>
+              { explanation := "此处的市是自治州划分的对象，未指明级别或具体隶属事实。" }
         , { formalization := fun node =>
               model prefectureRule : (ObjectId × ObjectId × List ObjectId) :=
                 (prefectureDivision.divide, prefectureDivision.prefectureKind, prefectureDivision.units) => node }
@@ -282,16 +282,16 @@ formalized_article article30
     -- AI 层级原文：名词短语｜自治区、自治州、自治县
     | NOUN collect units
       | NOUN "自治区" =>
-          model regionKind : ObjectId := divisionOutline.kindAutonomousRegion =>
-            { explanation := "本段民族自治地方之一。", value := .term regionKind }
+          model regionKind := divisionOutline.kindAutonomousRegion =>
+            { explanation := "本段民族自治地方之一。" }
       | PUNCT "、"
       | NOUN "自治州" .conj =>
-          model prefectureKind : ObjectId := divisionOutline.kindAutonomousPrefecture =>
-            { explanation := "本段单列自治州。", value := .term prefectureKind }
+          model prefectureKind := divisionOutline.kindAutonomousPrefecture =>
+            { explanation := "本段单列自治州。" }
       | PUNCT "、"
       | NOUN "自治县" .conj =>
-          model countyKind : ObjectId := divisionOutline.kindAutonomousCounty =>
-            { explanation := "本段单列自治县。", value := .term countyKind }
+          model countyKind := divisionOutline.kindAutonomousCounty =>
+            { explanation := "本段单列自治县。" }
       , { description := "本款列明三类民族自治地方，民族乡不属于此列举。" }
     -- AI 层级原文：动词短语｜都是民族自治地方
     | VERB
@@ -303,13 +303,13 @@ formalized_article article30
       | NOUN
         | NOUN "民族" =>
             model ethnic : ObjectId := ⟨"cn.constitution.art30.ethnicCharacter"⟩ =>
-              { explanation := "限定地方自治的法定类别，与民族乡不能画等号。", value := .term ethnic }
+              { explanation := "限定地方自治的法定类别，与民族乡不能画等号。" }
         | ADJ "自治" =>
             model autonomy : ObjectId := ⟨"cn.constitution.art30.ethnicAutonomy"⟩ =>
-              { explanation := "本款表达自治地方分类，不规定某项具体自治权。", value := .term autonomy }
+              { explanation := "本款表达自治地方分类，不规定某项具体自治权。" }
         | NOUN "地方" =>
             model place : ObjectId := ⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩ =>
-              { explanation := "地方类别，不直接枚举个案或决定机关权力。", value := .term place }
+              { explanation := "地方类别，不直接枚举个案或决定机关权力。" }
         , { formalization := fun node =>
               model placeKind : (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
                 ⟨autonomousAreas.place, (autonomousAreas.ethnic, autonomousAreas.autonomy)⟩ =>
