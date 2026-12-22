@@ -10,7 +10,7 @@ namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline)
 
 -- Legacy proofs opening LocalOrgans use the predecessor form of natural-number bounds.
-attribute [scoped simp] Nat.lt_succ_iff
+attribute [scoped simp high] Nat.succ_le_succ_iff
 
 end CnLaw.Semantics.Constitution.LocalOrgans
 

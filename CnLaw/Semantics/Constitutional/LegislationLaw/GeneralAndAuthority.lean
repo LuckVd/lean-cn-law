@@ -419,8 +419,7 @@ theorem art9_reform_unity_requires_both_axes (f : ReformRuleOfLawFacts) :
 theorem art10_npcsc_recess_amendment_iff (recess consistent deleg : FactStatus) :
     art10Competence.expected ⟨npcscOrgId, .recessPartialAmendmentToNpcLaw, recess, consistent, deleg⟩ =
       .established ↔ recess = .established ∧ consistent = .established := by
-  have distinct : npcscOrgId ≠ npcOrgId := by decide
-  simp [art10Competence, distinct, FactStatus.and_eq_established_iff]
+  simp [art10Competence, npcOrgId, npcscOrgId, FactStatus.and_eq_established_iff]
 
 theorem art10_npcsc_cannot_enact_basic_law_without_delegation (recess consistent deleg : FactStatus) :
     art10Competence.expected ⟨npcscOrgId, .criminalBasicLaw, recess, consistent, deleg⟩ = .negated ∧

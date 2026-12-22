@@ -431,7 +431,7 @@ theorem art27_strict_majority_boundary (total yes : Nat) (hpos : 0 < total) (hle
 
 theorem art27_exact_half_fails (k : Nat) (hk : 0 < k) :
     art27NpcPassage.expected ⟨.established, .established, .established, k, 2 * k⟩ = .negated := by
-  have h1 : ¬ (k = 0 ∨ 2 * k < k) := by omega
+  have h1 : ¬ (2 * k = 0 ∨ 2 * k < k) := by omega
   have hnot : ¬ 2 * k < 2 * k := Nat.lt_irrefl _
   simp [art27NpcPassage, h1, strictHalf, RatioThreshold.meets, hnot, FactStatus.ofBool,
     FactStatus.all, FactStatus.and]

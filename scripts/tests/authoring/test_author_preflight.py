@@ -102,8 +102,8 @@ class AuthorPreflightChecks(unittest.TestCase):
                     preflight.run_selected_embedded_article(path)
 
     def test_terminology_preflight_builds_real_regression_dependencies(self):
-        paths = ["CnLaw/Semantics/Shared/PoliticalOrganizations.lean",
-                 "CnLaw/Semantics/Shared/StateOrganizations.lean"]
+        paths = ["CnLaw/Semantics/ExampleLaw/First.lean",
+                 "CnLaw/Semantics/ExampleLaw/Second.lean"]
         regression = preflight.registered_audits("terminology")[0].file.relative_to(preflight.ROOT).as_posix()
         with patch.object(preflight, "baseline_sha", return_value="base"), \
                 patch.object(preflight, "changed_files", return_value=set()), \
@@ -111,11 +111,11 @@ class AuthorPreflightChecks(unittest.TestCase):
                              return_value="\n".join(str(preflight.ROOT / p) for p in paths)) as deps, \
                 patch.object(preflight, "run") as run, patch.object(preflight, "terminology"):
             self.assertEqual(preflight.main(["--terminology"]), 0)
-            self.assertIn("import CnLaw.Semantics.Shared.PoliticalOrganizations",
+            self.assertIn("import CnLaw.Kernel.Interpretation.ParentTransport",
                           deps.call_args.kwargs["input"])
             self.assertEqual(run.call_args_list[0].args, ("lake", "build",
-                "CnLaw.Semantics.Shared.PoliticalOrganizations",
-                "CnLaw.Semantics.Shared.StateOrganizations"))
+                "CnLaw.Semantics.ExampleLaw.First",
+                "CnLaw.Semantics.ExampleLaw.Second"))
             self.assertEqual(run.call_args_list[1].args,
                              ("lake", "env", "lean", regression))
 

@@ -1,8 +1,6 @@
 -- @audit-tag terminology
 import CnLaw.Kernel.Interpretation.ParentTransport
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
-import CnLaw.Semantics.Shared.PoliticalOrganizations
-import CnLaw.Semantics.Shared.StateOrganizations
 
 /-! AI: Source-node discovery and occurrence-bound interpretation models. -/
 namespace CnLaw.TerminologyCatalogueChecks
@@ -214,22 +212,16 @@ example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
       (⟨"role.actor"⟩) =
         some partyLeadership.party.id := rfl
 
-set_option linter.deprecated false in
-example : CnLaw.Semantics.Shared.StateOrganizations.PRC =
-    stateNature.subject := rfl
-set_option linter.deprecated false in
-example : CnLaw.Semantics.Shared.PoliticalOrganizations.CPC =
-    partyLeadership.party := rfl
+example : stateNature.subject.id = ⟨"cn-prc"⟩ := rfl
+example : partyLeadership.party.id = ⟨"cn-cpc"⟩ := rfl
 
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  for name in [``CnLaw.Semantics.Shared.StateOrganizations.PRC,
-      ``CnLaw.Semantics.Shared.StateOrganizations.prcOrgId,
-      ``CnLaw.Semantics.Shared.PoliticalOrganizations.CPC,
-      ``CnLaw.Semantics.Shared.PoliticalOrganizations.cpcOrgId] do
-    unless Lean.Linter.isDeprecated env name do
-      throwError "old shared organization is not deprecated: {name}"
+  for name in [``CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject,
+      ``CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.party] do
+    if Lean.Linter.isDeprecated env name then
+      throwError "canonical tree identity is deprecated: {name}"
 
 private abbrev firstClauseWords := stateNature.components
 #guard firstClauseWords.length == 20
@@ -583,7 +575,34 @@ namespace CnLaw.TerminologyCatalogueChecks.ParentProof
 open CnLaw.Organization CnLaw.Objects
 open CnLaw.Interpretation.NodeObservation
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions
+
 open CnLaw.Semantics.Shared.LegalIdentityRelations
+
+-- 合成回归数据，不断言任何现实身份或国籍。
+example :
+    let identityHistoryFixture : IdentityHistory CnLaw.TemporalValidity.Day Nat :=
+      let older := CnLaw.LegalModel.PropertyPeriod.ofDays 20000101 (some 20010101)
+      let newer := CnLaw.LegalModel.PropertyPeriod.ofDays 20010101 (some 20020101)
+      { nationality := [
+          ⟨⟨"person"⟩, (), ⟨"country"⟩, older, .recorded 1, true⟩,
+          ⟨⟨"person"⟩, (), ⟨"country"⟩, newer, .recorded 2, false⟩]
+        registration := [
+          ⟨⟨"org"⟩, (), ⟨"country"⟩, older, .recorded 3, false⟩,
+          ⟨⟨"org"⟩, (), ⟨"country"⟩, newer, .recorded 4, true⟩] }
+    let nationalityAt := identityHistoryFixture.nationalityAt (fun _ _ => false) ⟨"person"⟩ ⟨"country"⟩
+    let registrationAt := identityHistoryFixture.registrationAt (fun _ _ => false) ⟨"org"⟩
+    let conflict := { identityHistoryFixture with nationality :=
+      ⟨⟨"person"⟩, (), ⟨"country"⟩, CnLaw.LegalModel.PropertyPeriod.ofDays 20000101 none, .recorded 5, false⟩ ::
+        identityHistoryFixture.nationality }
+    nationalityAt 20000101 = .established ∧
+    nationalityAt 20010101 = .negated ∧
+    nationalityAt 20020101 = .undetermined ∧
+    registrationAt ⟨"country"⟩ 20000101 = .negated ∧
+    registrationAt ⟨"country"⟩ 20010101 = .established ∧
+    registrationAt ⟨"country"⟩ 19991231 = .undetermined ∧
+    registrationAt ⟨"other-jurisdiction"⟩ 20010101 = .undetermined ∧
+    conflict.nationalityAt (fun _ _ => false) ⟨"person"⟩ ⟨"country"⟩ 20000101 = .undetermined :=
+  by decide
 
 private abbrev ActorCase :=
   ObjectId × IdentityHistory Bool CnLaw.LawSource.SourceText

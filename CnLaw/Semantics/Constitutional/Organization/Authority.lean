@@ -1,4 +1,3 @@
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.DatedReference
 import CnLaw.Kernel.TextPosition
@@ -160,16 +159,8 @@ theorem nextYmdDay_exact_bound {d d' : Nat} (h : nextYmdDay d = some d') :
 
 /-! ## 2. 与既有《立法法》模型的统一映射与严格第 12 条适配器（零并行机构模型） -/
 
-@[deprecated "Use powerOrgans.npcInstitution.id." (since := "2026-12-20")]
-def npcOrgId : OrgId :=
-  CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans.npcInstitution.id
-@[deprecated "Use standing.committeeInstitution.id." (since := "2026-12-20")]
-def npcscOrgId : OrgId :=
-  CnLaw.Semantics.Constitution.CongressStatus.standing.committeeInstitution.id
-
-private theorem npcOrgId_normalize : npcOrgId = ⟨"cn-npc"⟩ := rfl
-private theorem npcscOrgId_normalize : npcscOrgId = ⟨"cn-npcsc"⟩ := rfl
-
+def npcOrgId : OrgId := ⟨"cn-npc"⟩
+def npcscOrgId : OrgId := ⟨"cn-npcsc"⟩
 def stateCouncilOrgId : OrgId := ⟨"cn-state-council"⟩
 def csrcOrgId : OrgId := ⟨"cn-csrc"⟩
 def nfraOrgId : OrgId := ⟨"cn-nfra"⟩
@@ -338,7 +329,7 @@ theorem bridged_art12_authorized_implies_legislation_art12
       have hactor : e.actor = .stateCouncil := by
         have hEq := hsrc'.1
         unfold authorityRequestOfArt12 at hEq
-        cases ha : e.actor <;> simp [ha, orgIdOfBody, npcOrgId_normalize, npcscOrgId_normalize, stateCouncilOrgId] at hEq
+        cases ha : e.actor <;> simp [ha, orgIdOfBody, npcOrgId, npcscOrgId, stateCouncilOrgId] at hEq
         rfl
       have hmem : e.matter ∈ g.matters := by
         have hmem_map : matterKeyOfReserved e.matter ∈ g.matters.map matterKeyOfReserved :=
@@ -412,7 +403,7 @@ theorem bridged_art12_prohibits_redelegation (orgs : List OrgRecord) (grantId : 
       · rcases hcond.1.1.1.1.1 with hi | hi <;> simp [orgIdOfBody, hi]
       · unfold authorityRequestOfArt12
         cases ha : e.actor <;>
-          simp [ha, orgIdOfBody, npcOrgId_normalize, npcscOrgId_normalize, stateCouncilOrgId] at hne ⊢
+          simp [ha, orgIdOfBody, npcOrgId, npcscOrgId, stateCouncilOrgId] at hne ⊢
   · cases hbridge
 
 /-! ## 3. 版本化行政区划代码规则与官方实证档案（上海 2015 批复 vs 2016 机关正式成立） -/

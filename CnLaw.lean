@@ -1595,17 +1595,12 @@ import CnLaw.Semantics.Shared.ActionManners
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Semantics.Shared.FixedFine
-import CnLaw.Semantics.Shared.LegalIdentityRelations
 import CnLaw.Semantics.Shared.LookupProvisionGenerated
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.OpenEnumeration
-import CnLaw.Semantics.Shared.PoliticalOrganizations
 import CnLaw.Semantics.Shared.PublicAffairs
-import CnLaw.Semantics.Shared.Qualifiers
 import CnLaw.Semantics.Shared.QuantityCriteria
 import CnLaw.Semantics.Shared.Relations
-import CnLaw.Semantics.Shared.ReviewVocabulary
-import CnLaw.Semantics.Shared.StateOrganizations
 import CnLaw.Semantics.Shared.StatutoryAllocation
 import CnLaw.Semantics.Shared.StatutorySchedule
 import CnLaw.Semantics.Shared.StatutoryTimePeriodBridge

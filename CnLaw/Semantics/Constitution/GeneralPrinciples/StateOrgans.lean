@@ -9,9 +9,6 @@ import CnLaw.Syntax.SharedAdjunct
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Semantics.Shared.LegalIdentityRelations
-import CnLaw.Semantics.Shared.Qualifiers
-import CnLaw.Semantics.Shared.ReviewVocabulary
 
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 
@@ -22,12 +19,9 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Syntax (ClauseTree NodeProjection)
 open CnLaw.Interpretation (Candidate)
-open CnLaw.Semantics.Shared.LegalIdentityRelations
-open CnLaw.Semantics.Shared.Qualifiers (QualifierKind DegreeAdverbKind TemporalQualifier TemporalDegreeAdverb DegreeQualification)
 
 open CnLaw.LegalModel
 open CnLaw.Objects (ObjectId PersonId PropertyAttribution PropertyCoordination)
-open CnLaw.Semantics.Shared.LegalIdentityRelations (TemporalPersonStatus)
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)

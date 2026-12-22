@@ -287,7 +287,7 @@ example : proxy.expected (some .relative) negated negated negated undetermined =
 
 theorem within_cap (m : Nat) (e : FactStatus) :
     duration.expected (some m) e = established ↔ m < 6 ∨ (m = 6 ∧ e = negated) := by
-  by_cases h : m < 6 <;> by_cases k : m = 6 <;> cases e <;> simp [duration, h, k, FactStatus.not] <;> omega
+  by_cases h : m < 6 <;> by_cases k : m = 6 <;> cases e <;> simp [duration, h, k, FactStatus.not]
 
 theorem calendar_edges (e : FactStatus) :
     duration.expected none e = undetermined ∧

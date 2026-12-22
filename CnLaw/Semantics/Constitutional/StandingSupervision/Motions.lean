@@ -173,8 +173,8 @@ theorem repeat_iff (t n : Nat) (r d : FactStatus) :
 theorem request_only (k : Nat) (h : 0 < k) :
     repeatReply.expected (some (2*k,k)) .established .established = (.negated,.negated) ∧
     repeatReply.expected (some (2*k,k+1)) .established .negated = (.established,.negated) := by
-  have a : ¬ (k = 0 ∨ 2*k < k) := by omega
-  have b : ¬ (k = 0 ∨ 2*k ≤ k) := by omega
+  have a : ¬ (2*k = 0 ∨ 2*k < k) := by omega
+  have b : ¬ (2*k = 0 ∨ 2*k < k+1) := by omega
   have c : 2*k < 2*(k+1) := by omega
   simp [repeatReply, checked, a, b, strictHalf, RatioThreshold.meets, c]
   <;> decide
@@ -347,7 +347,7 @@ theorem different_bases (k : Nat) (h : 3 ≤ k) :
     (repeatReply.expected (some (2*k-1,k)) .negated .negated).1 = .established ∧
     ballot.expected (some (2*k,k)) .established = .negated := by
   have a : ¬ (2*k-1 = 0 ∨ 2*k-1 < k) := by omega
-  have b : ¬ (k = 0 ∨ 2*k < k) := by omega
+  have b : ¬ (2*k = 0 ∨ 2*k < k) := by omega
   have c : 2*k-1 < 2*k := by omega
   simp [repeatReply, ballot, checked, a, b, c, strictHalf, RatioThreshold.meets]
   <;> decide
@@ -377,7 +377,7 @@ theorem fifth_edges (k : Nat) (h : 0 < k) :
       removal.expected .established (some (5*k,n)) .established .established = result := by
   intro n hn
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
-  have valid : ¬ (k = 0 ∨ 5*k < n) := by omega
+  have valid : ¬ (5*k = 0 ∨ 5*k < n) := by omega
   have scale : (5*k ≤ 5*n) = (k ≤ n) := propext (by omega)
   simp [inquiry, removal, checked, valid, RatioThreshold.meets, scale]
   cases decide (k ≤ n) <;> decide
