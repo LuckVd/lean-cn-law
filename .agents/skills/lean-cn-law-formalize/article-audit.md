@@ -44,6 +44,8 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 固定句的并列成员若已在直接子节点逐一绑定，用 `collect_selected` 按树序读取，保留“和”“或者”各自的法律读法。第九条和第十二条中“用任何手段”与动词组及其宾语同层，只有“侵占”“破坏”进入动作列表。第九十条“国务院的行政法规、决定、命令”由同一入口取得文书列表与唯一修饰对象，前一支“法律”不在其中。第四十八条“政治的、经济的”等是并列的修饰语，越过标点看直属 `.conj`，不能把第一项当作全组的限定。多种读法、条件、时效和个案证据仍须分别给出依据。
 
+裸名词与受限名词并列时，如第二十六条“污染和其他公害”、第三十条“直辖市和较大的市”，在并列组用同一个 `collect_selected`。直属形容词或形容词修饰短语与唯一名词中心语组成一项，按项取得中心语和可选限定。查询按项取限定证据，缺证时验证未受限定项仍可独立成立。两个名词或多个可能的中心语不得靠词序猜测。
+
 在分版短语根写 `through .amended1988 collect_selected operated` 或 `retained_from .amended1993 collect_selected owned`。整支不生效时集合为空；当版生效的集合不得为空。按语义核成员顺序、数量及配对，例如每版只能有一个经济主体和对应中心词。用重叠、漏版、错主体及颠倒“巩固和发展”的反例验证。
 
 整支分版且各词类型不同，像[第八条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/008-CollectiveEconomy.lean)的「农村中的」，在短语根用 `retained_from .amended1993 bind_selected ruralRange := (qualifyRange (withinArea ruralContext))`。生效版须读全本短语内各词，结果为 `some`，旧版整支缺席才返回 `none`。这里仅支持直接绑定词，不嵌套另一组选择。独立检查 1993 年同时限定责任制和合作经济，1999 年起只限定后者。删掉或重复「中」「的」任一绑定，或把「其他」挂到前一组，均应使回归失败。

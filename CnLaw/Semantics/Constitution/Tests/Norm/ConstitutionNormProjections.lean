@@ -689,10 +689,8 @@ private def decodeMunicipalDivisions (text : String) :
 #guard Id.run do
   let [_, ("2", second), _] := article30Records | return false
   let category := ObjectRef.category divisionOutline.system
-  let cityEdges := cityDivision.parents.flatMap fun parent =>
-    cityDivision.municipalRule.2.map fun child =>
-      (category parent, if parent == cityDivision.cityKind then some cityDivision.qualifiedCity else none,
-        category child)
+  let cityEdges := cityDivision.parentScope.flatMap fun (parent, qualification) =>
+    cityDivision.municipalRule.2.map fun child => (category parent, qualification, category child)
   let prefectureEdges := prefectureDivision.prefectureRule.2.2.map fun child =>
     (category prefectureDivision.prefectureRule.2.1, none, category child)
   let compare := fun (r : CnLaw.Norm) =>

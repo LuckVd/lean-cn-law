@@ -73,7 +73,7 @@ formalized_article article26
               model remedy : ObjectId := ⟨"cn.constitution.art26.remedy"⟩ =>
                 { explanation := "防治中的治理行动。", value := .term remedy }
         -- AI 层级原文：名词短语｜污染和其他公害
-        | NOUN
+        | NOUN collect_selected hazardScope
           | NOUN "污染" export_term pollutionTerm =>
               model pollution : ObjectId := ⟨"cn.constitution.art26.pollution"⟩ =>
                 { explanation := "防治对象之一。", value := .term pollution }
@@ -90,7 +90,7 @@ formalized_article article26
                   { explanation := "其他公害的开放类别，须逐案核证。", value := .term otherHazard }
           , { formalization := fun node =>
                 model root_field hazards : List ObjectId :=
-                  [protectEnvironment.pollution, protectEnvironment.otherHazard] => node }
+                  (protectEnvironment.hazardScope.map Prod.fst) => node }
         , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。",
             formalization := fun node =>
               model root_field abatement :
@@ -120,9 +120,9 @@ formalized_article article26
                 let qualifies := fun category =>
                   let nature := match protectEnvironment.environments.find? (·.2 == category) with
                     | some (facet, _) => qualifier target category facet
-                    | none => if category == protectEnvironment.otherHazard then
-                        qualifier target category protectEnvironment.openHazard
-                      else .established
+                    | none => match (protectEnvironment.hazardScope.lookup category).join with
+                      | some facet => qualifier target category facet
+                      | none => .established
                   (classify target category).and nature
                 inquiries scope who qualifies (fun a category => action target a category)) => node }
     | PUNCT "。"
@@ -211,6 +211,9 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constit
 open CnLaw.Semantics.Constitution.Environment
 
 private def sentences := article26.reviewProjection.sentences
+#guard protectEnvironment.hazardScope ==
+  [(protectEnvironment.pollution, none),
+   (protectEnvironment.otherHazard, some protectEnvironment.openHazard)]
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
@@ -302,6 +305,15 @@ open protectEnvironment in
     (fun _ category facet => if category == otherHazard && facet == openHazard then
       .undetermined else .established)
   rows.filter (·.2.2.2 != .negated) == [(.duty, prevent, otherHazard, .undetermined)]
+
+open protectEnvironment in
+#guard
+  let rows := inquiryForObject .established state testedEnvironment
+    (fun _ _ => .established)
+    (fun _ act _ => if act == prevent then .established else .negated)
+    (fun _ _ _ => .undetermined)
+  rows.filter (·.2.2.2 != .negated) ==
+    [(.duty, prevent, pollution, .established), (.duty, prevent, otherHazard, .undetermined)]
 
 open forests in
 #guard

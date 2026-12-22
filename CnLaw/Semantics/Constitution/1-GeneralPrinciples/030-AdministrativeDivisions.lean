@@ -10,7 +10,8 @@ import CnLaw.Syntax.Article
 
 行政区划的法定类别来自具体宪法正文，不在内核中列举。
 第30条规定行政区划类型和若干直接划分关系，并不枚举实际的行政区划名称或证明现实隶属关系。
-“较大的市”的身份另需适用法律和外部证据；同一个“市”字不能自动推出层级。
+“市”保留原词，省、自治区及自治州的划分关系由各自的“分为”限定。
+本条未写“县级市”或“地级市”。“较大的市”另需适用依据，不能凭级别或市名推定。
 第31条另规定特别行政区制度的法律依据，不能推定适用第30条的每一普通地方规则。
 -/
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
@@ -146,7 +147,7 @@ formalized_article article30
           | PUNCT "、"
           | NOUN "市" .conj =>
               model kindCity : ObjectId := ⟨"cn.category.administrative-division.city"⟩ =>
-                { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。", value := .term kindCity }
+                { explanation := "省或自治区划分出的市，未指定行政级别。", value := .term kindCity }
           , { description := "省和自治区分别可以划分为这四种类别，不证明某个具体市的上下级关系。",
               formalization := fun node =>
                 model provincialPartition :
@@ -195,7 +196,7 @@ formalized_article article30
   -- AI 层级原文：句子｜直辖市和较大的市分为区、县。
   | S cityDivision source 30 "2"
     -- AI 层级原文：名词短语｜直辖市和较大的市
-    | NOUN
+    | NOUN collect_selected parentScope
       | NOUN "直辖市" =>
           model municipalityKind : ObjectId := divisionOutline.kindMunicipality =>
             { explanation := "本句第一类市，复用同条首款的类型。", value := .term municipalityKind }
@@ -218,7 +219,7 @@ formalized_article article30
               { explanation := "须有「较大的市」的法定资格，不由同名推定。", value := .term cityKind }
       , { description := "「较大的」只限定后项「市」，其法律资格不能由市名或人口阈值自行确定。",
           formalization := fun node =>
-            model root_field parents : List ObjectId := [cityDivision.municipalityKind, cityDivision.cityKind] => node }
+            model root_field parents : List ObjectId := (cityDivision.parentScope.map Prod.fst) => node }
     -- AI 层级原文：动词短语｜分为区、县
     | VERB
       | VERB "分为" =>
@@ -242,8 +243,9 @@ formalized_article article30
                 (fun parent kind child category qualification belongs =>
                   if !cityDivision.parents.contains kind || !cityDivision.units.contains category then .undetermined
                   else
-                    let eligible := if kind == cityDivision.cityKind then
-                      qualification parent cityDivision.qualifiedCity else .established
+                    let eligible := match (cityDivision.parentScope.lookup kind).join with
+                      | some facet => qualification parent facet
+                      | none => .established
                     eligible.and (belongs parent kind cityDivision.divide child category)) => node }
     | PUNCT "。"
 
@@ -269,7 +271,7 @@ formalized_article article30
         | PUNCT "、"
         | NOUN "市" .conj =>
             model cityKind : ObjectId := divisionOutline.kindCity =>
-              { explanation := "另列市，不说明某个具体城市已隶属某州。", value := .term cityKind }
+              { explanation := "此处的市是自治州划分的对象，未指明级别或具体隶属事实。", value := .term cityKind }
         , { formalization := fun node =>
               model prefectureRule : (ObjectId × ObjectId × List ObjectId) :=
                 (prefectureDivision.divide, prefectureDivision.prefectureKind, prefectureDivision.units) => node }
@@ -337,6 +339,9 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.LocalOrgans
 
 private def sentences := article30.reviewProjection.sentences
+#guard cityDivision.parentScope ==
+  [(divisionOutline.kindMunicipality, none),
+   (divisionOutline.kindCity, some cityDivision.qualifiedCity)]
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
@@ -437,6 +442,21 @@ open cityDivision in
     query city divisionOutline.kindMunicipality county divisionOutline.kindCounty .established == .undetermined &&
     query city divisionOutline.kindCity county cityDivision.district .established == .undetermined &&
     query city divisionOutline.kindAutonomousPrefecture county divisionOutline.kindCounty .established == .undetermined
+
+-- 只给出级别证据或另一个“分为”的证据，都不能证明本句的区县划分。
+open cityDivision in
+#guard
+  let city : CnLaw.Objects.ObjectId := ⟨"case.city"⟩
+  let county : CnLaw.Objects.ObjectId := ⟨"case.county"⟩
+  let check := fun evidence operation =>
+    jurisdictionFor city divisionOutline.kindCity county divisionOutline.kindCounty
+      (fun who key => if who == city && key == evidence then .established else .undetermined)
+      (fun _ _ op _ _ => if op == operation then .established else .undetermined)
+  check ⟨"fixture.rank.countyLevelCity"⟩ divide == .undetermined &&
+  check ⟨"fixture.rank.prefectureLevelCity"⟩ divide == .undetermined &&
+  check qualifiedCity divisionOutline.provinceDivision == .undetermined &&
+  check qualifiedCity prefectureDivision.divide == .undetermined &&
+  check qualifiedCity divide == .established
 
 open CnLaw.Objects CnLaw.Objects.RelationClaims in
 #guard

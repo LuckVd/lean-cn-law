@@ -3476,19 +3476,45 @@ private def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :
     [`PUNCT, `CCONJ].contains tag.getId
   | _ => false
 
+/-- Only a direct adjective and its unique nominal head form a local
+qualification. Never infer this pairing from two equal Lean types. -/
+private def localNominalShape (line : TSyntax `articleIndentedLine) : Bool :=
+  let noun := fun (node : TSyntax `articleIndentedLine) => match node with
+    | `(articleIndentedLine| | $pos:ident $_text:str $[. $_dep:ident]? $[export_term $_id:ident]?
+        $[condition_input%$_input]? => $_val:term) => pos.getId == `NOUN && (selectedWordIds node.raw).size == 1
+    | _ => false
+  if noun line then true else Id.run do
+    let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | return false
+    if marks.any (·.getId != `conj) || window.isSome || !exports.isEmpty || name.isSome || pair.isSome then return false
+    let #[adj, head] := children | return false
+    if pos.getId != `NOUN || !noun head || (selectedWordIds adj.raw).size != 1 then return false
+    match adj with
+    | `(articleIndentedLine| | $tag:ident $_:str => $_:term) => return tag.getId == `ADJ
+    | `(articleIndentedLine| | $tag:ident . $mark:ident $_:articleIndentedLine* $[, $_:term]?) =>
+      return tag.getId == `ADJ && mark.getId == `adjunction
+    | _ => return false
+
 /-- In a fixed coordination each direct member contributes its own typed words,
 in printing order. Preserve the member boundary even when a member is itself
 a phrase. Never infer a head from a spelling or silently drop a bare member. -/
 private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
     (children : Array (TSyntax `articleIndentedLine)) : MacroM (TSyntax `term) := do
   let mut members : Array (TSyntax `term) := #[]
+  let parts := children.filter (fun line => !coordinationSeparator line)
+  let localModifiers := parts.any (fun line => (selectedWordIds line.raw).size == 1) &&
+    parts.any (fun line => (selectedWordIds line.raw).size == 2) && parts.all localNominalShape
   let mut arity := 0
-  for line in children do
-    if coordinationSeparator line then continue
+  for line in parts do
     if directConjunct line == members.isEmpty then
       Macro.throwErrorAt line "expected one initial member followed by .conj members"
     let values := (selectedWordIds line.raw).map fun key =>
       if mapping.isAnonymous then key else mkIdentFrom key (mapping ++ key.getId)
+    if localModifiers then
+      match values with
+      | #[head] => members := members.push (← `(($head, none)))
+      | #[adj, head] => members := members.push (← `(($head, some $adj)))
+      | _ => Macro.throwErrorAt line "expected a noun with at most one local modifier"
+      continue
     if values.isEmpty || (!members.isEmpty && arity != values.size) then
       Macro.throwErrorAt line "each coordinated member needs the same nonempty typed structure"
     arity := values.size
