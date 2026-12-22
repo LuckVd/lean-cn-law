@@ -1,4 +1,3 @@
-import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -50,35 +49,35 @@ formalized_article article86
       -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
       | NOUN collect_selected slots
         | NOUN "总理" =>
-            model premierSeat : (Personnel.Office × SeatScope) := (.premier, .listed) =>
+            model premierSeat : (Personnel.Office × ObjectId) := (.premier, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term premierSeat }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜副总理若干人
         | NOUN .conj
           | NOUN "副总理" =>
-              model viceSeat : (Personnel.Office × SeatScope) := (.vicePremier, .unspecifiedNumber) =>
+              model viceSeat : (Personnel.Office × ObjectId) := (.vicePremier, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term viceSeat }
           | NUM "若干",
-              { explanation := "不规定明确人数。", value := .term SeatScope.unspecifiedNumber }
+              { explanation := "不规定明确人数。", value := .term composition.viceSeat.2 }
           | NOUN "人",
-              { explanation := "计数单位为人。", value := .term SeatScope.unspecifiedNumber }
+              { explanation := "计数单位为人。", value := .term composition.viceSeat.2 }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜国务委员若干人
         | NOUN .conj
           | NOUN "国务委员" =>
-              model councillorSeat : (Personnel.Office × SeatScope) := (.stateCouncillor, .unspecifiedNumber) =>
+              model councillorSeat : (Personnel.Office × ObjectId) := (.stateCouncillor, ⟨"scope.office.unspecifiedNumber"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term councillorSeat }
           | NUM "若干",
-              { explanation := "不规定明确人数。", value := .term SeatScope.unspecifiedNumber }
+              { explanation := "不规定明确人数。", value := .term composition.councillorSeat.2 }
           | NOUN "人",
-              { explanation := "计数单位为人。", value := .term SeatScope.unspecifiedNumber }
+              { explanation := "计数单位为人。", value := .term composition.councillorSeat.2 }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜各部部长
         | NOUN .conj
           | NOUN "各部",
               { explanation := "各部部长为该类机关首长。", value := .term (⟨"prc.sc_ministry"⟩ : OrgType) }
           | NOUN "部长" =>
-              model ministerSeat : (Personnel.Office × SeatScope) := (.minister, .eachDepartment) =>
+              model ministerSeat : (Personnel.Office × ObjectId) := (.minister, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term ministerSeat }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜各委员会主任
@@ -86,18 +85,18 @@ formalized_article article86
           | NOUN "各委员会",
               { explanation := "限定为国务院各委员会的主任。", value := .term (⟨"prc.sc_commission"⟩ : OrgType) }
           | NOUN "主任" =>
-              model directorSeat : (Personnel.Office × SeatScope) := (.commissionDirector, .eachDepartment) =>
+              model directorSeat : (Personnel.Office × ObjectId) := (.commissionDirector, ⟨"scope.office.eachDepartment"⟩) =>
                 { explanation := "此处列出国务院组成职务。", value := .term directorSeat }
         | PUNCT "，"
         | NOUN "审计长" .conj =>
-            model auditorSeat : (Personnel.Office × SeatScope) := (.auditorGeneral, .listed) =>
+            model auditorSeat : (Personnel.Office × ObjectId) := (.auditorGeneral, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term auditorSeat }
         | PUNCT "，"
         | NOUN "秘书长" .conj =>
-            model secretarySeat : (Personnel.Office × SeatScope) := (.secretaryGeneral, .listed) =>
+            model secretarySeat : (Personnel.Office × ObjectId) := (.secretaryGeneral, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term secretarySeat }
       , { formalization := fun node =>
-          model root_field compositionRule : (ObjectId × List (Personnel.Office × SeatScope)) :=
+          model root_field compositionRule : (ObjectId × List (Personnel.Office × ObjectId)) :=
             (composition.cabinet, composition.slots) =>
           model seatScope :=
             (fun (office : Personnel.Office) => (composition.slots.find? (fun row => row.1 == office)).map Prod.snd) =>
@@ -231,9 +230,9 @@ private def organization := CnLawNational.N.Constitution.S001.i_185.rules
 #guard (rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation) ==
   [String.join (compositionLines.map (·.quote))] ++ (responsibility.flatMap fun rule =>
     ((rule.quote.splitOn "。").filter (!·.isEmpty)).map (· ++ "。")) ++ organization.map (·.quote)
-#guard composition.slots == [(.premier,.listed),(.vicePremier,.unspecifiedNumber),
-  (.stateCouncillor,.unspecifiedNumber),(.minister,.eachDepartment),(.commissionDirector,.eachDepartment),
-  (.auditorGeneral,.listed),(.secretaryGeneral,.listed)]
+#guard composition.slots == [(.premier,⟨"scope.office.listed"⟩),(.vicePremier,⟨"scope.office.unspecifiedNumber"⟩),
+  (.stateCouncillor,⟨"scope.office.unspecifiedNumber"⟩),(.minister,⟨"scope.office.eachDepartment"⟩),(.commissionDirector,⟨"scope.office.eachDepartment"⟩),
+  (.auditorGeneral,⟨"scope.office.listed"⟩),(.secretaryGeneral,⟨"scope.office.listed"⟩)]
 #guard composition.seatScope .president == none
 private def council : CnLaw.Objects.ObjectRef := .organization ⟨"cn-state-council"⟩
 private def department : CnLaw.Objects.ObjectRef := .organization ⟨"cabinet-department"⟩

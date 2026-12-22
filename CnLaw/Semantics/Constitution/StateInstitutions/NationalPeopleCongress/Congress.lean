@@ -25,6 +25,24 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 模型的布尔参数表示已经核定的事件与事实，缺日期使用 Option，未知事实不以猜测补齐。
 全称定理刻画延期门槛、临时召集代表提议条件；边界算例说明恰达比例和低于比例的区别，而非证明某次会议程序合法。
 -/
+namespace CnLaw.Semantics.Constitution.CongressComposition
+
+/-- The two separate matters reserved by Article 59. -/
+@[legal_model, legal_non_action, deprecated "Compatibility vocabulary only. Use the source node model." (since := "2026-12-21")] inductive ReservedElectionMatter where
+  | deputyNumbers | selectionMethod
+  deriving DecidableEq
+
+end CnLaw.Semantics.Constitution.CongressComposition
+
+namespace CnLaw.Semantics.Constitution.StandingCommitteeComposition
+
+/-- A representation assessment checks the standard named by the source. -/
+@[legal_model, legal_non_action, deprecated "Compatibility vocabulary only. Use the source node model." (since := "2026-12-21")] inductive RepresentationStandard where
+  | eachMinority | appropriateness
+  deriving DecidableEq
+
+end CnLaw.Semantics.Constitution.StandingCommitteeComposition
+
 namespace CnLaw.Semantics.Constitution.CongressPowers
 
 open CnLaw.Semantics.Constitution

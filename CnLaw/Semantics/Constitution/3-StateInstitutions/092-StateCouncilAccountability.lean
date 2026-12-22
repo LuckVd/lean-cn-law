@@ -1,4 +1,3 @@
-import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
@@ -52,8 +51,8 @@ formalized_article article92
               model work : ObjectId := ⟨"cn.constitution.art92.work"⟩ =>
                 { explanation := "报告国务院的工作。", value := .term work }
         , { formalization := fun node =>
-            model root_field regular : AccountabilityBranch :=
-              ⟨accountability.recipient,accountability.responsibility,accountability.report,accountability.work,none⟩ => node }
+            model root_field regular : (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × Option CnLaw.Objects.ObjectRef) :=
+              (accountability.recipient,accountability.responsibility,accountability.report,accountability.work,none) => node }
       | PUNCT "；"
       -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
       | VERB .conj
@@ -97,27 +96,28 @@ formalized_article article92
                 model work2 : ObjectId := accountability.work =>
                   { explanation := "报告国务院的工作。", value := .term work2 }
           , { formalization := fun node =>
-              model root_field inRecess : AccountabilityBranch :=
-                ⟨accountability.recipient2,accountability.responsibility2,accountability.report2,
-                  accountability.work2,some accountability.recessOf⟩ => node }
+              model root_field inRecess : (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × Option CnLaw.Objects.ObjectRef) :=
+                (accountability.recipient2,accountability.responsibility2,accountability.report2,
+                  accountability.work2,some accountability.recessOf) => node }
       , { formalization := fun node =>
-          model root_field rule : (ObjectId × NKind × List AccountabilityBranch) :=
+          model root_field rule : (ObjectId × NKind × List (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId × Option CnLaw.Objects.ObjectRef)) :=
             (accountability.cabinet, .duty, [accountability.regular,accountability.inRecess]) =>
           model dutyAt :=
             (fun (actor : ObjectId) (recipient : CnLaw.Objects.ObjectRef) (event action : ObjectId)
                 (isInRecess : CnLaw.Objects.ObjectRef → ObjectId → FactStatus) =>
-              let applicable := rule.2.2.filter (fun branch =>
-                branch.addressee == recipient && (action == branch.responsibility || action == branch.report))
+              let applicable := rule.2.2.filter (fun (target, responsible, report, _, _) =>
+                target == recipient && (action == responsible || action == report))
               match applicable with
-              | [branch] =>
+              | [(_, _, _, _, recess)] =>
                 (FactStatus.ofBool (actor == accountability.cabinet)).and
-                  (branch.recessOf.elim .established (fun organ => isInRecess organ event))
+                  (recess.elim .established (fun organ => isInRecess organ event))
               | _ => .negated) =>
           model performanceAt :=
             (fun (actor : ObjectId) (recipient : CnLaw.Objects.ObjectRef) (event action : ObjectId)
                 (isInRecess : CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
                 (observed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              let work := if action == accountability.regular.report then some accountability.regular.work else none
+              let work := rule.2.2.findSome? fun (target, _, report, task, _) =>
+                if target == recipient && action == report then some task else none
               (dutyAt actor recipient event action isInRecess).and (observed actor recipient event action work)) => node }
     | PUNCT "。"
 
@@ -142,15 +142,15 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def council : OrgId := ⟨"cn-state-council"⟩
 private def first : ObjectId := ⟨"session-one"⟩
 private def other : ObjectId := ⟨"session-two"⟩
-#guard accountability.regular.addressee == powerOrgans.npc &&
-  accountability.regular.recessOf == none &&
-  accountability.inRecess.addressee == standing.committee &&
-  accountability.inRecess.recessOf == some powerOrgans.npc
+#guard accountability.regular.1 == powerOrgans.npc &&
+  accountability.regular.2.2.2.2 == none &&
+  accountability.inRecess.1 == standing.committee &&
+  accountability.inRecess.2.2.2.2 == some powerOrgans.npc
 #guard states.all fun state =>
   let recess := fun organ event =>
     if (organ,event) == (powerOrgans.npc,first) then state
     else if (organ,event) == (standing.committee,first) then .established else .undetermined
-  [accountability.regular.responsibility,accountability.regular.report].all fun act =>
+  [accountability.responsibility,accountability.report].all fun act =>
     accountability.dutyAt council powerOrgans.npc first act recess == .established &&
     accountability.dutyAt council standing.committee first act recess == state &&
     accountability.dutyAt council standing.committee other act recess == .undetermined &&
@@ -160,11 +160,11 @@ private def other : ObjectId := ⟨"session-two"⟩
   let recess := fun organ event => FactStatus.ofBool ((organ,event) == (powerOrgans.npc,first))
   let observed := fun actor recipient event action scope =>
     if (actor,recipient,event,action,scope) ==
-      (council,standing.committee,first,accountability.inRecess.report,some accountability.inRecess.work)
+      (council,standing.committee,first,accountability.report2,some accountability.work2)
     then state else .undetermined
-  accountability.performanceAt council standing.committee first accountability.inRecess.report recess observed == state &&
-  accountability.performanceAt council standing.committee first accountability.inRecess.responsibility recess observed ==
+  accountability.performanceAt council standing.committee first accountability.report2 recess observed == state &&
+  accountability.performanceAt council standing.committee first accountability.responsibility2 recess observed ==
     .undetermined &&
-  accountability.performanceAt council powerOrgans.npc first accountability.regular.report recess observed == .undetermined
+  accountability.performanceAt council powerOrgans.npc first accountability.report recess observed == .undetermined
 
 CNLAW-END-TESTS -/

@@ -4,24 +4,6 @@ import CnLaw.Kernel.ObjectId
 
 open CnLaw.Objects
 
-namespace CnLaw.Semantics.Constitution.CongressComposition
-
-/-- The two separate matters reserved by Article 59. -/
-inductive ReservedElectionMatter where
-  | deputyNumbers | selectionMethod
-  deriving DecidableEq
-
-end CnLaw.Semantics.Constitution.CongressComposition
-
-namespace CnLaw.Semantics.Constitution.StandingCommitteeComposition
-
-/-- A representation assessment checks the standard named by the source. -/
-inductive RepresentationStandard where
-  | eachMinority | appropriateness
-  deriving DecidableEq
-
-end CnLaw.Semantics.Constitution.StandingCommitteeComposition
-
 namespace CnLaw.Semantics.Constitution.StandingCommitteePowers
 
 /-- The different actions conferred on the Standing Committee by the numbered items. -/
@@ -161,27 +143,6 @@ inductive StandingCommitteeDelegatedBasis where
 
 end CnLaw.Semantics.Constitution.StandingCommitteePowers
 
-namespace CnLaw.Semantics.Constitution.PresidentialDomesticPowers
-
-/-- The distinct domestic effects named in Article 80, including the historical replacement. -/
-inductive DomesticAct where
-  | promulgate | appointOrRemove | awardHonor | issuePardon | publishMartialLaw
-  | announceEmergency | announceWarState | issueMobilization
-  deriving DecidableEq, Repr
-
-end CnLaw.Semantics.Constitution.PresidentialDomesticPowers
-
-namespace CnLaw.Semantics.Constitution.StateCouncilOrganization
-
-/-- Wording of the listed office does not assign unnamed incumbents or an exact headcount. -/
-inductive SeatScope where
-  | listed
-  | unspecifiedNumber
-  | eachDepartment
-  deriving DecidableEq
-
-end CnLaw.Semantics.Constitution.StateCouncilOrganization
-
 namespace CnLaw.Semantics.Constitution.StateCouncilPowers
 
 inductive CouncilOperation where
@@ -294,16 +255,3 @@ inductive CouncilDelegatedBasis where
   deriving DecidableEq, Repr
 
 end CnLaw.Semantics.Constitution.StateCouncilPowers
-
-namespace CnLaw.Semantics.Constitution.StateCouncilAccountability
-
-/-- The addressee, two actions and conditioning legislature are independent. -/
-structure AccountabilityBranch where
-  addressee : CnLaw.Objects.ObjectRef
-  responsibility : ObjectId
-  report : ObjectId
-  work : ObjectId
-  recessOf : Option CnLaw.Objects.ObjectRef
-  deriving DecidableEq
-
-end CnLaw.Semantics.Constitution.StateCouncilAccountability

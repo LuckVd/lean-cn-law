@@ -1,4 +1,3 @@
-import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -108,7 +107,7 @@ formalized_article article65
         -- AI 层级原文：名词短语·修饰｜适当名额的
         | NOUN .adjunction
           | ADJ "适当" =>
-              model standard : RepresentationStandard := .appropriateness =>
+              model standard : ObjectId := ⟨"cn.representation.appropriateQuota"⟩ =>
                 { explanation := "不填具体数值；须有对本届常委会名额的适当性认定。", value := .term standard }
           | NOUN "名额",
             { explanation := "应核定实际代表名额是否适当；本款未定数值。", value := .term representation.standard }
@@ -123,11 +122,11 @@ formalized_article article65
             { explanation := "认定的是常委会组成中的少数民族代表名额。", value := .term representation.requirement }
       , { formalization := fun node =>
           model root_field requirement :
-              (NKind × CnLaw.Objects.ObjectRef × ObjectId × RepresentationStandard) :=
+              (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId) :=
             (representation.obligation, representation.committee, representation.minorities, representation.standard) =>
           model compliantAt :=
             (fun (term : ObjectId)
-                (assessed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → RepresentationStandard → FactStatus) =>
+                (assessed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
               assessed term requirement.2.1 requirement.2.2.1 requirement.2.2.2) => node }
     | PUNCT "。"
   -- AI 层级原文：句子｜全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。
@@ -318,7 +317,7 @@ private def agreesAtPrintedPositions65 (old : List Item) : Bool :=
      (⟨"cn.constitution.art65.secretaryGeneral"⟩,some 1),
      (⟨"cn.constitution.art65.ordinaryMember"⟩,none)])
 #guard representation.model.expected.requirement ==
-  (.duty,.organization npcscOrgId,⟨"cn.constitution.art4.ethnicMinorities"⟩,.appropriateness)
+  (.duty,.organization npcscOrgId,⟨"cn.constitution.art4.ethnicMinorities"⟩,⟨"cn.representation.appropriateQuota"⟩)
 #guard personnel.model.expected.authority ==
   (.organization npcOrgId,⟨"cn.constitution.art65.electCommitteeMember"⟩,.power,
    ⟨"cn.constitution.art65.removeCommitteeMember"⟩,.organization npcscOrgId)
@@ -339,9 +338,9 @@ private def states65 := [FactStatus.established,.negated,.undetermined]
 
 #guard states65.all fun assessment =>
   let assess := fun (e : ObjectId) (organ : CnLaw.Objects.ObjectRef) (group : ObjectId)
-      (standard : CnLaw.Semantics.Constitution.Congress.RepresentationStandard) =>
+      (standard : ObjectId) =>
     if e == event65 && organ == .organization npcscOrgId &&
-      group == ⟨"cn.constitution.art4.ethnicMinorities"⟩ && standard == .appropriateness then assessment
+      group == ⟨"cn.constitution.art4.ethnicMinorities"⟩ && standard == ⟨"cn.representation.appropriateQuota"⟩ then assessment
     else .undetermined
   representation.compliantAt event65 assess == assessment &&
     representation.compliantAt another65 assess == .undetermined

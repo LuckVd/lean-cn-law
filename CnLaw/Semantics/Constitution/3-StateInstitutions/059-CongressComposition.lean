@@ -1,4 +1,3 @@
-import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -197,12 +196,12 @@ formalized_article article59
       -- AI 层级原文：名词短语｜代表名额和代表产生办法
       | NOUN collect_selected matters
         | NOUN "代表名额" =>
-            model numbers : ReservedElectionMatter := .deputyNumbers =>
+            model numbers : ObjectId := ⟨"cn.election.deputyQuota"⟩ =>
               { explanation := "法定名额事项，区别于个别群体名额是否适当。", value := .term numbers }
         | CCONJ "和",
           { explanation := "两项都由法律规定。", value := .term reservation.matters }
         | NOUN "代表产生办法" .conj =>
-            model method : ReservedElectionMatter := .selectionMethod =>
+            model method : ObjectId := ⟨"cn.election.selectionMethod"⟩ =>
               { explanation := "代表产生办法单独核对法律规定。", value := .term method }
     -- AI 层级原文：动词短语｜由法律规定
     | VERB
@@ -218,11 +217,11 @@ formalized_article article59
           model prescribe : ObjectId := ⟨"cn.constitution.art59.prescribe"⟩ =>
             { explanation := "不据本条推断实际名额和办法。", value := .term prescribe }
       , { formalization := fun node =>
-          model root_field reserved : (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List ReservedElectionMatter) :=
+          model root_field reserved : (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × List ObjectId) :=
             (reservation.congress, reservation.law, reservation.prescribe, reservation.matters) =>
           model regulatedBy :=
             (fun (provision : ObjectId) (proof : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
-                ReservedElectionMatter → FactStatus) =>
+                ObjectId → FactStatus) =>
               let (body, basis, act, items) := reserved
               items.map fun item => (item, proof provision body basis act item)) => node }
     | PUNCT "。"
@@ -332,13 +331,17 @@ private def sample59 : QuantitySample :=
       else .undetermined
     query event59 == first && query another == second
 
-#guard reservation.matters == Congress.reservedElectionMatters.expected
+private def matter59 : Congress.ReservedElectionMatter → ObjectId
+  | .deputyNumbers => ⟨"cn.election.deputyQuota"⟩
+  | .selectionMethod => ⟨"cn.election.selectionMethod"⟩
+
+#guard reservation.matters == Congress.reservedElectionMatters.expected.map matter59
 #guard reservation.matters.all fun item =>
   reservation.regulatedBy event59 (fun ref body law act matter =>
     if ref == event59 && body == .organization npcOrgId &&
       law == RuleOfLaw.constitutionalSupremacy.nationalLaw &&
       act == ⟨"cn.constitution.art59.prescribe"⟩ && item == matter then .established else .undetermined) ==
-    Congress.reservedElectionMatters.expected.map fun x =>
+    (Congress.reservedElectionMatters.expected.map matter59).map fun x =>
       (x,if x == item then .established else .undetermined)
 
 private def convert59 : Congress.ElectingUnit → ObjectRef
@@ -352,6 +355,6 @@ private def convert59 : Congress.ElectingUnit → ObjectRef
     (Congress.electingUnitsProjection.decode r.what).map (·.map convert59) == some m.expected.2.1
 #guard i_128.rules.all fun r => Congress.deputyElectionPresiderProjection.decode r.what ==
   some Congress.deputyElectionPresider.expected
-#guard i_129.rules.all fun r => Congress.reservedElectionMattersProjection.decode r.what ==
+#guard i_129.rules.all fun r => (Congress.reservedElectionMattersProjection.decode r.what).map (List.map matter59) ==
   some reservation.matters
 CNLAW-END-TESTS -/
