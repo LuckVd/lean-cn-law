@@ -65,11 +65,11 @@ formalized_article article26
       -- AI 层级原文：动词短语｜防治污染和其他公害
       | VERB .conj
         -- AI 层级原文：动词短语｜防治
-        | VERB
+        | VERB collect abatementActions
           | VERB "防" =>
               model prevent : ObjectId := ⟨"cn.constitution.art26.prevent"⟩ =>
                 { explanation := "防治中的预防行动。", value := .term prevent }
-          | VERB "治" =>
+          | VERB "治" .conj =>
               model remedy : ObjectId := ⟨"cn.constitution.art26.remedy"⟩ =>
                 { explanation := "防治中的治理行动。", value := .term remedy }
         -- AI 层级原文：名词短语｜污染和其他公害
@@ -110,7 +110,7 @@ formalized_article article26
                 let relate := fun (actions targets : List ObjectId) => actions.flatMap fun action => targets.map fun target =>
                   (NKind.duty, action, target, active.and ((classify target).and (act action target)))
                 relate protectEnvironment.actions (protectEnvironment.environments.map Prod.snd) ++
-                relate [protectEnvironment.prevent, protectEnvironment.remedy] protectEnvironment.hazards) =>
+                relate protectEnvironment.abatementActions protectEnvironment.hazards) =>
             model inquiryForObject :
               (FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → FactStatus) →
                 (ObjectId → ObjectId → ObjectId → FactStatus) →
@@ -293,6 +293,7 @@ private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=
 
 open protectEnvironment in
 #guard environments == [(livingScope, livingEnvironment), (ecologicalScope, ecologicalEnvironment)] &&
+  abatementActions == [prevent, remedy] &&
   actions == [protect, improve] && hazards == [pollution, otherHazard] &&
   (inquiries .established ⟨"other"⟩ (fun _ => .established)
     (fun _ _ => .established)).all (·.2.2.2 == .negated)

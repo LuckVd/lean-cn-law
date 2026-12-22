@@ -24,40 +24,42 @@ formalized_article article9
       | NOUN
         -- AI 层级原文：名词短语·修饰｜矿藏、水流、森林、山岭、草原、荒地、滩涂等
         | NOUN .adjunction
-          | NOUN "矿藏" =>
-              model root_field mineralDeposit : ObjectId := ⟨"cn.constitution.art9.mineralDeposit"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term mineralDeposit }
-          | PUNCT "、" []
-          | NOUN "水流" .conj =>
-              model root_field waters : ObjectId := ⟨"cn.constitution.art9.waters"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term waters }
-          | PUNCT "、" []
-          | NOUN "森林" .conj =>
-              model root_field forest : ObjectId := ⟨"cn.constitution.art9.forest"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term forest }
-          | PUNCT "、" []
-          | NOUN "山岭" .conj =>
-              model root_field mountain : ObjectId := ⟨"cn.constitution.art9.mountain"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term mountain }
-          | PUNCT "、" []
-          | NOUN "草原" .conj =>
-              model root_field grassland : ObjectId := ⟨"cn.constitution.art9.grassland"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term grassland }
-          | PUNCT "、" []
-          | NOUN "荒地" .conj =>
-              model root_field wasteland : ObjectId := ⟨"cn.constitution.art9.wasteland"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term wasteland }
-          | PUNCT "、" []
-          | NOUN "滩涂" .conj =>
-              model root_field tidalFlat : ObjectId := ⟨"cn.constitution.art9.tidalFlat"⟩ =>
-                { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
-                  value := .term tidalFlat }
+          -- AI 层级原文：名词短语｜矿藏、水流、森林、山岭、草原、荒地、滩涂
+          | NOUN collect listedResources
+            | NOUN "矿藏" =>
+                model root_field mineralDeposit : ObjectId := ⟨"cn.constitution.art9.mineralDeposit"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term mineralDeposit }
+            | PUNCT "、" []
+            | NOUN "水流" .conj =>
+                model root_field waters : ObjectId := ⟨"cn.constitution.art9.waters"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term waters }
+            | PUNCT "、" []
+            | NOUN "森林" .conj =>
+                model root_field forest : ObjectId := ⟨"cn.constitution.art9.forest"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term forest }
+            | PUNCT "、" []
+            | NOUN "山岭" .conj =>
+                model root_field mountain : ObjectId := ⟨"cn.constitution.art9.mountain"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term mountain }
+            | PUNCT "、" []
+            | NOUN "草原" .conj =>
+                model root_field grassland : ObjectId := ⟨"cn.constitution.art9.grassland"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term grassland }
+            | PUNCT "、" []
+            | NOUN "荒地" .conj =>
+                model root_field wasteland : ObjectId := ⟨"cn.constitution.art9.wasteland"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term wasteland }
+            | PUNCT "、" []
+            | NOUN "滩涂" .conj =>
+                model root_field tidalFlat : ObjectId := ⟨"cn.constitution.art9.tidalFlat"⟩ =>
+                  { explanation := "本句列出的自然资源例子；个案仍须核对类别。"
+                    value := .term tidalFlat }
           | PART "等" =>
               model root_field openExamples : Bool := true =>
                 { explanation := "开放列举，未列名不等于不属自然资源。", value := .term openExamples }
@@ -169,7 +171,7 @@ formalized_article article9
                 FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。", value := .term byLaw }
         -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
-        | NOUN
+        | NOUN collect exceptionResources
           | NOUN "森林" =>
               model root_field exceptionForest : ObjectId := resourceOwnership.forest =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。"
@@ -212,15 +214,10 @@ formalized_article article9
               ((ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus × FactStatus) :=
               (fun classify rights =>
                 let common := classify resourceOwnership.resources
-                let listed := ([
-                  resourceOwnership.mineralDeposit, resourceOwnership.waters, resourceOwnership.forest,
-                  resourceOwnership.mountain, resourceOwnership.grassland, resourceOwnership.wasteland,
-                  resourceOwnership.tidalFlat].map classify).foldl FactStatus.or .negated
+                let listed := (resourceOwnership.listedResources.map classify).foldl FactStatus.or .negated
                 let scope := if resourceOwnership.openExamples then common else common.and listed
-                let excepted := ([
-                  resourceOwnership.exceptionForest, resourceOwnership.exceptionMountain,
-                  resourceOwnership.exceptionGrassland, resourceOwnership.exceptionWasteland,
-                  resourceOwnership.exceptionTidalFlat].map classify).foldl resourceOwnership.exceptionKinds .negated
+                let excepted := (resourceOwnership.exceptionResources.map classify).foldl
+                  resourceOwnership.exceptionKinds .negated
                 if resourceOwnership.quantified == .universal then
                   resourceOwnership.ownership
                     (scope, excepted, rights resourceOwnership.collectiveOwnerMode)
@@ -453,6 +450,10 @@ import CnLaw.Syntax.SharedAdjunct
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.NaturalResources
+
+open resourceOwnership in
+#guard listedResources == [mineralDeposit, waters, forest, mountain, grassland, wasteland, tidalFlat] &&
+  exceptionResources == [forest, mountain, grassland, wasteland, tidalFlat] && openExamples
 
 private def rows := article9.reviewProjection.sentences
 #guard rows.length == 18

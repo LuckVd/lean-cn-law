@@ -80,12 +80,14 @@ formalized_article article8
           | PUNCT "、" []
           -- AI 层级原文：动词短语｜统分结合
           | VERB .conj
-            | VERB "统" =>
-                model unifiedOperation : ObjectId := ⟨"cn.constitution.art8.unifiedOperation"⟩ =>
-                  { explanation := "指体制中的统一经营一侧，不预设具体经营范围。", value := .term unifiedOperation }
-            | VERB "分" =>
-                model separateOperation : ObjectId := ⟨"cn.constitution.art8.separateOperation"⟩ =>
-                  { explanation := "指体制中的分散经营一侧，不从这一字推定合同条款。", value := .term separateOperation }
+            -- AI 层级原文：动词短语｜统分
+            | VERB collect operationModes
+              | VERB "统" =>
+                  model unifiedOperation : ObjectId := ⟨"cn.constitution.art8.unifiedOperation"⟩ =>
+                    { explanation := "指体制中的统一经营一侧，不预设具体经营范围。", value := .term unifiedOperation }
+              | VERB "分" .conj =>
+                  model separateOperation : ObjectId := ⟨"cn.constitution.art8.separateOperation"⟩ =>
+                    { explanation := "指体制中的分散经营一侧，不从这一字推定合同条款。", value := .term separateOperation }
             | VERB "结合" =>
                 model root_field integration : ObjectId := ⟨"cn.constitution.art8.integratedCollectiveAndSeparateOperation"⟩ =>
                   { explanation := "统与分结合是同一双层体制的另一特征，不另建第三层。",
@@ -111,7 +113,7 @@ formalized_article article8
                 model operationTiers :
                   (PropertyAttribution ObjectId (ObjectId × Nat × List ObjectId)) :=
                   ⟨system, (ruralOperatingSystem.operationDomain, ruralOperatingSystem.levelCount,
-                    [ruralOperatingSystem.unifiedOperation, ruralOperatingSystem.separateOperation])⟩ => node }
+                    ruralOperatingSystem.operationModes)⟩ => node }
       , { description := "区分实施主体、所实行的体制、体制基础和统分结合特征。"
           formalization := fun node =>
             model operatingSystem :
@@ -402,7 +404,7 @@ formalized_article article8
                   { explanation := "本谓语管辖前三个对象，不把饲养归作家庭副业。",
                     value := .term operate }
             -- AI 层级原文：名词短语｜自留地、自留山、家庭副业
-            | NOUN
+            | NOUN collect operationScope
               | NOUN "自留地" export_term retainedPlotTerm =>
                   model root_field land : ObjectId := ⟨"cn.constitution.art8.retainedPlot"⟩ =>
                     { explanation := "经营的对象之一；不从经营权推出土地所有权。",
@@ -414,7 +416,7 @@ formalized_article article8
               | PUNCT "、" []
               -- AI 层级原文：名词短语｜家庭副业
               | NOUN .conj export_term householdSidelineTerm
-                | NOUN "家庭" =>
+                | NOUN "家庭" .compound =>
                     model sidelineHousehold : ObjectId := ruralOperatingSystem.operationHousehold =>
                       { explanation := "限定副业是家庭副业，不等同于任意经营。", value := .term sidelineHousehold }
                 | NOUN "副业" =>
@@ -452,7 +454,7 @@ formalized_article article8
                 (ObjectId → ObjectId → ObjectId → FactStatus) → ObjectId → ObjectId → FactStatus) :=
               (fun force eligible within action target =>
                 let pairs := boundedRuralRights.permittedActivities boundedRuralRights.operate
-                  [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sideline]
+                  (boundedRuralRights.operationScope.map Prod.fst)
                   boundedRuralRights.raise boundedRuralRights.livestock
                 if boundedRuralRights.modality == .right then
                   rule.activeStatus (force,
@@ -873,6 +875,8 @@ private def rule := boundedRuralRights.model.expected.rule
 #guard boundedRuralRights.participantOrganizationCharacter.property ==
   ruralOperatingSystem.organizationCharacter.property
 #guard boundedRuralRights.scopeBasis.subject == boundedRuralRights.statutoryScope
+open boundedRuralRights in
+#guard operationScope == [(land, none), (hill, none), (sideline, some sidelineHousehold)]
 #guard boundedRuralRights.sidelineCharacter.subject == boundedRuralRights.sideline
 #guard boundedRuralRights.rightForScopeSource .established (fun _ _ _ => .established)
   (fun _ _ => .undetermined) (fun _ _ _ => .established)

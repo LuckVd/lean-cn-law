@@ -69,7 +69,7 @@ formalized_article article22
                   target := `literatureOnly
                   reason := "也可就近只修饰文学艺术事业；默认由「的」后的并列事业组共同承接。" }] }
           -- AI 层级原文：名词短语｜文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
-          | NOUN
+          | NOUN collect serviceScope
             -- AI 层级原文：名词短语｜文学艺术事业
             | NOUN
               -- AI 层级原文：名词短语·修饰｜文学艺术
@@ -134,7 +134,7 @@ formalized_article article22
               | ADJ "其他" =>
                   model openCultural : ObjectId := ⟨"cn.constitution.art22.otherCulturalCategory"⟩ =>
                     { explanation := "目录开放，并非凭名称一律接受。", value := .term openCultural }
-              | NOUN "文化" =>
+              | NOUN "文化" .compound =>
                   model culturalDomain : ObjectId := ⟨"cn.constitution.art22.culturalDomain"⟩ =>
                     { explanation := "非列举事业仍须属于文化领域。", value := .term culturalDomain }
               | NOUN "事业" =>
@@ -169,8 +169,7 @@ formalized_article article22
             model root_field serviceGoals : (FactStatus → FactStatus → FactStatus) :=
               FactStatus.and =>
             model root_field services : (List ObjectId) :=
-              ([developCulture.literatureArts, developCulture.newsAndBroadcast, developCulture.publishing] ++
-               developCulture.venues ++ [developCulture.otherCulture]) =>
+              (developCulture.serviceScope.map Prod.fst) =>
             model root_field goalsOn :
               (Bool → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × Option FactStatus)) :=
               (fun coversAll evidence =>
@@ -195,13 +194,11 @@ formalized_article article22
             model dutyCoverage :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (NKind × ObjectId × ObjectId × FactStatus)) :=
               (fun who evidence => (duties who).map fun (kind, action, object) =>
-                let facets := if object == developCulture.literatureArts then developCulture.literaryFields
-                  else if object == developCulture.newsAndBroadcast then
-                    developCulture.media
-                  else if object == developCulture.publishing then developCulture.publicationSteps
-                  else if object == developCulture.otherCulture then [developCulture.openCultural, developCulture.culturalDomain]
-                  else if object == developCulture.publicCulture then [developCulture.massScope, developCulture.activityCultureDomain]
-                  else [object]
+                let facets := if object == developCulture.publicCulture then
+                    [developCulture.massScope, developCulture.activityCultureDomain]
+                  else match developCulture.serviceScope.lookup object with
+                    | some (first :: rest) => first :: rest
+                    | _ => [object]
                 (kind, action, object, facets.foldl
                   (fun status feature => status.and (evidence action object feature)) .established)) =>
             model selectCulturalScope :
@@ -419,6 +416,11 @@ private def relicDuty (matching : Bool) (value : FactStatus) :=
 #guard relicDuty false .established == .negated
 
 #guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+open developCulture in
+#guard serviceScope == [(literatureArts, [literature, art]),
+    (newsAndBroadcast, [news, radio, television]), (publishing, [publish, distribute]),
+    (library, []), (museum, []), (culturalCenter, []),
+    (otherCulture, [openCultural, culturalDomain])]
 open developCulture in
 #guard services == [literatureArts, newsAndBroadcast, publishing, library, museum, culturalCenter, otherCulture] &&
   goals == [(GeneralPrinciple.popularSovereignty.holder, peopleService),

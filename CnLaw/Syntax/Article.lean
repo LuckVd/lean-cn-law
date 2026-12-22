@@ -3488,7 +3488,9 @@ private def localWord (kind : Name) (node : TSyntax `articleIndentedLine)
 private def localPair? (category : Name) (line : TSyntax `articleIndentedLine) :
     Option (TSyntax `articleIndentedLine × TSyntax `articleIndentedLine) := do
   let `(articleIndentedLine| | $pos:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
-  if marks.any (·.getId != `conj) || window.isSome || !exports.isEmpty || name.isSome || pair.isSome then failure
+  if marks.any (·.getId != `conj) || window.isSome || name.isSome || pair.isSome then failure
+  for spec in exports do
+    unless (match spec with | `(articlePhraseExport| export_term $_:ident) => true | _ => false) do failure
   if pos.getId != category || children.any directConjunct then failure
   let #[first, second] := children | none
   return (first, second)
@@ -3509,11 +3511,72 @@ private def localMemberShape (category : Name) (line : TSyntax `articleIndentedL
   else Id.run do
     let some (adj, head) := localPair? category line | return false
     if !localWord `NOUN head || (selectedWordIds adj.raw).size != 1 then return false
+    if localWord `NOUN adj (some `compound) || localWord `VERB adj (some `acl) then return true
     match adj with
     | `(articleIndentedLine| | $tag:ident $_:str => $_:term) => return tag.getId == `ADJ
     | `(articleIndentedLine| | $tag:ident . $mark:ident $_:articleIndentedLine* $[, $_:term]?) =>
       return tag.getId == `ADJ && mark.getId == `adjunction
     | _ => return false
+
+/-- A nested object has one overt nominal head. Keep the typed content of
+its own adjuncts together. Two unmarked nouns cannot choose each other's role. -/
+private partial def nominalFields? (line : TSyntax `articleIndentedLine) :
+    Option (TSyntax `ident × Array (TSyntax `ident)) := do
+  if localWord `NOUN line || localWord `NOUN line (some `conj) then
+    let #[key] := selectedWordIds line.raw | none
+    return (key, #[])
+  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $_model:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $_note:term]?) := line | none
+  guard (tag.getId == `NOUN && marks.all (·.getId == `conj) && window.isNone &&
+    exports.isEmpty && name.isNone && pair.isNone && !children.any directConjunct)
+  let mut head := none
+  let mut fields := #[]
+  for child in children do
+    let modifier := match child with
+      | `(articleIndentedLine| | $_:ident . $mark:ident $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
+        mark.getId == `adjunction
+      | _ => localWord `ADJ child || localWord `NOUN child (some `compound) ||
+        localWord `VERB child (some `acl)
+    if modifier then
+      let keys := selectedWordIds child.raw
+      guard (!keys.isEmpty)
+      fields := fields ++ keys
+    else
+      guard head.isNone
+      let (key, inner) ← nominalFields? child
+      head := some key
+      fields := fields ++ inner
+  return (← head, fields)
+
+/-- Preserve named subgroups and verb–object boundaries in nonuniform
+coordinations. A nested coordination contributes its members, never its
+entire list as the head of one additional member. -/
+private def structuredMembers? (mapping : Name) (parts : Array (TSyntax `articleIndentedLine)) :
+    MacroM (Option (TSyntax `term)) := do
+  let ref := fun (k : TSyntax `ident) => if mapping.isAnonymous then k else mkIdentFrom k (mapping ++ k.getId)
+  let mut rows : Array (TSyntax `term) := #[]
+  let verbs := parts.all (fun part => (localPair? `VERB part).isSome)
+  for part in parts do
+    if let `(articleIndentedLine| | $tag:ident . $mark:ident collect $_:ident $children:articleIndentedLine* $[, $_:term]?) := part then
+      unless tag.getId == `NOUN && mark.getId == `conj do return none
+      for child in children do
+        if coordinationSeparator child then continue
+        let some (key, #[]) := nominalFields? child | return none
+        let obj := ref key
+        rows := rows.push (← `(($obj, [])))
+    else
+      let (act, object) ← if verbs then do
+        let some (verb, object) := localPair? `VERB part | return none
+        unless localWord `VERB verb do return none
+        let #[key] := selectedWordIds verb.raw | return none
+        pure (some (ref key), object)
+      else pure (none, part)
+      let some (key, fields) := nominalFields? object | return none
+      let obj := ref key
+      let args := fields.map ref
+      if let some action := act then
+        rows := rows.push (← `(($action, $obj, [$args,*])))
+      else rows := rows.push (← `(($obj, [$args,*])))
+  return some (← `([$rows,*]))
 
 /-- In a fixed coordination each direct member contributes its own typed words,
 in printing order. Preserve the member boundary even when a member is itself
@@ -3530,6 +3593,10 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
   -- actual relation of each member for the caller's legal interpretation.
   let relations := parts.map localComplement?
   let controlled := relations.contains (some .xcomp)
+  if !controlled && !nominal && !verbal &&
+      bindings.any (·.size > 2) && (bindings.map (·.size)).toList.eraseDups.length > 1 && parts.size >= 2 &&
+      (parts.toList.map directConjunct == false :: List.replicate (parts.size - 1) true) then
+    if let some rows ← structuredMembers? mapping parts then return rows
   let mut arity := 0
   for line in parts, keys in bindings, relation in relations do
     if directConjunct line == members.isEmpty then

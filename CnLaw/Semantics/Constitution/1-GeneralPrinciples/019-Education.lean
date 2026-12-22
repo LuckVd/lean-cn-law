@@ -26,7 +26,7 @@ formalized_article article19
         model root_field state : ObjectId := stateNature.subject.id =>
           { explanation := "两项职责共用主体，不指派某个具体机关。", value := .term state }
     -- AI 层级原文：动词短语｜发展社会主义的教育事业，提高全国人民的科学文化水平
-    | VERB
+    | VERB collect educationScope
       -- AI 层级原文：动词短语｜发展社会主义的教育事业
       | VERB
         | VERB "发展" =>
@@ -43,7 +43,7 @@ formalized_article article19
                 { explanation := "将社会主义这一性质限定于教育事业。", value := .term developEducation.socialistEducationCharacter }
           -- AI 层级原文：名词短语｜教育事业
           | NOUN
-            | NOUN "教育" =>
+            | NOUN "教育" .compound =>
                 model educationDomain : ObjectId := ⟨"cn.constitution.art19.educationDomain"⟩ =>
                   { explanation := "中心概念限定为教育。", value := .term educationDomain }
             | NOUN "事业" =>
@@ -73,10 +73,10 @@ formalized_article article19
                 { explanation := "科学文化水平的主体为全国人民。", value := .term (developEducation.people, developEducation.countrywide) }
           -- AI 层级原文：名词短语｜科学文化水平
           | NOUN
-            | NOUN "科学" =>
+            | NOUN "科学" .compound =>
                 model scienceAspect : ObjectId := ⟨"cn.constitution.art19.scientificLiteracyAspect"⟩ =>
                   { explanation := "提高的是科学水平方面。", value := .term scienceAspect }
-            | NOUN "文化" =>
+            | NOUN "文化" .compound =>
                 model cultureAspect : ObjectId := ⟨"cn.constitution.art19.culturalLiteracyAspect"⟩ =>
                   { explanation := "文化方面不由科学方面的证据代替。", value := .term cultureAspect }
             | NOUN "水平" =>
@@ -88,16 +88,15 @@ formalized_article article19
             model root_field duties :
               (ObjectId → List (NKind × ObjectId × ObjectId)) :=
               (fun who => if who == developEducation.state then
-                [(developEducation.modality, developEducation.expansion, developEducation.education),
-                 (developEducation.modality, developEducation.advanceLiteracy, developEducation.literacy)] else []) =>
+                developEducation.educationScope.map fun (action, object, _) =>
+                  (developEducation.modality, action, object)
+                else []) =>
             model dutiesWithFacets :
               (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
-              (fun who evidence => (duties who).map fun (_, act, object) =>
-                let aspects := if act == developEducation.expansion then
-                  [developEducation.socialistEducationCharacter, developEducation.educationDomain]
-                else [developEducation.people, developEducation.countrywide, developEducation.scienceAspect, developEducation.cultureAspect]
-                (act, object, aspects.foldl
-                  (fun status aspect => status.and (evidence act object aspect)) .established)) => node }
+              (fun who evidence => if who != developEducation.state then [] else
+                developEducation.educationScope.map fun (act, object, aspects) =>
+                  (act, object, aspects.foldl
+                    (fun status aspect => status.and (evidence act object aspect)) .established)) => node }
     | PUNCT "。"
 
   -- AI 层级原文：句子｜国家举办各种学校，普及初等义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育。
@@ -612,6 +611,15 @@ private def educationFor (eligible : ObjectId) (status : FactStatus) :=
          facet == educationalStages.compulsoryCharacter then .undetermined else .established)).filter
       (fun entry => entry.2.2 == .undetermined) ==
   [(educationalStages.universalize, educationalStages.compulsoryPrimary, .undetermined)]
+open developEducation in
+#guard educationScope == [(expansion, education, [socialistEducationCharacter, educationDomain]),
+    (advanceLiteracy, literacy, [countrywide, people, scienceAspect, cultureAspect])]
+open developEducation in
+#guard educationScope.all fun (action, target, fields) =>
+  fields.all fun missing =>
+    (dutiesWithFacets state (fun a obj key =>
+      if (a, obj, key) == (action, target, missing) then .negated else .established)).filter
+      (·.2.2 != .established) == [(action, target, .negated)]
 #guard (developEducation.dutiesWithFacets developEducation.state
     (fun _ _ aspect => if aspect == developEducation.cultureAspect then .undetermined else .established)).map
       (·.2.2) == [.established, .undetermined]

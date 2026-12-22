@@ -31,10 +31,10 @@ formalized_article article24
             model popularize : ObjectId := ⟨"cn.constitution.art24.promoteCivicTeaching"⟩ =>
               { explanation := "统领五种教育内容，不支配第二组制定执行。", value := .term popularize }
         -- AI 层级原文：名词短语｜理想教育、道德教育、文化教育、纪律和法制教育
-        | NOUN
+        | NOUN collect programScope
           -- AI 层级原文：名词短语｜理想教育
           | NOUN
-            | NOUN "理想" =>
+            | NOUN "理想" .compound =>
                 model ideals : ObjectId := ⟨"cn.constitution.art24.ideals"⟩ =>
                     { explanation := "所普及教育的不同内容。", value := .term ideals }
             | NOUN "教育" =>
@@ -43,7 +43,7 @@ formalized_article article24
           | PUNCT "、"
           -- AI 层级原文：名词短语｜道德教育
           | NOUN .conj
-            | NOUN "道德" =>
+            | NOUN "道德" .compound =>
                 model ethics : ObjectId := ⟨"cn.constitution.art24.ethics"⟩ =>
                     { explanation := "与理想、文化等教育并列。", value := .term ethics }
             | NOUN "教育" =>
@@ -52,7 +52,7 @@ formalized_article article24
           | PUNCT "、"
           -- AI 层级原文：名词短语｜文化教育
           | NOUN .conj
-            | NOUN "文化" =>
+            | NOUN "文化" .compound =>
                 model culture : ObjectId := ⟨"cn.constitution.art24.culture"⟩ =>
                     { explanation := "第一组途径的教育内容，不限定守则制定。", value := .term culture }
             | NOUN "教育" =>
@@ -178,10 +178,8 @@ formalized_article article24
       , { formalization := fun node =>
             model root_field modality : NKind := .duty =>
             model root_field programs : (List (ObjectId × ObjectId)) :=
-              ([(buildCivicCulture.ideals, buildCivicCulture.idealEducation),
-                (buildCivicCulture.ethics, buildCivicCulture.ethicsEducation),
-                (buildCivicCulture.culture, buildCivicCulture.culturalEducation)] ++
-                buildCivicCulture.sharedSubjects.map (fun topic => (topic, buildCivicCulture.sharedEducation))) =>
+              (buildCivicCulture.programScope.flatMap fun (program, topics) =>
+                topics.map (fun topic => (topic, program))) =>
             model root_field educationFor :
               (FactStatus → (ObjectId → FactStatus) → List (ObjectId × FactStatus)) :=
               (fun scope evidence =>
@@ -486,6 +484,10 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CivicEducation
+
+open buildCivicCulture in
+#guard programScope == [(idealEducation, [ideals]), (ethicsEducation, [ethics]),
+    (culturalEducation, [culture]), (sharedEducation, [discipline, legalEducation])]
 
 private def sentences := article24.reviewProjection.sentences
 #guard sentences.length == 12

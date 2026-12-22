@@ -63,7 +63,7 @@ formalized_article article34
               model discriminate : ObjectId := ⟨"cn.constitution.art34.separateByAttribute"⟩ =>
                 { explanation := "本句显式否定这种分类操作，所列属性不进入资格条件。", value := .term discriminate }
           -- AI 层级原文：名词短语｜民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限
-          | NOUN
+          | NOUN collect criteria
             | NOUN "民族" =>
                 model ethnicity : ObjectId := ⟨"cn.constitution.art34.ethnicity"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。", value := .term ethnicity }
@@ -82,7 +82,7 @@ formalized_article article34
             | PUNCT "、" []
             -- AI 层级原文：名词短语｜家庭出身
             | NOUN .conj
-              | NOUN "家庭" =>
+              | NOUN "家庭" .compound =>
                   model family : ObjectId := ⟨"cn.constitution.art34.family"⟩ =>
                     { explanation := "限定不得作为条件的是家庭出身。", value := .term family }
               | NOUN "出身" =>
@@ -91,7 +91,7 @@ formalized_article article34
             | PUNCT "、" []
             -- AI 层级原文：名词短语｜宗教信仰
             | NOUN .conj export_term religiousBeliefTerm
-              | NOUN "宗教" =>
+              | NOUN "宗教" .compound =>
                   model religion : ObjectId := ⟨"cn.constitution.art34.religion"⟩ =>
                     { explanation := "限定此处列举信仰的类型，不用于判断选举资格。", value := .term religion }
               | NOUN "信仰" =>
@@ -100,7 +100,7 @@ formalized_article article34
             | PUNCT "、" []
             -- AI 层级原文：名词短语｜教育程度
             | NOUN .conj
-              | NOUN "教育" =>
+              | NOUN "教育" .compound =>
                   model education : ObjectId := ⟨"cn.constitution.art34.education"⟩ =>
                     { explanation := "教育程度不同不改变本条资格。", value := .term education }
               | NOUN "程度" =>
@@ -109,7 +109,7 @@ formalized_article article34
             | PUNCT "、" []
             -- AI 层级原文：名词短语｜财产状况
             | NOUN .conj
-              | NOUN "财产" =>
+              | NOUN "财产" .compound =>
                   model property : ObjectId := ⟨"cn.constitution.art34.property"⟩ =>
                     { explanation := "财产状况不同不改变本条资格。", value := .term property }
               | NOUN "状况" =>
@@ -118,7 +118,7 @@ formalized_article article34
             | PUNCT "、" []
             -- AI 层级原文：名词短语｜居住期限
             | NOUN .conj
-              | VERB "居住" =>
+              | VERB "居住" .acl =>
                   model residence : ObjectId := ⟨"cn.constitution.art34.residence"⟩ =>
                     { explanation := "居住期限不是年龄，也不是本条排除的依据。", value := .term residence }
               | NOUN "期限" =>
@@ -169,15 +169,11 @@ formalized_article article34
                 blocked := fun (_, _, _, lawfulDeprivation) => lawfulDeprivation
                 effect := (votingAndCandidacy.voteRight, votingAndCandidacy.candidacyRight) } =>
             model root_field disregardedFacets : (List ObjectId) :=
-              [votingAndCandidacy.ethnicity, votingAndCandidacy.race, votingAndCandidacy.sex,
-                votingAndCandidacy.occupation, votingAndCandidacy.familyOrigin, votingAndCandidacy.religiousBelief,
-                votingAndCandidacy.educationLevel, votingAndCandidacy.propertyStatus,
-                votingAndCandidacy.residenceLength] =>
+              (votingAndCandidacy.criteria.map Prod.fst) =>
             model nonDiscrimination :
               (PropertyAttribution ObjectId (List ObjectId × List ObjectId)) :=
               ⟨votingAndCandidacy.discriminate, (disregardedFacets,
-                [votingAndCandidacy.family, votingAndCandidacy.religion, votingAndCandidacy.education,
-                 votingAndCandidacy.property, votingAndCandidacy.residence])⟩ =>
+                votingAndCandidacy.criteria.filterMap Prod.snd)⟩ =>
             model qualificationCriterionAllowed : (ObjectId → ObjectId → FactStatus) :=
               (fun right criterion =>
                 if (votingAndCandidacy.roleForRight right).isSome then
@@ -378,6 +374,15 @@ private def criterionAllowed := votingAndCandidacy.qualificationCriterionAllowed
 #guard criterionAllowed votingAndCandidacy.candidacyRight votingAndCandidacy.ageReached == .undetermined
 
 open CnLaw.Semantics.Constitution
+open votingAndCandidacy in
+#guard criteria == [(ethnicity, none), (race, none), (sex, none), (occupation, none),
+    (familyOrigin, some family), (religiousBelief, some religion),
+    (educationLevel, some education), (propertyStatus, some property),
+    (residenceLength, some residence)] &&
+  (criteria.filterMap Prod.snd).all fun part =>
+    qualificationCriterionAllowed voteRight part == .undetermined &&
+    qualificationCriterionAllowed candidacyRight part == .undetermined
+
 open votingAndCandidacy in
 #guard disregardedFacets == [
   ⟨"cn.constitution.art34.ethnicity"⟩, ⟨"cn.constitution.art34.race"⟩, ⟨"cn.constitution.art34.sex"⟩,
