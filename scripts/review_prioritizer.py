@@ -50,7 +50,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_VERSION = "review-rerank.v2"
+PROMPT_VERSION = "review-rerank.v3"
 DEFAULT_LLM_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_LLM_BATCH_SIZE = 20
 # Thinking-mode endpoints (e.g. GLM with reasoning enabled) answer a 20-item
@@ -195,19 +195,21 @@ def llm_score_line(llm: Any) -> str | None:
     if not isinstance(llm, dict) or not llm.get("status"):
         return None
     status = llm.get("status")
+    provisional = " · 暂定名次，待补评后确认全榜" if llm.get("provisional") else ""
     if status in {"ok", "cached"}:
         focus = f" · 复核焦点 {llm['focus_question']}" if llm.get("focus_question") else ""
         return (
             f"LLM 评分 {llm.get('llm_score', 0)}"
             f"（可验证 {llm.get('verifiability_score')}/35 · 影响 {llm.get('impact_score')}/40 · "
             f"具体度 {llm.get('specificity_score')}/25）· {llm.get('one_line_reason', '')}{focus}"
+            + provisional
         )
     if status == "suspect_mismatch":
         return (
             "LLM 评分 suspect_mismatch（原文短引未命中本条材料，疑似串扰，已回退阶段1）"
-            f" · {llm.get('one_line_reason', '')}"
+            f" · {llm.get('one_line_reason', '')}" + provisional
         )
-    return f"LLM 评分 {status}（该条回退确定性排序）"
+    return f"LLM 评分 {status}（该条回退确定性排序）" + provisional
 
 
 _QUOTE_PUNCT_RE = re.compile(
@@ -237,10 +239,10 @@ ANCHOR_EXAMPLES = (
         "item_id": "anchor_high",
         "law_articles": "《示例法》第10条",
         "topic": "arithmetic_or_penalty_inversion",
-        "claim": "无违法所得可罚1万元至5万元；有违法所得处违法所得1至5倍罚款，违法所得1元时上限仅5元",
-        "summary": "两档罚则按有无违法所得切换，临界点1元处罚款上限由5万元断崖跌至5元",
+        "claim": "无违法所得处1万元以上5万元以下罚款；有违法所得处违法所得1至5倍罚款，违法所得1元时上限仅5元",
+        "summary": "两档罚则按有无违法所得互斥切换，违法所得1元时罚款上限由5万元断崖跌至5元",
         "counterexample": "违法所得1元 → 上限5元；无违法所得 → 下限1万元",
-        "verbatim_quote": "有违法所得的，处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足一万元的，处一万元以上五万元以下罚款",
+        "verbatim_quote": "没有违法所得的，处一万元以上五万元以下罚款；有违法所得的，处违法所得一倍以上五倍以下罚款",
         "verifiability_score": 31,
         "impact_score": 34,
         "specificity_score": 22,
@@ -277,6 +279,21 @@ ANCHOR_EXAMPLES = (
         "evidence_quote": "由某办公室负责解释",
         "one_line_reason": "仅机构名称用语陈旧，无实质规范冲突",
         "focus_question": "核对现行机构名称与职责承接文件",
+    },
+    {
+        "item_id": "anchor_conflict",
+        "law_articles": "《示例法》第30条",
+        "topic": "threshold_or_boundary_gap",
+        "claim": "摘要称逾期未改正处5万元以上50万元以下罚款，与原文引文的1万元以上10万元以下冲突",
+        "summary": "摘要数值与原文引文不一致，无法据此验算临界点",
+        "counterexample": "摘要称下限5万元，原文引文为下限1万元",
+        "verbatim_quote": "逾期未改正的，处一万元以上十万元以下罚款",
+        "verifiability_score": 7,
+        "impact_score": 10,
+        "specificity_score": 5,
+        "evidence_quote": "逾期未改正的，处一万元以上十万元以下罚款",
+        "one_line_reason": "摘要数值与原文引文冲突，须先核对原文，不盲信摘要",
+        "focus_question": "核对原文罚款幅度与摘要数值是否误引",
     },
 )
 
@@ -631,6 +648,8 @@ class LlmReranker:
             "硬性要求：只依据给定材料判断；材料不足就在对应维度给低分并在理由中注明；"
             "evidence_quote 必须是从该条输入材料中逐字摘录的 8-30 字原文短引（不得改写、不得拼接，供程序核对该条身份）；"
             "one_line_reason 不超过 60 字；focus_question 为建议人工核对的一个关键点，不超过 60 字。\n"
+            "若摘要主张与原文引文在数值或例外条件上冲突，不得盲信摘要，verifiability_score 应给低分，"
+            "并在 one_line_reason 与 focus_question 中明确标注待核对原文。\n"
             "评分尺度锚点（固定样例，仅供校准各维度尺度，不要输出它们）："
             + json.dumps(list(ANCHOR_EXAMPLES), ensure_ascii=False)
             + "\n"
@@ -692,6 +711,7 @@ class LlmReranker:
         if not isinstance(data, list):
             raise ValueError("LLM 返回的不是 JSON 数组或含 items 数组的对象")
         parsed: dict[str, dict[str, Any]] = {}
+        conflicts: set[str] = set()
         for entry in data:
             if not isinstance(entry, dict):
                 raise ValueError("LLM 返回的 items 元素不是对象")
@@ -716,13 +736,24 @@ class LlmReranker:
             if not isinstance(quote, str) or not quote.strip():
                 raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 evidence_quote")
             focus = entry.get("focus_question")
-            parsed[item_id] = {
+            if not isinstance(focus, str) or not focus.strip():
+                raise ValueError(f"LLM 返回条目不满足固定 schema：{item_id!r} 缺少 focus_question")
+            normalized = {
                 **scores,
                 "llm_score": scores["verifiability_score"] + scores["impact_score"] + scores["specificity_score"],
                 "evidence_quote": quote.strip(),
                 "one_line_reason": reason.strip(),
-                "focus_question": str(focus or "").strip(),
+                "focus_question": focus.strip(),
             }
+            previous = parsed.get(item_id)
+            if previous is None:
+                parsed[item_id] = normalized
+            elif canonical(previous) != canonical(normalized):
+                conflicts.add(item_id)
+        for item_id in conflicts:
+            # Conflicting duplicates never overwrite or cache: mark only that id
+            # for a stage-1 fallback; other valid entries in the same batch stay.
+            parsed[item_id] = {"status": "duplicate_conflict"}
         return parsed
 
     # ---- orchestration ----
@@ -736,7 +767,9 @@ class LlmReranker:
             "evaluated_fresh": 0,
             "cache_hits": 0,
             "fallback_items": 0,
+            "provisional_items": 0,
             "suspect_mismatch": 0,
+            "duplicate_conflict": 0,
             "cache_path": str(self.cache_path) if self.cache_path else None,
             "degraded": False,
             "status": "ok",
@@ -795,6 +828,15 @@ class LlmReranker:
                     if meta["status"] == "ok":
                         meta["status"] = "degraded_partial_response"
                     continue
+                if entry.get("status") == "duplicate_conflict":
+                    # Same-batch duplicate id with conflicting fields: never
+                    # overwrite or cache; fall back only this lead to stage 1.
+                    rows_by_id[item_id]["llm_rerank"] = {"status": "duplicate_conflict"}
+                    meta["degraded"] = True
+                    meta["duplicate_conflict"] += 1
+                    if meta["status"] == "ok":
+                        meta["status"] = "degraded_duplicate_conflict"
+                    continue
                 if not evidence_quote_matches(entry.get("evidence_quote", ""), digests[item_id]):
                     # Suspected cross-talk: the verbatim quote is not from this
                     # item's own material. Never cache it; fall back to stage 1.
@@ -813,15 +855,21 @@ class LlmReranker:
                 meta.setdefault("errors", []).append(f"cache write failed: {exc}")
 
         fallback_items = 0
+        provisional_items = 0
         for row in targets:
             llm = row.get("llm_rerank")
             if not (isinstance(llm, dict) and llm.get("status") in {"ok", "cached"}):
-                if "llm_rerank" not in row:
-                    row["llm_rerank"] = {"status": "fallback"}
+                current = dict(llm) if isinstance(llm, dict) else {"status": "fallback"}
+                current["provisional"] = True
+                row["llm_rerank"] = current
                 fallback_items += 1
+                provisional_items += 1
         meta["fallback_items"] = fallback_items
+        meta["provisional_items"] = provisional_items
         if meta["degraded"]:
-            meta["detail"] = meta.get("detail", "") or "存在批次失败、响应缺失或原文短引未命中（疑似串扰），相关线索回退确定性排序"
+            meta["detail"] = meta.get("detail", "") or (
+                "存在批次失败、响应缺失、同批重复条目冲突或原文短引未命中（疑似串扰），相关线索回退确定性排序"
+            )
         return meta
 
 

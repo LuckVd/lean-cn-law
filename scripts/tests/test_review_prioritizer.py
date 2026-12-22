@@ -489,9 +489,17 @@ class Stage2MockLlmTests(unittest.TestCase):
             dict(verifiability_score=True), dict(impact_score=41),
             dict(specificity_score=26), dict(specificity_score=-1),
             dict(one_line_reason=""), dict(evidence_quote=""),
+            dict(focus_question=""), dict(focus_question="   "),
+            dict(focus_question=None), dict(focus_question=123),
         ):
             with self.assertRaises(ValueError, msg=str(bad)):
                 rp.LlmReranker.parse_response(content(**bad), expected)
+        missing_focus = {"item_id": "national_semantic_300:a", "verifiability_score": 35,
+                         "impact_score": 40, "specificity_score": 25,
+                         "evidence_quote": "劳动合同法第1条", "one_line_reason": "理由"}
+        with self.assertRaises(ValueError):
+            rp.LlmReranker.parse_response(
+                json.dumps({"items": [missing_focus]}, ensure_ascii=False), expected)
 
     def test_evidence_quote_is_cleaned_and_length_checked(self):
         digest = {"claim": "劳动者解除合同，应当提前三十日书面通知用人单位"}
@@ -680,6 +688,27 @@ class RedLineIsolationTests(unittest.TestCase):
             "source_tier", "decision"}}
         self.assertEqual(written, {"llm_rerank", "final_score"})
 
+    def test_fallback_provisional_never_touches_decision_fields(self):
+        items = [ledger_item("a"), ledger_item("b")]
+
+        def reply(batch):
+            return json.dumps({"items": [make_entry(batch[0])]}, ensure_ascii=False)
+
+        transport = FakeTransport(reply=reply)
+        prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+            model="mock", api_key="k", batch_size=2, transport=transport, retry_delay=0))
+        for row in rows:
+            row["decision"] = "人工裁断"
+        prioritizer.rerank(rows, {i["id"]: i for i in items})
+        self.assertTrue(all(row["decision"] == "人工裁断" for row in rows))
+        self.assertEqual(
+            {key for row in rows for key in row if key not in {
+                "id", "department", "queue", "title", "citation", "topic", "reference_check",
+                "priority", "proof", "proof_files", "theorems", "question_url", "practice",
+                "practice_alert", "score", "rank_reason", "noise", "noise_reason",
+                "source_tier", "decision"}},
+            {"llm_rerank", "final_score"})
+
 
 class ExpertBriefIntegrationTests(unittest.TestCase):
     def _fixture(self):
@@ -813,6 +842,46 @@ class ExpertBriefIntegrationTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             parser.parse_args(["--llm-batch-size", "0"])
 
+    def test_default_output_has_no_provisional_or_v3_fields(self):
+        ledger, portal, items = self._fixture()
+        report = brief_mod.brief(ledger, portal, {})
+        rendered = "\n".join(brief_mod.render(report))
+        payload = json.dumps(report, ensure_ascii=False, sort_keys=True)
+        self.assertNotIn("暂定名次", rendered)
+        self.assertNotIn("provisional", payload)
+        self.assertNotIn("provisional_items", payload)
+        deterministic = brief_mod.brief(
+            ledger, portal, {}, prioritizer=rp.ReviewPrioritizer(registry=registry_with()))
+        det_payload = json.dumps(deterministic, ensure_ascii=False, sort_keys=True)
+        self.assertIsNone(deterministic["prioritization"]["llm"])
+        self.assertNotIn("provisional", det_payload)
+        self.assertNotIn("暂定名次", "\n".join(brief_mod.render(deterministic)))
+
+    def test_render_marks_provisional_rank_and_json_counts_fallbacks(self):
+        items = [ledger_item("a", counterexample="反例甲文本", citation="《示例法》第1条"),
+                 ledger_item("b", counterexample="反例乙文本", citation="《示例法》第2条")]
+        ledger = dict(items=items)
+        portal = data(*(dict(id=i["primary_id"]) for i in items))
+
+        def reply(batch):
+            return json.dumps({"items": [
+                make_entry(batch[0], impact_score=30)]}, ensure_ascii=False)
+
+        prioritizer = rp.ReviewPrioritizer(registry=rp.NoiseRegistry(), llm=rp.LlmReranker(
+            model="mock", api_key="k", batch_size=10, retry_delay=0,
+            transport=FakeTransport(reply=reply)))
+        report = brief_mod.brief(ledger, portal, {}, prioritizer=prioritizer)
+        llm = report["prioritization"]["llm"]
+        self.assertEqual(llm["provisional_items"], 1)
+        self.assertEqual(llm["fallback_items"], 1)
+        rendered = "\n".join(brief_mod.render(report))
+        self.assertEqual(rendered.count("暂定名次，待补评后确认全榜"), 1)
+        payload = json.loads(json.dumps(report, ensure_ascii=False))
+        by_key = {row["id"].split(":")[-1]: row for row in payload["items"]}
+        self.assertTrue(by_key["b"]["llm_rerank"]["provisional"])
+        self.assertNotIn("provisional", by_key["a"]["llm_rerank"])
+        self.assertEqual(payload["prioritization"]["llm"]["provisional_items"], 1)
+
 
 class StandaloneModuleTests(unittest.TestCase):
     def test_prioritize_items_over_ledger_file(self):
@@ -882,6 +951,170 @@ class RegistryLoadingTests(unittest.TestCase):
         annotations = prioritizer.annotate([ledger_item("a")])
         self.assertFalse(annotations["national_semantic_300:a"]["noise"])
         self.assertGreaterEqual(annotations["national_semantic_300:a"]["score"], 0)
+
+
+class PromptV3AnchorTests(unittest.TestCase):
+    def test_prompt_version_is_v3(self):
+        self.assertEqual(rp.PROMPT_VERSION, "review-rerank.v3")
+
+    def test_anchor_high_is_self_consistent_without_small_amount_fallback(self):
+        anchors = {a["item_id"]: a for a in rp.ANCHOR_EXAMPLES}
+        high = anchors["anchor_high"]
+        quote = high["verbatim_quote"]
+        self.assertNotIn("不足一万元", quote)
+        self.assertNotIn("违法所得不足", quote)
+        self.assertIn("没有违法所得的", quote)
+        self.assertIn("有违法所得的", quote)
+        self.assertIn(high["evidence_quote"], quote)
+        self.assertIn("违法所得1元", high["claim"])
+        self.assertIn("上限仅5元", high["claim"])
+        self.assertIn("上限5元", high["counterexample"])
+        digest = {field: high.get(field, "") for field in rp.EVIDENCE_MATERIAL_FIELDS}
+        self.assertTrue(rp.evidence_quote_matches(high["evidence_quote"], digest))
+
+    def test_anchor_conflict_exists_and_requires_verifying_original(self):
+        anchors = {a["item_id"]: a for a in rp.ANCHOR_EXAMPLES}
+        self.assertEqual(set(anchors), {
+            "anchor_high", "anchor_mid", "anchor_low", "anchor_conflict"})
+        conflict = anchors["anchor_conflict"]
+        self.assertLess(conflict["verifiability_score"],
+                        anchors["anchor_mid"]["verifiability_score"])
+        self.assertIn("摘要", conflict["claim"])
+        self.assertIn("5万元", conflict["claim"])
+        self.assertIn("一万元", conflict["verbatim_quote"])
+        self.assertIn("原文", conflict["one_line_reason"])
+        self.assertIn("不盲信摘要", conflict["one_line_reason"])
+        self.assertIn("核对原文", conflict["focus_question"])
+        self.assertIn(conflict["evidence_quote"], conflict["verbatim_quote"])
+        llm = rp.LlmReranker(model="mock", api_key="k", transport=FakeTransport(), retry_delay=0)
+        system = llm.build_prompt([])[0]["content"]
+        for anchor_id in ("anchor_high", "anchor_mid", "anchor_low", "anchor_conflict"):
+            self.assertIn(anchor_id, system)
+
+    def test_conflicting_duplicate_id_is_marked_and_does_not_overwrite(self):
+        items = [ledger_item("a", counterexample="c-a", articles=[1]),
+                 ledger_item("b", counterexample="c-b", articles=[2])]
+
+        def reply(batch):
+            return json.dumps({"items": [
+                make_entry(batch[0], verifiability_score=10, impact_score=10, specificity_score=5),
+                make_entry(batch[1], verifiability_score=25, impact_score=30, specificity_score=15),
+                make_entry(batch[0], verifiability_score=30, impact_score=30, specificity_score=20),
+            ]}, ensure_ascii=False)
+
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            transport = FakeTransport(reply=reply)
+            prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport, retry_delay=0))
+            meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+            by_key = {row["id"].split(":")[-1]: row for row in rows}
+            self.assertEqual(by_key["a"]["llm_rerank"]["status"], "duplicate_conflict")
+            self.assertTrue(by_key["a"]["llm_rerank"].get("provisional"))
+            self.assertEqual(by_key["a"]["final_score"],
+                             rp.stage1_normalized(by_key["a"]["score"]))
+            self.assertEqual(by_key["b"]["llm_rerank"]["status"], "ok")
+            self.assertNotIn("provisional", by_key["b"]["llm_rerank"])
+            self.assertAlmostEqual(
+                by_key["b"]["final_score"],
+                rp.LLM_WEIGHT * 70 + rp.STAGE1_WEIGHT * rp.stage1_normalized(by_key["b"]["score"]),
+                places=9)
+            self.assertTrue(meta["degraded"])
+            self.assertEqual(meta["status"], "degraded_duplicate_conflict")
+            self.assertEqual(meta["duplicate_conflict"], 1)
+            self.assertEqual(meta["fallback_items"], 1)
+            self.assertEqual(meta["provisional_items"], 1)
+            self.assertEqual(meta["evaluated_fresh"], 1)
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved["entries"]), 1)  # conflicted id not cached
+            # The conflicted id is confirmed again on a cache-hit rerun.
+            transport2 = FakeTransport()
+            prioritizer2, rows2 = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=10, cache_path=cache,
+                transport=transport2, retry_delay=0))
+            meta2 = prioritizer2.rerank(rows2, {i["id"]: i for i in items})["llm"]
+            sent = [row["item_id"] for call in transport2.calls
+                    for row in json.loads(call["messages"][1]["content"].split("：\n", 1)[1])]
+            self.assertEqual(sent, ["national_semantic_300:a"])
+            self.assertEqual(meta2["cache_hits"], 1)
+
+    def test_identical_duplicate_entries_are_deduplicated(self):
+        row = {"item_id": "national_semantic_300:a", "law_articles": "《示例法》第1条"}
+        entry = make_entry(row, verifiability_score=21, impact_score=18,
+                           specificity_score=13)
+        content = json.dumps({"items": [entry, dict(entry)]}, ensure_ascii=False)
+        parsed = rp.LlmReranker.parse_response(content, {"national_semantic_300:a"})
+        self.assertEqual(set(parsed), {"national_semantic_300:a"})
+        self.assertEqual(parsed["national_semantic_300:a"]["llm_score"], 52)
+        self.assertNotEqual(parsed["national_semantic_300:a"].get("status"),
+                            "duplicate_conflict")
+
+        items = [ledger_item("a", counterexample="c-a", articles=[1])]
+        transport = FakeTransport(reply=lambda batch: json.dumps({"items": [
+            make_entry(batch[0], verifiability_score=21, impact_score=18,
+                       specificity_score=13),
+            make_entry(batch[0], verifiability_score=21, impact_score=18,
+                       specificity_score=13)]}, ensure_ascii=False))
+        prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+            model="mock", api_key="k", batch_size=10, transport=transport, retry_delay=0))
+        meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+        self.assertEqual(rows[0]["llm_rerank"]["status"], "ok")
+        self.assertNotIn("provisional", rows[0]["llm_rerank"])
+        self.assertFalse(meta["degraded"])
+        self.assertEqual(meta["evaluated_fresh"], 1)
+        self.assertEqual(meta["duplicate_conflict"], 0)
+        self.assertEqual(meta["provisional_items"], 0)
+
+    def test_old_prompt_version_cache_is_isolated(self):
+        items = self._items(2)
+        with tempfile.TemporaryDirectory() as td:
+            cache = Path(td) / "cache.json"
+            cache.write_text(json.dumps({
+                "prompt_version": "review-rerank.v2",
+                "entries": {"stale": {"status": "ok", "entry": {"llm_score": 99}}},
+            }, ensure_ascii=False), encoding="utf-8")
+            transport = FakeTransport()
+            prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+                model="mock", api_key="k", batch_size=2, cache_path=cache,
+                transport=transport, retry_delay=0))
+            meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+            self.assertEqual(meta["prompt_version"], "review-rerank.v3")
+            self.assertEqual(meta["cache_hits"], 0)
+            self.assertEqual(meta["evaluated_fresh"], 2)
+            self.assertEqual(len(transport.calls), 1)
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(saved["prompt_version"], "review-rerank.v3")
+            self.assertEqual(len(saved["entries"]), 2)
+
+    def _items(self, count):
+        return [ledger_item(f"k{index:03d}", counterexample=f"c{index}",
+                            articles=[index + 1]) for index in range(count)]
+
+    def test_partial_response_marks_provisional_rank_and_meta_count(self):
+        items = self._items(2)
+
+        def reply(batch):
+            return json.dumps({"items": [
+                make_entry(batch[0], impact_score=30)]}, ensure_ascii=False)
+
+        transport = FakeTransport(reply=reply)
+        prioritizer, rows = stage2_prioritizer(items, rp.LlmReranker(
+            model="mock", api_key="k", batch_size=2, transport=transport, retry_delay=0))
+        meta = prioritizer.rerank(rows, {i["id"]: i for i in items})["llm"]
+        self.assertEqual(meta["provisional_items"], 1)
+        self.assertEqual(meta["fallback_items"], 1)
+        by_key = {row["id"].split(":")[-1]: row for row in rows}
+        missing = by_key["k001"]["llm_rerank"]
+        ok = by_key["k000"]["llm_rerank"]
+        self.assertEqual(missing["status"], "missing_from_response")
+        self.assertTrue(missing.get("provisional"))
+        self.assertEqual(by_key["k001"]["final_score"],
+                         rp.stage1_normalized(by_key["k001"]["score"]))
+        self.assertEqual(ok["status"], "ok")
+        self.assertNotIn("provisional", ok)
+        self.assertIn("暂定名次，待补评后确认全榜", rp.llm_score_line(missing))
+        self.assertNotIn("暂定名次", rp.llm_score_line(ok))
 
 
 if __name__ == "__main__":
