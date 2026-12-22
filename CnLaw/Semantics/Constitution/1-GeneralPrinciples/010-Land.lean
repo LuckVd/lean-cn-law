@@ -1030,7 +1030,8 @@ example (force : FactStatus) (classify : ObjectId → FactStatus) :
 open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand
 private def statute := CnLawNational.S.Constitution.S001.statute
 private def snapshot : Snapshot :=
-  ⟨statute.id, statute.effectiveDate, CnLawNational.N.Constitution.S001.items, []⟩
+  { law := statute.id, edition := statute.effectiveDate,
+    items := CnLawNational.N.Constitution.S001.items }
 #guard snapshotMatchesSource snapshot statute current.provision.edition
 
 private def effects : List CompiledRelation := normverify_relational_effects

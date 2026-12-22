@@ -618,7 +618,8 @@ open CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrg
 open CnLawNormVerify.ArticleAlignment
 
 private def snapshot : Snapshot :=
-  ⟨"cn_01_001", "2018-03-11", CnLawNational.N.Constitution.S001.items, []⟩
+  { law := "cn_01_001", edition := "2018-03-11",
+    items := CnLawNational.N.Constitution.S001.items }
 private def compiled : List CompiledArticle := normverify_compiled_articles
 private def effects : List CompiledModality := normverify_modalities
 private def principle := popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩
