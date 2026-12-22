@@ -8,13 +8,15 @@
 
 并列成员有不同数量的局部修饰时，保留每个成员的中心与修饰范围。第二十四条用 `collect programScope` 取得四组教育，末组「纪律和法制」共用一个「教育」，展开后才是五个主题。第十九条的 `collect educationScope` 同时保留动作、宾语中心和本项限定。第三十四条的「居住」修饰「期限」，只给「居住」不能替代完整因素。用同文交换「理想」「道德」绑定的反例检查组内归属。
 
-同条前句的直接短语用 `collect owned export_term stateOwnedEconomyTerm` 导出时，后句可像[第七条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/007-StateOwnershipEconomy.lean)这样引用整个短语。
+同条前句的直接短语用 `export_term stateOwnedEconomyTerm` 导出时，后句可像[第七条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/007-StateOwnershipEconomy.lean)这样引用整个短语。
 
 ```lean
 | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm
 ```
 
-引用处写本句原文。内核核对短语词性和完整拼写，从定义处恢复词序、词模型、逐词说明与集合名。仅需补充本句审阅说明时，可在同一行末尾加 `, { description := "此处限定保障对象" }`，不能借此改变模型。两个句子的版次范围和两个短语的窗口须分别相同。仅支持前句顶层短语中直接声明的单一词模型。子树再分版、竞争解释或不同挂接仍需明确其语义和依据。引用处自己的谓词和效力由当前句决定。
+引用处写本句原文。内核核对短语词性和完整拼写，从定义处恢复词序、依存、词模型与逐词说明。仅需补充本句审阅说明时，可在同一行末尾加 `, { description := "此处限定保障对象" }`，不能借此改变模型。两个句子的版次范围和两个短语的窗口须分别相同。简写仅支持前句顶层短语中直接声明、类型写法相同的单一词模型。子树再分版、竞争解释或不同挂接仍需明确其语义和依据。引用处自己的谓词和效力由当前句决定。
+
+定义句和复用句可直接用导出的短名取值。没有依存标记时只取原序。明确标注一个 `ADJ .amod` 的双词短语按「中心词、修饰语」取值，分版时用 `Option` 表示整支缺席。第十六条用 `stateRunTerm`、`stateOwnedTerm` 区分哪一版适用，不另起集合名。跨条复用仍须核对本句挂接。
 
 对于含编号项的条文，在实际统领各项的短语用 `collect` 读取分版后的子树，词值异构时在集合名后注明一次 Lean 类型。在各项节点用 `source` 声明完整层级地址。各版的印刷编号按原文保留。原文没有编号时直接写该项的语法节点。动作、职务、机关和条件仍写在各自的原文节点。以[第六十二条](../../../CnLaw/Semantics/Constitution/3-StateInstitutions/062-CongressPowers.lean)第（五）、（六）项为例，提名要跟随所支配的决定人选分句。同一项的军委主席选举沿用自己的作用域。保留原文，把两种提名人串错，或把后一分句条件挂到选举分句，覆盖证明应当失败。
 
@@ -25,6 +27,8 @@
 3. 第二款末句「禁止」支配整个行为从句，「任何」覆盖「组织或者个人」两支，「社会主义制度」回指款首。2018 年「最」限定本质程度，不据此推定唯一。逐版查同词是否改义，尤其不要把新增的党的「领导」直接当成第一款的工人阶级领导。
 
 ## 复用与词义
+
+词形不同先说明为什么在此处可以扩读，再核对所指、关系角色、法域与版次。第七条「国有」可结合「即社会主义全民所有制经济」读作「国家所有」，旧版「国营」可读作「国家经营」。两者按[中文 UD 对区别词的处理](https://universaldependencies.org/zh/pos/ADJ.html)作定语。第一条 `stateTerm` 表示国家类别，不能直接拿它充当两种关系的具体主体。不得因字形相近自动绑定，也不得从扩读推出具体企业的权属或经营事实。若读法改变可查询结论，须给各读法的依据与可区分反例，仅写审阅说明不构成证明。
 
 先按[术语查询](SKILL.md#术语先查再复用或导出)查同版前文、定义和解释。用 `python3 scripts/query_terminology.py --law cn_01_001 --edition 2018-03-11 --before-article 1 工农联盟` 只能查更早条文。同句还要回查「工人阶级」的身份节点。逐版核对整词所指、成分关系与解释扩展。
 
@@ -98,6 +102,13 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 按 [条文语法](../../../CnLaw/Syntax/Article.lean)、[版别登记](../../../CnLaw/Syntax/EditionRegistry.lean) 和[旧句入口](../../../CnLaw/Syntax/Sentence.lean) 核对。词和短语已经共用一个窗口语法及选版入口。两者都可以只写 `through`，省略的起点取所属句的首版。句级或条级的出现范围由其上层约束，法源地址由 `source` 独立登记。
 
+先查锁定版 Linglib 的树、中心语与组合解释，再判断是否要手写。对照以下分工。
+
+- `Syntax/Tree/Basic` 的有序子树提供父子和先后。保留原文切分、真正的挂接、`.conj` 和修饰范围。不能仅因词性相同就认定并列或共享限定。
+- `Syntax/Projection/Tree.headIndex?` 只在恰有一个同类别子节点时返回位置。给它当前短语和直接子节点的语言类别，不混入法源、说明或模型。不据词序猜中心语。第七条把「国有」改挂为宾语，六版的真实查询均应拒绝。
+- `Semantics/Composition/Interpret` 可以在给定词典和组合规则后枚举解释。它不提供本法的词义、时效、法源和法律证据。不要从语法推定默认法律解释，或为不同法律解释复制同一棵树。
+- 同一词模型的普通审阅值由 Lean 自动补出，省掉 `value := .term 同名变量`。不同变量、时变取值和解释证据保留。不要为减少关键字删除仍有作用的读者。
+
 | 入口 | 结论 | 实际调用与边界 |
 |---|---|---|
 | `formalized_article`、`S`、缩进树、词性、依存及修饰标记 | 作者提供句法与挂接。 | 第三条监察机关的词面不变，改并列为宾语或移入旁支均失败。内核采用 Linglib 的树与角色。 |
@@ -105,11 +116,11 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `source`、句级 `inserted_from` | 法源地址共用内部表示。首次新增仍单独声明。 | 改号或调位时在同一节点登记多个地址窗口。第一条句级 `inserted_from` 登记新增事件；单纯移动地址不能产生该事件。查重叠、漏版和同文错位。 |
 | `model …` | 词与短语共用入口，由所在节点决定绑定。能推得类型时可省注解；短语根字段保留类型。 | 第一条「工」直接写 `model workerStatus : ObjectId := … => { explanation := … }`，同一条的短语用 `model workerClassLiteral := … => node` 登记解释。括号可作为普通 Lean 分组，存量关键字仍可读取。 |
 | `root_field`、`root_time_field`、`exposes` | 句内值、句级字段、时点及公开引用各有语义。同名公开投影自动取得。 | 第一条 `feature` 接收时点类型和时钟。公开同名字段直接写 `exposes`；另一处同文「制度」不能替代 `classificationRef` 的目标。 |
-| `[]`、具名关系、短语绑定及复核注记 | 从直接父层推导唯一关系；作者说明多读法或额外法律限定。 | 第一条「以」「为」共享父关系并各自保留锚点。第十条顿号随各版共同的直属并列关系绑定，旧版「出租」独立选入。 |
-| `collect`、`bind_selected` | 有序收集与局部求值分别保留。 | 第六十三条同型成员从直接编号项推导，`collect offices` 省目标类型；第六十二条异型 `ClauseOperand` 需要共同目标类型以选择强制转换。第十条 `bind_selected otherMeans` 构造本支限定，不能用列表代替或借用旁支。 |
+| `[]`、`[-n]`、具名关系、短语绑定及复核注记 | 从直接父层推导唯一关系；作者说明多读法或额外法律限定。 | 第一条「以」「为」共享父关系并各自保留锚点。第十条顿号随各版共同的直属并列关系绑定，旧版「出租」独立选入。 |
+| `collect`、`bind_selected` | 能由上述短语导出推得时省略。一般有序收集与局部求值分别保留。 | 第六十三条同型成员从直接编号项推导，`collect offices` 省目标类型；第六十二条异型 `ClauseOperand` 需要共同目标类型以选择强制转换。第十条 `bind_selected otherMeans` 构造本支限定，不能用列表代替或借用旁支。 |
 | `condition_input`、句头解释、`node_competition%` | 证据角色由作者标记，键从该词自己的模型取得。解释与反例仍需独立证据。 | 第三十七条两处「决定」分别取检察院、法院各自的键；原文不变而两键互换仍失败。缺词模直接报错。第一条竞争解释仍需已知且不同的答案。 |
-| `export_term`、`use_term`、分段词形、`models` | 定义与复用分别绑定实际词节点。作者提供词义、分段范围和尚不能从树推得的专门释义。 | 第一条「工农联盟」的模型说明保留联盟及成员证据边界；第四条外显的「民族」复用原术语，同时从本节点的词模取得条件键。 |
-| `edition_family`、`edition_keys` | 仅在法源登记层维护。 | 作者在登记层给出真实版别身份、日期及历史别名；条文生成稳定的历史名称。 |
+| `export_term`、`use_term`、`as`、`only`、`default`、分段词形、`models` | 定义与复用分别绑定实际词节点。作者提供词义、分段范围和尚不能从树推得的专门释义。 | 第一条「工农联盟」的模型说明保留联盟及成员证据边界；第四条外显的「民族」复用原术语，同时从本节点的词模取得条件键。 |
+| `edition_family`、`edition_keys`、`legacy_suffix`、`deprecated_aliases` | 仅在法源登记层维护。 | 作者在登记层给出真实版别身份、日期及历史别名；条文生成稳定的历史名称。 |
 | `with_windows`、`node_version`、旧括号树、`at_slot`、`register_term_models`、`reviewed_clause` | 测试兼容或内部生成。 | `RetainedTree` 用旧树独立对照缺席、跨版错绑和不同款位；`TerminologyCatalogue` 直接测下层目录注册。正式条文无手写 `at_slot`，门禁仍定位拒绝；`reviewed_clause` 的 `of` 由条文宏生成。 |
 | `as_value`、`history_suffixes`、作者句级 `at .retained`、`reviewed_clause of_temporal` | 已删除无调用或重复入口。 | 第一条原局部别名未被引用；其余三个拼法在生产及夹具中均无调用。历史名称继续从法源登记生成。 |
 | 生成与审计入口 | 生成或技术夹具专用。 | `term_declaration_id%`、`formalized_node_id%`、`owned_organization_word%`、`index_shared_organization%`、`selected_scope%` 各自保留原用途。词典、复核投影和覆盖清单由导出命令生成。 |

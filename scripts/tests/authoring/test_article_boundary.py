@@ -200,14 +200,14 @@ run_cmd do
             encoding="utf-8").split("namespace IndexShadow", 1)[0]
         source = header + r'''
 formalized_article demo retained_from .amended2004 where
-  | S origin source 1 "1" ({ conclusion := "定义", scopeNote := "示例", value := some parts })
-    | NOUN retained_from .amended2004 collect parts export_term exampleTerm
+  | S origin source 1 "1" ({ conclusion := "定义", scopeNote := "示例", value := some exampleTerm })
+    | NOUN retained_from .amended2004 export_term exampleTerm
       | NOUN "甲" =>
           model firstPart : CnLaw.Objects.ObjectId := ⟨"a"⟩ => { explanation := "甲" }
       | NOUN "乙" =>
           model secondPart : CnLaw.Objects.ObjectId := ⟨"b"⟩ => { explanation := "乙" }
     | PUNCT "。"
-  | S reused source 1 "2" ({ conclusion := "复用", scopeNote := "示例", value := some parts })
+  | S reused source 1 "2" ({ conclusion := "复用", scopeNote := "示例", value := some exampleTerm })
     | NOUN "甲乙" retained_from .amended2004 use_term origin.exampleTerm
     | PUNCT "。"
 #guard [Edition.amended2004, .amended2018].all fun e =>
@@ -239,6 +239,21 @@ formalized_article demo retained_from .amended2004 where
                 else:
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(expected, result.stdout + result.stderr)
+
+
+        # A lexical modifier is paired with the unique head, even when printed first.
+        adjective = source.replace('NOUN "甲"', 'ADJ "甲" .amod').replace(
+            'some exampleTerm', 'exampleTerm').replace('[⟨"a"⟩, ⟨"b"⟩]', '(⟨"b"⟩, ⟨"a"⟩)')
+        for tag, error in [('NOUN', None), ('VERB', "expected one head")]:
+            with self.subTest(head=tag):
+                fixture = adjective.replace('NOUN "乙"', tag + ' "乙"')
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                                        input=fixture, capture_output=True, encoding="utf-8")
+                if error:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(error, result.stdout + result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_first_conjunct_enters_and_leaves_the_export(self):
         # Use the formal-tree address and the compiled payload reader. A word still
