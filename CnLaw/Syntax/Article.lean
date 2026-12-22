@@ -682,10 +682,7 @@ def word (component : SourceComponent Component) : ClauseTree Component :=
 of its legal interpretation. Plain punctuation only records the text boundary. -/
 def writtenToken (pos : UD.UPOS) (text : String) : ClauseTree ReviewTypeBinding :=
   PhraseStructure.Tree.terminal { linguistic := some (.lex pos) }
-    ⟨text, if pos == .PUNCT then "punctuation" else "",
-      if text == "。" then "句号标记本句结束。" else "",
-      .term text,
-      if text == "。" then [⟨"句法范围", "只标记本句边界；法律适用范围见整句节点。"⟩] else [], []⟩
+    ⟨text, if pos == .PUNCT then "punctuation" else "", "", .term text, [], []⟩
 
 /-- AI: Native phrases carry only the Linglib category and attachment. -/
 def nativePhrase (pos : UD.UPOS) (attachment : PhraseStructure.Tree.PhraseKind)
@@ -1282,8 +1279,20 @@ def ClauseTree.numberedSelection (tree : ClauseTree Component)
   let [items] := candidate | none
   return items
 
+/-- Render a boundary note only on a direct, final punctuation leaf of
+    the selected sentence. Neither the spelling nor punctuation inside a
+    subordinate phrase determines where a sentence ends. -/
 def ClauseTree.components (node : ClauseTree Component) : List (SourceComponent Component) :=
-  PhraseStructure.Tree.yield node
+  let words := PhraseStructure.Tree.yield node
+  if node.value.cat.linguistic != some .S then words else
+  match node.children.getLast? with
+  | some (.node (.terminal cat _) []) =>
+    if cat.linguistic != some (.lex .PUNCT) || cat.dependency.isSome then words else
+    words.modify (words.length - 1) fun word =>
+      if !word.explanation.isEmpty || !word.scopeFacets.isEmpty then word else
+      { word with explanation := "标点位于本句末尾。"
+                  scopeFacets := [⟨"句法范围", "只标记本句边界；法律适用范围见整句节点。"⟩] }
+  | _ => words
 
 def ClauseTree.references (source : CnLaw.LawSource.SourceText) (node : ClauseTree Component) :
     List ArticleFieldUse :=
@@ -3650,9 +3659,6 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
   if members.size < 2 then Macro.throwErrorAt id "expected at least two coordinated members"
   `([$members,*])
 
-/-- Separators admitted between the adjunct and its predicate group. -/
-def sharedAdjunctSeparator (word : String) : Bool := ["，", "、", ","].contains word
-
 /-- A fixed predicate collection can include one named, distributive
 modifier and a coordinated predicate directly beside it. The modifier is
 then a typed input to the same sentence, not a separately authored list. -/
@@ -3661,8 +3667,8 @@ private def scopedCoordination (tag : TSyntax `ident)
     Option (Array (TSyntax `articleIndentedLine)) := do
   guard (tag.getId == `VERB)
   let parts := children.filter fun line => match line with
-    | `(articleIndentedLine| | $pos:ident $word:str) =>
-      !(pos.getId == `PUNCT && sharedAdjunctSeparator word.getString)
+    | `(articleIndentedLine| | $pos:ident $_:str . $dep:ident) =>
+      !(pos.getId == `PUNCT && dep.getId == `punct)
     | _ => true
   let (first, predicate) ← match parts with
     | #[first, predicate] => some (first, predicate)

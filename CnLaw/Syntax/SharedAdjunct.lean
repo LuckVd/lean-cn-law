@@ -19,9 +19,9 @@ private def isAdjunct (tree : Tree) : Bool :=
   | .phrase _ .adjunction => true
   | _ => false
 
-private def isSeparator (tree : Tree) : Bool :=
+private def attachedPunctuation (tree : Tree) : Bool :=
   match tree.value with
-  | .terminal cat word => cat.linguistic == some (.lex .PUNCT) && sharedAdjunctSeparator word
+  | .terminal cat _ => cat.linguistic == some (.lex .PUNCT) && cat.dependency == some .punct
   | _ => false
 
 -- A coordinated bare verb is a predicate occurrence, but it is not a
@@ -34,9 +34,9 @@ private def lexicalPredicate (tree : Tree) : Bool :=
 private def predicateMembers (tree : Tree) : Option (List Nat) := do
   if !predicateProjection tree then none else
   let members := tree.children.zipIdx.filter fun (part, _) =>
-    !isSeparator part && (match part.value with
-      | .terminal cat _ => cat.linguistic != some (.lex .CCONJ)
-      | _ => true)
+    match part.value with
+      | .terminal cat _ => cat.linguistic != some (.lex .CCONJ) && cat.linguistic != some (.lex .PUNCT)
+      | _ => true
   match members with
   | (first, i) :: second :: rest =>
     let checkMember := if predicateProjection first then predicateProjection else lexicalPredicate
@@ -48,13 +48,13 @@ private def predicateMembers (tree : Tree) : Option (List Nat) := do
   | _ => none
 
 /-- Examine a single predicate parent. Only a run of explicit adjunct siblings,
-separated by punctuation at most, directly before an explicit predicate group
+separated by attached punctuation at most, directly before an explicit predicate group
 is eligible. Group attachment is retained for non-distributive or undecided
 readings; only a supplied distributive reading reaches individual conjuncts.
 This records syntax paths, not evidence of any legal condition or permission. -/
 private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdjunctAttachment :=
   if !predicateProjection parent then [] else
-  let children := parent.children.zipIdx.filter (fun (part, _) => !isSeparator part)
+  let children := parent.children.zipIdx.filter (fun (part, _) => !attachedPunctuation part)
   (children.foldl (fun (pending, edges) (part, i) =>
     if isAdjunct part then (pending ++ [(part, i)], edges)
     else

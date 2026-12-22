@@ -264,7 +264,7 @@ example : stateNature.workerPersonKind.key = "category.person" := rfl
 #guard (firstClauseWords.filter fun w => w.text == "的").length == 3
 #guard ((firstClauseWords.filter fun w => w.text == "的").map (·.explanation)).eraseDups.length == 3
 #guard (firstClauseWords.find? fun w => w.text == "。").any
-  (fun w => w.explanation == "句号标记本句结束。")
+  (fun w => w.explanation == "标点位于本句末尾。")
 
 -- AI: The non-default attachments resolve to existing constituents and the actual separator.
 private def firstClauseSyntaxCandidates : List (String × String) :=

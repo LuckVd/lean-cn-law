@@ -308,7 +308,7 @@ formalized_article article6
                   ⟨primaryStage, (primaryStageSystems.stageQualifier, primaryStageSystems.primaryStageQualifier)⟩ =>
                   node }
         , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
-      | PUNCT "，"
+      | PUNCT "，" .punct
       -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | VERB
         -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度

@@ -87,7 +87,7 @@ formalized_article article42
                 { explanation := "核对具体措施采用的途径，不能用来判定义务是否存在。" }
         , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
             adjunctDistribution := .distributive }
-      | PUNCT "，"
+      | PUNCT "，" .punct
       -- AI 层级原文：动词短语｜创造劳动就业条件，加强劳动保护，改善劳动条件
       | VERB
         -- AI 层级原文：动词短语｜创造劳动就业条件

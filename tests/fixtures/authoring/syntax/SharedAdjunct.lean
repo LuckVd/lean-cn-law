@@ -12,7 +12,7 @@ private def adjunct (text : String) (distribution : AdjunctDistribution := .unre
     { linguistic := some (.lex .ADP), note := some { description := "", adjunctDistribution := distribution } }
     [ClauseTree.writtenToken .ADP text]
 private def predicate (text : String) := verb [ClauseTree.writtenToken .VERB text]
-private def comma := ClauseTree.writtenToken .PUNCT "，"
+private def comma := (ClauseTree.writtenToken .PUNCT "，").withDependency .punct
 private def first := predicate "甲"
 private def second := (predicate "乙").withDependency .conj
 private def third := (predicate "丙").withDependency .conj
@@ -46,3 +46,22 @@ private def twoOccurrences :=
 #guard (compile twoOccurrences).positionedSubtrees.all fun (path, node) =>
   ((compile twoOccurrences).atPath? path.toList).any fun found => found.tokens == Tree.tokens node
 #guard ((compile twoOccurrences).atPath? [2, 4, 5]).isNone
+
+private def clause := ClauseTree.nativeClause (Component := ReviewTypeBinding) .projection
+private def punct (mark : String) := ClauseTree.writtenToken .PUNCT mark
+private def boundaryNotes (node : ClauseTree ReviewTypeBinding) :=
+  node.components.map fun word => !word.scopeFacets.isEmpty
+
+-- Same spelling in three positions. Only the final direct leaf belongs to
+-- the sentence boundary. Attachment across punctuation needs a dependency.
+#guard [".", "。", "،", "।", "።", "…"].all fun mark =>
+  let token := punct mark
+  let modifier := adjunct "scope" .distributive
+  boundaryNotes (clause [token, first, token]) == [false, false, true] &&
+  boundaryNotes (clause [verb [first, token]]) == [false, false] &&
+  boundaryNotes (clause [first, token.withDependency .punct]) == [false, false] &&
+  boundaryNotes (clause [first, ClauseTree.writtenToken .NOUN mark]) == [false, false] &&
+  (compile (verb [modifier, token, coordinated])).sharedAdjunctAttachments.isEmpty &&
+  (compile (verb [modifier, token.withDependency .punct, coordinated])).sharedAdjunctAttachments ==
+    [⟨[0], [2, 0], .distributive⟩, ⟨[0], [2, 2], .distributive⟩, ⟨[0], [2, 4], .distributive⟩]
+#guard boundaryNotes (clause [first]) == [false]

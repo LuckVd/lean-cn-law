@@ -197,7 +197,7 @@ formalized_article article2
                     value := .term legalBasis
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
         , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
-      | PUNCT "，"
+      | PUNCT "，" .punct
       -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
       | ADP .adjunction
         | ADP "通过" =>
@@ -222,7 +222,7 @@ formalized_article article2
                     scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
         , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
-      | PUNCT "，"
+      | PUNCT "，" .punct
       -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
       | VERB
         -- AI 层级原文：动词短语｜管理国家事务

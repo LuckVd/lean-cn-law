@@ -56,7 +56,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 [第七条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/007-StateOwnershipEconomy.lean)两句都改过，不能借用固定句锚点。先核对完整条文是否已由归档生成器纳入逐句索引。仍用 `source`，内核用当版句树的精确原文在登记档案中定位。各版各句必须唯一指向同一条；缺失、重号、同文多址或跨条改号时不能直接套用。改号须另核沿革和法源。
 
-[第四十二条第二款](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/042-LaborAndEmployment.lean) 把 `collect measures` 放在共同的动词短语上。固定句中，具名的 `.adjunction` 修饰语与动词并列组直接相邻（可隔标点），同一节点的属性关系供查询取证。保留有依据的 `.distributive` 读法。仅凭共有父节点推不出逐项适用。不要把三项再列成取证名单。只把“通过各种途径”移进“创造”一支，保留原文和证据，原来的整组读取必须失败。核对审阅的三个目标、报酬福利不借用途径证据、缺途径证据时义务仍成立。
+[第四十二条第二款](../../../CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/042-LaborAndEmployment.lean) 把 `collect measures` 放在共同的动词短语上。当版 `S` 决定句界，末尾的直属标点可显示句末说明。固定句中，具名的 `.adjunction` 修饰语与动词并列组直接相邻。如果中间有标点且确属句内依附，用已有的 UD 关系标明，如 `| PUNCT "，" .punct`。不凭字形跨过未标明关系的标点。并列组内的成员由直属 `.conj` 确定。保留有依据的 `.distributive` 读法。仅凭共有父节点推不出逐项适用。不要把三项再列成取证名单。只把“通过各种途径”移进“创造”一支，保留原文和证据，原来的整组读取必须失败。核对审阅的三个目标、报酬福利不借用途径证据、缺途径证据时义务仍成立。
 
 固定句的并列成员若已在直接子节点逐一绑定，用 `collect` 按树序读取，保留“和”“或者”各自的法律读法。第九条和第十二条中“用任何手段”与动词组及其宾语同层，只有“侵占”“破坏”进入动作列表。第九十条“国务院的行政法规、决定、命令”由同一入口取得文书列表与唯一修饰对象，前一支“法律”不在其中。第四十八条“政治的、经济的”等是并列的修饰语，越过标点看直属 `.conj`，不能把第一项当作全组的限定。多种读法、条件、时效和个案证据仍须分别给出依据。
 
