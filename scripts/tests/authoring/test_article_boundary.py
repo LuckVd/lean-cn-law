@@ -193,6 +193,45 @@ run_cmd do
             self.assertIn("inline source", errors[2])
             self.assertIn("extend kernel inference", errors[2])
 
+    def test_collected_term_reuses_only_matching_members(self):
+        subprocess.run(["lake", "build", "CnLaw.Syntax.Article", "CnLaw.Syntax.SentenceSource"],
+                       cwd=ROOT, check=True)
+        header = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(
+            encoding="utf-8").split("namespace IndexShadow", 1)[0]
+        source = header + r'''
+formalized_article demo retained_from .amended2004 where
+  | S origin source 1 "1" ({ conclusion := "定义", scopeNote := "示例", value := some parts })
+    | NOUN retained_from .amended2004 collect parts export_term exampleTerm
+      | NOUN "甲" =>
+          model firstPart : CnLaw.Objects.ObjectId := ⟨"a"⟩ => { explanation := "甲" }
+      | NOUN "乙" =>
+          model secondPart : CnLaw.Objects.ObjectId := ⟨"b"⟩ => { explanation := "乙" }
+    | PUNCT "。"
+  | S reused source 1 "2" ({ conclusion := "复用", scopeNote := "示例", value := some parts })
+    | NOUN retained_from .amended2004 collect parts use_term origin.exampleTerm
+      | NOUN "甲" []
+      | NOUN "乙" []
+    | PUNCT "。"
+#guard [Edition.amended2004, .amended2018].all fun e =>
+  (reused.modelAt e).any (·.expected == [⟨"a"⟩, ⟨"b"⟩])
+'''
+        for old, new, expected in [
+            ("", "", None),
+            ("2004 collect parts use_term", "2018 collect parts use_term", "different category or edition window"),
+            ('NOUN "甲" []', 'VERB "甲" []', "position, spelling or category"),
+            ('      | NOUN "乙" []', "", "every member exactly once"),
+            ('NOUN "乙" []', 'NOUN "甲" []', "position, spelling or category"),
+            ("origin.exampleTerm", "origin.missing", "one earlier exported collection"),
+        ]:
+            with self.subTest(change=new):
+                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                                        input=source.replace(old, new), capture_output=True, encoding="utf-8")
+                if expected is None:
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(expected, result.stdout + result.stderr)
+
     def test_first_conjunct_enters_and_leaves_the_export(self):
         # Use the formal-tree address and the compiled payload reader. A word still
         # printed outside a closed window must not inherit its expired binding.

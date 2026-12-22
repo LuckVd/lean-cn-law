@@ -8,6 +8,16 @@
 
 并列成员有不同数量的局部修饰时，保留每个成员的中心与修饰范围。第二十四条用 `collect programScope` 取得四组教育，末组「纪律和法制」共用一个「教育」，展开后才是五个主题。第十九条的 `collect educationScope` 同时保留动作、宾语中心和本项限定。第三十四条的「居住」修饰「期限」，只给「居住」不能替代完整因素。用同文交换「理想」「道德」绑定的反例检查组内归属。
 
+同条前句的直接短语用 `collect owned export_term stateOwnedEconomyTerm` 导出时，后句可像[第七条](../../../CnLaw/Semantics/Constitution/1-GeneralPrinciples/007-StateOwnershipEconomy.lean)这样逐词复用。
+
+```lean
+| NOUN retained_from .amended1993 collect owned use_term economicRole.stateOwnedEconomyTerm
+  | NOUN "国有" []
+  | NOUN "经济" []
+```
+
+这里的 `[]` 取父短语引用的对应词模型。两个句子的版次范围和两个短语的窗口须分别相同，词形、词性和顺序逐一对应。仅支持前句顶层短语中直接声明的单一词模型。子树再分版、竞争解释或不同挂接仍需明确其语义和依据。引用处自己的谓词和效力由当前句决定。
+
 对于含编号项的条文，在实际统领各项的短语用 `collect` 读取分版后的子树，词值异构时在集合名后注明一次 Lean 类型。在各项节点用 `source` 声明完整层级地址。各版的印刷编号按原文保留。原文没有编号时直接写该项的语法节点。动作、职务、机关和条件仍写在各自的原文节点。以[第六十二条](../../../CnLaw/Semantics/Constitution/3-StateInstitutions/062-CongressPowers.lean)第（五）、（六）项为例，提名要跟随所支配的决定人选分句。同一项的军委主席选举沿用自己的作用域。保留原文，把两种提名人串错，或把后一分句条件挂到选举分句，覆盖证明应当失败。
 
 ## 先核结构

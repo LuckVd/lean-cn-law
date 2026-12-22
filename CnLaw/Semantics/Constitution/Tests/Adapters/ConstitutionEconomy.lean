@@ -28,7 +28,7 @@ private def project (owner : Lean.Name) (sentence : SentenceProjection) (kind : 
   let [economy, link] := shared.children | none
   let [secure, conjunction, develop] := pair.children | none
   guard (agent.value.cat.slot == some `state && action.value.cat.slot == some `guarantee &&
-    (Tree.anchors economy).map (·.slot) == [`stateOwned, `securedOwnedEconomyHead] &&
+    (Tree.anchors economy).map (·.slot) == [`stateOwned, `stateOwnedEconomyHead] &&
     link.value.cat.slot == some `protectedAspects && secure.value.cat.slot == some `secure &&
     conjunction.value.cat.slot == some `aspectPair && Tree.tokens conjunction == ["和"] && develop.value.cat.slot == some `develop &&
     develop.value.cat.dependency == some .conj)

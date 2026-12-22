@@ -3179,6 +3179,7 @@ syntax (name := articleSourceParagraphWindows) atomic(
 declare_syntax_cat articlePhraseExport (behavior := both)
 syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
 syntax &"collect " ident (" : " term:max)? : articlePhraseExport
+syntax "use_term " ident : articlePhraseExport
 syntax "bind_selected " ident " := " term:max : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
@@ -4009,13 +4010,70 @@ private def numberedChild (child : TSyntax `articleIndentedLine) :=
         | _ => false
       | none => false
 
+/-- A local phrase reference can reuse the typed leaves of a previously
+exported collection. Match the authored positions before generating bindings.
+A different reading, nested window or computed member needs its own evidence. -/
+private structure CollectedSource where
+  owner : Name
+  scope : Option (TSyntax `articleEditionScope)
+  line : TSyntax `articleIndentedLine
+
+private def inheritCollectedWords (sources : Array CollectedSource)
+    (scope : Option (TSyntax `articleEditionScope)) (termId tag : TSyntax `ident)
+    (window : Option (TSyntax `articleNodeWindow)) (children : Array (TSyntax `articleIndentedLine)) :
+    MacroM (Array (TSyntax `articleIndentedLine)) := do
+  let mut matchesFound := #[]
+  for src in sources do
+    let `(articleIndentedLine| | $root:ident $[$range:articleNodeWindow]?
+        collect $_:ident export_term $key:ident $words:articleIndentedLine*) := src.line | continue
+    unless termExportName src.owner key.getId == termId.getId do continue
+    unless root.getId == tag.getId && src.scope == scope && range == window do
+      Macro.throwErrorAt termId "collected term has a different category or edition window"
+    matchesFound := matchesFound.push (src.owner, words)
+  let #[(owner, words)] := matchesFound |
+    Macro.throwErrorAt termId "expected one earlier exported collection in this article"
+  unless words.size == children.size && !words.isEmpty do
+    Macro.throwErrorAt termId "collected term requires every member exactly once"
+  let mut inherited := #[]
+  for word in words, child in children do
+    let `(articleIndentedLine| | $pos:ident $text:str => $render:term) := word |
+      Macro.throwErrorAt child "expected a direct typed member in the exported collection"
+    let `(articleIndentedLine| | $localPos:ident $localText:str []) := child |
+      Macro.throwErrorAt child "use [] at the corresponding collected member"
+    unless pos.getId == localPos.getId && text.getString == localText.getString do
+      Macro.throwErrorAt child "collected member differs in position, spelling or category"
+    let `(model $id:ident : $ty:term := $_:term => { $fields:structInstField,* }) := render |
+      Macro.throwErrorAt child "expected a single plain model on the exported member"
+    let ref := mkIdentFrom localPos (owner ++ id.getId)
+    let localId := mkIdentFrom localPos id.getId
+    inherited := inherited.push (← `(articleIndentedLine| | $localPos $localText =>
+      model $localId:ident : $ty:term := $ref:ident => { $fields:structInstField,* }))
+  return inherited
+
 /-- Collect phrase bindings in dependency order before lowering the native tree.
 A collection owns its lexical children, including version-specific alternatives. -/
 private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articleIndentedLine)
-    (bindings : Array SelectedPhrase)
+    (bindings : Array SelectedPhrase) (sources : Array CollectedSource)
+    (scope : Option (TSyntax `articleEditionScope))
     (windows : Array (Option (TSyntax `term) × Option (TSyntax `term)) := #[]) :
     MacroM (TSyntax `articleIndentedLine × Array SelectedPhrase) := do
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $exports:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $children:articleIndentedLine* $[, $review:term]?) := line | return (line, bindings)
+  let uses := exports.filterMap fun spec => match spec with
+    | `(articlePhraseExport| use_term $id:ident) => some id
+    | _ => none
+  let mut children := children
+  let mut review := review
+  if !uses.isEmpty then
+    let #[termId] := uses | Macro.throwErrorAt line "expected one collected term"
+    unless inlineModel && windows.isEmpty && marks.isEmpty && review.isNone &&
+        name.isNone && pair.isNone && exports.size == 2 &&
+        exports.any (fun spec => match spec with
+          | `(articlePhraseExport| collect $_:ident) => true
+          | _ => false) do
+      Macro.throwErrorAt termId "expected a single plain collection and a local term reference"
+    children ← inheritCollectedWords sources scope termId tag window children
+    let field := mkIdentFrom termId `formalization
+    review := some (← `({ $field:ident := fun node => use_term $termId => node }))
   let windows ← match window with
     | none => pure windows
     | some window => do pure (windows.push (← nodeWindowBounds window))
@@ -4023,9 +4081,12 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
   let mut bindings := bindings
   let mut nested := #[]
   for child in children do
-    let (child, more) ← selectedPhrases inlineModel child bindings windows
+    let (child, more) ← selectedPhrases inlineModel child bindings sources scope windows
     nested := nested.push child
     bindings := more
+  -- A reference acquires its member bindings during descent. Collect them
+  -- from the expanded children, including when nested inside another group.
+  let selectedMembers := fun _ : Unit => nested.flatMap fun child => selectedWords child.raw
   let numbered := children.size > 1 && children.all numberedChild
   let mut keep := #[]
   for spec in exports do
@@ -4040,10 +4101,11 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
           children.any directConjunct then
         pure (some (← fixedCoordination .anonymous id children))
       else pure none
-      bindings := bindings.push ⟨id, value, selectedWords line.raw, windows, numbered, operandType⟩
+      bindings := bindings.push ⟨id, value, selectedMembers (), windows, numbered, operandType⟩
     | `(articlePhraseExport| bind_selected $id:ident := $value:term) =>
-      let members := selectedWords line.raw ++ (bindings.extract start bindings.size).map (·.name.getId)
+      let members := selectedMembers () ++ (bindings.extract start bindings.size).map (·.name.getId)
       bindings := bindings.push ⟨id, some value, members, windows, false, none⟩
+    | `(articlePhraseExport| use_term $_:ident) => pure ()
     | _ => keep := keep.push spec
   let result ← `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $keep:articlePhraseExport* $[($name:ident := $relation:term)]? $[[$pair:ident]]? $nested:articleIndentedLine* $[, $review:term]?)
   return (result, bindings)
@@ -4522,6 +4584,7 @@ macro_rules
     let mut views : Array (TSyntax `term) := #[]
     let mut inheritedChecks : Array (TSyntax `term) := #[]
     let mut insertions : Array (TSyntax `term) := #[]
+    let mut collectedSources : Array CollectedSource := #[]
     for authoredItem in items do
       if rootReader.isSome &&
           (authoredItem.raw.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
@@ -4633,11 +4696,13 @@ macro_rules
           if inlineModel then
             prepared := #[]
             for child in children do
-              let (child, bindings) ← selectedPhrases true child selected
+              let (child, bindings) ← selectedPhrases true child selected collectedSources editionScope
               selected := bindings
               prepared := prepared.push (← anchorSelectedLine (← `(PhraseKind.sentence)) child)
+            for child in children do
+              collectedSources := collectedSources.push ⟨mapping.getId, editionScope, child⟩
           else if let some first := children[0]? then
-            let (subject, groups) ← selectedPhrases false first #[]
+            let (subject, groups) ← selectedPhrases false first #[] collectedSources editionScope
             if let #[group] := groups then
               if group.value.isSome || group.members.isEmpty then Macro.throwErrorAt first "expected coordinated subjects"
               subjectGroup := some group

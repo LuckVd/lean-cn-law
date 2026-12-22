@@ -155,23 +155,13 @@ formalized_article article7
         -- AI 层级原文：名词短语·修饰｜国营经济的
         | NOUN .adjunction
           -- AI 层级原文：名词短语｜国营经济
-          | NOUN through .amended1988 collect operated
-            | NOUN "国营" =>
-                model stateRun : ObjectId := economicRole.stateRun =>
-                  { explanation := "沿用前句旧版表述。", value := .term stateRun }
-            | NOUN "经济" =>
-                model securedRunEconomyHead : ObjectId := economicRole.stateRunEconomyHead =>
-                  { explanation := "中心词指经济领域，经营或所有的限定仍以本版原文为准。", value := .term securedRunEconomyHead }
-            , { formalization := fun node => use_term economicRole.stateRunEconomyTerm => node }
+          | NOUN through .amended1988 collect operated use_term economicRole.stateRunEconomyTerm
+            | NOUN "国营" []
+            | NOUN "经济" []
           -- AI 层级原文：名词短语｜国有经济
-          | NOUN retained_from .amended1993 collect owned
-            | NOUN "国有" =>
-                model stateOwned : ObjectId := economicRole.stateOwned =>
-                  { explanation := "沿用前句改文后的表述。", value := .term stateOwned }
-            | NOUN "经济" =>
-                model securedOwnedEconomyHead : ObjectId := economicRole.stateOwnedEconomyHead =>
-                  { explanation := "中心词指经济领域，经营或所有的限定仍以本版原文为准。", value := .term securedOwnedEconomyHead }
-            , { formalization := fun node => use_term economicRole.stateOwnedEconomyTerm => node }
+          | NOUN retained_from .amended1993 collect owned use_term economicRole.stateOwnedEconomyTerm
+            | NOUN "国有" []
+            | NOUN "经济" []
           | PART "的" =>
               model protectedAspects :
                 (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
@@ -253,6 +243,19 @@ private def exportedAt (e : Edition) :=
   !e.declaresTerm && e.term == economicRole.stateRunEconomyTerm)
 #guard (protectEconomy.termOccurrencesAt .amended2018).any (fun e =>
   !e.declaresTerm && e.term == economicRole.stateOwnedEconomyTerm)
+
+-- At the reference, both slots must follow the same edition as the export.
+#guard editions.all fun e =>
+  ((protectEconomy.retainedSyntax e).join).any fun tree =>
+    let old := e == .enacted1982 || e == .amended1988
+    (protectEconomy.stateRunAtNode tree).join ==
+      (if old then some economicRole.stateRun else none) &&
+    (protectEconomy.stateRunEconomyHeadAtNode tree).join ==
+      (if old then some economicRole.stateRunEconomyHead else none) &&
+    (protectEconomy.stateOwnedAtNode tree).join ==
+      (if old then none else some economicRole.stateOwned) &&
+    (protectEconomy.stateOwnedEconomyHeadAtNode tree).join ==
+      (if old then none else some economicRole.stateOwnedEconomyHead)
 
 -- The node that is active as the economic head must follow the printed version.
 private def economyHeads (edition : Edition) (isOld : Bool) : Bool :=
