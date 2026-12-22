@@ -1223,6 +1223,7 @@ structure SelectedNode (Value : Type u) where
   adjunctDistribution : AdjunctDistribution := .unresolved
   sourceAddress : Option (Nat × CnLaw.LawSource.ArticlePosition) := none
   isPunctuation : Bool := false
+  isCoordinator : Bool := false
 
 /-- A typed numbered phrase can determine the enclosing sentence model.
 The evaluator receives only edition-selected values and their actual anchors. -/
@@ -1242,7 +1243,9 @@ def ClauseTree.numberedSelection (tree : ClauseTree Component)
       let (payload, remaining) := match label, remaining with
         | .terminal cat word, _ =>
           let token : SelectedNode Value :=
-            { spelling := word.text, isPunctuation := cat.linguistic == some (.lex .PUNCT) }
+            { spelling := word.text
+              isPunctuation := cat.linguistic == some (.lex .PUNCT)
+              isCoordinator := cat.linguistic == some (.lex .CCONJ) }
           match remaining with
           | (anchor, value) :: rest =>
             if cat.anchor.any (fun actual => Anchor.slot actual == Anchor.slot anchor) then

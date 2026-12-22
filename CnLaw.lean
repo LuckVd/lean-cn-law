@@ -843,7 +843,6 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitution.Shared.CongressPowerTypes
-import CnLaw.Semantics.Constitution.Shared.InstitutionalTypes
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers

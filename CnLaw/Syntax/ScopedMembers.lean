@@ -99,6 +99,13 @@ instance : NumberedSentence
       return (actorId, mode, action, ← holders.select groups)
 
 
+/-- A node's object identity indexed by its grammatical or legal role.
+This prevents implicit injections into a different slot of a selected clause.
+The role is erased at runtime and does not establish a classification fact. -/
+structure ClauseKey (role : Lean.Name) where
+  id : CnLaw.Objects.ObjectId
+  deriving DecidableEq, Repr
+
 /-- The types on the clause's original nodes determine whether a binding
 governs a branch, supplies a detail, or describes an open-ended clause. -/
 inductive ClauseOperand (Action Detail Open : Type) where
@@ -134,6 +141,28 @@ structure GovernedClause (Action Detail : Type) where
   actionScope : RoseTree (SelectedNode Detail)
   target : RoseTree (SelectedNode Detail)
 
+/-- Read a single coordinated object phrase with shared initial modifiers.
+Only explicit distributive readings justify applying the modifiers separately.
+Keep each modifier subtree intact (including its own arguments), without
+pooling bindings across unrelated phrases or adjacent numbered items. -/
+def GovernedClause.distributedTargets? (clause : GovernedClause Action Detail) :
+    Option (List (RoseTree (SelectedNode Detail)) × List Detail) := do
+  let [(.node head children)] := clause.target.children | none
+  guard (!head.isModifier && head.binding.isNone)
+  let modifiers := children.takeWhile fun | .node node _ => node.isModifier
+  guard (!modifiers.isEmpty && modifiers.all fun
+    | .node node rest => node.adjunctDistribution == .distributive &&
+        (node.binding.isSome || rest.any fun child => child.values.any (·.binding.isSome)))
+  let mut targets := #[]
+  for child in children.drop modifiers.length do
+    let .node node rest := child
+    guard (!node.isModifier && rest.isEmpty)
+    if !node.isPunctuation && !node.isCoordinator then
+      let some value := node.binding | none
+      targets := targets.push value
+  guard (targets.size > 1)
+  return (modifiers, targets.toList)
+
 inductive GovernedItem (Action Detail Open : Type) where
   | governed (clauses : List (GovernedClause Action Detail))
   | openClause (basis : Open) (context : RoseTree (SelectedNode Detail))
@@ -153,7 +182,8 @@ def SelectedNode.governedItem
       isModifier := node.isModifier
       adjunctDistribution := node.adjunctDistribution
       sourceAddress := node.sourceAddress
-      isPunctuation := node.isPunctuation }
+      isPunctuation := node.isPunctuation
+      isCoordinator := node.isCoordinator }
   let acts (branch : RoseTree (SelectedNode (ClauseOperand Action Detail Open))) :=
     branch.values.filterMap fun node => node.binding.bind fun
       | .action value => some value

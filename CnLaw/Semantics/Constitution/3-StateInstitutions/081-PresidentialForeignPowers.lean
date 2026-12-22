@@ -17,7 +17,6 @@ open CnLaw.Semantics.Constitution.CongressStatus (standing)
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 open CnLaw.Semantics.Constitution.PresidentialElection (election)
-open CnLaw.Semantics.Constitution.StandingCommitteePowers (StandingCommitteeDetail)
 
 formalized_article article81
   retained_from .enacted1982
@@ -66,7 +65,7 @@ formalized_article article81
         -- AI 层级原文：名词短语｜外国使节
         | NOUN
           | NOUN "外国" .compound =>
-              model foreignEnvoy : StandingCommitteeDetail := .foreignCounterparty =>
+              model foreignEnvoy : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignCounterparty"⟩⟩ =>
                 { explanation := "限定使节为外国使节。", value := .term foreignEnvoy }
           | NOUN "使节" =>
               model envoy : ObjectId := ⟨"cn.constitution.art81.envoy"⟩ =>
@@ -75,15 +74,15 @@ formalized_article article81
     -- AI 层级原文：动词短语｜根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定
     | VERB bind_selected assessDecision :=
         (fun (president : Personnel.Office) (direct : List (ObjectId × (ObjectId ⊕ ObjectId)))
-            (receive : ObjectId) (foreignEnvoy : StandingCommitteeDetail) =>
+            (receive : ObjectId) (foreignEnvoy : (ClauseKey `qualifier)) =>
           let dependent := agents.map (fun act => (act, [plenipotentiary])) ++
-            agreements.map (fun act => (act, [StandingCommitteeDetail.treaty, important]))
+            agreements.map (fun act => (act, [(⟨⟨"cn.qualifier.treaty"⟩⟩ : (ClauseKey `qualifier)), important]))
           some (president, direct, dependent, standingDecider,
             fun (holder : Personnel.Office) (act : ObjectId) (objectKind : ObjectId ⊕ ObjectId)
                 (instanceId occasion decision : ObjectId) (issuer : CnLaw.Objects.ObjectRef)
-                (eligible : ObjectId → ObjectId → StandingCommitteeDetail → FactStatus)
+                (eligible : ObjectId → ObjectId → (ClauseKey `qualifier) → FactStatus)
                 (adopted : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId →
-                  StandingCommitteeDetail → FactStatus) =>
+                  (ClauseKey `qualifier) → FactStatus) =>
               (FactStatus.ofBool (holder == president)).and
                 (if direct.contains (act, objectKind) then
                   if act == receive then eligible instanceId occasion foreignEnvoy else .established
@@ -91,14 +90,12 @@ formalized_article article81
                   match dependent.find? (fun rule => rule.1 == act), objectKind with
                   | some (_, kinds), .inr key =>
                     match kinds.find? (fun detail =>
-                      (match detail with
-                        | .plenipotentiaryRepresentativeAbroad => plenipotentiaryKey
-                        | .treaty => treatyKey
-                        | .importantAgreement => agreementKey
-                        | _ => plenipotentiaryKey) == key) with
+                      (detail == plenipotentiary && key == plenipotentiaryKey) ||
+                      (detail == (⟨⟨"cn.qualifier.treaty"⟩⟩ : (ClauseKey `qualifier)) && key == treatyKey) ||
+                      (detail == important && key == agreementKey)) with
                     | some detail =>
                       FactStatus.all [.ofBool (issuer == standingDecider), eligible instanceId occasion detail,
-                        (if detail == .plenipotentiaryRepresentativeAbroad then .established else
+                        (if detail == plenipotentiary then .established else
                           eligible instanceId occasion concluded),
                         adopted issuer decision occasion act instanceId detail]
                     | none => .negated
@@ -136,10 +133,10 @@ formalized_article article81
         -- AI 层级原文：名词短语｜驻外全权代表
         | NOUN
           | ADJ "驻外" .amod =>
-              model location : StandingCommitteeDetail := .plenipotentiaryRepresentativeAbroad =>
+              model location : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩ =>
                 { explanation := "限定代表驻外。", value := .term location }
           | ADJ "全权" .amod =>
-              model plenipotentiary : StandingCommitteeDetail := .plenipotentiaryRepresentativeAbroad =>
+              model plenipotentiary : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩ =>
                 { explanation := "区别驻外全权代表和一般人员。", value := .term plenipotentiary }
           | NOUN "代表" =>
               model plenipotentiaryKey : ObjectId := ⟨"cn.constitution.art81.plenipotentiaryKey"⟩ =>
@@ -164,26 +161,26 @@ formalized_article article81
             -- AI 层级原文：介词短语·修饰｜同外国
             | ADP .adjunction
               | ADP "同",
-                  { explanation := "引出缔结关系的外方。", value := .term StandingCommitteeDetail.concludedWithForeignState }
+                  { explanation := "引出缔结关系的外方。", value := .term (⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ : (ClauseKey `qualifier)) }
               | NOUN "外国" =>
-                  model otherState : StandingCommitteeDetail := .foreignCounterparty =>
+                  model otherState : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignCounterparty"⟩⟩ =>
                     { explanation := "对方须为外国。", value := .term otherState }
             | VERB "缔结" =>
-                model concluded : StandingCommitteeDetail := .concludedWithForeignState =>
+                model concluded : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ =>
                   { explanation := "限于与外国缔结的对象。", value := .term concluded }
             | PART "的",
-                { explanation := "同时限定条约与重要协定。", value := .term StandingCommitteeDetail.concludedWithForeignState }
+                { explanation := "同时限定条约与重要协定。", value := .term (⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ : (ClauseKey `qualifier)) }
           -- AI 层级原文：名词短语｜条约和重要协定
           | NOUN
             | NOUN "条约" =>
                 model treatyKey : ObjectId := ⟨"cn.constitution.art81.treaty"⟩ =>
                   { explanation := "与外国缔结的条约。", value := .term treatyKey }
             | CCONJ "和",
-                { explanation := "连接条约和重要协定。", value := .term StandingCommitteeDetail.importantAgreement }
+                { explanation := "连接条约和重要协定。", value := .term (⟨⟨"cn.qualifier.importantAgreement"⟩⟩ : (ClauseKey `qualifier)) }
             -- AI 层级原文：名词短语｜重要协定
             | NOUN .conj
               | ADJ "重要" .amod =>
-                  model important : StandingCommitteeDetail := .importantAgreement =>
+                  model important : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.importantAgreement"⟩⟩ =>
                     { explanation := "重要性只限定协定。", value := .term important }
               | NOUN "协定" =>
                   model agreementKey : ObjectId := ⟨"cn.constitution.art81.agreement"⟩ =>
@@ -197,7 +194,7 @@ end CnLaw.Semantics.Constitution.PresidentialForeignPowers
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«081-PresidentialForeignPowers»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PresidentialForeignPowers
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -211,7 +208,6 @@ private def reference := CnLawNational.N.Constitution.S001.i_168.rules
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StandingCommitteePowers (StandingCommitteeDetail)
 private def stage : ObjectId := ⟨"occasion"⟩
 private def decision : ObjectId := ⟨"decision"⟩
 private def person : ObjectId := ⟨"envoy"⟩
@@ -219,7 +215,7 @@ private def dispatch : ObjectId := ⟨"cn.constitution.art81.dispatch"⟩
 private def ratify : ObjectId := ⟨"cn.constitution.art81.ratify"⟩
 private def treaty : ObjectId := ⟨"cn.constitution.art81.treaty"⟩
 private def representative : ObjectId := ⟨"cn.constitution.art81.plenipotentiaryKey"⟩
-private def openEvidence := fun (_ _ : ObjectId) (_ : StandingCommitteeDetail) => FactStatus.established
+private def openEvidence := fun (_ _ : ObjectId) (_ : (ClauseKey `qualifier)) => FactStatus.established
 #guard (foreign.modelAt .amended2018).any fun model =>
   let (_, _, _, _, exercise) := model.expected
   let missing := fun _ _ _ _ _ _ => FactStatus.undetermined
@@ -228,7 +224,7 @@ private def openEvidence := fun (_ _ : ObjectId) (_ : StandingCommitteeDetail) =
   states.all fun status =>
     let evidence := fun issuer record event act target kind =>
       if (issuer,record,event,act,target,kind) ==
-        (standing.committee,decision,stage,dispatch,person,.plenipotentiaryRepresentativeAbroad)
+        (standing.committee,decision,stage,dispatch,person,⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩)
       then status else .undetermined
     exercise .president dispatch (.inr representative) person stage decision standing.committee
       openEvidence evidence == status &&

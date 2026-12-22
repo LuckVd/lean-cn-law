@@ -234,7 +234,7 @@ end CnLaw.Semantics.Constitution.PresidentialDomesticPowers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PresidentialDomesticPowers
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
@@ -248,15 +248,14 @@ private def reference := CnLawNational.N.Constitution.S001.i_167.rules
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StandingCommitteePowers (StandingCommitteeOperation)
 private def editions : List Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
 #guard editions.all fun edition => (StandingCommitteePowers.powers.modelAt edition).any fun model =>
   let operations := model.expected.items.flatMap fun (_, item) => match item with
     | .governed clauses => clauses.flatMap (·.actions)
     | .openClause _ _ => []
-  ([.chooseCabinetNominee, .decideAwards, .decideSpecialPardon, .decideStateOfWar,
-    .decideMobilization, .decideEmergencyStatus] : List StandingCommitteeOperation).all operations.contains
+  ([⟨⟨"cn.action.chooseCabinetNominee"⟩⟩, ⟨⟨"cn.action.decideAwards"⟩⟩, ⟨⟨"cn.action.decideSpecialPardon"⟩⟩, ⟨⟨"cn.action.decideStateOfWar"⟩⟩,
+    ⟨⟨"cn.action.decideMobilization"⟩⟩, ⟨⟨"cn.action.decideEmergencyStatus"⟩⟩] : List (ClauseKey `action)).all operations.contains
 private def event : ObjectId := ⟨"event"⟩
 private def document : ObjectId := ⟨"document"⟩
 private def decision : ObjectId := ⟨"decision"⟩
