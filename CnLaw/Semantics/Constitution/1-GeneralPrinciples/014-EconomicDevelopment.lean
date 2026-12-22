@@ -542,7 +542,7 @@ formalized_article article14
     -- AI 层级原文：动词短语｜建立健全同经济发展水平相适应的社会保障制度
     | VERB
       -- AI 层级原文：动词短语｜建立健全
-      | VERB collect_selected systemActions
+      | VERB collect systemActions
         | VERB "建立" =>
             model establish : ObjectId := ⟨"cn.constitution.art14.establishSocialSecurity"⟩ =>
               { explanation := "建立制度是本款建设职责的内容之一。", value := .term establish }

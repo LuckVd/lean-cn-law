@@ -61,7 +61,7 @@ formalized_article article44
                 -- AI 层级原文：名词短语｜企业事业组织
                 | NOUN
                   -- AI 层级原文：名词短语·修饰｜企业事业
-                  | NOUN .adjunction collect_selected employerKinds
+                  | NOUN .adjunction collect employerKinds
                     | NOUN "企业" =>
                         model enterprise : ObjectId := ⟨"cn.constitution.art44.enterprise"⟩ =>
                           { explanation := "没有「国有」限定；须核有关职工是否属于企业组织。",

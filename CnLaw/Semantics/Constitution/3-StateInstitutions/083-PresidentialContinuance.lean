@@ -30,7 +30,7 @@ formalized_article article83
             model incumbentsState : ObjectId := stateNature.subject.id =>
               { explanation := "限定中华人民共和国。", value := .term incumbentsState }
       -- AI 层级原文：名词短语｜主席、副主席
-      | NOUN collect_selected incumbents
+      | NOUN collect incumbents
         | NOUN "主席" =>
             model incumbentsPresident : (ClauseKey `office) := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsPresident }
@@ -73,7 +73,7 @@ formalized_article article83
               | PART "的",
                   { explanation := "限定就职的继任者。", value := .term continuance.elected }
             -- AI 层级原文：名词短语｜主席、副主席
-            | NOUN collect_selected successors
+            | NOUN collect successors
               | NOUN "主席" =>
                   model successorsPresident : (ClauseKey `office) := election.electPresident =>
                     { explanation := "沿用第七十九条的国家职务。", value := .term successorsPresident }

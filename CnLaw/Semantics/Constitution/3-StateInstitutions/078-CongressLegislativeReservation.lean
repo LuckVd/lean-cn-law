@@ -24,7 +24,7 @@ formalized_article article78
       -- AI 层级原文：名词短语·修饰｜全国人民代表大会和全国人民代表大会常务委员会的
       | NOUN .adjunction
         -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-        | NOUN collect_selected bodies
+        | NOUN collect bodies
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
                 model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
@@ -38,7 +38,7 @@ formalized_article article78
         | PART "的",
             { explanation := "确定组织和工作程序所归属的机关。", value := .term reservation.bodies }
       -- AI 层级原文：名词短语｜组织和工作程序
-      | NOUN collect_selected subjects
+      | NOUN collect subjects
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art78.organization"⟩ =>
               { explanation := "机关的组织由法律规定。", value := .term organization }

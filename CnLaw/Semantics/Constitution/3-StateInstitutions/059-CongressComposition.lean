@@ -56,7 +56,7 @@ formalized_article article59
             -- AI 层级原文：动词短语｜省、自治区、直辖市和军队选出
             | VERB
               -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
-              | NOUN collect_selected units
+              | NOUN collect units
                 | NOUN "省" =>
                     model province : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindProvince) =>
                       { explanation := "列为代表选出单位，不在此分配名额。", value := .term province }
@@ -194,7 +194,7 @@ formalized_article article59
             model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
               { explanation := "复用第二条的全国人大。", value := .term congress }
       -- AI 层级原文：名词短语｜代表名额和代表产生办法
-      | NOUN collect_selected matters
+      | NOUN collect matters
         | NOUN "代表名额" =>
             model numbers : ObjectId := ⟨"cn.election.deputyQuota"⟩ =>
               { explanation := "法定名额事项，区别于个别群体名额是否适当。", value := .term numbers }

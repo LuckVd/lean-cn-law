@@ -138,7 +138,7 @@ formalized_article article84
                 model vacantOfficesState : ObjectId := stateNature.subject.id =>
                   { explanation := "限定中华人民共和国。", value := .term vacantOfficesState }
           -- AI 层级原文：名词短语｜主席、副主席
-          | NOUN collect_selected vacantOffices
+          | NOUN collect vacantOffices
             | NOUN "主席" =>
                 model vacantOfficesPresident : (ClauseKey `office) := election.electPresident =>
                   { explanation := "沿用第七十九条的国家职务。", value := .term vacantOfficesPresident }

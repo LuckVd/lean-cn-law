@@ -47,7 +47,7 @@ formalized_article article50
               | PART "的",
                 { explanation := "修饰整个并列短语。", value := .term protectOverseas.legitimate }
             -- AI 层级原文：名词短语｜权利和利益
-            | NOUN collect_selected abroadObjects
+            | NOUN collect abroadObjects
               | NOUN "权利" =>
                   model right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
                     { explanation := "权利存否不由利益推定。", value := .term right }
@@ -76,7 +76,7 @@ formalized_article article50
           -- AI 层级原文：名词短语·修饰｜归侨和侨眷的
           | NOUN .adjunction
             -- AI 层级原文：名词短语｜归侨和侨眷
-            | NOUN collect_selected groups
+            | NOUN collect groups
               | NOUN "归侨" export_term returneeTerm =>
                   model returnee : ObjectId := ⟨"cn.constitution.art50.returnee"⟩ =>
                     { explanation := "归侨身份须单独取证。", value := .term returnee }
@@ -97,7 +97,7 @@ formalized_article article50
               | PART "的",
                 { explanation := "修饰整个并列短语。", value := .term protectOverseas.lawful }
             -- AI 层级原文：名词短语｜权利和利益
-            | NOUN collect_selected domesticObjects
+            | NOUN collect domesticObjects
               | NOUN "权利" =>
                   model localRight : ObjectId := protectOverseas.right =>
                     { explanation := "权利存否不由利益推定。", value := .term localRight }

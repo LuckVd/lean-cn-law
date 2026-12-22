@@ -46,7 +46,7 @@ formalized_article article53
           model modality : NKind := .duty =>
             { explanation := "六组行为均为一般法定义务。", value := .term modality }
       -- AI 层级原文：动词短语｜遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
-      | VERB collect_selected clauses
+      | VERB collect clauses
         -- AI 层级原文：动词短语｜遵守宪法和法律
         | VERB
           | VERB "遵守" =>

@@ -98,7 +98,7 @@ formalized_article article74
       | VERB "受",
           { explanation := "谓语所支配的是后列两类措施。", value := .term protection.exemptionKind }
       -- AI 层级原文：动词短语｜逮捕或者刑事审判
-      | VERB collect_selected measures
+      | VERB collect measures
         | VERB "逮捕" =>
             model arrest : ObjectId := ⟨"cn.constitution.art74.arrest"⟩ =>
               { explanation := "第一种明确列举的措施。", value := .term arrest }

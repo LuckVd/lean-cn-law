@@ -124,7 +124,7 @@ formalized_article article38
             { explanation := "三种行为均须针对同一公民，不另设第四种行为。",
               value := .term directedConduct }
       -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
-      | NOUN collect_selected acts
+      | NOUN collect acts
         | VERB "侮辱" =>
             model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
               { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。",

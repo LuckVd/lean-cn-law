@@ -46,7 +46,7 @@ formalized_article article48
         -- AI 层级原文：名词短语｜政治的、经济的、文化的、社会的和家庭的生活
         | NOUN
           -- AI 层级原文：名词短语·修饰｜政治的、经济的、文化的、社会的和家庭的
-          | NOUN .adjunction collect_selected domains
+          | NOUN .adjunction collect domains
             -- AI 层级原文：名词短语·修饰｜政治的
             | NOUN .adjunction
               | NOUN "政治" =>
@@ -168,7 +168,7 @@ formalized_article article48
             | PART "的",
               { explanation := "权利和利益均属妇女。", value := .term stateEqualityMeasures.protectedWomen }
           -- AI 层级原文：名词短语｜权利和利益
-          | NOUN collect_selected objects
+          | NOUN collect objects
             | NOUN "权利" =>
                 model womenRights : ObjectId := ⟨"cn.constitution.art48.womenRights"⟩ =>
                   { explanation := "权利与利益并列。", value := .term womenRights }
@@ -256,7 +256,7 @@ formalized_article article48
       -- AI 层级原文：动词短语｜培养和选拔妇女干部
       | VERB .conj
         -- AI 层级原文：动词短语｜培养和选拔
-        | VERB collect_selected actions
+        | VERB collect actions
           | VERB "培养" =>
               model training : ObjectId := ⟨"cn.constitution.art48.training"⟩ =>
                 { explanation := "培养与选拔分别是国家措施。", value := .term training }

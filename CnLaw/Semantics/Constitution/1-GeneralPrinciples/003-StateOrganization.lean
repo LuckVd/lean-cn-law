@@ -222,7 +222,7 @@ formalized_article article3
           [pronounResponsibleAtNode, pronounSupervisedAtNode]
           (some fun tree => (allOrgansAtNode tree).map (·.bind (·.distribution)))
           [formationByAtNode, responsibilityTowardsAtNode, oversightThroughAtNode])
-    | NOUN collect_selected listedOrgans
+    | NOUN collect listedOrgans
       | NOUN "国家行政机关" =>
           model administration : OrgType := ⟨"prc.state_administrative_organ"⟩ =>
             { explanation := "国家行政机关属于本款列明的机关类别；不在此认定个案中的行政权限。", value := .term administration }

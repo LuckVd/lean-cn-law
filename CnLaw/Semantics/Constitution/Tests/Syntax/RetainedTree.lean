@@ -359,7 +359,7 @@ formalized_article archived retained_from .amended2004 where
     | PUNCT "、" through .amended2004
     | NOUN "团结"
     | PUNCT "、" through .amended2004
-    | NOUN collect_selected qualities
+    | NOUN collect qualities
       | NOUN "互助" =>
           model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "旧版已有。", value := .term aid }

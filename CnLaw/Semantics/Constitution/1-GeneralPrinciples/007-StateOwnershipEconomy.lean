@@ -29,7 +29,7 @@ formalized_article article7
            let relation := withinEconomy scopedForce.subject scopedForce.property.1 leadershipLink
            return (subject, mode, ownership, (relation.subject, relation.property.1, relation.property.2)) })
     -- AI 层级原文：名词短语｜国营经济
-    | NOUN through .amended1988 collect_selected operated export_term stateRunEconomyTerm
+    | NOUN through .amended1988 collect operated export_term stateRunEconomyTerm
       | NOUN "国营" =>
           model stateRun : ObjectId := ⟨"cn.constitution.art7.stateRunEconomy"⟩ =>
             { explanation := "旧版表述。「营」是字面上的经营表述，不能直接推出具体经营者或资产归属。",
@@ -38,7 +38,7 @@ formalized_article article7
           model stateRunEconomyHead : ObjectId := publicOwnershipFoundation.economicDomain =>
             { explanation := "中心词指经济领域，经营或所有的限定仍以本版原文为准。", value := .term stateRunEconomyHead }
     -- AI 层级原文：名词短语｜国有经济
-    | NOUN retained_from .amended1993 collect_selected owned export_term stateOwnedEconomyTerm
+    | NOUN retained_from .amended1993 collect owned export_term stateOwnedEconomyTerm
       | NOUN "国有" =>
           model stateOwned : ObjectId := ⟨"cn.constitution.art7.stateOwnedEconomy"⟩ =>
             { explanation := "改文后使用所有关系的表述，不单凭本词推断具体运营方式。",
@@ -50,13 +50,13 @@ formalized_article article7
     -- AI 层级原文：动词短语｜是社会主义全民所有制经济
     | VERB
       -- AI 层级原文：动词短语｜是
-      | VERB through .amended1988 collect_selected copula
+      | VERB through .amended1988 collect copula
         | AUX "是" =>
             model equality : ObjectId := ⟨"cn.constitution.art7.ownershipIsPredicated"⟩ =>
               { explanation := "旧版以系词「是」说明全民所有制经济的属性。",
                 value := .term equality }
       -- AI 层级原文：动词短语｜，即
-      | VERB retained_from .amended1993 collect_selected apposition
+      | VERB retained_from .amended1993 collect apposition
         | PUNCT "，"
         | ADV "即" =>
             model explanation : ObjectId := ⟨"cn.constitution.art7.ownershipApposition"⟩ =>
@@ -155,7 +155,7 @@ formalized_article article7
         -- AI 层级原文：名词短语·修饰｜国营经济的
         | NOUN .adjunction
           -- AI 层级原文：名词短语｜国营经济
-          | NOUN through .amended1988 collect_selected operated
+          | NOUN through .amended1988 collect operated
             | NOUN "国营" =>
                 model stateRun : ObjectId := economicRole.stateRun =>
                   { explanation := "沿用前句旧版表述。", value := .term stateRun }
@@ -164,7 +164,7 @@ formalized_article article7
                   { explanation := "中心词指经济领域，经营或所有的限定仍以本版原文为准。", value := .term securedRunEconomyHead }
             , { formalization := fun node => use_term economicRole.stateRunEconomyTerm => node }
           -- AI 层级原文：名词短语｜国有经济
-          | NOUN retained_from .amended1993 collect_selected owned
+          | NOUN retained_from .amended1993 collect owned
             | NOUN "国有" =>
                 model stateOwned : ObjectId := economicRole.stateOwned =>
                   { explanation := "沿用前句改文后的表述。", value := .term stateOwned }

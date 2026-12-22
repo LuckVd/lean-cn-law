@@ -134,7 +134,7 @@ formalized_article article36
                 model coercionCitizen : ObjectId := protectListedOwnership.citizen =>
                   { explanation := "对象为公民；不得用行为证据代替公民身份。", value := .term coercionCitizen }
           -- AI 层级原文：动词短语｜信仰宗教或者不信仰宗教
-          | VERB collect_selected choices
+          | VERB collect choices
             -- AI 层级原文：动词短语｜信仰宗教
             | VERB
               | VERB "信仰" =>
@@ -197,7 +197,7 @@ formalized_article article36
             model discrimination : ObjectId := ⟨"cn.constitution.art36.discrimination"⟩ =>
               { explanation := "歧视与强制是两项不同的行为。", value := .term discrimination }
         -- AI 层级原文：名词短语｜信仰宗教的公民和不信仰宗教的公民
-        | NOUN collect_selected targets
+        | NOUN collect targets
           -- AI 层级原文：名词短语｜信仰宗教的公民
           | NOUN
             -- AI 层级原文：动词短语·修饰｜信仰宗教的
@@ -471,7 +471,7 @@ formalized_article article36
   -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
   | S religiousIndependence source 36 "4"
     -- AI 层级原文：名词短语｜宗教团体和宗教事务
-    | NOUN collect_selected subjects
+    | NOUN collect subjects
       -- AI 层级原文：名词短语｜宗教团体
       | NOUN
         | NOUN "宗教" =>

@@ -52,7 +52,7 @@ formalized_article article46
           | PART "的",
             { explanation := "受教育同时修饰权利和义务。", value := .term educationOfCitizens.education }
         -- AI 层级原文：名词短语｜权利和义务
-        | NOUN collect_selected modalities
+        | NOUN collect modalities
           | NOUN "权利" =>
               model educationRight : NKind := .right =>
                 { explanation := "确认公民有受教育的权利。", value := .term educationRight }
@@ -98,7 +98,7 @@ formalized_article article46
             { explanation := "确认全面培养的国家职责，不由本款推定实际培养结果。",
               value := .term cultivation }
       -- AI 层级原文：名词短语｜青年、少年、儿童
-      | NOUN collect_selected groups
+      | NOUN collect groups
         | NOUN "青年" =>
             model youth : ObjectId := ⟨"cn.constitution.art46.youth"⟩ =>
               { explanation := "并列对象之一；本条不设具体年龄阈值。", value := .term youth }
@@ -120,7 +120,7 @@ formalized_article article46
           -- AI 层级原文：名词短语｜品德、智力、体质等方面
           | NOUN
             -- AI 层级原文：名词短语｜品德、智力、体质
-            | NOUN collect_selected dimensions
+            | NOUN collect dimensions
               | NOUN "品德" =>
                   model character : ObjectId := ⟨"cn.constitution.art46.character"⟩ =>
                     { explanation := "列举方面之一。", value := .term character }

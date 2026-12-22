@@ -86,7 +86,7 @@ formalized_article article43
                   { explanation := "设施服务于劳动者；不以职工身份作额外条件。",
                     value := .term beneficiary }
             -- AI 层级原文：动词短语｜休息和休养
-            | VERB collect_selected purposes
+            | VERB collect purposes
               | VERB "休息" =>
                   use_term rightToRest.restTerm =>
                     model resting : ObjectId := rightToRest.rest =>
@@ -135,7 +135,7 @@ formalized_article article43
             | PART "的",
               { explanation := "职工限定后列两项。", value := .term supportRest.employee }
           -- AI 层级原文：名词短语｜工作时间和休假制度
-          | NOUN collect_selected subjects
+          | NOUN collect subjects
             -- AI 层级原文：名词短语｜工作时间
             | NOUN export_term workingTimeTerm
               | VERB "工作" =>

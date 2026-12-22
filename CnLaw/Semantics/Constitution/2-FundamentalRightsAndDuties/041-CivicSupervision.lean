@@ -47,7 +47,7 @@ formalized_article article41
               model anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。", value := .term anyTarget }
           -- AI 层级原文：名词短语｜国家机关和国家工作人员
-          | NOUN collect_selected targets
+          | NOUN collect targets
             | NOUN "国家机关" =>
                 model criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
                   { explanation := "国家机关是这一短语所列的主体类别之一。", value := .term criticizedOrgan }
@@ -67,7 +67,7 @@ formalized_article article41
               model offerCriticism : ObjectId := ⟨"cn.constitution.art41.offerCriticism"⟩ =>
                 { explanation := "提出针对机关或工作人员的意见。", value := .term offerCriticism }
           -- AI 层级原文：名词短语｜批评和建议
-          | NOUN collect_selected opinions
+          | NOUN collect opinions
             | NOUN "批评" =>
                 model criticism : ObjectId := ⟨"cn.constitution.art41.criticism"⟩ =>
                   { explanation := "批评不要求预先证明被批评者违法。", value := .term criticism }
@@ -112,7 +112,7 @@ formalized_article article41
                   model anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "统摄本短语所列范围。", value := .term anyRespondent }
               -- AI 层级原文：名词短语｜国家机关和国家工作人员
-              | NOUN collect_selected respondents
+              | NOUN collect respondents
                 | NOUN "国家机关" =>
                     model reportedOrgan : ObjectId := oversight.criticizedOrgan =>
                       { explanation := "国家机关是这一短语所列的主体类别之一。", value := .term reportedOrgan }
@@ -157,7 +157,7 @@ formalized_article article41
               model file : ObjectId := ⟨"cn.constitution.art41.file"⟩ =>
                 { explanation := "提出的行为本身不同于请求成立。", value := .term file }
           -- AI 层级原文：名词短语｜申诉、控告或者检举
-          | NOUN collect_selected forms
+          | NOUN collect forms
             | NOUN "申诉" export_term appealTerm =>
                 model appeal : ObjectId := ⟨"cn.constitution.art41.appeal"⟩ =>
                   { explanation := "所列提交方式之一，分别判断。", value := .term appeal }
@@ -204,7 +204,7 @@ formalized_article article41
       -- AI 层级原文：动词短语｜捏造或者歪曲事实
       | VERB
         -- AI 层级原文：动词短语｜捏造或者歪曲
-        | VERB collect_selected alterations
+        | VERB collect alterations
           | VERB "捏造" =>
               model fabricate : ObjectId := ⟨"cn.constitution.art41.fabricate"⟩ =>
                 { explanation := "捏造事实，与歪曲是两个可独立满足的分支。", value := .term fabricate }
@@ -254,7 +254,7 @@ formalized_article article41
           | PART "的",
             { explanation := "公民是提出者。", value := .term handlePetitions.applicant }
         -- AI 层级原文：名词短语｜申诉、控告或者检举
-        | NOUN collect_selected petitions
+        | NOUN collect petitions
           | NOUN "申诉" =>
               use_term oversight.appealTerm =>
                 model petitionAppeal : ObjectId := oversight.appeal =>
@@ -284,7 +284,7 @@ formalized_article article41
           model dutyModality : NKind := .duty =>
             { explanation := "依法承担查清事实及负责处理两项义务。", value := .term dutyModality }
       -- AI 层级原文：动词短语｜查清事实，负责处理
-      | VERB collect_selected predicates
+      | VERB collect predicates
         -- AI 层级原文：动词短语｜查清事实
         | VERB
           | VERB "查清" =>
@@ -341,7 +341,7 @@ formalized_article article41
           model ban : NKind := .prohibition =>
             { explanation := "独立禁止压制或打击报复。", value := .term ban }
       -- AI 层级原文：动词短语｜压制和打击报复
-      | VERB collect_selected acts
+      | VERB collect acts
         | VERB "压制" =>
             model suppress : ObjectId := ⟨"cn.constitution.art41.suppress"⟩ =>
               { explanation := "压制独立判断，不要求同时有报复。", value := .term suppress }
@@ -377,7 +377,7 @@ formalized_article article41
           -- AI 层级原文：从句｜国家机关和国家工作人员侵犯公民权利
           | S
             -- AI 层级原文：名词短语｜国家机关和国家工作人员
-            | NOUN collect_selected liableActors
+            | NOUN collect liableActors
               | NOUN "国家机关" =>
                   model responsibleOrgan : ObjectId := oversight.criticizedOrgan =>
                     { explanation := "国家机关是这一短语所列的主体类别之一。", value := .term responsibleOrgan }

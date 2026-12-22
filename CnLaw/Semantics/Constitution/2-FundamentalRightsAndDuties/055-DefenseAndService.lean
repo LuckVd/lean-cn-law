@@ -26,7 +26,7 @@ formalized_article article55
   -- AI 层级原文：句子｜保卫祖国、抵抗侵略是中华人民共和国每一个公民的神圣职责。
   | S defense source 55 "1"
     -- AI 层级原文：动词短语｜保卫祖国、抵抗侵略
-    | VERB collect_selected actions
+    | VERB collect actions
       -- AI 层级原文：动词短语｜保卫祖国
       | VERB
         | VERB "保卫" =>
@@ -110,7 +110,7 @@ formalized_article article55
               model law : ObjectId := constitutionalSupremacy.nationalLaw =>
                 { explanation := "具体适用哪一规定须另行取证。", value := .term law }
       -- AI 层级原文：动词短语｜服兵役和参加民兵组织
-      | VERB collect_selected actions
+      | VERB collect actions
         -- AI 层级原文：动词短语｜服兵役
         | VERB
           | VERB "服" =>

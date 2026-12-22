@@ -38,7 +38,7 @@ formalized_article article92
                 model recipient : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                   { explanation := "沿用第二条的全国人民代表大会。", value := .term recipient }
         -- AI 层级原文：动词短语｜负责并报告工作
-        | VERB collect_selected regularActions
+        | VERB collect regularActions
           | VERB "负责" =>
               model responsibility : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                 { explanation := "负责与实际报告是不同义务。", value := .term responsibility }
@@ -85,7 +85,7 @@ formalized_article article92
                   model recipient2 : CnLaw.Objects.ObjectRef := standing.committee =>
                     { explanation := "沿用第五十七条的全国人大常委会。", value := .term recipient2 }
           -- AI 层级原文：动词短语｜负责并报告工作
-          | VERB collect_selected recessActions
+          | VERB collect recessActions
             | VERB "负责" =>
                 model responsibility2 : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                   { explanation := "负责与实际报告是不同义务。", value := .term responsibility2 }

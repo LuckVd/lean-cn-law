@@ -79,7 +79,7 @@ formalized_article article68
   -- AI 层级原文：句子｜副委员长、秘书长协助委员长工作。
   | S assistance source 68 "1"
     -- AI 层级原文：名词短语｜副委员长、秘书长
-    | NOUN collect_selected helpers
+    | NOUN collect helpers
       | NOUN "副委员长" =>
           use_term offices.viceChairTerm =>
             model vice : ObjectId := offices.viceChair =>
@@ -120,7 +120,7 @@ formalized_article article68
   -- AI 层级原文：句子｜委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。
   | S chairsMeeting source 68 "2"
     -- AI 层级原文：名词短语｜委员长、副委员长、秘书长
-    | NOUN collect_selected members
+    | NOUN collect members
       | NOUN "委员长" =>
           use_term offices.chairTerm =>
             model chair : ObjectId := offices.chair =>

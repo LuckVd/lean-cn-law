@@ -211,7 +211,7 @@ formalized_article article28
       -- AI 层级原文：动词短语｜惩办和改造犯罪分子
       | VERB .conj
         -- AI 层级原文：动词短语｜惩办和改造
-        | VERB collect_selected responses
+        | VERB collect responses
           | VERB "惩办" =>
               model punish : ObjectId := ⟨"cn.constitution.art28.punish"⟩ =>
                   { explanation := "只绑定行动类别，不给出处罚或权限。", value := .term punish }

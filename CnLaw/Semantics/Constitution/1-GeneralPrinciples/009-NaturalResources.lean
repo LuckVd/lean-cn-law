@@ -372,7 +372,7 @@ formalized_article article9
                   model root_field person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
                     { explanation := "个人分支；不以组织条件代替。", value := .term person }
         -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
-        | VERB collect_selected actions
+        | VERB collect actions
           -- AI 层级原文：介词短语·修饰｜用任何手段
           | ADP .adjunction (prohibitedMeans := prohibitEncroachment.byMeans prohibitEncroachment.meansScope prohibitEncroachment.actions)
             | ADP "用" =>

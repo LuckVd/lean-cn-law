@@ -25,7 +25,7 @@ formalized_article article26
       -- AI 层级原文：动词短语｜保护和改善生活环境和生态环境
       | VERB
         -- AI 层级原文：动词短语｜保护和改善
-        | VERB collect_selected actions
+        | VERB collect actions
           | VERB "保护" =>
               model protect : ObjectId := ⟨"cn.constitution.art26.protect"⟩ =>
                 { explanation := "保护两类环境。", value := .term protect }
@@ -34,7 +34,7 @@ formalized_article article26
               model improve : ObjectId := ⟨"cn.constitution.art26.improve"⟩ =>
                 { explanation := "改善两类环境，不必与保护同时为一个行动。", value := .term improve }
         -- AI 层级原文：名词短语｜生活环境和生态环境
-        | NOUN collect_selected environments
+        | NOUN collect environments
           -- AI 层级原文：名词短语｜生活环境
           | NOUN export_term livingEnvironmentTerm
             | NOUN "生活" =>
@@ -73,7 +73,7 @@ formalized_article article26
               model remedy : ObjectId := ⟨"cn.constitution.art26.remedy"⟩ =>
                 { explanation := "防治中的治理行动。", value := .term remedy }
         -- AI 层级原文：名词短语｜污染和其他公害
-        | NOUN collect_selected hazardScope
+        | NOUN collect hazardScope
           | NOUN "污染" export_term pollutionTerm =>
               model pollution : ObjectId := ⟨"cn.constitution.art26.pollution"⟩ =>
                 { explanation := "防治对象之一。", value := .term pollution }
@@ -137,7 +137,7 @@ formalized_article article26
       -- AI 层级原文：动词短语｜组织和鼓励植树造林
       | VERB
         -- AI 层级原文：动词短语｜组织和鼓励
-        | VERB collect_selected plantingActions
+        | VERB collect plantingActions
           | VERB "组织" =>
               model organizePlanting : ObjectId := ⟨"cn.constitution.art26.organizePlanting"⟩ =>
                 { explanation := "组织植树造林，与鼓励分开。", value := .term organizePlanting }

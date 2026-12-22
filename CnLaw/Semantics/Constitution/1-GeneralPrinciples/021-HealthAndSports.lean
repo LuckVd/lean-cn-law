@@ -81,7 +81,7 @@ formalized_article article21
       -- AI 层级原文：动词短语｜鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
       | VERB .conj
         -- AI 层级原文：动词短语｜鼓励和支持
-        | VERB collect_selected measures
+        | VERB collect measures
           | VERB "鼓励" =>
               model encourageFacilities : ObjectId := ⟨"cn.constitution.art21.encourageFacilities"⟩ =>
                 { explanation := "政策上的鼓励；不从此认定设施审批。", value := .term encourageFacilities }
@@ -119,7 +119,7 @@ formalized_article article21
               -- AI 层级原文：名词短语｜企业事业组织
               | NOUN
                 -- AI 层级原文：名词短语·修饰｜企业事业
-                | NOUN .adjunction collect_selected stateBodies
+                | NOUN .adjunction collect stateBodies
                   | NOUN "企业" =>
                       model enterprise : ObjectId := encourageSocialEducation.enterpriseBranch =>
                         { explanation := "复用第十九条国家企业事业组织的企业侧。", value := .term enterprise }

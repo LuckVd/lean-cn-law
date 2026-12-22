@@ -121,7 +121,7 @@ formalized_article article81
       -- AI 层级原文：动词短语｜派遣和召回驻外全权代表
       | VERB
         -- AI 层级原文：动词短语｜派遣和召回
-        | VERB collect_selected agents
+        | VERB collect agents
           | VERB "派遣" =>
               model dispatch : ObjectId := ⟨"cn.constitution.art81.dispatch"⟩ =>
                 { explanation := "派遣驻外全权代表。", value := .term dispatch }
@@ -145,7 +145,7 @@ formalized_article article81
       -- AI 层级原文：动词短语｜批准和废除同外国缔结的条约和重要协定
       | VERB .conj
         -- AI 层级原文：动词短语｜批准和废除
-        | VERB collect_selected agreements
+        | VERB collect agreements
           | VERB "批准" =>
               model ratify : ObjectId := ⟨"cn.constitution.art81.ratify"⟩ =>
                 { explanation := "批准外国条约与重要协定。", value := .term ratify }

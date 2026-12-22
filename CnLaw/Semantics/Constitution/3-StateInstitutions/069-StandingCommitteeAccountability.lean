@@ -34,7 +34,7 @@ formalized_article article69
               model recipient : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
                 { explanation := "沿用第二条的全国人民代表大会。", value := .term recipient }
       -- AI 层级原文：动词短语｜负责并报告工作
-      | VERB collect_selected duties
+      | VERB collect duties
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
               { explanation := "负责义务与报告工作分别履行。", value := .term responsibility }

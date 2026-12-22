@@ -35,7 +35,7 @@ formalized_article article79
             model electCountry : ObjectId := stateNature.subject.id =>
               { explanation := "限定两职务所属国家。", value := .term electCountry }
       -- AI 层级原文：名词短语｜主席、副主席
-      | NOUN collect_selected offices
+      | NOUN collect offices
         | NOUN "主席" =>
             model electPresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
               { explanation := "国家主席职务。", value := .term electPresident }
@@ -77,7 +77,7 @@ formalized_article article79
         | VERB "有",
             { explanation := "须已享有后列两项权利。", value := .term eligibility.rights }
         -- AI 层级原文：名词短语｜选举权和被选举权
-        | NOUN collect_selected rights
+        | NOUN collect rights
           | NOUN "选举权" =>
               use_term votingAndCandidacy.votingRightTerm =>
                 model voter : ObjectId := votingAndCandidacy.voteRight =>
@@ -127,7 +127,7 @@ formalized_article article79
               model eligibleCountry : ObjectId := stateNature.subject.id =>
                 { explanation := "限定两职务所属国家。", value := .term eligibleCountry }
         -- AI 层级原文：名词短语｜主席、副主席
-        | NOUN collect_selected offices
+        | NOUN collect offices
           | NOUN "主席" =>
               model eligiblePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
                 { explanation := "国家主席职务。", value := .term eligiblePresident }
@@ -164,7 +164,7 @@ formalized_article article79
             model tenureCountry : ObjectId := stateNature.subject.id =>
               { explanation := "限定两职务所属国家。", value := .term tenureCountry }
       -- AI 层级原文：名词短语｜主席、副主席
-      | NOUN collect_selected offices
+      | NOUN collect offices
         | NOUN "主席" =>
             model tenurePresident : (ClauseKey `office) := ⟨⟨"cn.office.president"⟩⟩ =>
               { explanation := "国家主席职务。", value := .term tenurePresident }

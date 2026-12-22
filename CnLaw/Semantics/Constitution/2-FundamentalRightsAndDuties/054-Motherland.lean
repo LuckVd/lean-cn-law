@@ -59,7 +59,7 @@ formalized_article article54
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.homeland }
                 -- AI 层级原文：名词短语｜安全、荣誉和利益
-                | NOUN collect_selected maintainedAspects
+                | NOUN collect maintainedAspects
                   | NOUN "安全" =>
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。", value := .term security }
@@ -113,7 +113,7 @@ formalized_article article54
                   | PART "的",
                     { explanation := "共同限定安全、荣誉和利益。", value := .term safeguardHomeland.endangered }
                 -- AI 层级原文：名词短语｜安全、荣誉和利益
-                | NOUN collect_selected endangeredAspects
+                | NOUN collect endangeredAspects
                   | NOUN "安全" =>
                       model riskSecurity : ObjectId := safeguardHomeland.security =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。", value := .term riskSecurity }

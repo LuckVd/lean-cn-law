@@ -22,7 +22,7 @@ formalized_article article72
   -- AI 层级原文：句子｜全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。
   | S proposal source 72 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会代表和全国人民代表大会常务委员会组成人员
-    | NOUN collect_selected capacities
+    | NOUN collect capacities
       -- AI 层级原文：名词短语｜全国人民代表大会代表
       | NOUN
         | PROPN "全国人民代表大会" =>
@@ -88,7 +88,7 @@ formalized_article article72
           -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会职权范围
           | NOUN
             -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-            | NOUN collect_selected authorities
+            | NOUN collect authorities
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
                     model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>

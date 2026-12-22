@@ -100,7 +100,7 @@ formalized_article article66
   -- AI 层级原文：句子｜委员长、副委员长连续任职不得超过两届。
   | S consecutiveTenure source 66 "2"
     -- AI 层级原文：名词短语｜委员长、副委员长
-    | NOUN collect_selected chairOffices
+    | NOUN collect chairOffices
       | NOUN "委员长" =>
           use_term offices.chairTerm =>
             model chair : ObjectId := offices.chair =>

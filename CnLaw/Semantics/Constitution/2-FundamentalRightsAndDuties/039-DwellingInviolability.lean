@@ -93,7 +93,7 @@ formalized_article article39
     -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
     | VERB
       -- AI 层级原文：动词短语｜非法搜查或者非法侵入
-      | VERB collect_selected branches
+      | VERB collect branches
         -- AI 层级原文：动词短语｜非法搜查
         | VERB
           | ADV "非法" .advmod =>

@@ -38,7 +38,7 @@ formalized_article article42
           model links : (FactStatus → FactStatus → FactStatus) := FactStatus.and =>
             { explanation := "同一劳动概念分别承载权利和义务。", value := .term links }
       -- AI 层级原文：名词短语｜劳动的权利和义务
-      | NOUN collect_selected laborScope
+      | NOUN collect laborScope
         -- AI 层级原文：名词短语·修饰｜劳动的
         | NOUN .adjunction
           | NOUN "劳动" export_term laborTerm =>
@@ -72,7 +72,7 @@ formalized_article article42
         model government : ObjectId := stateNature.subject.id =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。", value := .term government }
     -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
-    | VERB collect_selected measures
+    | VERB collect measures
       -- AI 层级原文：介词短语·修饰｜通过各种途径
       | ADP .adjunction (channelScope := PropertyAttribution.mk employmentMeasures.channels employmentMeasures.openChannelScope)
         | ADP "通过",
@@ -185,7 +185,7 @@ formalized_article article42
             model raise : ObjectId := ⟨"cn.constitution.art42.raise"⟩ =>
               { explanation := "两个待遇对象共享提高这一措施。", value := .term raise }
         -- AI 层级原文：名词短语｜劳动报酬和福利待遇
-        | NOUN collect_selected improvements
+        | NOUN collect improvements
           -- AI 层级原文：名词短语｜劳动报酬
           | NOUN
             | NOUN "劳动" =>
@@ -433,7 +433,7 @@ formalized_article article42
           model reward : NKind := .other =>
             { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。", value := .term reward }
       -- AI 层级原文：名词短语｜劳动模范和先进工作者
-      | NOUN collect_selected recipients
+      | NOUN collect recipients
         | NOUN "劳动模范" =>
             model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
               { explanation := "奖励所列主体之一。", value := .term modelWorker }

@@ -186,7 +186,7 @@ formalized_article article45
           | PART "的",
             { explanation := "修饰全部三项事业。", value := .term developAssistanceSystems.needed }
         -- AI 层级原文：名词短语｜社会保险、社会救济和医疗卫生事业
-        | NOUN collect_selected systems
+        | NOUN collect systems
           | NOUN "社会保险" export_term socialInsuranceTerm =>
               model insurance : ObjectId := ⟨"cn.constitution.art45.insurance"⟩ =>
                 { explanation := "社会保险是一项独立事业，不能与社会救济相互替代。", value := .term insurance }
@@ -351,7 +351,7 @@ formalized_article article45
           | PART "的",
             { explanation := "以下三项共用受助对象。", value := .term disabilitySupport.arrange }
         -- AI 层级原文：名词短语｜劳动、生活和教育
-        | NOUN collect_selected areas
+        | NOUN collect areas
           | NOUN "劳动" =>
               use_term laborRights.laborTerm =>
                 model labor : ObjectId := laborRights.labor =>

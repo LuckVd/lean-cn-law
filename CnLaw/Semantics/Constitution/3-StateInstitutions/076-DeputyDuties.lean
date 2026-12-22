@@ -47,7 +47,7 @@ formalized_article article76
             model observe : ObjectId := ⟨"cn.constitution.art76.observe"⟩ =>
               { explanation := "宪法和法律都是遵守的对象。", value := .term observe }
         -- AI 层级原文：名词短语｜宪法和法律
-        | NOUN collect_selected provisions
+        | NOUN collect provisions
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm =>
                 model constitution : ObjectId := constitutionalSupremacy.constitution =>
@@ -90,7 +90,7 @@ formalized_article article76
               | PART "的",
                   { explanation := "后列三类活动均限本人参加。", value := .term publicDuty.participation }
             -- AI 层级原文：名词短语｜生产、工作和社会活动
-            | NOUN collect_selected activities
+            | NOUN collect activities
               | NOUN "生产" =>
                   model production : ObjectId := ⟨"cn.constitution.art76.production"⟩ =>
                     { explanation := "第一类活动。", value := .term production }
@@ -113,7 +113,7 @@ formalized_article article76
         -- AI 层级原文：名词短语｜宪法和法律的实施
         | NOUN
           -- AI 层级原文：名词短语·修饰｜宪法和法律
-          | NOUN .adjunction collect_selected implementationBasis
+          | NOUN .adjunction collect implementationBasis
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm =>
                   model applicableConstitution : ObjectId := constitutionalSupremacy.constitution =>
@@ -182,7 +182,7 @@ formalized_article article76
           | ADP "同",
               { explanation := "引出联系的两个对象。", value := .term publicContact.contacts }
           -- AI 层级原文：名词短语｜原选举单位和人民
-          | NOUN collect_selected contacts
+          | NOUN collect contacts
             | NOUN "原选举单位" export_term electingUnitTerm =>
                 model electingUnit : ObjectId := ⟨"cn.constitution.art76.electingUnit"⟩ =>
                   { explanation := "指选出本代表的原单位，须查代表与单位的关系。", value := .term electingUnit }
@@ -208,7 +208,7 @@ formalized_article article76
       -- AI 层级原文：动词短语｜听取和反映人民的意见和要求
       | VERB .conj
         -- AI 层级原文：动词短语｜听取和反映
-        | VERB collect_selected responseActions
+        | VERB collect responseActions
           | VERB "听取" =>
               model hear : ObjectId := ⟨"cn.constitution.art76.hear"⟩ =>
                 { explanation := "听取人民的意见和要求。", value := .term hear }
@@ -227,7 +227,7 @@ formalized_article article76
             | PART "的",
                 { explanation := "限定意见和要求的来源。", value := .term publicContact.sourcePeople }
           -- AI 层级原文：名词短语｜意见和要求
-          | NOUN collect_selected feedback
+          | NOUN collect feedback
             | NOUN "意见" =>
                 model views : ObjectId := ⟨"cn.constitution.art76.views"⟩ =>
                   { explanation := "听取和反映的第一类内容。", value := .term views }

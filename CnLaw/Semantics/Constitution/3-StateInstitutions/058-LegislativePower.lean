@@ -20,7 +20,7 @@ formalized_article article58
   -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。
   | S legislation source 58 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-    | NOUN collect_selected actors
+    | NOUN collect actors
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
             model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>

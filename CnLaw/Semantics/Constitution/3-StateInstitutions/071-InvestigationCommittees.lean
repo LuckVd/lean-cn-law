@@ -22,7 +22,7 @@ formalized_article article71
   -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。
   | S inquiry source 71 "1"
     -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-    | NOUN collect_selected authorities
+    | NOUN collect authorities
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
             model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
@@ -161,7 +161,7 @@ formalized_article article71
         | PART "的",
             { explanation := "相关性限定后列三类主体。", value := .term materials.relation }
       -- AI 层级原文：名词短语｜国家机关、社会团体和公民
-      | NOUN collect_selected suppliers
+      | NOUN collect suppliers
         | NOUN "国家机关" =>
             use_term complianceDuty.stateAuthorityTerm =>
               model stateOrgan : ObjectId := complianceDuty.stateOrgans =>

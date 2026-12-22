@@ -40,7 +40,7 @@ formalized_article article40
         | PART "的",
           { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
       -- AI 层级原文：名词短语｜通信自由和通信秘密
-      | NOUN collect_selected rights
+      | NOUN collect rights
         -- AI 层级原文：名词短语｜通信自由
         | NOUN export_term communicationFreedomTerm
           | NOUN "通信" =>
@@ -149,7 +149,7 @@ formalized_article article40
         | ADP "由",
           { explanation := "限定检查的实施机关。", value := .term noCommunicationInterference.eitherOrgan }
         -- AI 层级原文：名词短语｜公安机关或者检察机关
-        | NOUN collect_selected organs
+        | NOUN collect organs
           | PROPN "公安机关" =>
               model police : OrgType := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。", value := .term police }
@@ -207,7 +207,7 @@ formalized_article article40
           model allActors : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "及于两类主体。", value := .term allActors }
       -- AI 层级原文：名词短语｜组织或者个人
-      | NOUN collect_selected actors
+      | NOUN collect actors
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
               { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。",
@@ -249,7 +249,7 @@ formalized_article article40
           | PART "的",
             { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
         -- AI 层级原文：名词短语｜通信自由和通信秘密
-        | NOUN collect_selected rights
+        | NOUN collect rights
           -- AI 层级原文：名词短语｜通信自由
           | NOUN
             | NOUN "通信" =>

@@ -33,7 +33,7 @@ formalized_article article22
           -- AI 层级原文：动词短语·修饰｜为人民服务、为社会主义服务的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜为人民服务、为社会主义服务
-            | VERB collect_selected goals
+            | VERB collect goals
               -- AI 层级原文：动词短语｜为人民服务
               | VERB
                 -- AI 层级原文：介词短语·修饰｜为人民
@@ -73,7 +73,7 @@ formalized_article article22
             -- AI 层级原文：名词短语｜文学艺术事业
             | NOUN
               -- AI 层级原文：名词短语·修饰｜文学艺术
-              | NOUN .adjunction collect_selected literaryFields
+              | NOUN .adjunction collect literaryFields
                 | NOUN "文学" =>
                     model literature : ObjectId := ⟨"cn.constitution.art22.literature"⟩ =>
                       { explanation := "文学是文学艺术事业的一个方面，共享事业中心词。", value := .term literature }
@@ -88,7 +88,7 @@ formalized_article article22
             -- AI 层级原文：名词短语｜新闻广播电视事业
             | NOUN .conj
               -- AI 层级原文：名词短语·修饰｜新闻广播电视
-              | NOUN .adjunction collect_selected media
+              | NOUN .adjunction collect media
                 | NOUN "新闻" =>
                     model news : ObjectId := ⟨"cn.constitution.art22.news"⟩ =>
                       { explanation := "新闻、广播、电视共同限定事业。", value := .term news }
@@ -105,7 +105,7 @@ formalized_article article22
             -- AI 层级原文：名词短语｜出版发行事业
             | NOUN .conj
               -- AI 层级原文：名词短语·修饰｜出版发行
-              | NOUN .adjunction collect_selected publicationSteps
+              | NOUN .adjunction collect publicationSteps
                 | VERB "出版" =>
                     model publish : ObjectId := ⟨"cn.constitution.art22.publishingAction"⟩ =>
                       { explanation := "与发行共同限定事业类别。", value := .term publish }
@@ -117,7 +117,7 @@ formalized_article article22
                     { explanation := "出版发行事业亦属列明发展对象。", value := .term publishing }
             | PUNCT "、"
             -- AI 层级原文：名词短语｜图书馆博物馆文化馆
-            | NOUN .conj collect_selected venues
+            | NOUN .conj collect venues
               | NOUN "图书馆" export_term libraryTerm =>
                   model library : ObjectId := ⟨"cn.constitution.art22.library"⟩ =>
                     { explanation := "图书馆与博物馆、文化馆为并列机构种类。", value := .term library }

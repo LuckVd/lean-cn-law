@@ -3175,9 +3175,10 @@ syntax (name := articleSourceParagraphWindows) atomic(
   str articleSourceWindow
   (ppLine colGt &" source " (num)? str articleSourceWindow)+) : articleSourceParagraph
 
-declare_syntax_cat articlePhraseExport
-syntax (name := articlePhraseSource) ident num articleSourceParagraph : articlePhraseExport
-syntax "collect_selected " ident (" : " term:max)? : articlePhraseExport
+-- Contextual keywords here leave ordinary Lean identifiers available.
+declare_syntax_cat articlePhraseExport (behavior := both)
+syntax (name := articlePhraseSource) &"source " num articleSourceParagraph : articlePhraseExport
+syntax &"collect " ident (" : " term:max)? : articlePhraseExport
 syntax "bind_selected " ident " := " term:max : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax (name := articleIndentedPhrase) withPosition(
@@ -3250,8 +3251,8 @@ private def RetainedNode.withAuthoredSource (node : RetainedNode Edition Compone
 private def phraseSource? (spec : TSyntax `articlePhraseExport) :
     Option (TSyntax `num × TSyntax `articleSourceParagraph) :=
   match spec with
-  | `(articlePhraseExport| $keyword:ident $article:num $address:articleSourceParagraph) =>
-    if keyword.getId == `source then some (article, address) else none
+  | `(articlePhraseExport| source $article:num $address:articleSourceParagraph) =>
+    some (article, address)
   | _ => none
 
 private def withPhraseNote (tree : ClauseTree Component) (note : PhraseReview) :
@@ -3719,7 +3720,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
     -- A conjunction linking this collection denotes its actual ordered
     -- members. It does not decide how evidence for those members combines.
     let collections := exports.filterMap fun spec => match spec with
-      | `(articlePhraseExport| collect_selected $id:ident) => some id
+      | `(articlePhraseExport| collect $id:ident) => some id
       | _ => none
     if collections.size > 1 then
       Macro.throwErrorAt line "expected one collection per coordination"
@@ -3749,8 +3750,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
       Macro.throwErrorAt line "use one source binding per node"
     for spec in exports.reverse do
       match spec with
-      | `(articlePhraseExport| $keyword:ident $article:num $address:articleSourceParagraph) =>
-        unless keyword.getId == `source do Macro.throwErrorAt keyword "expected source"
+      | `(articlePhraseExport| source $article:num $address:articleSourceParagraph) =>
         let `(articleSourceParagraph| $position:str) := address
           | Macro.throwErrorAt spec "edition-specific source requires a retained clause"
         let declared ← positionTerm position
@@ -3760,7 +3760,7 @@ private partial def lowerIndentedLine (line : TSyntax `articleIndentedLine)
         child ← `(export_term $id [$parts:str,*] => $child)
       | `(articlePhraseExport| export_term $id:ident) =>
         child ← `(export_term $id => $child)
-      | `(articlePhraseExport| collect_selected $id:ident) =>
+      | `(articlePhraseExport| collect $id:ident) =>
         if mapping.isAnonymous then Macro.throwErrorAt id "expected a fixed sentence owner"
         let values ← fixedNominalGroup mapping id tag (governed.getD children)
         child ← `(model root_field $id : (type_of% $values) := $values => $child)
@@ -3963,7 +3963,7 @@ private partial def selectedPhrases (inlineModel : Bool) (line : TSyntax `articl
   let mut keep := #[]
   for spec in exports do
     match spec with
-    | `(articlePhraseExport| collect_selected $id:ident $[: $operandType:term]?) =>
+    | `(articlePhraseExport| collect $id:ident $[: $operandType:term]?) =>
       if (operandType.isSome || children.any numberedChild) && !numbered then
         Macro.throwErrorAt id "each direct item needs its own source address"
       -- A stable coordination inside a changing sentence still has the
@@ -3988,7 +3988,7 @@ private partial def hasDerivedSelection (s : Syntax) : Bool :=
       (⟨s⟩ : TSyntax `articleIndentedLine) then
     let declared := exports.any fun spec =>
       match spec with
-      | `(articlePhraseExport| collect_selected $_:ident $[: $target:term]?) =>
+      | `(articlePhraseExport| collect $_:ident $[: $target:term]?) =>
         target.isSome || children.any numberedChild
       | _ => false
     declared || children.any (hasDerivedSelection ·.raw)

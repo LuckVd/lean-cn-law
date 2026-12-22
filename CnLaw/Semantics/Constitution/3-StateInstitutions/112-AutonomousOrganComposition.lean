@@ -29,7 +29,7 @@ formalized_article article112
             { explanation := "后面的两类机关共同构成前述角色。", value := .term composition }
       | NOUN
         | NOUN .adjunction
-          | NOUN collect_selected areas
+          | NOUN collect areas
             | NOUN "自治区" =>
                 model region : ObjectId := autonomousAreas.regionKind =>
                   { explanation := "第一种属地。", value := .term region }
@@ -43,7 +43,7 @@ formalized_article article112
                   { explanation := "第三种属地。", value := .term county }
           | PART "的",
               { explanation := "三类属地共同限定后面并列的两类机关。", value := .term autonomousComposition.areas }
-        | NOUN collect_selected members
+        | NOUN collect members
           | NOUN "人民代表大会" =>
               model congress : OrgType := powerOrgans.localCongressHead =>
                 { explanation := "所列自治地方的人大。", value := .term congress }

@@ -47,7 +47,7 @@ formalized_article article86
             { explanation := "列举国务院的组成。", value := .term compose }
       | PUNCT "："
       -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
-      | NOUN collect_selected slots
+      | NOUN collect slots
         | NOUN "总理" =>
             model premierSeat : ((ClauseKey `office) × ObjectId) := (⟨⟨"cn.office.premier"⟩⟩, ⟨"scope.office.listed"⟩) =>
               { explanation := "此处列出国务院组成职务。", value := .term premierSeat }
@@ -131,7 +131,7 @@ formalized_article article86
   -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
   | S departmentResponsibility source 86 "2"
     -- AI 层级原文：名词短语｜各部、各委员会
-    | NOUN collect_selected categories
+    | NOUN collect categories
       | NOUN "各部" export_term ministryTerm =>
           model ministry : OrgType := ⟨"prc.sc_ministry"⟩ =>
             { explanation := "国务院所属的部门类别。", value := .term ministry }
@@ -148,7 +148,7 @@ formalized_article article86
       -- AI 层级原文：名词短语｜部长、主任负责制
       | NOUN
         -- AI 层级原文：名词短语｜部长、主任
-        | NOUN collect_selected heads
+        | NOUN collect heads
           | NOUN "部长" =>
               model ministerOffice : (ClauseKey `office) := ⟨⟨"cn.office.minister"⟩⟩ =>
                 { explanation := "部长负责本部。", value := .term ministerOffice }

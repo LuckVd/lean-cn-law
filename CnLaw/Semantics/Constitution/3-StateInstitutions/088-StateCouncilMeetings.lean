@@ -52,7 +52,7 @@ formalized_article article88
   -- AI 层级原文：句子｜副总理、国务委员协助总理工作。
   | S assistance source "1"
     -- AI 层级原文：名词短语｜副总理、国务委员
-    | NOUN collect_selected assistants
+    | NOUN collect assistants
       | NOUN "副总理" =>
           model vice : (ClauseKey `office) := composition.viceSeat.1 =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
@@ -84,7 +84,7 @@ formalized_article article88
   -- AI 层级原文：句子｜总理、副总理、国务委员、秘书长组成国务院常务会议。
   | S standingMeeting source "2"
     -- AI 层级原文：名词短语｜总理、副总理、国务委员、秘书长
-    | NOUN collect_selected members
+    | NOUN collect members
       | NOUN "总理" =>
           model premier : (ClauseKey `office) := councilResponsibility.head =>
             { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
@@ -132,7 +132,7 @@ formalized_article article88
     -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
     | VERB
       -- AI 层级原文：动词短语｜召集和主持
-      | VERB collect_selected actions
+      | VERB collect actions
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
               { explanation := "总理召集两类会议。", value := .term convene }
@@ -142,7 +142,7 @@ formalized_article article88
             model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
               { explanation := "总理主持两类会议。", value := .term chair }
       -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
-      | NOUN collect_selected meetings
+      | NOUN collect meetings
         -- AI 层级原文：名词短语｜国务院常务会议
         | NOUN
           | PROPN "国务院" =>

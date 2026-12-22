@@ -67,7 +67,7 @@ formalized_article article25
               -- AI 层级原文：名词短语｜经济和社会发展计划
               | NOUN export_term developmentPlanTerm
                 -- AI 层级原文：名词短语·修饰｜经济和社会
-                | NOUN .adjunction collect_selected dimensions
+                | NOUN .adjunction collect dimensions
                   | NOUN "经济" =>
                       model economicScope : ObjectId := publicOwnershipFoundation.economicDomain =>
                         { explanation := "发展计划的经济维度之一。", value := .term economicScope }

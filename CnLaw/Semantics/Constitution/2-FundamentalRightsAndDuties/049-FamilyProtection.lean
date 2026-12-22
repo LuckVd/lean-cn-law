@@ -24,7 +24,7 @@ formalized_article article49
   -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
   | S protectFamily source 49 "1"
     -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
-    | NOUN collect_selected protectedGroups
+    | NOUN collect protectedGroups
       | NOUN "婚姻" export_term marriageTerm =>
           model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。", value := .term marriage }
@@ -132,7 +132,7 @@ formalized_article article49
             -- AI 层级原文：动词短语｜抚养教育未成年子女
             | VERB
               -- AI 层级原文：动词短语｜抚养教育
-              | VERB collect_selected careSteps
+              | VERB collect careSteps
                 | VERB "抚养" =>
                     model nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
                       { explanation := "抚养义务单独核对。", value := .term nurture }
@@ -187,7 +187,7 @@ formalized_article article49
             -- AI 层级原文：动词短语｜赡养扶助父母
             | VERB
               -- AI 层级原文：动词短语｜赡养扶助
-              | VERB collect_selected supportSteps
+              | VERB collect supportSteps
                 | VERB "赡养" =>
                     model maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
                       { explanation := "赡养义务单独核对。", value := .term maintain }
@@ -260,7 +260,7 @@ formalized_article article49
             model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
               { explanation := "由具体行为证据确定。", value := .term abuse }
         -- AI 层级原文：名词短语｜老人、妇女和儿童
-        | NOUN collect_selected victims
+        | NOUN collect victims
           | NOUN "老人" export_term elderlyTerm =>
               model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
                 { explanation := "老人独立列举，不预设年龄界线。", value := .term elderly }

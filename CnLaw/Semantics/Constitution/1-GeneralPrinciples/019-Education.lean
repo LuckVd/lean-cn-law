@@ -146,7 +146,7 @@ formalized_article article19
             model expandFurtherEducation : ObjectId := ⟨"cn.constitution.art19.expandFurtherEducation"⟩ =>
               { explanation := "同时支配中等、职业、高等教育。", value := .term expandFurtherEducation }
         -- AI 层级原文：名词短语｜中等教育、职业教育和高等教育
-        | NOUN collect_selected further
+        | NOUN collect further
           -- AI 层级原文：名词短语｜中等教育
           | NOUN export_term secondaryEducationTerm
             | ADJ "中等" =>
@@ -300,7 +300,7 @@ formalized_article article19
           -- AI 层级原文：名词短语·修饰｜政治、文化、科学、技术、业务的
           | NOUN .adjunction
             -- AI 层级原文：名词短语｜政治、文化、科学、技术、业务
-            | NOUN collect_selected subjects
+            | NOUN collect subjects
               | NOUN "政治" =>
                   model politics : ObjectId := ⟨"cn.constitution.art19.politics"⟩ =>
                     { explanation := "五项教育内容均由进行教育统领。", value := .term politics }
@@ -408,7 +408,7 @@ formalized_article article19
             -- AI 层级原文：名词短语｜企业事业组织
             | NOUN
               -- AI 层级原文：名词短语·修饰｜企业事业
-              | NOUN .adjunction collect_selected stateBodies
+              | NOUN .adjunction collect stateBodies
                 | NOUN "企业" =>
                     model enterpriseBranch : ObjectId := ⟨"cn.constitution.art19.educationEnterpriseOrganizer"⟩ =>
                       { explanation := "国家企业和国家事业组织的一个方面，与下项分开。", value := .term enterpriseBranch }

@@ -150,7 +150,7 @@ formalized_article article33
     -- AI 层级原文：动词短语｜尊重和保障人权
     | VERB
       -- AI 层级原文：动词短语｜尊重和保障
-      | VERB collect_selected actions
+      | VERB collect actions
         | VERB "尊重" =>
             model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。", value := .term respect }
@@ -206,7 +206,7 @@ formalized_article article33
           -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
           | VERB .adjunction
             -- AI 层级原文：名词短语｜宪法和法律
-            | NOUN collect_selected rightSources
+            | NOUN collect rightSources
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm =>
                     model rightConstitution : ObjectId := constitutionalSupremacy.constitution =>
@@ -265,7 +265,7 @@ formalized_article article33
           -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
           | VERB .adjunction
             -- AI 层级原文：名词短语｜宪法和法律
-            | NOUN collect_selected dutySources
+            | NOUN collect dutySources
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm =>
                     model dutyConstitution : ObjectId := constitutionalSupremacy.constitution =>

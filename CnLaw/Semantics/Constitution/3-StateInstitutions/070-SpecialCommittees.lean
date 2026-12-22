@@ -39,7 +39,7 @@ formalized_article article70
       -- AI 层级原文：名词短语｜民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
       | NOUN
         -- AI 层级原文：名词短语｜民族委员会、、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会
-        | NOUN collect_selected named
+        | NOUN collect named
           | PROPN "民族委员会" =>
               model ethnic : ObjectId := ⟨"cn-npc-ethnic-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。", value := .term ethnic }
@@ -172,7 +172,7 @@ formalized_article article70
         -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会领导
         | NOUN
           -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-          | NOUN collect_selected leaders
+          | NOUN collect leaders
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
                   model congressLeader : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
@@ -192,7 +192,7 @@ formalized_article article70
       -- AI 层级原文：动词短语｜研究、审议和拟订有关议案
       | VERB
         -- AI 层级原文：动词短语｜研究、审议和拟订
-        | VERB collect_selected operations
+        | VERB collect operations
           | VERB "研究" =>
               model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。", value := .term study }

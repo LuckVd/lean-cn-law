@@ -30,7 +30,7 @@ formalized_article article20
         -- AI 层级原文：名词短语｜自然科学和社会科学事业
         | NOUN
           -- AI 层级原文：名词短语·修饰｜自然科学和社会科学
-          | NOUN .adjunction collect_selected fields
+          | NOUN .adjunction collect fields
             -- AI 层级原文：名词短语｜自然科学
             | NOUN export_term naturalScienceTerm
               | ADJ "自然" =>
@@ -61,7 +61,7 @@ formalized_article article20
         -- AI 层级原文：名词短语｜科学和技术知识
         | NOUN
           -- AI 层级原文：名词短语·修饰｜科学和技术
-          | NOUN .adjunction collect_selected knowledgeKinds
+          | NOUN .adjunction collect knowledgeKinds
             | NOUN "科学" =>
                 model scienceKnowledge : ObjectId := ⟨"cn.constitution.art20.scienceKnowledge"⟩ =>
                   { explanation := "科学知识是普及对象，不限于前半句的某一个学科。",
@@ -84,7 +84,7 @@ formalized_article article20
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。",
                   value := .term awardPolicy }
         -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
-        | NOUN collect_selected awardObjects
+        | NOUN collect awardObjects
           -- AI 层级原文：名词短语｜科学研究成果
           | NOUN export_term researchResultTerm
             -- AI 层级原文：名词短语·修饰｜科学研究

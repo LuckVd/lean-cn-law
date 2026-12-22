@@ -188,7 +188,7 @@ formalized_article article91
           -- AI 层级原文：名词短语·修饰｜其他行政机关、社会团体和个人的
           | NOUN .adjunction
             -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人
-            | NOUN collect_selected outsiders
+            | NOUN collect outsiders
               -- AI 层级原文：名词短语｜其他行政机关
               | NOUN
                 | DET "其他",

@@ -12,6 +12,9 @@ edition_family for registered "fixture-edition-windows" titled "合成版本夹�
 
 namespace IndexShadow
 
+-- The phrase keyword must not reserve ordinary Lean identifiers.
+#guard (let collect := fun (x : Nat) => x + 1; collect 1) == 2
+
 -- Neither author namespace owns the archive of the registered edition family.
 private def articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex := ⟨"fixture-edition-windows", []⟩
 private def varied.articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex := ⟨"fixture-edition-windows", []⟩
@@ -27,7 +30,7 @@ formalized_article archived retained_from .amended2004 where
     | PUNCT "、" through .amended2004
     | NOUN "团结"
     | PUNCT "、" through .amended2004
-    | NOUN collect_selected qualities
+    | NOUN collect qualities
       | NOUN "互助" =>
           model aid : CnLaw.Objects.ObjectId := ⟨"aid"⟩ =>
             { explanation := "旧版已有。", value := .term aid }

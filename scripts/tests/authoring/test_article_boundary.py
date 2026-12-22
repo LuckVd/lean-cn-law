@@ -202,7 +202,7 @@ run_cmd do
         source = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(encoding="utf-8")
         header = source.split("namespace IndexShadow", 1)[0]
         fixture = source.split("namespace IndexShadow\n", 1)[1].split("end IndexShadow", 1)[0]
-        reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN collect_selected qualities
+        reverse = fixture.split('    | NOUN "团结"', 1)[0] + r'''    | NOUN collect qualities
       | NOUN "团结" =>
           model unity : CnLaw.Objects.ObjectId := ⟨"unity"⟩ =>
             { explanation := "共同首项。", value := .term unity }

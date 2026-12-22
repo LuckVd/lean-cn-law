@@ -59,7 +59,7 @@ formalized_article article75
           | PART "的",
               { explanation := "修饰发言和表决。", value := .term proceedings.meeting }
         -- AI 层级原文：动词短语｜发言和表决
-        | VERB collect_selected conduct
+        | VERB collect conduct
           | VERB "发言" =>
               model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
                 { explanation := "会议发言属于列明保障行为。", value := .term speak }

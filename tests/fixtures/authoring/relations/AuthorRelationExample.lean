@@ -91,7 +91,7 @@ private instance : NumberedSentence Unit ObjectId (List (String × List ObjectId
 
 formalized_article numberedArticle retained_from .enacted2020 source 2 where
   | S numbered source "1"
-    | VERB collect_selected entries
+    | VERB collect entries
       | VERB source 2 "1[1].1"
         | PUNCT "a)"
         | VERB "accept" =>

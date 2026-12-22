@@ -216,7 +216,7 @@ formalized_article article65
         -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
         | NOUN .adjunction
           -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
-          | NOUN collect_selected categories
+          | NOUN collect categories
             | NOUN "国家行政机关" =>
                 model administration : OrgType := stateOrganAccountability.administration =>
                   { explanation := "职务所属机关类别，不是具体国家行政机关。", value := .term administration }

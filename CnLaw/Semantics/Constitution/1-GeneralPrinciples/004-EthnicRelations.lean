@@ -146,7 +146,7 @@ formalized_article article4
                   PropertyAttribution.mk =>
                   { explanation := "限定民族关系的群体范围，不修饰维护行为。", value := .term relationScope }
           -- AI 层级原文：名词短语·修饰｜平等、团结、互助
-          | NOUN .adjunction collect_selected qualities
+          | NOUN .adjunction collect qualities
             | ADJ "平等" =>
                 model equal : ObjectId := ethnicEquality.relation =>
                   { explanation := "复用首句平等概念；在这里是国家维护和发展关系的性质之一。", value := .term equal }
@@ -200,7 +200,7 @@ formalized_article article4
                 (ethnicConductBans.targetedActions.map (ethnicConductBans.directedAt ethnicConductBans.protectedCommunity)) =>
                 { explanation := "两个行为都以同一范围的民族为对象。", value := .term targets }
         -- AI 层级原文：名词短语｜歧视和压迫
-        | NOUN collect_selected targetedActions
+        | NOUN collect targetedActions
           | NOUN "歧视" condition_input =>
               model root_field discrimination : ObjectId := ⟨"cn.constitution.art4.discrimination"⟩ =>
                 { explanation := "歧视是本句单列的一种行为，不用另一个行为的发生补证。",
@@ -689,7 +689,7 @@ formalized_article article4
           -- AI 层级原文：动词短语·修饰｜使用和发展自己的语言文字的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜使用和发展
-            | VERB collect_selected languageActions
+            | VERB collect languageActions
               | VERB "使用" =>
                   model root_field useLanguage : ObjectId := ⟨"cn.constitution.art4.useLanguageScript"⟩ =>
                     { explanation := "语言文字自由的行动之一；不把场景限缩为第一百三十九条的诉讼。",
@@ -749,7 +749,7 @@ formalized_article article4
           -- AI 层级原文：动词短语·修饰｜保持或者改革自己的风俗习惯的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜保持或者改革
-            | VERB collect_selected customsActions
+            | VERB collect customsActions
               | VERB "保持" =>
                   model root_field retainCustoms : ObjectId := ⟨"cn.constitution.art4.retainCustoms"⟩ =>
                     { explanation := "保持风俗习惯是自由的一种行使方式，不是一项必须保持的义务。",

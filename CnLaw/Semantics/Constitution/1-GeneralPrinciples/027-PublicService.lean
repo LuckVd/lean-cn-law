@@ -91,7 +91,7 @@ formalized_article article27
           -- AI 层级原文：名词短语｜培训和考核制度
           | NOUN
             -- AI 层级原文：名词短语·修饰｜培训和考核
-            | NOUN .adjunction collect_selected staffMeasures
+            | NOUN .adjunction collect staffMeasures
               | NOUN "培训" =>
                   model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
                     { explanation := "制度对工作人员的培训方面。", value := .term training }
@@ -112,7 +112,7 @@ formalized_article article27
             model raisePerformance : ObjectId := ⟨"cn.constitution.art27.raisePerformance"⟩ =>
               { explanation := "同时支配质量和效率，不要求二者同一个指标。", value := .term raisePerformance }
         -- AI 层级原文：名词短语｜工作质量和工作效率
-        | NOUN collect_selected performance
+        | NOUN collect performance
           -- AI 层级原文：名词短语｜工作质量
           | NOUN
             | NOUN "工作" =>
@@ -283,7 +283,7 @@ formalized_article article27
               | PART "的",
                 { explanation := "意见和建议都来自人民。", value := .term serveAndAnswer.feedback }
             -- AI 层级原文：名词短语｜意见和建议
-            | NOUN collect_selected feedback
+            | NOUN collect feedback
               | NOUN "意见" =>
                   model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩ =>
                     { explanation := "倾听的对象之一。", value := .term opinions }

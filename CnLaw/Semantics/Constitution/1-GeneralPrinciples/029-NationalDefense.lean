@@ -228,7 +228,7 @@ formalized_article article29
               | PART "的",
                 { explanation := "三个方向均为武装力量建设方向。", value := .term buildDefenseInstitutions.forces }
             -- AI 层级原文：名词短语｜革命化、现代化、正规化
-            | NOUN collect_selected directions
+            | NOUN collect directions
               | NOUN "革命化" =>
                   model revolutionary : ObjectId := ⟨"cn.constitution.art29.revolutionary"⟩ =>
                     { explanation := "建设方向之一。", value := .term revolutionary }

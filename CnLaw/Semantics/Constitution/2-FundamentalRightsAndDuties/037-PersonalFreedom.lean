@@ -117,7 +117,7 @@ formalized_article article37
                   { explanation := "复用宪法第一百三十四条界定的人民检察院类别；具体机关层级另核。",
                     value := .term procuratorateOrganization }
             -- AI 层级原文：动词短语｜批准或者决定
-            | VERB collect_selected procuratorateRoutes
+            | VERB collect procuratorateRoutes
               | VERB "批准" condition_input =>
                   model root_field procuratorateApproval : ObjectId :=
                     ⟨"cn.constitution.art37.procuratorateApproval"⟩ =>

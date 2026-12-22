@@ -62,7 +62,7 @@ formalized_article article24
           -- AI 层级原文：名词短语｜纪律和法制教育
           | NOUN .conj
             -- AI 层级原文：名词短语·修饰｜纪律和法制
-            | NOUN .adjunction collect_selected sharedSubjects
+            | NOUN .adjunction collect sharedSubjects
               | NOUN "纪律" =>
                   model discipline : ObjectId := ⟨"cn.constitution.art24.discipline"⟩ =>
                       { explanation := "与法制共享教育中心语。", value := .term discipline }
@@ -108,7 +108,7 @@ formalized_article article24
               model urbanRuralCommunities : ObjectId := ⟨"cn.constitution.art24.urbanRuralCommunities"⟩ =>
                   { explanation := "仅限定制定和执行公约这条途径。", value := .term urbanRuralCommunities }
         -- AI 层级原文：动词短语｜制定和执行
-        | VERB collect_selected actions
+        | VERB collect actions
           | VERB "制定" =>
               model enact : ObjectId := ⟨"cn.constitution.art24.enact"⟩ =>
                   { explanation := "制定并不证明已经执行。", value := .term enact }
@@ -121,7 +121,7 @@ formalized_article article24
           | DET "各种",
               { explanation := "逐类考察守则、公约，不限定数量。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
           -- AI 层级原文：名词短语｜守则、公约
-          | NOUN collect_selected instruments
+          | NOUN collect instruments
             | NOUN "守则" =>
                 model codes : ObjectId := ⟨"cn.constitution.art24.codes"⟩ =>
                     { explanation := "规范对象之一，不从此授予罚则权限。", value := .term codes }
@@ -274,7 +274,7 @@ formalized_article article24
           -- AI 层级原文：动词短语·修饰｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义的
           | VERB .adjunction
             -- AI 层级原文：动词短语｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义
-            | VERB collect_selected virtues
+            | VERB collect virtues
               -- AI 层级原文：动词短语｜爱祖国
               | VERB
                 | VERB "爱" =>
@@ -397,7 +397,7 @@ formalized_article article24
           -- AI 层级原文：名词短语·修饰｜辩证唯物主义和历史唯物主义的
           | NOUN .adjunction
             -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义
-            | NOUN collect_selected doctrines
+            | NOUN collect doctrines
               -- AI 层级原文：名词短语｜辩证唯物主义
               | NOUN
                 | ADJ "辩证" =>
