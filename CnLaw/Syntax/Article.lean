@@ -3262,13 +3262,9 @@ private def withPhraseNote (tree : ClauseTree Component) (note : PhraseReview) :
     ClauseTree Component :=
   ClauseTree.annotate (fun c => { c with note := some note }) tree
 
-private def attachPhraseReview (tree : TSyntax `term)
-    (review : Option (TSyntax `term)) : MacroM (TSyntax `term) :=
-  match review with
-  | none => pure tree
-  | some annotation => do
-    let `({ $fields:structInstField,* }) := annotation |
-      return ← `(withPhraseNote $tree ($annotation : PhraseReview))
+private def splitPhraseFields (annotation : TSyntax `term) :
+    MacroM (Option (Array (TSyntax ``Lean.Parser.Term.structInstField) × Option (TSyntax `term))) := do
+    let `({ $fields:structInstField,* }) := annotation | return none
     let mut regular := #[]
     let mut localBody : Option (TSyntax `term) := none
     for field in fields.getElems do
@@ -3278,6 +3274,15 @@ private def attachPhraseReview (tree : TSyntax `term)
           localBody := some body
           continue
       regular := regular.push field
+    return some (regular, localBody)
+
+private def attachPhraseReview (tree : TSyntax `term)
+    (review : Option (TSyntax `term)) : MacroM (TSyntax `term) :=
+  match review with
+  | none => pure tree
+  | some annotation => do
+    let some (regular, localBody) ← splitPhraseFields annotation |
+      return ← `(withPhraseNote $tree ($annotation : PhraseReview))
     match localBody with
     | none => `(withPhraseNote $tree ($annotation : PhraseReview))
     | some body =>
@@ -3582,6 +3587,17 @@ private def structuredMembers? (mapping : Name) (parts : Array (TSyntax `article
       else rows := rows.push (← `(($obj, [$args,*])))
   return some (← `([$rows,*]))
 
+/-- A reused phrase with one explicit root projection is a single member.
+    Its modifiers and internal word models remain on the subordinate tree. -/
+private def memberBindings (line : TSyntax `articleIndentedLine) :
+    MacroM (Array (TSyntax `ident)) := do
+  if let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport* $_:articleIndentedLine* , $note:term) := line then
+    if let some (_, some body) ← splitPhraseFields note then
+      if let `(fun $node:ident => use_term $_:term =>
+          model root_field $id:ident : $_:term := $_:term => $out:ident) := body then
+        if out.getId == node.getId then return #[id]
+  return selectedWordIds line.raw
+
 /-- In a fixed coordination each direct member contributes its own typed words,
 in printing order. Preserve the member boundary even when a member is itself
 a phrase. Never infer a head from a spelling or silently drop a bare member. -/
@@ -3589,7 +3605,7 @@ private def fixedCoordination (mapping : Name) (id : TSyntax `ident)
     (children : Array (TSyntax `articleIndentedLine)) : MacroM (TSyntax `term) := do
   let mut members : Array (TSyntax `term) := #[]
   let parts := children.filter (fun line => !coordinationSeparator line)
-  let bindings := parts.map fun line => selectedWordIds line.raw
+  let bindings ← parts.mapM memberBindings
   let mixed := bindings.any (·.size == 1) && bindings.any (·.size == 2)
   let nominal := mixed && parts.all (localMemberShape `NOUN)
   let verbal := mixed && parts.all (localMemberShape `VERB)

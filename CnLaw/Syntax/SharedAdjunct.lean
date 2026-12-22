@@ -69,18 +69,13 @@ private def Tree.directSharedAdjunctAttachments (parent : Tree) : List SharedAdj
 
 /-- Inspect all predicate parents while retaining distinct full occurrence paths. -/
 def Tree.sharedAdjunctAttachments (tree : Tree) : List SharedAdjunctAttachment :=
-  (tree.fold fun label
-      (children : List (Tree × List SharedAdjunctAttachment)) =>
-    let parent : Tree := RoseTree.node label (children.map Prod.fst)
-    let descendants := children.zipIdx.flatMap fun ((_, edges), i) =>
-      edges.map fun edge => { edge with source := i :: edge.source, target := i :: edge.target }
-    (parent, parent.directSharedAdjunctAttachments ++ descendants)).2
+  tree.positionedSubtrees.flatMap fun (path, parent) =>
+    (Tree.directSharedAdjunctAttachments parent).map fun edge =>
+      { edge with source := path.toList ++ edge.source, target := path.toList ++ edge.target }
 
-/-- Resolve a path from a single edition's checked syntax, not a lookup by
-spelling or semantic action ID. -/
-def Tree.atPath? (tree : Tree) : List Nat → Option Tree
-  | [] => some tree
-  | i :: rest => tree.children[i]?.bind (fun child => atPath? child rest)
+/-- Keep the public list of child indices, delegating traversal to Linglib. -/
+def Tree.atPath? (tree : Tree) (path : List Nat) : Option Tree :=
+  tree.subtreeAt ⟨path⟩
 
 /-- Compute attachments from this projection's selected edition and occurrence
 geometry. This neither adds conditions to the legal model nor proves them. -/

@@ -92,7 +92,7 @@ formalized_article article3
   -- AI 层级原文：句子｜全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。
   | S representativeOrigin source 3 "2"
     -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
-    | NOUN
+    | NOUN collect representativeOrgans
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
             model npcOrgans : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
@@ -132,10 +132,7 @@ formalized_article article3
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。"
             formalization := fun node => use_term powerOrgans.localCongressTerm =>
               model root_field localCongress : CnLaw.Objects.ObjectRef := representativeOrigin.representativeLocalCongress => node }
-      , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。"
-          formalization := fun node =>
-            model representativeOrgans : (List CnLaw.Objects.ObjectRef) :=
-              [representativeOrigin.npcOrgans, representativeOrigin.localCongress] => node }
+      , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。" }
     -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
     | VERB
       | ADV "都" =>
@@ -864,6 +861,8 @@ private def accountabilityRolesStable (edition : CnLaw.Semantics.Constitution.Ed
 
 -- The author tree drives all three predicates, with the distinct right endpoint
 -- for formation and the correct People's reference for each later predicate.
+#guard representativeOrigin.representativeRelations.map (fun row => row.participants true) ==
+  powerOrgans.organs.flatMap (fun organ => List.replicate 3 (.inl organ))
 #guard representativeOrigin.representativeRelations.map (fun rel =>
   (rel.participants true, rel.participants false, rel.property)) ==
   representativeOrigin.representativeOrgans.flatMap (fun organ =>

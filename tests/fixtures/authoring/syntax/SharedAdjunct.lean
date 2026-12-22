@@ -41,3 +41,8 @@ private def twoOccurrences :=
 #guard (compile twoOccurrences).sharedAdjunctAttachments.map (fun e => (e.source, e.target)) ==
   [([0, 0], [0, 4, 0]), ([0, 0], [0, 4, 2]), ([0, 0], [0, 4, 4]), ([0, 2], [0, 4]),
    ([2, 0], [2, 4, 0]), ([2, 0], [2, 4, 2]), ([2, 0], [2, 4, 4]), ([2, 2], [2, 4])]
+
+-- A repeated subtree has equal content at distinct Linglib addresses.
+#guard (compile twoOccurrences).positionedSubtrees.all fun (path, node) =>
+  ((compile twoOccurrences).atPath? path.toList).any fun found => found.tokens == Tree.tokens node
+#guard ((compile twoOccurrences).atPath? [2, 4, 5]).isNone
