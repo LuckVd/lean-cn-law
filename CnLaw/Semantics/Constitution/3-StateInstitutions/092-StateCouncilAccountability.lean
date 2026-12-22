@@ -142,7 +142,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_196.rules
 #guard reference.map (·.kind) == [.duty]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
-private def council : OrgId := ⟨"cn-state-council"⟩
+private def council : ObjectId := ⟨"cn-state-council"⟩
 private def first : ObjectId := ⟨"session-one"⟩
 private def other : ObjectId := ⟨"session-two"⟩
 #guard accountability.regular.1 == powerOrgans.npc &&
