@@ -22,47 +22,47 @@ formalized_article article68
     | NOUN
       | PROPN "全国人民代表大会常务委员会" .compound =>
           use_term standing.npcscTerm =>
-            model employer : CnLaw.Objects.ObjectRef := standing.committee =>
-              { explanation := "沿用第五十七条的全国人大常委会。", value := .term employer }
+            model employer := standing.committee =>
+              { explanation := "沿用第五十七条的全国人大常委会。" }
       | NOUN "委员长" =>
           use_term offices.chairTerm =>
-            model chair : ObjectId := offices.chair =>
-              { explanation := "沿用第六十五条的常委会职务。", value := .term chair }
+            model chair := offices.chair =>
+              { explanation := "沿用第六十五条的常委会职务。" }
     -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议
     | VERB
       -- AI 层级原文：动词短语｜主持全国人民代表大会常务委员会的工作
       | VERB
         | VERB "主持" =>
             model preside : ObjectId := ⟨"cn.constitution.art68.preside"⟩ =>
-              { explanation := "职务行为的对象是常委会工作。", value := .term preside }
+              { explanation := "职务行为的对象是常委会工作。" }
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的工作
         | NOUN
           -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
           | PROPN .adjunction
             | PROPN "全国人民代表大会常务委员会" =>
                 use_term standing.npcscTerm =>
-                  model workOwner : CnLaw.Objects.ObjectRef := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。", value := .term workOwner }
+                  model workOwner := standing.committee =>
+                    { explanation := "沿用第五十七条的全国人大常委会。" }
             | PART "的",
                 { explanation := "把工作归于全国人大常委会。", value := .term leadership.workOwner }
           | NOUN "工作" =>
               model work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩ =>
-                { explanation := "主持的对象是常委会工作。", value := .term work }
+                { explanation := "主持的对象是常委会工作。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜召集全国人民代表大会常务委员会会议
       | VERB .conj
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art68.convene"⟩ =>
-              { explanation := "与主持并列，共用委员长主语。", value := .term convene }
+              { explanation := "与主持并列，共用委员长主语。" }
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会会议
         | NOUN
           | PROPN "全国人民代表大会常务委员会" .compound =>
               use_term standing.npcscTerm =>
-                model meetingOwner : CnLaw.Objects.ObjectRef := standing.committee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。", value := .term meetingOwner }
+                model meetingOwner := standing.committee =>
+                  { explanation := "沿用第五十七条的全国人大常委会。" }
           | NOUN "会议" =>
               model meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩ =>
-                { explanation := "召集的对象是常委会会议。", value := .term meeting }
+                { explanation := "召集的对象是常委会会议。" }
       , { formalization := fun node =>
           model root_field mandates :
             (List ((CnLaw.Objects.ObjectRef × ObjectId) × ObjectId × CnLaw.Objects.ObjectRef × ObjectId)) :=
@@ -82,28 +82,28 @@ formalized_article article68
     | NOUN collect helpers
       | NOUN "副委员长" =>
           use_term offices.viceChairTerm =>
-            model vice : ObjectId := offices.viceChair =>
-              { explanation := "沿用第六十五条的常委会职务。", value := .term vice }
+            model vice := offices.viceChair =>
+              { explanation := "沿用第六十五条的常委会职务。" }
       | PUNCT "、",
         { explanation := "两类协助职务的并列分隔。", value := .term assistance.helpers }
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm =>
-            model secretary : ObjectId := offices.secretary =>
-              { explanation := "沿用第六十五条的常委会职务。", value := .term secretary }
+            model secretary := offices.secretary =>
+              { explanation := "沿用第六十五条的常委会职务。" }
     -- AI 层级原文：动词短语｜协助委员长工作
     | VERB
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art68.assist"⟩ =>
-            { explanation := "协助委员长履职，区别于主持或者召集。", value := .term assist }
+            { explanation := "协助委员长履职，区别于主持或者召集。" }
       -- AI 层级原文：动词短语｜委员长工作
       | VERB .ccomp
         | NOUN "委员长" =>
             use_term offices.chairTerm =>
-              model recipient : ObjectId := offices.chair =>
-                { explanation := "沿用第六十五条的常委会职务。", value := .term recipient }
+              model recipient := offices.chair =>
+                { explanation := "沿用第六十五条的常委会职务。" }
         | VERB "工作" =>
-            model work : ObjectId := leadership.work =>
-              { explanation := "限定协助委员长工作的内容。", value := .term work }
+            model work := leadership.work =>
+              { explanation := "限定协助委员长工作的内容。" }
       , { formalization := fun node =>
           model root_field obligation :
             (NKind × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId × ObjectId × ObjectId) :=
@@ -123,57 +123,57 @@ formalized_article article68
     | NOUN collect members
       | NOUN "委员长" =>
           use_term offices.chairTerm =>
-            model chair : ObjectId := offices.chair =>
-              { explanation := "沿用第六十五条的常委会职务。", value := .term chair }
+            model chair := offices.chair =>
+              { explanation := "沿用第六十五条的常委会职务。" }
       | PUNCT "、",
         { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "副委员长" .conj =>
           use_term offices.viceChairTerm =>
-            model vice : ObjectId := offices.viceChair =>
-              { explanation := "沿用第六十五条的常委会职务。", value := .term vice }
+            model vice := offices.viceChair =>
+              { explanation := "沿用第六十五条的常委会职务。" }
       | PUNCT "、",
         { explanation := "组成职务的并列分隔。", value := .term chairsMeeting.members }
       | NOUN "秘书长" .conj =>
           use_term offices.secretaryTerm =>
-            model secretary : ObjectId := offices.secretary =>
-              { explanation := "沿用第六十五条的常委会职务。", value := .term secretary }
+            model secretary := offices.secretary =>
+              { explanation := "沿用第六十五条的常委会职务。" }
     -- AI 层级原文：动词短语｜组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作
     | VERB
       -- AI 层级原文：动词短语｜组成委员长会议
       | VERB
         | VERB "组成" =>
             model compose : ObjectId := ⟨"cn.constitution.art68.compose"⟩ =>
-              { explanation := "把所列职务编入委员长会议。", value := .term compose }
+              { explanation := "把所列职务编入委员长会议。" }
         | NOUN "委员长会议" export_term chairsMeetingTerm =>
             model body : OrgType := ⟨"prc.npcsc.chair_meeting"⟩ =>
-              { explanation := "表示委员长会议这一组织类别。", value := .term body }
+              { explanation := "表示委员长会议这一组织类别。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜处理全国人民代表大会常务委员会的重要日常工作
       | VERB .conj
         | VERB "处理" =>
             model handle : ObjectId := ⟨"cn.constitution.art68.handle"⟩ =>
-              { explanation := "后分句以所组成的委员长会议为处理事务的机关。", value := .term handle }
+              { explanation := "后分句以所组成的委员长会议为处理事务的机关。" }
         -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的重要日常工作
         | NOUN
           -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
           | PROPN .adjunction
             | PROPN "全国人民代表大会常务委员会" =>
                 use_term standing.npcscTerm =>
-                  model workOwner : CnLaw.Objects.ObjectRef := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。", value := .term workOwner }
+                  model workOwner := standing.committee =>
+                    { explanation := "沿用第五十七条的全国人大常委会。" }
             | PART "的",
                 { explanation := "将事务限定为常委会工作。", value := .term chairsMeeting.workOwner }
           -- AI 层级原文：名词短语｜重要日常工作
           | NOUN
             | ADJ "重要" .amod =>
                 model importance : ObjectId := ⟨"cn.constitution.art68.important"⟩ =>
-                  { explanation := "重要性须针对同一事务判断。", value := .term importance }
+                  { explanation := "重要性须针对同一事务判断。" }
             | ADJ "日常" .amod =>
                 model routine : ObjectId := ⟨"cn.constitution.art68.routine"⟩ =>
-                  { explanation := "须属于日常工作。", value := .term routine }
+                  { explanation := "须属于日常工作。" }
             | NOUN "工作" =>
-                model work : ObjectId := leadership.work =>
-                  { explanation := "与第一款常委会工作的对象一致。", value := .term work }
+                model work := leadership.work =>
+                  { explanation := "与第一款常委会工作的对象一致。" }
       , { formalization := fun node =>
           model root_field composition : (ObjectId × List ObjectId × OrgType) := (chairsMeeting.compose, chairsMeeting.members, chairsMeeting.body) =>
           model root_field jurisdiction : (OrgType × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=

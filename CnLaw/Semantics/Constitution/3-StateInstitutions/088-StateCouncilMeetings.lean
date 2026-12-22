@@ -26,25 +26,25 @@ formalized_article article88
   | S leadership source "1"
     | NOUN "总理" =>
         model premier : (ClauseKey `office) := councilResponsibility.head =>
-          { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
+          { explanation := "与国务院组成中的对应职务一致。" }
     -- AI 层级原文：动词短语｜领导国务院的工作
     | VERB
       | VERB "领导" =>
           model lead : ObjectId := ⟨"cn.constitution.art88.lead"⟩ =>
-            { explanation := "由总理领导国务院工作。", value := .term lead }
+            { explanation := "由总理领导国务院工作。" }
       -- AI 层级原文：名词短语｜国务院的工作
       | NOUN
         -- AI 层级原文：名词短语·修饰｜国务院的
         | NOUN .adjunction
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model cabinet : ObjectId := identity.cabinet =>
-                  { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
+                model cabinet := identity.cabinet =>
+                  { explanation := "指第八十五条规定的国务院。" }
           | PART "的",
               { explanation := "工作属于国务院。", value := .term leadership.cabinet }
         | NOUN "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
-              { explanation := "总理领导国务院的工作。", value := .term work }
+              { explanation := "总理领导国务院的工作。" }
       , { formalization := fun node =>
           model root_field rule : ((ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
             (leadership.premier, leadership.lead, leadership.cabinet, leadership.work) => node }
@@ -55,25 +55,25 @@ formalized_article article88
     | NOUN collect assistants
       | NOUN "副总理" =>
           model vice : (ClauseKey `office) := composition.viceSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
+            { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term assistants }
       | NOUN "国务委员" .conj =>
           model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
+            { explanation := "与国务院组成中的对应职务一致。" }
     -- AI 层级原文：动词短语｜协助总理工作
     | VERB
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art88.assist"⟩ =>
-            { explanation := "所列职务协助总理。", value := .term assist }
+            { explanation := "所列职务协助总理。" }
       -- AI 层级原文：动词短语｜总理工作
       | VERB
         | NOUN "总理" =>
             model recipient : (ClauseKey `office) := leadership.premier =>
-              { explanation := "与国务院组成中的对应职务一致。", value := .term recipient }
+              { explanation := "与国务院组成中的对应职务一致。" }
         | VERB "工作" =>
-            model work : ObjectId := leadership.work =>
-              { explanation := "协助总理的工作。", value := .term work }
+            model work := leadership.work =>
+              { explanation := "协助总理的工作。" }
       , { formalization := fun node =>
           model root_field rule : (List (ClauseKey `office) × ObjectId × (ClauseKey `office) × ObjectId) :=
             (assistance.assistants, assistance.assist, assistance.recipient, assistance.work) =>
@@ -87,36 +87,36 @@ formalized_article article88
     | NOUN collect members
       | NOUN "总理" =>
           model premier : (ClauseKey `office) := councilResponsibility.head =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
+            { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "副总理" .conj =>
           model vice : (ClauseKey `office) := composition.viceSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
+            { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "国务委员" .conj =>
           model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
+            { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term members }
       | NOUN "秘书长" .conj =>
           model secretary : (ClauseKey `office) := composition.secretarySeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term secretary }
+            { explanation := "与国务院组成中的对应职务一致。" }
     -- AI 层级原文：动词短语｜组成国务院常务会议
     | VERB
       | VERB "组成" =>
-          model compose : ObjectId := composition.compose =>
-            { explanation := "用于本条常务会议成员范围。", value := .term compose }
+          model compose := composition.compose =>
+            { explanation := "用于本条常务会议成员范围。" }
       -- AI 层级原文：名词短语｜国务院常务会议
       | NOUN
         | PROPN "国务院" =>
             use_term identity.cabinetTerm =>
-              model cabinet : ObjectId := identity.cabinet =>
-                { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
+              model cabinet := identity.cabinet =>
+                { explanation := "指第八十五条规定的国务院。" }
         | NOUN "常务会议" export_term standingMeetingTerm =>
             model meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
-              { explanation := "国务院常务会议类别。", value := .term meeting }
+              { explanation := "国务院常务会议类别。" }
       , { formalization := fun node =>
           model root_field rule : (List (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=
             (standingMeeting.members, standingMeeting.compose, standingMeeting.cabinet, standingMeeting.meeting) =>
@@ -128,42 +128,42 @@ formalized_article article88
   | S proceedings source "3"
     | NOUN "总理" =>
         model premier : (ClauseKey `office) := councilResponsibility.head =>
-          { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
+          { explanation := "与国务院组成中的对应职务一致。" }
     -- AI 层级原文：动词短语｜召集和主持国务院常务会议和国务院全体会议
     | VERB
       -- AI 层级原文：动词短语｜召集和主持
       | VERB collect actions
         | VERB "召集" =>
             model convene : ObjectId := ⟨"cn.constitution.art88.convene"⟩ =>
-              { explanation := "总理召集两类会议。", value := .term convene }
+              { explanation := "总理召集两类会议。" }
         | CCONJ "和",
           { explanation := "两种行动各自适用。", value := .term proceedings.actions }
         | VERB "主持" .conj =>
             model chair : ObjectId := ⟨"cn.constitution.art88.chair"⟩ =>
-              { explanation := "总理主持两类会议。", value := .term chair }
+              { explanation := "总理主持两类会议。" }
       -- AI 层级原文：名词短语｜国务院常务会议和国务院全体会议
       | NOUN collect meetings
         -- AI 层级原文：名词短语｜国务院常务会议
         | NOUN
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model standingCouncil : ObjectId := identity.cabinet =>
-                  { explanation := "指第八十五条规定的国务院。", value := .term standingCouncil }
+                model standingCouncil := identity.cabinet =>
+                  { explanation := "指第八十五条规定的国务院。" }
           | NOUN "常务会议" =>
               use_term standingMeeting.standingMeetingTerm =>
-                model standing : ObjectId := standingMeeting.meeting =>
-                  { explanation := "指本条常务会议。", value := .term standing }
+                model standing := standingMeeting.meeting =>
+                  { explanation := "指本条常务会议。" }
         | CCONJ "和",
           { explanation := "两类会议都是召集及主持的对象。", value := .term proceedings.meetings }
         -- AI 层级原文：名词短语｜国务院全体会议
         | NOUN .conj
           | PROPN "国务院" =>
               use_term identity.cabinetTerm =>
-                model plenaryCouncil : ObjectId := identity.cabinet =>
-                  { explanation := "指第八十五条规定的国务院。", value := .term plenaryCouncil }
+                model plenaryCouncil := identity.cabinet =>
+                  { explanation := "指第八十五条规定的国务院。" }
           | NOUN "全体会议" =>
               model plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
-                { explanation := "国务院全体会议。", value := .term plenary }
+                { explanation := "国务院全体会议。" }
       , { formalization := fun node =>
           model root_field rule : ((ClauseKey `office) × List ObjectId × List (ObjectId × ObjectId)) :=
             (proceedings.premier, proceedings.actions, proceedings.meetings) =>

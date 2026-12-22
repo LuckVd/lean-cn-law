@@ -23,8 +23,8 @@ formalized_article article92
   | S accountability source 92 "1"
     | PROPN "国务院" =>
         use_term identity.cabinetTerm =>
-          model cabinet : ObjectId := identity.cabinet =>
-            { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
+          model cabinet := identity.cabinet =>
+            { explanation := "指第八十五条规定的国务院。" }
     -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
     | VERB
       -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
@@ -35,23 +35,23 @@ formalized_article article92
               { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient }
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model recipient : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。", value := .term recipient }
+                model recipient := powerOrgans.npc =>
+                  { explanation := "沿用第二条的全国人民代表大会。" }
         -- AI 层级原文：动词短语｜负责并报告工作
         | VERB collect regularActions
           | VERB "负责" =>
-              model responsibility : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
-                { explanation := "负责与实际报告是不同义务。", value := .term responsibility }
+              model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
+                { explanation := "负责与实际报告是不同义务。" }
           | CCONJ "并",
             { explanation := "负责与报告两者并列。", value := .term accountability.regularActions }
           -- AI 层级原文：动词短语｜报告工作
           | VERB .conj
             | VERB "报告" =>
-                model report : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
-                  { explanation := "报告指定机关。", value := .term report }
+                model report := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
+                  { explanation := "报告指定机关。" }
             | NOUN "工作" =>
                 model work : ObjectId := ⟨"cn.constitution.art92.work"⟩ =>
-                  { explanation := "报告国务院的工作。", value := .term work }
+                  { explanation := "报告国务院的工作。" }
         , { formalization := fun node =>
             model root_field regular : (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef) :=
               (accountability.recipient, accountability.regularActions, none) => node }
@@ -66,11 +66,11 @@ formalized_article article92
           | NOUN
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model recessOf : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。", value := .term recessOf }
+                  model recessOf := powerOrgans.npc =>
+                    { explanation := "沿用第二条的全国人民代表大会。" }
             | VERB "闭会" =>
                 model recess : ObjectId := ⟨"cn.constitution.art92.recess"⟩ =>
-                  { explanation := "形成本分句的全国人大闭会条件。", value := .term recess }
+                  { explanation := "形成本分句的全国人大闭会条件。" }
             | NOUN "期间",
                 { explanation := "当次事项处在该机关闭会期间。", value := .term accountability.recess }
         | PUNCT "，"
@@ -82,23 +82,23 @@ formalized_article article92
                 { explanation := "负责与报告均面向这个机关。", value := .term accountability.recipient2 }
             | PROPN "全国人民代表大会常务委员会" =>
                 use_term standing.npcscTerm =>
-                  model recipient2 : CnLaw.Objects.ObjectRef := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。", value := .term recipient2 }
+                  model recipient2 := standing.committee =>
+                    { explanation := "沿用第五十七条的全国人大常委会。" }
           -- AI 层级原文：动词短语｜负责并报告工作
           | VERB collect recessActions
             | VERB "负责" =>
-                model responsibility2 : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
-                  { explanation := "负责与实际报告是不同义务。", value := .term responsibility2 }
+                model responsibility2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
+                  { explanation := "负责与实际报告是不同义务。" }
             | CCONJ "并",
               { explanation := "负责与报告两者并列。", value := .term accountability.recessActions }
             -- AI 层级原文：动词短语｜报告工作
             | VERB .conj
               | VERB "报告" =>
-                  model report2 : ObjectId := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
-                    { explanation := "报告指定机关。", value := .term report2 }
+                  model report2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
+                    { explanation := "报告指定机关。" }
               | NOUN "工作" =>
-                  model work2 : ObjectId := accountability.work =>
-                    { explanation := "报告国务院的工作。", value := .term work2 }
+                  model work2 := accountability.work =>
+                    { explanation := "报告国务院的工作。" }
           , { formalization := fun node =>
               model root_field inRecess : (CnLaw.Objects.ObjectRef × List (ObjectId × Option ObjectId) × Option CnLaw.Objects.ObjectRef) :=
                 (accountability.recipient2, accountability.recessActions, some accountability.recessOf) => node }

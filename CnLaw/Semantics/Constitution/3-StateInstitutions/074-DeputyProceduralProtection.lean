@@ -25,18 +25,18 @@ formalized_article article74
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-              { explanation := "沿用第二条的全国人民代表大会。", value := .term deputyBody }
+            model deputyBody := powerOrgans.npc =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm =>
-            model deputy : ObjectId := composition.deputy =>
-              { explanation := "沿用第五十九条的全国人大代表。", value := .term deputy }
+            model deputy := composition.deputy =>
+              { explanation := "沿用第五十九条的全国人大代表。" }
     | PUNCT "，"
     -- AI 层级原文：介词短语·修饰｜非经全国人民代表大会会议主席团许可
     | ADP .adjunction
       | ADP "非经" =>
           model withoutPermission : (FactStatus → FactStatus) := FactStatus.not =>
-            { explanation := "无适格许可时本条保障成立，许可缺证保持待定。", value := .term withoutPermission }
+            { explanation := "无适格许可时本条保障成立，许可缺证保持待定。" }
       -- AI 层级原文：动词短语｜全国人民代表大会会议主席团许可
       | VERB
         -- AI 层级原文：名词短语｜全国人民代表大会会议主席团
@@ -45,18 +45,18 @@ formalized_article article74
           | NOUN .adjunction
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model sittingBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。", value := .term sittingBody }
+                  model sittingBody := powerOrgans.npc =>
+                    { explanation := "沿用第二条的全国人民代表大会。" }
             | NOUN "会议" =>
                 use_term annual.meetingTerm =>
-                  model meeting : ObjectId := annual.meeting =>
-                    { explanation := "指该次全国人大会议。", value := .term meeting }
+                  model meeting := annual.meeting =>
+                    { explanation := "指该次全国人大会议。" }
           | NOUN "主席团" =>
               model presidium : OrgType := chairing.presidium =>
-                { explanation := "沿用第六十一条该次会议选出的主席团类别。", value := .term presidium }
+                { explanation := "沿用第六十一条该次会议选出的主席团类别。" }
         | VERB "许可" =>
             model sittingPermission : ObjectId := ⟨"cn.constitution.art74.sittingPermission"⟩ =>
-              { explanation := "必须是该次会议主席团对该代表本项措施的许可。", value := .term sittingPermission }
+              { explanation := "必须是该次会议主席团对该代表本项措施的许可。" }
     | PUNCT "，"
     -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
     | ADP .adjunction
@@ -68,45 +68,45 @@ formalized_article article74
         | VERB .adjunction
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model recessBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。", value := .term recessBody }
+                model recessBody := powerOrgans.npc =>
+                  { explanation := "沿用第二条的全国人民代表大会。" }
           | VERB "闭会" =>
               model recess : ObjectId := ⟨"cn.constitution.art74.recess"⟩ =>
-                { explanation := "指全国人大闭会。", value := .term recess }
+                { explanation := "指全国人大闭会。" }
         | NOUN "期间",
             { explanation := "界定适用常委会许可的闭会期间。", value := .term protection.recess }
     -- AI 层级原文：介词短语·修饰｜非经全国人民代表大会常务委员会许可
     | ADP .adjunction
       | ADP "非经" =>
           model withoutRecessPermission : (FactStatus → FactStatus) := protection.withoutPermission =>
-            { explanation := "闭会路径沿用同一许可取反关系。", value := .term withoutRecessPermission }
+            { explanation := "闭会路径沿用同一许可取反关系。" }
       -- AI 层级原文：动词短语｜全国人民代表大会常务委员会许可
       | VERB
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
-                { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
+              model standingCommittee := standing.committee =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
         | VERB "许可" =>
-            model recessPermission : ObjectId := protection.sittingPermission =>
-              { explanation := "本次措施的许可由常委会作出。", value := .term recessPermission }
+            model recessPermission := protection.sittingPermission =>
+              { explanation := "本次措施的许可由常委会作出。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜不受逮捕或者刑事审判
     | VERB
       | ADV "不" =>
           model exemptionKind : NKind := .exemption =>
-            { explanation := "规定非经适格许可时的人身措施程序保障。", value := .term exemptionKind }
+            { explanation := "规定非经适格许可时的人身措施程序保障。" }
       | VERB "受",
           { explanation := "谓语所支配的是后列两类措施。", value := .term protection.exemptionKind }
       -- AI 层级原文：动词短语｜逮捕或者刑事审判
       | VERB collect measures
         | VERB "逮捕" =>
             model arrest : ObjectId := ⟨"cn.constitution.art74.arrest"⟩ =>
-              { explanation := "第一种明确列举的措施。", value := .term arrest }
+              { explanation := "第一种明确列举的措施。" }
         | CCONJ "或者",
           { explanation := "两项措施分别适用。", value := .term protection.measures }
         | NOUN "刑事审判" .conj =>
             model trial : ObjectId := ⟨"cn.constitution.art74.trial"⟩ =>
-              { explanation := "第二种明确列举的措施。", value := .term trial }
+              { explanation := "第二种明确列举的措施。" }
       , { formalization := fun node =>
           model root_field authorities : (CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef) :=
             (.organizationType protection.presidium, protection.standingCommittee) =>

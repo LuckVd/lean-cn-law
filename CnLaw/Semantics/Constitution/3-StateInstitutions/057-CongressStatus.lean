@@ -20,31 +20,31 @@ formalized_article article57
     | PROPN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "全国人大法定全称中的国名。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "全国人大法定全称中的国名。" }
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-              { explanation := "第二条列明的全国人民代表大会。", value := .term congress }
+            model congress := powerOrgans.npc =>
+              { explanation := "第二条列明的全国人民代表大会。" }
     -- AI 层级原文：动词短语｜是最高国家权力机关
     | VERB
       | VERB "是" =>
           model classification : NKind := .definition =>
-            { explanation := "界定机关地位，不授予具体权限。", value := .term classification }
+            { explanation := "界定机关地位，不授予具体权限。" }
       -- AI 层级原文：名词短语｜最高国家权力机关
       | NOUN
         | ADJ "最高" .amod =>
             model rank : ObjectId := ⟨"cn.constitution.art57.highest"⟩ =>
-              { explanation := "限定国家权力机关的地位。", value := .term rank }
+              { explanation := "限定国家权力机关的地位。" }
         -- AI 层级原文：名词短语｜国家权力机关
         | NOUN
           | NOUN "国家权力" =>
               use_term powerOrgans.statePowerTerm =>
-                model power : ObjectId := powerOrgans.statePower =>
-                  { explanation := "第二条的国家权力，限定机关类别。", value := .term power }
+                model power := powerOrgans.statePower =>
+                  { explanation := "第二条的国家权力，限定机关类别。" }
           | NOUN "机关" =>
-              model category : ObjectId := powerOrgans.organKind =>
-                { explanation := "承接第二条行使国家权力的机关。", value := .term category }
+              model category := powerOrgans.organKind =>
+                { explanation := "承接第二条行使国家权力的机关。" }
       , { formalization := fun node =>
           model root_field status :
             (PropertyAttribution CnLaw.Objects.ObjectRef (NKind × ObjectId × ObjectId × ObjectId)) :=
@@ -58,26 +58,26 @@ formalized_article article57
       -- AI 层级原文：PRON·修饰｜它的
       | PRON .adjunction
         | PRON "它" =>
-            model principal : CnLaw.Objects.ObjectRef := highest.status.subject =>
-              { explanation := "回指上句全国人大。", value := .term principal }
+            model principal := highest.status.subject =>
+              { explanation := "回指上句全国人大。" }
         | PART "的",
           { explanation := "限定常设机关所属的机关。", value := .term standing.principal }
       -- AI 层级原文：名词短语｜常设机关
       | NOUN
         | ADJ "常设" .amod =>
             model permanent : ObjectId := ⟨"cn.constitution.art57.standing"⟩ =>
-              { explanation := "常设关系不包含全部权力的移转。", value := .term permanent }
+              { explanation := "常设关系不包含全部权力的移转。" }
         | NOUN "机关" =>
             model organ : ObjectId := ⟨"cn.constitution.art57.organ"⟩ =>
-              { explanation := "所指是常设机关，不沿用上句最高地位。", value := .term organ }
+              { explanation := "所指是常设机关，不沿用上句最高地位。" }
     -- AI 层级原文：动词短语｜是全国人民代表大会常务委员会
     | VERB
       | VERB "是" =>
           model identification : NKind := .definition =>
-            { explanation := "明定常设机关的身份。", value := .term identification }
+            { explanation := "明定常设机关的身份。" }
       | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
           model committeeInstitution : TemporalOrganization := ⟨⟨"cn-npcsc"⟩⟩ =>
-            { explanation := "沿用已有全国人大常委会标识。", value := .term committeeInstitution }
+            { explanation := "沿用已有全国人大常委会标识。" }
       , { formalization := fun node =>
           model root_field committee : CnLaw.Objects.ObjectRef := (.organization standing.committeeInstitution.id) =>
           model root_field relation :

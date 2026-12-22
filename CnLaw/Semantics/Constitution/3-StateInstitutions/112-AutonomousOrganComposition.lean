@@ -22,35 +22,35 @@ formalized_article article112
       | ADJ "自治", { explanation := "限定机关在该制度中的角色。", value := .term autonomousAreas.autonomy }
       | NOUN "机关" =>
           model root_field autonomyOrganRole : OrgType := ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩ =>
-            { explanation := "本句定义这类角色的组成，不另设第三种机关。", value := .term autonomyOrganRole }
+            { explanation := "本句定义这类角色的组成，不另设第三种机关。" }
     | VERB
       | AUX "是" =>
           model composition : NKind := .definition =>
-            { explanation := "后面的两类机关共同构成前述角色。", value := .term composition }
+            { explanation := "后面的两类机关共同构成前述角色。" }
       | NOUN
         | NOUN .adjunction
           | NOUN collect areas
             | NOUN "自治区" =>
-                model region : ObjectId := autonomousAreas.regionKind =>
-                  { explanation := "第一种属地。", value := .term region }
+                model region := autonomousAreas.regionKind =>
+                  { explanation := "第一种属地。" }
             | PUNCT "、"
             | NOUN "自治州" .conj =>
-                model prefecture : ObjectId := autonomousAreas.prefectureKind =>
-                  { explanation := "第二种属地。", value := .term prefecture }
+                model prefecture := autonomousAreas.prefectureKind =>
+                  { explanation := "第二种属地。" }
             | PUNCT "、"
             | NOUN "自治县" .conj =>
-                model county : ObjectId := autonomousAreas.countyKind =>
-                  { explanation := "第三种属地。", value := .term county }
+                model county := autonomousAreas.countyKind =>
+                  { explanation := "第三种属地。" }
           | PART "的",
               { explanation := "三类属地共同限定后面并列的两类机关。", value := .term autonomousComposition.areas }
         | NOUN collect members
           | NOUN "人民代表大会" =>
               model congress : OrgType := powerOrgans.localCongressHead =>
-                { explanation := "所列自治地方的人大。", value := .term congress }
+                { explanation := "所列自治地方的人大。" }
           | CCONJ "和" [], { explanation := "两类机关共同组成自治机关。" }
           | NOUN "人民政府" .conj =>
               model government : OrgType := ⟨"prc.local_people_government"⟩ =>
-                { explanation := "所列自治地方的人民政府。", value := .term government }
+                { explanation := "所列自治地方的人民政府。" }
         , { formalization := fun node =>
               model root_field membersFor : (ObjectId → List OrgType) :=
                 (fun area => if autonomousComposition.areas.contains area then autonomousComposition.members else []) => node }

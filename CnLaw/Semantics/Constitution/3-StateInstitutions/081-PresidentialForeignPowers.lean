@@ -30,11 +30,11 @@ formalized_article article81
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model presidentState : ObjectId := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。", value := .term presidentState }
+            model presidentState := stateNature.subject.id =>
+              { explanation := "限定中华人民共和国。" }
       | NOUN "主席" =>
           model president : (ClauseKey `office) := election.electPresident =>
-            { explanation := "沿用第七十九条的国家职务。", value := .term president }
+            { explanation := "沿用第七十九条的国家职务。" }
     -- AI 层级原文：动词短语｜代表中华人民共和国，进行国事活动接受外国使节
     | VERB model directMeasures :=
         ([(represent, Sum.inl representedState), (receive, Sum.inr envoy)] ++ stateAffair.toList)
@@ -42,34 +42,34 @@ formalized_article article81
       | VERB
         | VERB "代表" =>
             model represent : ObjectId := ⟨"cn.constitution.art81.represent"⟩ =>
-              { explanation := "代表国家。", value := .term represent }
+              { explanation := "代表国家。" }
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm =>
-              model representedState : ObjectId := stateNature.subject.id =>
-                { explanation := "限定中华人民共和国。", value := .term representedState }
+              model representedState := stateNature.subject.id =>
+                { explanation := "限定中华人民共和国。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜进行国事活动
       | VERB .conj retained_from .amended2004 model stateAffair := ((conduct, Sum.inr affairs))
         | VERB "进行" =>
             model conduct : ObjectId := ⟨"cn.constitution.art81.conduct"⟩ =>
-              { explanation := "新增的国事活动职权。", value := .term conduct }
+              { explanation := "新增的国事活动职权。" }
         | NOUN "国事活动" =>
             model affairs : ObjectId := ⟨"cn.constitution.art81.affairs"⟩ =>
-              { explanation := "该活动独立于接受使节。", value := .term affairs }
+              { explanation := "该活动独立于接受使节。" }
       | PUNCT "，" retained_from .amended2004
       -- AI 层级原文：动词短语｜接受外国使节
       | VERB .conj
         | VERB "接受" =>
             model receive : ObjectId := ⟨"cn.constitution.art81.receive"⟩ =>
-              { explanation := "接受外国使节是独立职权。", value := .term receive }
+              { explanation := "接受外国使节是独立职权。" }
         -- AI 层级原文：名词短语｜外国使节
         | NOUN
           | NOUN "外国" .compound =>
               model foreignEnvoy : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignCounterparty"⟩⟩ =>
-                { explanation := "限定使节为外国使节。", value := .term foreignEnvoy }
+                { explanation := "限定使节为外国使节。" }
           | NOUN "使节" =>
               model envoy : ObjectId := ⟨"cn.constitution.art81.envoy"⟩ =>
-                { explanation := "本行为的对象是外国使节。", value := .term envoy }
+                { explanation := "本行为的对象是外国使节。" }
     | PUNCT "；"
     -- AI 层级原文：动词短语｜根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定
     | VERB model assessDecision :=
@@ -110,13 +110,13 @@ formalized_article article81
           | PROPN .adjunction
             | PROPN "全国人民代表大会常务委员会" =>
                 use_term standing.npcscTerm =>
-                  model standingDecider : CnLaw.Objects.ObjectRef := standing.committee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingDecider }
+                  model standingDecider := standing.committee =>
+                    { explanation := "沿用第五十七条的全国人大常委会。" }
             | PART "的",
                 { explanation := "决定属于常委会。", value := .term standing.committee }
           | NOUN "决定" =>
               model decide : ObjectId := ⟨"cn.constitution.art81.decide"⟩ =>
-                { explanation := "须匹配行动、对象和该次决定。", value := .term decide }
+                { explanation := "须匹配行动、对象和该次决定。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜派遣和召回驻外全权代表
       | VERB
@@ -124,23 +124,23 @@ formalized_article article81
         | VERB collect agents
           | VERB "派遣" =>
               model dispatch : ObjectId := ⟨"cn.constitution.art81.dispatch"⟩ =>
-                { explanation := "派遣驻外全权代表。", value := .term dispatch }
+                { explanation := "派遣驻外全权代表。" }
           | CCONJ "和",
             { explanation := "连接派遣和召回，二者共用对象。", value := .term (⟨"cn.constitution.art81.dispatch"⟩ : ObjectId) }
           | VERB "召回" .conj =>
               model recallAgent : ObjectId := ⟨"cn.constitution.art81.recallAgent"⟩ =>
-                { explanation := "召回驻外全权代表。", value := .term recallAgent }
+                { explanation := "召回驻外全权代表。" }
         -- AI 层级原文：名词短语｜驻外全权代表
         | NOUN
           | ADJ "驻外" .amod =>
               model location : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩ =>
-                { explanation := "限定代表驻外。", value := .term location }
+                { explanation := "限定代表驻外。" }
           | ADJ "全权" .amod =>
               model plenipotentiary : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩⟩ =>
-                { explanation := "区别驻外全权代表和一般人员。", value := .term plenipotentiary }
+                { explanation := "区别驻外全权代表和一般人员。" }
           | NOUN "代表" =>
               model plenipotentiaryKey : ObjectId := ⟨"cn.constitution.art81.plenipotentiaryKey"⟩ =>
-                { explanation := "派遣、召回共有的对象。", value := .term plenipotentiaryKey }
+                { explanation := "派遣、召回共有的对象。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜批准和废除同外国缔结的条约和重要协定
       | VERB .conj
@@ -148,12 +148,12 @@ formalized_article article81
         | VERB collect agreements
           | VERB "批准" =>
               model ratify : ObjectId := ⟨"cn.constitution.art81.ratify"⟩ =>
-                { explanation := "批准外国条约与重要协定。", value := .term ratify }
+                { explanation := "批准外国条约与重要协定。" }
           | CCONJ "和",
             { explanation := "连接批准与废除。", value := .term (⟨"cn.constitution.art81.ratify"⟩ : ObjectId) }
           | VERB "废除" .conj =>
               model abrogate : ObjectId := ⟨"cn.constitution.art81.abrogate"⟩ =>
-                { explanation := "废除外国条约与重要协定。", value := .term abrogate }
+                { explanation := "废除外国条约与重要协定。" }
         -- AI 层级原文：名词短语｜同外国缔结的条约和重要协定
         | NOUN
           -- AI 层级原文：动词短语·修饰｜同外国缔结的
@@ -164,27 +164,27 @@ formalized_article article81
                   { explanation := "引出缔结关系的外方。", value := .term (⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ : (ClauseKey `qualifier)) }
               | NOUN "外国" =>
                   model otherState : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.foreignCounterparty"⟩⟩ =>
-                    { explanation := "对方须为外国。", value := .term otherState }
+                    { explanation := "对方须为外国。" }
             | VERB "缔结" =>
                 model concluded : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ =>
-                  { explanation := "限于与外国缔结的对象。", value := .term concluded }
+                  { explanation := "限于与外国缔结的对象。" }
             | PART "的",
                 { explanation := "同时限定条约与重要协定。", value := .term (⟨⟨"cn.qualifier.concludedWithForeignState"⟩⟩ : (ClauseKey `qualifier)) }
           -- AI 层级原文：名词短语｜条约和重要协定
           | NOUN
             | NOUN "条约" =>
                 model treatyKey : ObjectId := ⟨"cn.constitution.art81.treaty"⟩ =>
-                  { explanation := "与外国缔结的条约。", value := .term treatyKey }
+                  { explanation := "与外国缔结的条约。" }
             | CCONJ "和",
                 { explanation := "连接条约和重要协定。", value := .term (⟨⟨"cn.qualifier.importantAgreement"⟩⟩ : (ClauseKey `qualifier)) }
             -- AI 层级原文：名词短语｜重要协定
             | NOUN .conj
               | ADJ "重要" .amod =>
                   model important : (ClauseKey `qualifier) := ⟨⟨"cn.qualifier.importantAgreement"⟩⟩ =>
-                    { explanation := "重要性只限定协定。", value := .term important }
+                    { explanation := "重要性只限定协定。" }
               | NOUN "协定" =>
                   model agreementKey : ObjectId := ⟨"cn.constitution.art81.agreement"⟩ =>
-                    { explanation := "受重要性限定的协定。", value := .term agreementKey }
+                    { explanation := "受重要性限定的协定。" }
       , { description := "常委会的决定限及分号后两组活动。"
           formalization := fun node => model basis : ObjectId := decide => node }
     | PUNCT "。"

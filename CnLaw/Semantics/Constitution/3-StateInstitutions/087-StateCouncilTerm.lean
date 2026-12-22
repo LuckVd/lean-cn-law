@@ -28,17 +28,17 @@ formalized_article article87
     | NOUN
       | PROPN "国务院" =>
           use_term identity.cabinetTerm =>
-            model cabinet : ObjectId := identity.cabinet =>
-              { explanation := "指第八十五条规定的国务院。", value := .term cabinet }
+            model cabinet := identity.cabinet =>
+              { explanation := "指第八十五条规定的国务院。" }
       -- AI 层级原文：名词短语｜每届任期
       | NOUN
         | DET "每届" =>
             model everyCabinetTerm : CnLaw.LegalModel.ScopeQuantifier := termLength.eachTerm =>
-              { explanation := "逐届适用。", value := .term everyCabinetTerm }
+              { explanation := "逐届适用。" }
         | NOUN "任期" =>
             use_term termLength.tenureTerm =>
-              model cabinetTerm : ObjectId := termLength.tenure =>
-                { explanation := "同第六十条的任期概念。", value := .term cabinetTerm }
+              model cabinetTerm := termLength.tenure =>
+                { explanation := "同第六十条的任期概念。" }
     -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
     | VERB
       -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
@@ -49,20 +49,20 @@ formalized_article article87
         | NOUN
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
-                model legislature : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                  { explanation := "沿用第二条的全国人民代表大会。", value := .term legislature }
+                model legislature := powerOrgans.npc =>
+                  { explanation := "沿用第二条的全国人民代表大会。" }
           -- AI 层级原文：名词短语｜每届任期
           | NOUN
             | DET "每届" =>
                 model everyLegislativeTerm : CnLaw.LegalModel.ScopeQuantifier := termLength.eachTerm =>
-                  { explanation := "逐届适用。", value := .term everyLegislativeTerm }
+                  { explanation := "逐届适用。" }
             | NOUN "任期" =>
                 use_term termLength.tenureTerm =>
-                  model legislativeTerm : ObjectId := termLength.tenure =>
-                    { explanation := "同第六十条的任期概念。", value := .term legislativeTerm }
+                  model legislativeTerm := termLength.tenure =>
+                    { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
           model equality : (Nat → Nat → Bool) := (fun left right => left == right) =>
-            { explanation := "两机关每届任期相同。", value := .term equality }
+            { explanation := "两机关每届任期相同。" }
       , { formalization := fun node =>
           model root_field rule :
             ((ObjectId × CnLaw.LegalModel.ScopeQuantifier × ObjectId) ×
@@ -77,40 +77,40 @@ formalized_article article87
     | NOUN collect offices
       | NOUN "总理" =>
           model premier : (ClauseKey `office) := councilResponsibility.head =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term premier }
+            { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term offices }
       | NOUN "副总理" .conj =>
           model vice : (ClauseKey `office) := composition.viceSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term vice }
+            { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、",
         { explanation := "连接同一谓语支配的职务。", value := .term offices }
       | NOUN "国务委员" .conj =>
           model councillor : (ClauseKey `office) := composition.councillorSeat.1 =>
-            { explanation := "与国务院组成中的对应职务一致。", value := .term councillor }
+            { explanation := "与国务院组成中的对应职务一致。" }
     -- AI 层级原文：动词短语｜连续任职不得超过两届
     | VERB
       -- AI 层级原文：动词短语·修饰｜连续任职
       | VERB .adjunction
         | ADV "连续" .advmod =>
             model consecutive : ObjectId := ⟨"cn.constitution.art87.consecutive"⟩ =>
-              { explanation := "限制的是连续任职。", value := .term consecutive }
+              { explanation := "限制的是连续任职。" }
         | VERB "任职" =>
             model holding : ObjectId := ⟨"cn.constitution.art87.holding"⟩ =>
-              { explanation := "计数对象为连续任职的届数。", value := .term holding }
+              { explanation := "计数对象为连续任职的届数。" }
       -- AI 层级原文：动词短语｜不得超过两届
       | VERB
         | AUX "不得" =>
             model force : NKind := .prohibition =>
-              { explanation := "禁止超出两届。", value := .term force }
+              { explanation := "禁止超出两届。" }
         | VERB "超过" =>
             model exceed : ObjectId := ⟨"cn.constitution.art87.exceed"⟩ =>
-              { explanation := "恰好两届在本上限以内。", value := .term exceed }
+              { explanation := "恰好两届在本上限以内。" }
         -- AI 层级原文：名词短语｜两届
         | NOUN
           | NUM "两" =>
               model maximum : Nat := 2 =>
-                { explanation := "连续届数的上限。", value := .term maximum }
+                { explanation := "连续届数的上限。" }
           | NOUN "届",
               { explanation := "届数是任职期间的计数。", value := .term limit.holding }
       , { formalization := fun node =>

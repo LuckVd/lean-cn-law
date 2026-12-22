@@ -26,24 +26,24 @@ formalized_article article82
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model viceState : ObjectId := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。", value := .term viceState }
+            model viceState := stateNature.subject.id =>
+              { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
           model vice : (ClauseKey `office) := election.electVicePresident =>
-            { explanation := "沿用第七十九条的国家职务。", value := .term vice }
+            { explanation := "沿用第七十九条的国家职务。" }
     -- AI 层级原文：动词短语｜协助主席工作
     | VERB
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
-            { explanation := "副主席具有协助主席工作的职责。", value := .term assist }
+            { explanation := "副主席具有协助主席工作的职责。" }
       -- AI 层级原文：动词短语｜主席工作
       | VERB .ccomp
         | NOUN "主席" =>
             model principal : (ClauseKey `office) := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。", value := .term principal }
+              { explanation := "沿用第七十九条的国家职务。" }
         | VERB "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
-              { explanation := "协助指向主席的工作。", value := .term work }
+              { explanation := "协助指向主席的工作。" }
       , { formalization := fun node =>
           model root_field duty :
             (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId) :=
@@ -60,11 +60,11 @@ formalized_article article82
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model viceState : ObjectId := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。", value := .term viceState }
+            model viceState := stateNature.subject.id =>
+              { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
           model vice : (ClauseKey `office) := election.electVicePresident =>
-            { explanation := "沿用第七十九条的国家职务。", value := .term vice }
+            { explanation := "沿用第七十九条的国家职务。" }
     -- AI 层级原文：动词短语｜受主席的委托，可以代行主席的部分职权
     | VERB
       -- AI 层级原文：动词短语｜受主席的委托
@@ -77,36 +77,36 @@ formalized_article article82
           | NOUN .adjunction
             | NOUN "主席" =>
                 model principal : (ClauseKey `office) := election.electPresident =>
-                  { explanation := "沿用第七十九条的国家职务。", value := .term principal }
+                  { explanation := "沿用第七十九条的国家职务。" }
             | PART "的",
                 { explanation := "限定委托者为主席。", value := .term delegation.principal }
           | NOUN "委托" =>
               model entrust : ObjectId := ⟨"cn.constitution.art82.entrust"⟩ =>
-                { explanation := "须有针对本次代行的委托。", value := .term entrust }
+                { explanation := "须有针对本次代行的委托。" }
       | PUNCT "，"
       -- AI 层级原文：动词短语｜可以代行主席的部分职权
       | VERB .conj
         | AUX "可以" =>
             model permissionKind : NKind := .permission =>
-              { explanation := "经委托才有本项代行许可。", value := .term permissionKind }
+              { explanation := "经委托才有本项代行许可。" }
         | VERB "代行" =>
             model perform : ObjectId := ⟨"cn.constitution.art82.perform"⟩ =>
-              { explanation := "代行不同于协助或承继职位。", value := .term perform }
+              { explanation := "代行不同于协助或承继职位。" }
         -- AI 层级原文：名词短语｜主席的部分职权
         | NOUN
           -- AI 层级原文：名词短语·修饰｜主席的
           | NOUN .adjunction
             | NOUN "主席" =>
                 model powerOwner : (ClauseKey `office) := election.electPresident =>
-                  { explanation := "沿用第七十九条的国家职务。", value := .term powerOwner }
+                  { explanation := "沿用第七十九条的国家职务。" }
             | PART "的",
                 { explanation := "限定为主席的职权。", value := .term delegation.powerOwner }
           | DET "部分" =>
               model partialExtent : ObjectId := ⟨"cn.constitution.art82.partial"⟩ =>
-                { explanation := "只允许代行委托覆盖的部分职权。", value := .term partialExtent }
+                { explanation := "只允许代行委托覆盖的部分职权。" }
           | NOUN "职权" =>
               model power : ObjectId := ⟨"cn.constitution.art82.power"⟩ =>
-                { explanation := "须核具体职权在此次委托范围内。", value := .term power }
+                { explanation := "须核具体职权在此次委托范围内。" }
       , { formalization := fun node =>
           model root_field permission :
             (NKind × (ClauseKey `office) × (ClauseKey `office) × ObjectId × ObjectId × ObjectId) :=

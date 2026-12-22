@@ -33,24 +33,24 @@ formalized_article article60
     | NOUN
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-              { explanation := "本条任期及换届所涉的全国人大。", value := .term congress }
+            model congress := powerOrgans.npc =>
+              { explanation := "本条任期及换届所涉的全国人大。" }
       | DET "每届" =>
           model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "每届分别适用。", value := .term eachTerm }
+            { explanation := "每届分别适用。" }
     -- AI 层级原文：名词短语｜任期五年
     | NOUN
       | NOUN "任期" export_term tenureTerm =>
           model tenure : ObjectId := ⟨"cn.constitution.art60.tenure"⟩ =>
-            { explanation := "通常任期，不预断是否依法延长。", value := .term tenure }
+            { explanation := "通常任期，不预断是否依法延长。" }
       -- AI 层级原文：名词短语｜五年
       | NOUN
         | NUM "五" =>
             model years : Nat := 5 =>
-              { explanation := "通常任期的数量。", value := .term years }
+              { explanation := "通常任期的数量。" }
         | NOUN "年" =>
             model year : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
-              { explanation := "按公历年计。", value := .term year }
+              { explanation := "按公历年计。" }
       , { formalization := fun node =>
           model root_field duration :
             (CnLaw.Objects.ObjectRef × CnLaw.LegalModel.ScopeQuantifier × ObjectId × Nat × CnLaw.Semantics.ComparisonConditions.Unit) :=
@@ -70,22 +70,22 @@ formalized_article article60
             | NOUN
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                      { explanation := "本条任期及换届所涉的全国人大。", value := .term congress }
+                    model congress := powerOrgans.npc =>
+                      { explanation := "本条任期及换届所涉的全国人大。" }
               | NOUN "任期" =>
                   use_term termLength.tenureTerm =>
-                    model tenure : ObjectId := termLength.tenure =>
-                      { explanation := "本届任期。", value := .term tenure }
+                    model tenure := termLength.tenure =>
+                      { explanation := "本届任期。" }
             | VERB "届满" =>
                 model expiry : ObjectId := ⟨"cn.constitution.art60.expiry"⟩ =>
-                  { explanation := "从届满日倒推。", value := .term expiry }
+                  { explanation := "从届满日倒推。" }
           | PART "的",
             { explanation := "限定起算锚点。", value := .term ordinary.expiry }
         -- AI 层级原文：名词短语｜两个月
         | NOUN
           | NUM "两" =>
               model months : Nat := 2 =>
-                { explanation := "以月为单位倒推。", value := .term months }
+                { explanation := "以月为单位倒推。" }
           | NOUN "个月",
             { explanation := "按公历月计算。", value := .term ordinary.months }
       | NOUN "以前",
@@ -93,16 +93,16 @@ formalized_article article60
     | PUNCT "，"
     | PROPN "全国人民代表大会常务委员会" =>
         use_term standing.npcscTerm =>
-          model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-            { explanation := "不将常委会替换为大会或其他机关。", value := .term committee }
+          model committee := standing.committee =>
+            { explanation := "不将常委会替换为大会或其他机关。" }
     -- AI 层级原文：动词短语｜必须完成下届全国人民代表大会代表的选举
     | VERB
       | AUX "必须" =>
           model obligation : NKind := .duty =>
-            { explanation := "要求完成，不能以启动代替。", value := .term obligation }
+            { explanation := "要求完成，不能以启动代替。" }
       | VERB "完成" =>
           model complete : ObjectId := ⟨"cn.constitution.art60.complete"⟩ =>
-            { explanation := "完成下届代表选举。", value := .term complete }
+            { explanation := "完成下届代表选举。" }
       -- AI 层级原文：名词短语｜下届全国人民代表大会代表的选举
       | NOUN
         -- AI 层级原文：名词短语·修饰｜下届全国人民代表大会代表的
@@ -111,23 +111,23 @@ formalized_article article60
           | NOUN
             | NOUN "下届" .nmod =>
                 model nextTerm : ObjectId := ⟨"cn.constitution.art60.nextTerm"⟩ =>
-                  { explanation := "指向下届，区别于延长任期的本届。", value := .term nextTerm }
+                  { explanation := "指向下届，区别于延长任期的本届。" }
             -- AI 层级原文：名词短语｜全国人民代表大会代表
             | NOUN
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model nextCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                      { explanation := "下届的全国人大。", value := .term nextCongress }
+                    model nextCongress := powerOrgans.npc =>
+                      { explanation := "下届的全国人大。" }
               | NOUN "代表" =>
                   use_term composition.deputyTerm =>
-                    model deputy : ObjectId := composition.deputy =>
-                      { explanation := "沿用第五十九条的代表身份。", value := .term deputy }
+                    model deputy := composition.deputy =>
+                      { explanation := "沿用第五十九条的代表身份。" }
           | PART "的",
             { explanation := "限定选举对象。", value := .term ordinary.deputy }
         | NOUN "选举" =>
             use_term presiding.electionTerm =>
-              model election : ObjectId := presiding.election =>
-                { explanation := "第五十九条的全国人大代表选举。", value := .term election }
+              model election := presiding.election =>
+                { explanation := "第五十九条的全国人大代表选举。" }
       , { formalization := fun node =>
           model root_field deadline :
             (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
@@ -159,18 +159,18 @@ formalized_article article60
           | VERB
             | AUX "不能" =>
                 model prevent : ObjectId := ⟨"cn.constitution.art60.prevent"⟩ =>
-                  { explanation := "须达到不能进行选举的程度，非仅有困难。", value := .term prevent }
+                  { explanation := "须达到不能进行选举的程度，非仅有困难。" }
             | VERB "进行",
               { explanation := "不能进行的事项是选举。", value := .term exceptional.prevent }
             | NOUN "选举" =>
                 use_term presiding.electionTerm =>
-                  model election : ObjectId := presiding.election =>
-                    { explanation := "不能选举的事实须关联本次换届。", value := .term election }
+                  model election := presiding.election =>
+                    { explanation := "不能选举的事实须关联本次换届。" }
           | PART "的",
             { explanation := "限定非常情况。", value := .term exceptional.prevent }
         | NOUN "非常情况" export_term emergencyTerm =>
             model emergency : ObjectId := ⟨"cn.constitution.art60.emergency"⟩ =>
-              { explanation := "须核实具体情形与不能进行本次选举的关系。", value := .term emergency }
+              { explanation := "须核实具体情形与不能进行本次选举的关系。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语·修饰｜由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过
     | VERB .adjunction
@@ -180,8 +180,8 @@ formalized_article article60
           { explanation := "由常委会表决。", value := .term exceptional.committee }
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-                { explanation := "不将常委会替换为大会或其他机关。", value := .term committee }
+              model committee := standing.committee =>
+                { explanation := "不将常委会替换为大会或其他机关。" }
       -- AI 层级原文：介词短语·修饰｜以全体组成人员的三分之二以上的多数
       | ADP .adjunction
         | ADP "以",
@@ -194,10 +194,10 @@ formalized_article article60
             | NOUN
               | DET "全体" =>
                   model base : DenominatorBase := .totalEligible =>
-                    { explanation := "以全体为分母，不以出席者为分母。", value := .term base }
+                    { explanation := "以全体为分母，不以出席者为分母。" }
               | NOUN "组成人员" =>
                   model members : ObjectId := ⟨"cn.constitution.art60.members"⟩ =>
-                    { explanation := "这里限常委会组成人员。", value := .term members }
+                    { explanation := "这里限常委会组成人员。" }
             | PART "的",
               { explanation := "全体成员为计算基数。", value := .term exceptional.members }
           -- AI 层级原文：名词短语·修饰｜三分之二以上的
@@ -206,17 +206,17 @@ formalized_article article60
             | NOUN
               | NUM "三分之二" =>
                   model ratio : (Nat × Nat) := (2, 3) =>
-                    { explanation := "按整数交叉相乘核对比例。", value := .term ratio }
+                    { explanation := "按整数交叉相乘核对比例。" }
               | ADV "以上" =>
                   model inclusive : ThresholdKind := .atLeast =>
-                    { explanation := "恰好达到门槛也通过。", value := .term inclusive }
+                    { explanation := "恰好达到门槛也通过。" }
             | PART "的",
               { explanation := "修饰多数。", value := .term exceptional.inclusive }
           | NOUN "多数",
             { explanation := "合并基数、比例与边界。", value := .term exceptional.approve }
       | VERB "通过" =>
           model approve : ObjectId := ⟨"cn.constitution.art60.approve"⟩ =>
-            { explanation := "表决必须针对本次换届的推迟与延任。", value := .term approve }
+            { explanation := "表决必须针对本次换届的推迟与延任。" }
       , { formalization := fun node =>
           model root_field threshold : VoteRule :=
             { quorum := none, approvalBase := exceptional.base
@@ -226,24 +226,24 @@ formalized_article article60
     | VERB
       | AUX "可以" =>
           model allowance : NKind := .permission =>
-            { explanation := "通过后的许可，不说明已经执行。", value := .term allowance }
+            { explanation := "通过后的许可，不说明已经执行。" }
       -- AI 层级原文：动词短语｜推迟选举，延长本届全国人民代表大会的任期
       | VERB
         -- AI 层级原文：动词短语｜推迟选举
         | VERB
           | VERB "推迟" =>
               model deferElection : ObjectId := ⟨"cn.constitution.art60.deferElection"⟩ =>
-                { explanation := "对象为选举，不是大会会议。", value := .term deferElection }
+                { explanation := "对象为选举，不是大会会议。" }
           | NOUN "选举" =>
               use_term presiding.electionTerm =>
-                model deferred : ObjectId := exceptional.election =>
-                  { explanation := "前述同一次选举。", value := .term deferred }
+                model deferred := exceptional.election =>
+                  { explanation := "前述同一次选举。" }
         | PUNCT "，"
         -- AI 层级原文：动词短语｜延长本届全国人民代表大会的任期
         | VERB .conj
           | VERB "延长" =>
               model extend : ObjectId := ⟨"cn.constitution.art60.extend"⟩ =>
-                { explanation := "延长本届任期，不能推出下届任期变更。", value := .term extend }
+                { explanation := "延长本届任期，不能推出下届任期变更。" }
           -- AI 层级原文：名词短语｜本届全国人民代表大会的任期
           | NOUN
             -- AI 层级原文：名词短语·修饰｜本届全国人民代表大会的
@@ -252,17 +252,17 @@ formalized_article article60
               | NOUN
                 | DET "本届" =>
                     model current : ObjectId := ⟨"cn.constitution.art60.current"⟩ =>
-                      { explanation := "指向本届全国人大。", value := .term current }
+                      { explanation := "指向本届全国人大。" }
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
-                      model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                        { explanation := "本条任期及换届所涉的全国人大。", value := .term congress }
+                      model congress := powerOrgans.npc =>
+                        { explanation := "本条任期及换届所涉的全国人大。" }
               | PART "的",
                 { explanation := "限定任期所属。", value := .term exceptional.current }
             | NOUN "任期" =>
                 use_term termLength.tenureTerm =>
-                  model tenure : ObjectId := termLength.tenure =>
-                    { explanation := "本届任期，不推断延长的具体长度。", value := .term tenure }
+                  model tenure := termLength.tenure =>
+                    { explanation := "本届任期，不推断延长的具体长度。" }
       , { formalization := fun node =>
           model root_field authorization :
             (NKind × CnLaw.Objects.ObjectRef × VoteRule × (ObjectId × ObjectId) ×
@@ -302,21 +302,21 @@ formalized_article article60
           | VERB
             | NOUN "非常情况" =>
                 use_term exceptional.emergencyTerm =>
-                  model emergency : ObjectId := exceptional.emergency =>
-                    { explanation := "回指导致不能选举的非常情况。", value := .term emergency }
+                  model emergency := exceptional.emergency =>
+                    { explanation := "回指导致不能选举的非常情况。" }
             | VERB "结束" =>
                 model ended : ObjectId := ⟨"cn.constitution.art60.ended"⟩ =>
-                  { explanation := "结束日为后续期限锚点。", value := .term ended }
+                  { explanation := "结束日为后续期限锚点。" }
           | NOUN "后",
             { explanation := "不计结束当天。", value := .term recovery.ended }
         -- AI 层级原文：名词短语｜一年
         | NOUN
           | NUM "一" =>
               model years : Nat := 1 =>
-                { explanation := "结束后一年。", value := .term years }
+                { explanation := "结束后一年。" }
           | NOUN "年" =>
               model year : CnLaw.Semantics.ComparisonConditions.Unit := termLength.year =>
-                { explanation := "公历年，与通常届期的单位相同。", value := .term year }
+                { explanation := "公历年，与通常届期的单位相同。" }
         | NOUN "内",
           { explanation := "含末日。", value := .term recovery.years }
     | PUNCT "，"
@@ -324,10 +324,10 @@ formalized_article article60
     | VERB
       | AUX "必须" =>
           model obligation : NKind := .duty =>
-            { explanation := "按本款前句承接常委会的完成义务。", value := .term obligation }
+            { explanation := "按本款前句承接常委会的完成义务。" }
       | VERB "完成" =>
-          model complete : ObjectId := ordinary.complete =>
-            { explanation := "仍须完成选举，区别于许可推迟。", value := .term complete }
+          model complete := ordinary.complete =>
+            { explanation := "仍须完成选举，区别于许可推迟。" }
       -- AI 层级原文：名词短语｜下届全国人民代表大会代表的选举
       | NOUN
         -- AI 层级原文：名词短语·修饰｜下届全国人民代表大会代表的
@@ -335,24 +335,24 @@ formalized_article article60
           -- AI 层级原文：名词短语｜下届全国人民代表大会代表
           | NOUN
             | NOUN "下届" .nmod =>
-                model nextTerm : ObjectId := ordinary.nextTerm =>
-                  { explanation := "指向下届，区别于延长任期的本届。", value := .term nextTerm }
+                model nextTerm := ordinary.nextTerm =>
+                  { explanation := "指向下届，区别于延长任期的本届。" }
             -- AI 层级原文：名词短语｜全国人民代表大会代表
             | NOUN
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model nextCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                      { explanation := "下届的全国人大。", value := .term nextCongress }
+                    model nextCongress := powerOrgans.npc =>
+                      { explanation := "下届的全国人大。" }
               | NOUN "代表" =>
                   use_term composition.deputyTerm =>
-                    model deputy : ObjectId := composition.deputy =>
-                      { explanation := "沿用第五十九条的代表身份。", value := .term deputy }
+                    model deputy := composition.deputy =>
+                      { explanation := "沿用第五十九条的代表身份。" }
           | PART "的",
             { explanation := "限定选举对象。", value := .term recovery.deputy }
         | NOUN "选举" =>
             use_term presiding.electionTerm =>
-              model election : ObjectId := presiding.election =>
-                { explanation := "第五十九条的全国人大代表选举。", value := .term election }
+              model election := presiding.election =>
+                { explanation := "第五十九条的全国人大代表选举。" }
       , { formalization := fun node =>
           model root_field deadline :
             (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=

@@ -27,27 +27,27 @@ formalized_article article83
     | NOUN
       | PROPN "中华人民共和国" =>
           use_term stateNature.prcTerm =>
-            model incumbentsState : ObjectId := stateNature.subject.id =>
-              { explanation := "限定中华人民共和国。", value := .term incumbentsState }
+            model incumbentsState := stateNature.subject.id =>
+              { explanation := "限定中华人民共和国。" }
       -- AI 层级原文：名词短语｜主席、副主席
       | NOUN collect incumbents
         | NOUN "主席" =>
             model incumbentsPresident : (ClauseKey `office) := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsPresident }
+              { explanation := "沿用第七十九条的国家职务。" }
         | PUNCT "、",
           { explanation := "主席、副主席并列。", value := .term continuance.incumbents }
         | NOUN "副主席" .conj =>
             model incumbentsVice : (ClauseKey `office) := election.electVicePresident =>
-              { explanation := "沿用第七十九条的国家职务。", value := .term incumbentsVice }
+              { explanation := "沿用第七十九条的国家职务。" }
     -- AI 层级原文：动词短语｜行使职权到下届全国人民代表大会选出的主席、副主席就职为止
     | VERB
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm =>
-            model exercise : ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
-              { explanation := "表示继续行使本职权能。", value := .term exercise }
+            model exercise := CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseListed =>
+              { explanation := "表示继续行使本职权能。" }
       | NOUN "职权" =>
           model powers : ObjectId := ⟨"cn.constitution.art83.powers"⟩ =>
-            { explanation := "指当前职务的权能。", value := .term powers }
+            { explanation := "指当前职务的权能。" }
       -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出的主席、副主席就职为止
       | ADP .adjunction
         | ADP "到",
@@ -62,29 +62,29 @@ formalized_article article83
               | NOUN
                 | DET "下届" =>
                     model nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>
-                      { explanation := "选举机关须为下届全国人大。", value := .term nextTerm }
+                      { explanation := "选举机关须为下届全国人大。" }
                 | PROPN "全国人民代表大会" =>
                     use_term powerOrgans.npcTerm =>
-                      model elector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                        { explanation := "沿用第二条的全国人民代表大会。", value := .term elector }
+                      model elector := powerOrgans.npc =>
+                        { explanation := "沿用第二条的全国人民代表大会。" }
               | VERB "选出" =>
                   model elected : (ClauseKey `personnelAction) := ⟨⟨"cn.action.elect"⟩⟩ =>
-                    { explanation := "须核下一届大会选出同一位继任者。", value := .term elected }
+                    { explanation := "须核下一届大会选出同一位继任者。" }
               | PART "的",
                   { explanation := "限定就职的继任者。", value := .term continuance.elected }
             -- AI 层级原文：名词短语｜主席、副主席
             | NOUN collect successors
               | NOUN "主席" =>
                   model successorsPresident : (ClauseKey `office) := election.electPresident =>
-                    { explanation := "沿用第七十九条的国家职务。", value := .term successorsPresident }
+                    { explanation := "沿用第七十九条的国家职务。" }
               | PUNCT "、",
                 { explanation := "主席、副主席并列。", value := .term continuance.successors }
               | NOUN "副主席" .conj =>
                   model successorsVice : (ClauseKey `office) := election.electVicePresident =>
-                    { explanation := "沿用第七十九条的国家职务。", value := .term successorsVice }
+                    { explanation := "沿用第七十九条的国家职务。" }
           | VERB "就职" =>
               model inaugurate : ObjectId := ⟨"cn.constitution.art83.inaugurate"⟩ =>
-                { explanation := "实际就职为该职务此前继续行权的终点。", value := .term inaugurate }
+                { explanation := "实际就职为该职务此前继续行权的终点。" }
         | ADP "为止",
             { explanation := "终点以实际就职为准。", value := .term continuance.inaugurate }
       , { formalization := fun node =>

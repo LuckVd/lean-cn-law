@@ -21,8 +21,8 @@ formalized_article article69
   | S accountability source 69 "1"
     | PROPN "全国人民代表大会常务委员会" =>
         use_term standing.npcscTerm =>
-          model actor : CnLaw.Objects.ObjectRef := standing.committee =>
-            { explanation := "沿用第五十七条的全国人大常委会。", value := .term actor }
+          model actor := standing.committee =>
+            { explanation := "沿用第五十七条的全国人大常委会。" }
     -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
     | VERB
       -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
@@ -31,23 +31,23 @@ formalized_article article69
             { explanation := "引出负责和报告所指向的同一个机关。", value := .term accountability.recipient }
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model recipient : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。", value := .term recipient }
+              model recipient := powerOrgans.npc =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
       -- AI 层级原文：动词短语｜负责并报告工作
       | VERB collect duties
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
-              { explanation := "负责义务与报告工作分别履行。", value := .term responsibility }
+              { explanation := "负责义务与报告工作分别履行。" }
         | CCONJ "并",
           { explanation := "并列两项义务，共用主体和相对机关。", value := .term accountability.obligation }
         -- AI 层级原文：动词短语｜报告工作
         | VERB .conj
           | VERB "报告" =>
               model report : ObjectId := ⟨"cn.constitution.art69.report"⟩ =>
-                { explanation := "向同一相对机关报告工作。", value := .term report }
+                { explanation := "向同一相对机关报告工作。" }
           | NOUN "工作" =>
-              model work : ObjectId := leadership.work =>
-                { explanation := "限定报告的内容。", value := .term work }
+              model work := leadership.work =>
+                { explanation := "限定报告的内容。" }
       , { formalization := fun node =>
           model root_field obligation : (NKind × CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef × List ObjectId × ObjectId) :=
             (NKind.duty, accountability.actor, accountability.recipient,

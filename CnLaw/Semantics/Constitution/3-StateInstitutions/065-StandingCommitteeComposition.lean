@@ -24,8 +24,8 @@ formalized_article article65
   | S offices source 65 "1"
     | PROPN "全国人民代表大会常务委员会" =>
         use_term standing.npcscTerm =>
-          model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-            { explanation := "第五十七条所指全国人大常务委员会。", value := .term committee }
+          model committee := standing.committee =>
+            { explanation := "第五十七条所指全国人大常务委员会。" }
     -- AI 层级原文：动词短语｜由下列人员组成：委员长，副委员长若干人，秘书长，委员若干人
     | VERB
       -- AI 层级原文：介词短语·修饰｜由下列人员
@@ -40,22 +40,22 @@ formalized_article article65
             { explanation := "组成限于明列的席位；具体任职另证。", value := .term offices.seats }
       | VERB "组成" =>
           model compose : ObjectId := ⟨"cn.constitution.art65.compose"⟩ =>
-            { explanation := "统领冒号后的四类职务；不是四次独立任命。", value := .term compose }
+            { explanation := "统领冒号后的四类职务；不是四次独立任命。" }
       | PUNCT "："
       -- AI 层级原文：名词短语｜委员长，副委员长若干人，秘书长，委员若干人
       | NOUN
         | NOUN "委员长" export_term chairTerm =>
             model chair : ObjectId := ⟨"cn.constitution.art65.chair"⟩ =>
-              { explanation := "全国人大常委会委员长这一职务；单数席位不证明已有人任职。", value := .term chair }
+              { explanation := "全国人大常委会委员长这一职务；单数席位不证明已有人任职。" }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜副委员长若干人
         | NOUN .conj
           | NOUN "副委员长" export_term viceChairTerm =>
               model viceChair : ObjectId := ⟨"cn.constitution.art65.viceChair"⟩ =>
-                { explanation := "全国人大常委会副委员长这一职务。", value := .term viceChair }
+                { explanation := "全国人大常委会副委员长这一职务。" }
           | NUM "若干" =>
               model viceCount : Option Nat := none =>
-                { explanation := "本处未定名额，不是零席。", value := .term viceCount }
+                { explanation := "本处未定名额，不是零席。" }
           | NOUN "人",
             { explanation := "以人员计副委员长席位。", value := .term offices.viceSeats }
           , { formalization := fun node =>
@@ -63,16 +63,16 @@ formalized_article article65
         | PUNCT "，"
         | NOUN "秘书长" .conj export_term secretaryTerm =>
             model secretary : ObjectId := ⟨"cn.constitution.art65.secretaryGeneral"⟩ =>
-              { explanation := "本机关的秘书长；不与其他机关的同名职务混用。", value := .term secretary }
+              { explanation := "本机关的秘书长；不与其他机关的同名职务混用。" }
         | PUNCT "，"
         -- AI 层级原文：名词短语｜委员若干人
         | NOUN .conj
           | NOUN "委员" export_term ordinaryMemberTerm =>
               model ordinaryMember : ObjectId := ⟨"cn.constitution.art65.ordinaryMember"⟩ =>
-                { explanation := "此处明列的一类职务，不泛指常委会全部组成人员。", value := .term ordinaryMember }
+                { explanation := "此处明列的一类职务，不泛指常委会全部组成人员。" }
           | NUM "若干" =>
               model ordinaryCount : Option Nat := none =>
-                { explanation := "本处未定名额，不是零席。", value := .term ordinaryCount }
+                { explanation := "本处未定名额，不是零席。" }
           | NOUN "人",
             { explanation := "以人员计委员席位。", value := .term offices.memberSeats }
           , { formalization := fun node =>
@@ -89,8 +89,8 @@ formalized_article article65
     | NOUN .adjunction
       | PROPN "全国人民代表大会常务委员会" =>
           use_term standing.npcscTerm =>
-            model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-              { explanation := "名额义务的机关。", value := .term committee }
+            model committee := standing.committee =>
+              { explanation := "名额义务的机关。" }
       | NOUN "组成人员",
         { explanation := "适当性认定以该届常委会实际组成为范围。", value := .term representation.requirement }
       | ADP "中" []
@@ -99,7 +99,7 @@ formalized_article article65
     | VERB
       | AUX "应当" =>
           model obligation : NKind := .duty =>
-            { explanation := "对本常委会组成的规范要求，不等于已履行。", value := .term obligation }
+            { explanation := "对本常委会组成的规范要求，不等于已履行。" }
       | VERB "有",
         { explanation := "所要求的是本机关实际组成中的名额。", value := .term representation.standard }
       -- AI 层级原文：名词短语｜适当名额的少数民族代表
@@ -108,7 +108,7 @@ formalized_article article65
         | NOUN .adjunction
           | ADJ "适当" =>
               model standard : ObjectId := ⟨"cn.representation.appropriateQuota"⟩ =>
-                { explanation := "不填具体数值；须有对本届常委会名额的适当性认定。", value := .term standard }
+                { explanation := "不填具体数值；须有对本届常委会名额的适当性认定。" }
           | NOUN "名额",
             { explanation := "应核定实际代表名额是否适当；本款未定数值。", value := .term representation.standard }
           | PART "的" []
@@ -116,8 +116,8 @@ formalized_article article65
         | NOUN
           | NOUN "少数民族" =>
               use_term protectionAndRelations.minorityTerm =>
-                model minorities : ObjectId := protectionAndRelations.minority =>
-                  { explanation := "沿用第四条的群体概念，不引入第五十九条的逐民族量化。", value := .term minorities }
+                model minorities := protectionAndRelations.minority =>
+                  { explanation := "沿用第四条的群体概念，不引入第五十九条的逐民族量化。" }
           | NOUN "代表",
             { explanation := "认定的是常委会组成中的少数民族代表名额。", value := .term representation.requirement }
       , { formalization := fun node =>
@@ -133,33 +133,33 @@ formalized_article article65
   | S personnel source 65 "3"
     | PROPN "全国人民代表大会" =>
         use_term powerOrgans.npcTerm =>
-          model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-            { explanation := "全国人大行使选举与罢免权，不是常委会自行任免。", value := .term congress }
+          model congress := powerOrgans.npc =>
+            { explanation := "全国人大行使选举与罢免权，不是常委会自行任免。" }
     -- AI 层级原文：动词短语｜选举并有权罢免全国人民代表大会常务委员会的组成人员
     | VERB
       -- AI 层级原文：动词短语｜选举并有权罢免
       | VERB
         | VERB "选举" =>
             model elect : ObjectId := ⟨"cn.constitution.art65.electCommitteeMember"⟩ =>
-              { explanation := "选举本条对象；不是第五十九条的代表选举。", value := .term elect }
+              { explanation := "选举本条对象；不是第五十九条的代表选举。" }
         | CCONJ "并",
           { explanation := "两项行为共享后面的同一人员对象；有权只引出罢免。", value := .term personnel.remove }
         -- AI 层级原文：动词短语｜有权罢免
         | VERB .conj
           | AUX "有权" =>
               model authorityKind : NKind := .power =>
-                { explanation := "明文罢免权限，不证明已罢免。", value := .term authorityKind }
+                { explanation := "明文罢免权限，不证明已罢免。" }
           | VERB "罢免" =>
               model remove : ObjectId := ⟨"cn.constitution.art65.removeCommitteeMember"⟩ =>
-                { explanation := "准确指向常委会组成人员，不能借用对其他职务的罢免权。", value := .term remove }
+                { explanation := "准确指向常委会组成人员，不能借用对其他职务的罢免权。" }
       -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的组成人员
       | NOUN
         -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会的
         | NOUN .adjunction
           | PROPN "全国人民代表大会常务委员会" =>
               use_term standing.npcscTerm =>
-                model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-                  { explanation := "共同宾语所属机关。", value := .term committee }
+                model committee := standing.committee =>
+                  { explanation := "共同宾语所属机关。" }
           | PART "的" []
         | NOUN "组成人员",
           { explanation := "选举和罢免共用本常委会组成人员这一对象。", value := .term personnel.authority }
@@ -184,8 +184,8 @@ formalized_article article65
       | NOUN .adjunction
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-                { explanation := "限定主体是具体成员，不是该机关。", value := .term committee }
+              model committee := standing.committee =>
+                { explanation := "限定主体是具体成员，不是该机关。" }
         | PART "的" []
       | NOUN "组成人员" =>
           model membership : ((ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus) → ObjectId → Int → FactStatus) :=
@@ -207,10 +207,10 @@ formalized_article article65
             else none)
       | AUX "不得" =>
           model ban : NKind := .prohibition =>
-            { explanation := "本条明示的兼任禁止，不推定处罚。", value := .term ban }
+            { explanation := "本条明示的兼任禁止，不推定处罚。" }
       | VERB "担任" =>
           model holding : ObjectId := ⟨"cn.constitution.art65.holdOffice"⟩ =>
-            { explanation := "核对实际担任的职务。", value := .term holding }
+            { explanation := "核对实际担任的职务。" }
       -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
       | NOUN
         -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
@@ -219,7 +219,7 @@ formalized_article article65
           | NOUN collect categories
             | NOUN "国家行政机关" =>
                 model administration : OrgType := stateOrganAccountability.administration =>
-                  { explanation := "职务所属机关类别，不是具体国家行政机关。", value := .term administration }
+                  { explanation := "职务所属机关类别，不是具体国家行政机关。" }
             | PUNCT "、"
             | NOUN "监察机关" .conj retained_from .amended2018 =>
                 model supervision : OrgType := stateOrganAccountability.supervisionCommission =>
@@ -227,12 +227,12 @@ formalized_article article65
             | PUNCT "、" retained_from .amended2018
             | NOUN "审判机关" .conj =>
                 model courts : OrgType := stateOrganAccountability.court =>
-                  { explanation := "职务所属机关类别，不是某一个具名人民法院。", value := .term courts }
+                  { explanation := "职务所属机关类别，不是某一个具名人民法院。" }
             | CCONJ "和",
               { explanation := "检察机关与前列各类同为职务所属机关。", value := .term incompatibility.holding }
             | NOUN "检察机关" .conj =>
                 model procuratorates : OrgType := stateOrganAccountability.procuratorate =>
-                  { explanation := "职务所属机关类别，不是某一个具名人民检察院。", value := .term procuratorates }
+                  { explanation := "职务所属机关类别，不是某一个具名人民检察院。" }
           | PART "的" []
         | NOUN "职务" =>
             model officeHeld :

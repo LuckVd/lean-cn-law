@@ -23,27 +23,27 @@ formalized_article article58
     | NOUN collect actors
       | PROPN "全国人民代表大会" =>
           use_term powerOrgans.npcTerm =>
-            model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-              { explanation := "全国人大，不扩至地方各级人大。", value := .term congress }
+            model congress := powerOrgans.npc =>
+              { explanation := "全国人大，不扩至地方各级人大。" }
       | CCONJ "和",
         { explanation := "两个并列主语共用行使国家立法权这一谓语。", value := .term legislation.actors }
       | PROPN "全国人民代表大会常务委员会" .conj =>
           use_term standing.npcscTerm =>
-            model committee : CnLaw.Objects.ObjectRef := standing.committee =>
-              { explanation := "沿用第五十七条的常设机关身份。", value := .term committee }
+            model committee := standing.committee =>
+              { explanation := "沿用第五十七条的常设机关身份。" }
     -- AI 层级原文：动词短语｜行使国家立法权
     | VERB
       | VERB "行使" =>
           model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
-            { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。", value := .term exercise }
+            { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。" }
       -- AI 层级原文：名词短语｜国家立法权
       | NOUN export_term stateLegislationTerm
         | NOUN "国家" =>
-            model country : ObjectId := stateNature.subject.id =>
-              { explanation := "限定立法权的层级。", value := .term country }
+            model country := stateNature.subject.id =>
+              { explanation := "限定立法权的层级。" }
         | NOUN "立法权" =>
             model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>
-              { explanation := "本句限定的权力，不泛指全部国家权力。", value := .term legislative }
+              { explanation := "本句限定的权力，不泛指全部国家权力。" }
       , { formalization := fun node =>
           model root_field authority :
             (CnLaw.RulePair.Rule (FactStatus × CnLaw.Objects.ObjectRef)

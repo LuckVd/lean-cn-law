@@ -27,23 +27,23 @@ formalized_article article72
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model deputyBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。", value := .term deputyBody }
+              model deputyBody := powerOrgans.npc =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
             use_term composition.deputyTerm =>
-              model deputy : ObjectId := composition.deputy =>
-                { explanation := "沿用第五十九条的全国人大代表。", value := .term deputy }
+              model deputy := composition.deputy =>
+                { explanation := "沿用第五十九条的全国人大代表。" }
       | CCONJ "和",
         { explanation := "并列两种提出者身份。", value := .term proposal.capacities }
       -- AI 层级原文：名词短语｜全国人民代表大会常务委员会组成人员
       | NOUN .conj
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
-              model memberBody : CnLaw.Objects.ObjectRef := standing.committee =>
-                { explanation := "沿用第五十七条的全国人大常委会。", value := .term memberBody }
+              model memberBody := standing.committee =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
         | NOUN "组成人员" export_term committeeMemberTerm =>
             model member : ObjectId := ⟨"cn.constitution.art72.committeeMember"⟩ =>
-              { explanation := "包括常委会各组成职务，不仅指普通委员。", value := .term member }
+              { explanation := "包括常委会各组成职务，不仅指普通委员。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案
     | VERB
@@ -51,7 +51,7 @@ formalized_article article72
           { explanation := "引出提出议案的权利。", value := .term proposal.authorization }
       | NOUN "权" =>
           model authorization : NKind := .right =>
-            { explanation := "本条保障提出议案的权利。", value := .term authorization }
+            { explanation := "本条保障提出议案的权利。" }
       -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
       | ADP .adjunction
         | ADP "依照",
@@ -62,56 +62,56 @@ formalized_article article72
           | VERB .adjunction
             | NOUN "法律" =>
                 model statute : ObjectId := ⟨"cn.constitution.art72.statute"⟩ =>
-                  { explanation := "这里的程序应有法律依据。", value := .term statute }
+                  { explanation := "这里的程序应有法律依据。" }
             | VERB "规定" =>
                 model prescribe : ObjectId := ⟨"cn.constitution.art72.prescribe"⟩ =>
-                  { explanation := "限制程序的来源。", value := .term prescribe }
+                  { explanation := "限制程序的来源。" }
             | PART "的",
                 { explanation := "连接法律规定及程序。", value := .term proposal.prescribe }
           | NOUN "程序" =>
               model procedure : ObjectId := ⟨"cn.constitution.art72.procedure"⟩ =>
-                { explanation := "具体案件在相应机关遵守的法定程序。", value := .term procedure }
+                { explanation := "具体案件在相应机关遵守的法定程序。" }
       | ADV "分别" =>
           model respectively :
             (List (CnLaw.Objects.ObjectRef × ObjectId) → List CnLaw.Objects.ObjectRef → List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) := List.zip =>
             { explanation := "按原文前后次序将提出身份与相应职权机关对应起来。", value := .term respectively }
       | VERB "提出" =>
           model submit : ObjectId := ⟨"cn.constitution.art72.submit"⟩ =>
-            { explanation := "提出的对象是属于对应职权范围的议案。", value := .term submit }
+            { explanation := "提出的对象是属于对应职权范围的议案。" }
       -- AI 层级原文：名词短语｜属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案
       | NOUN
         -- AI 层级原文：动词短语·修饰｜属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的
         | VERB .adjunction
           | VERB "属于" =>
               model belongs : ObjectId := ⟨"cn.constitution.art72.belongs"⟩ =>
-                { explanation := "判断本议案是否在对应机关的职权范围。", value := .term belongs }
+                { explanation := "判断本议案是否在对应机关的职权范围。" }
           -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会职权范围
           | NOUN
             -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
             | NOUN collect authorities
               | PROPN "全国人民代表大会" =>
                   use_term powerOrgans.npcTerm =>
-                    model congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                      { explanation := "沿用第二条的全国人民代表大会。", value := .term congress }
+                    model congress := powerOrgans.npc =>
+                      { explanation := "沿用第二条的全国人民代表大会。" }
               | CCONJ "和",
                 { explanation := "并列两个职权机关。", value := .term proposal.authorities }
               | PROPN "全国人民代表大会常务委员会" .conj =>
                   use_term standing.npcscTerm =>
-                    model standingCommittee : CnLaw.Objects.ObjectRef := standing.committee =>
-                      { explanation := "沿用第五十七条的全国人大常委会。", value := .term standingCommittee }
+                    model standingCommittee := standing.committee =>
+                      { explanation := "沿用第五十七条的全国人大常委会。" }
             | NOUN "职权" =>
                 model authority : ObjectId := ⟨"cn.constitution.art72.authority"⟩ =>
-                  { explanation := "用机关的职权检验议案范围。", value := .term authority }
+                  { explanation := "用机关的职权检验议案范围。" }
             | NOUN "范围" =>
                 model scope : ObjectId := ⟨"cn.constitution.art72.scope"⟩ =>
-                  { explanation := "本案必须落在对应机关职权内。", value := .term scope }
+                  { explanation := "本案必须落在对应机关职权内。" }
           | PART "内",
               { explanation := "属于职权范围的内部。", value := .term proposal.scope }
           | PART "的",
               { explanation := "前面整支限定议案。", value := .term proposal.belongs }
         | NOUN "议案" =>
-            model bill : ObjectId := billWork.bill =>
-              { explanation := "与第七十条同为议案。", value := .term bill }
+            model bill := billWork.bill =>
+              { explanation := "与第七十条同为议案。" }
       , { formalization := fun node =>
           model root_field routes : (List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) :=
             (proposal.respectively proposal.capacities proposal.authorities) =>

@@ -29,12 +29,12 @@ formalized_article article75
       | NOUN
         | PROPN "全国人民代表大会" =>
             use_term powerOrgans.npcTerm =>
-              model holderCongress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                { explanation := "沿用第二条的全国人民代表大会。", value := .term holderCongress }
+              model holderCongress := powerOrgans.npc =>
+                { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
             use_term composition.deputyTerm =>
-              model holderDeputy : ObjectId := composition.deputy =>
-                { explanation := "沿用第五十九条的全国人大代表。", value := .term holderDeputy }
+              model holderDeputy := composition.deputy =>
+                { explanation := "沿用第五十九条的全国人大代表。" }
       -- AI 层级原文：名词短语｜在全国人民代表大会各种会议上的发言和表决
       | NOUN
         -- AI 层级原文：介词短语·修饰｜在全国人民代表大会各种会议上的
@@ -45,15 +45,15 @@ formalized_article article75
           | NOUN
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
-                  model meetingBody : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                    { explanation := "沿用第二条的全国人民代表大会。", value := .term meetingBody }
+                  model meetingBody := powerOrgans.npc =>
+                    { explanation := "沿用第二条的全国人民代表大会。" }
             | DET "各种" =>
                 model allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                  { explanation := "覆盖全国人大的各类会议。", value := .term allMeetings }
+                  { explanation := "覆盖全国人大的各类会议。" }
             | NOUN "会议" =>
                 use_term annual.meetingTerm =>
-                  model meeting : ObjectId := annual.meeting =>
-                    { explanation := "对应本案发生的全国人大会议。", value := .term meeting }
+                  model meeting := annual.meeting =>
+                    { explanation := "对应本案发生的全国人大会议。" }
           | ADP "上",
               { explanation := "行为须发生在对应会议上。", value := .term proceedings.meeting }
           | PART "的",
@@ -62,29 +62,29 @@ formalized_article article75
         | VERB collect conduct
           | VERB "发言" =>
               model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
-                { explanation := "会议发言属于列明保障行为。", value := .term speak }
+                { explanation := "会议发言属于列明保障行为。" }
           | CCONJ "和",
             { explanation := "并列发言和表决。", value := .term proceedings.conduct }
           | VERB "表决" .conj =>
               model vote : ObjectId := ⟨"cn.constitution.art75.vote"⟩ =>
-                { explanation := "会议表决属于列明保障行为。", value := .term vote }
+                { explanation := "会议表决属于列明保障行为。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜不受法律追究
     | VERB
       | ADV "不" =>
           model exemptionKind : NKind := .exemption =>
-            { explanation := "本条效果是免于法律追究。", value := .term exemptionKind }
+            { explanation := "本条效果是免于法律追究。" }
       | VERB "受",
           { explanation := "法律追究由该项保障排除。", value := .term proceedings.exemptionKind }
       -- AI 层级原文：动词短语｜法律追究
       | VERB
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm =>
-              model legalBasis : ObjectId := constitutionalSupremacy.nationalLaw =>
-                { explanation := "沿用第五条的法律类别。", value := .term legalBasis }
+              model legalBasis := constitutionalSupremacy.nationalLaw =>
+                { explanation := "沿用第五条的法律类别。" }
         | VERB "追究" =>
             model pursue : ObjectId := ⟨"cn.constitution.art75.pursue"⟩ =>
-              { explanation := "指向对本次会议行为的法律追究。", value := .term pursue }
+              { explanation := "指向对本次会议行为的法律追究。" }
       , { formalization := fun node =>
           model root_field effect : (NKind × ObjectId × ObjectId) :=
             (proceedings.exemptionKind, proceedings.legalBasis, proceedings.pursue) =>

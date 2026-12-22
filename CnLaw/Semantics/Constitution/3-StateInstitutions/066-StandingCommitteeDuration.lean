@@ -27,7 +27,7 @@ formalized_article article66
         | PROPN "全国人民代表大会常务委员会" =>
             use_term standing.npcscTerm =>
               model root_field committee : CnLaw.Objects.ObjectRef := standing.committee =>
-                { explanation := "第五十七条所指常委会。", value := .term committee }
+                { explanation := "第五十七条所指常委会。" }
         | DET "每届",
           { explanation := "逐届配对比较。", value := .term duration.equalDuration }
         | NOUN "任期",
@@ -40,14 +40,14 @@ formalized_article article66
           | PROPN "全国人民代表大会" =>
               use_term powerOrgans.npcTerm =>
                 model root_field congress : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                  { explanation := "对应的同届全国人大。", value := .term congress }
+                  { explanation := "对应的同届全国人大。" }
           | DET "每届",
             { explanation := "与常委会同一届次比较。", value := .term duration.equalDuration }
           | NOUN "任期",
             { explanation := "全国人大对应届次的任期长度。", value := .term duration.equalDuration }
       | ADJ "相同" =>
           model root_field equalDuration : (Nat → Nat → Bool) := (· == ·) =>
-            { explanation := "用同一口径核对两届任期长度的相等关系。", value := .term equalDuration }
+            { explanation := "用同一口径核对两届任期长度的相等关系。" }
     | PUNCT "，"
     -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止
     | VERB
@@ -69,7 +69,7 @@ formalized_article article66
             | PROPN "全国人民代表大会" =>
                 use_term powerOrgans.npcTerm =>
                   model root_field successorElector : CnLaw.Objects.ObjectRef := powerOrgans.npc =>
-                    { explanation := "选出新常委会的机关。", value := .term successorElector }
+                    { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
               model root_field completion : (FactStatus → FactStatus) := FactStatus.not =>
                 { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。",
@@ -84,7 +84,7 @@ formalized_article article66
             | NOUN "常务委员会" =>
                 use_term standing.npcscTerm =>
                   model root_field electedBody : CnLaw.Objects.ObjectRef := standing.committee =>
-                    { explanation := "这一选举的目标是新一届全国人大常委会。", value := .term electedBody }
+                    { explanation := "这一选举的目标是新一届全国人大常委会。" }
         | PART "为止" []
       , { formalization := fun node =>
           model root_field continuesAt :
@@ -103,13 +103,13 @@ formalized_article article66
     | NOUN collect chairOffices
       | NOUN "委员长" =>
           use_term offices.chairTerm =>
-            model chair : ObjectId := offices.chair =>
-              { explanation := "常委会委员长适用连续任职限制。", value := .term chair }
+            model chair := offices.chair =>
+              { explanation := "常委会委员长适用连续任职限制。" }
       | PUNCT "、" []
       | NOUN "副委员长" .conj =>
           use_term offices.viceChairTerm =>
-            model viceChair : ObjectId := offices.viceChair =>
-              { explanation := "同一连续任职限制也适用于常委会副委员长。", value := .term viceChair }
+            model viceChair := offices.viceChair =>
+              { explanation := "同一连续任职限制也适用于常委会副委员长。" }
     -- AI 层级原文：动词短语｜连续任职不得超过两届
     | VERB
       -- AI 层级原文：动词短语·修饰｜连续任职
@@ -120,13 +120,13 @@ formalized_article article66
           { explanation := "核查实际任职，并限定到被查询的人和职务。", value := .term consecutiveTenure.withinLimitAt }
       | AUX "不得" =>
           model root_field prohibition : NKind := .prohibition =>
-            { explanation := "有超过法定届数的禁止。", value := .term prohibition }
+            { explanation := "有超过法定届数的禁止。" }
       | VERB "超过" =>
           model root_field exceeds : (Nat → Nat → Bool) := (· > ·) =>
-            { explanation := "恰为两届不超过上限。", value := .term exceeds }
+            { explanation := "恰为两届不超过上限。" }
       | NUM "两" =>
           model root_field limit : Nat := 2 =>
-            { explanation := "连续任职上限为两届。", value := .term limit }
+            { explanation := "连续任职上限为两届。" }
       | NOUN "届",
         { explanation := "计量的是连续任职届数。", value := .term consecutiveTenure.limit }
       , { formalization := fun node =>
