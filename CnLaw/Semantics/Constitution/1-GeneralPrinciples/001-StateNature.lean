@@ -83,7 +83,7 @@ formalized_article article1
                             "前三项是相对稳定的背景；第四项是成员判定的文义解释，若有替代读法，只与第四项比较。"
                           model := some ``stateNature.workerClassLiteral
                           formalization := fun node =>
-                              model root_time_field workers : ((Time : Type) → TemporalConcept ObjectId) :=
+                              model root_field workers : ((Time : Type) → TemporalConcept ObjectId) :=
                                 (fun _ => ⟨⟨"cn.constitution.workerClass"⟩,
                                   stateNature.reading.retained⟩) =>
                               model workerClassKind :=
@@ -163,7 +163,7 @@ formalized_article article1
                                    (⟨"cn.constitution.art1.composition"⟩ : ObjectId)
                                  ⟨stateNature.allianceHead, role stateNature.workerStatus,
                                    role stateNature.peasantStatus⟩) =>
-                              model root_time_field alliance : ((Time : Type) → TemporalConcept ObjectId) :=
+                              model root_field alliance : ((Time : Type) → TemporalConcept ObjectId) :=
                                 (fun _ => ⟨stateNature.allianceComposition.subject,
                                   stateNature.reading.retained⟩) =>
                                 node }
@@ -511,7 +511,7 @@ formalized_article article1
                       else none) => node }
           -- AI：先由角色确定整条特征关系，再在相应时点查询该关系的程度属性。
           | NOUN "特征" =>
-              model root_time_field feature :
+              model root_field feature :
                 ((Instant : Type) → CnLaw.TemporalValidity.EditionClock Instant →
                   TemporalObjectRelation Instant ObjectId (Option ObjectId)
                     ObjectId ObjectId ObjectId CnLaw.LawSource.SourceText) :=

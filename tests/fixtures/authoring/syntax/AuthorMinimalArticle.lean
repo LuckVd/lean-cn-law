@@ -30,7 +30,7 @@ ancestor. Intervening nodes need not themselves declare a model. -/
 formalized_article ancestorExample retained_from .enacted2020 where
   | S nesting source 2 "1"
     | NOUN "甲" =>
-        model root_time_field subject : (Type → CnLaw.Organization.TemporalOrganization) :=
+        model root_field subject : (Type → CnLaw.Organization.TemporalOrganization) :=
           fun _ => ⟨⟨"example.outer"⟩⟩ =>
           { explanation := "外层模型。", value := .termAtType subject }
     | NOUN "乙" =>
@@ -72,5 +72,22 @@ formalized_article projectionExample retained_from .enacted2020 where
 example : ((showFields.components.filter fun word =>
     ["甲", "乙"].contains word.text).map (·.value)) =
     [.term showFields.pair, .term (⟨"fixture.right"⟩ : ObjectId)] := rfl
+
+/- Only the Type binder is supplied. The next argument and ordinary
+functions in the same sentence must remain available to the caller. -/
+formalized_article familyExample retained_from .enacted2020 where
+  | S mixed source 4 "1"
+    | NOUN "甲" =>
+        model root_field dependent : ((T : Type) → T → T) :=
+          (fun _ x => x) =>
+            { explanation := "保留实例参数。", value := .termAtType dependent }
+    | NOUN "乙" =>
+        model root_field ordinary : (Nat → Nat) := Nat.succ =>
+          { explanation := "普通函数。" }
+    | PUNCT "。"
+
+example : (mixed.model Bool).expected.dependent true = true := rfl
+example : (mixed.model Nat).expected.dependent 7 = 7 := rfl
+example : (mixed.model Bool).expected.ordinary 7 = 8 := rfl
 
 end CnLaw.AuthorMinimalArticle

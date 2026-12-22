@@ -111,9 +111,9 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 
 ### 自定义语法逐项核查
 
-[通用最小例](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean) 分别检查了三种边界。普通 Lean 变量仍可命名为 `model`。同一棵树上 `[]` 取得直接父关系，`[-1]`、`[-2]`、`[-3]` 可在不同深度指向同一外层关系。值相同的两个词可以展示不同字段，`showFields` 中删掉第二个词的 `value := .term selected.2` 应使最后的等式失败。
+[通用最小例](../../../tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean) 还用同一句的两个字段检查时间类型与普通函数的区别。普通 Lean 变量仍可命名为 `model`。同一棵树上 `[]` 取得直接父关系，`[-1]`、`[-2]`、`[-3]` 可在不同深度指向同一外层关系。值相同的两个词可以展示不同字段，`showFields` 中删掉第二个词的 `value := .term selected.2` 应使最后的等式失败。
 
-本表按仓库 `264b6faa3` 和锁定的 Linglib `38d5d882a15ffb8c6158692683228daed20533ab` 核对。检查 Git 跟踪的 Lean 源文件时忽略注释和字符串，区分定义与调用。九个文件中有 60 条 `syntax`、15 条 `elab`、3 条 `macro`、1 条局部作用域记法，另有 15 个解析类别。多种上下文可以共享一个关键字。解析类别、展开规则、Lean 原有的 `where`、`in`、`for` 等连接词与字段名都不单算作者关键字。
+本表在仓库 `264b6faa3` 的盘点基础上合并了时间字段入口，按锁定的 Linglib `38d5d882a15ffb8c6158692683228daed20533ab` 核对。检查 Git 跟踪的 Lean 源文件时忽略注释和字符串，区分定义与调用。九个文件中有 59 条 `syntax`、15 条 `elab`、3 条 `macro`、1 条局部作用域记法，另有 15 个解析类别。多种上下文可以共享一个关键字。解析类别、展开规则、Lean 原有的 `where`、`in`、`for` 等连接词与字段名都不单算作者关键字。
 
 先看三个问题。删掉后能否由选中版的同一棵树唯一恢复？若不能，Lean 的类型或已有绑定能否唯一恢复？两者均不能时，保留最小的法律判断或接口选择。表中“候选”仍需正反对照，通过前沿用现行语法。
 
@@ -129,8 +129,7 @@ python3 scripts/verification/embedded_article_tests.py CnLaw/Semantics/Constitut
 | `through` | 共用 | 终点包含当版。仅给终点时复用上层起点，不填假版次。 |
 | `inserted_from` | 保留 | 第 001 条句级新增要输出首次新增事件。后起的地址也可能由迁入产生。 |
 | `model` | 已合并 | 词、短语共用。Lean 可推导确定类型和自身审阅值。第 086 条的数量只显示 `viceSeat.2`，不可替换成整对。 |
-| `root_field` | 保留 | 局部值与句级公开字段可完全同型。语法位置不决定公开契约。 |
-| `root_time_field` | 合并候选 | 已知需要公开后，可试由实际应用类型推断是否传入时间。普通高阶函数也能以类型为参数。第 001 条须分别核 `workers`、`alliance` 和还需要时钟的 `feature`。 |
+| `root_field` | 已合并 | 局部值与句级公开字段可同型，公开仍需声明。时间字段显式写 `Type → …` 或 `(T : Type) → …`。宏识别第一层，Lean 检查实例化。第 001 条的 `workers` 和 `alliance` 取得时间类型，`feature` 仍需时钟。普通 `Nat → Nat` 保留参数。不要用类型别名隐藏时间参数，也不要从审阅值或词性猜时间。 |
 | `exposes` | 部分推导 | 同名已可省目标名。是否让其他条文引用和改名目标仍需声明，不能把全部局部值变成公开接口。 |
 | `collect` | 部分推导 | 由所在短语取当版直属成员。唯一同型时省集合类型。第 062 条异型分句须保留提名范围，第 063 条可直接读职位。单一中心语不是集合。 |
 | `export_term` | 保留 | 定义词义与稳定术语身份。已有成员和唯一模型可以随术语导出。 |

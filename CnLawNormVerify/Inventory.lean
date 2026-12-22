@@ -146,7 +146,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
           (fun name => namesSyntax name cmd))) ||
         (category == `articleIndentedLine && (keyword == "|" ||
           namesSyntax `withPosition cmd)) ||
-        (category == `articleNodeRole && ["root_field", "root_time_field"].contains keyword) ||
+        (category == `articleNodeRole && keyword == "root_field") ||
         (category == `articlePhraseExport &&
           (cmd[7][0][1].isStrLit? == some "export_term " || keyword == "export_term")) ||
         (category == `command && keyword == "formalized_article") ||

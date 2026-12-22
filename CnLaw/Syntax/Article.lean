@@ -2675,7 +2675,6 @@ abbrev composedFieldAt {Field : Type → Type} (_ : (Instant : Type) → Field I
     (instant : Type) : Type := Field instant
 declare_syntax_cat articleNodeRole
 syntax "root_field" : articleNodeRole
-syntax "root_time_field" : articleNodeRole
 declare_syntax_cat articleFieldExposure
 syntax " exposes " (ident)? : articleFieldExposure
 
@@ -4512,8 +4511,17 @@ syntax (name := formalizedArticleCmd) "formalized_article " ident
   (" retained_from " term:max (&" through " term:max)? (" in " ident " with_windows " term)?)?
   (&" source " articleRootSource)? " where " articleSentenceSpec+ : command
 
+/-- A root family explicitly abstracts over the sentence's time type.
+Only specialize the first binder. The generated composedFieldAt checks
+the family in Lean, leaving clock and other arguments untouched. -/
+private partial def timeFamilyType (ty : TSyntax `term) : Bool :=
+  match ty with
+  | `(($inner:term)) => timeFamilyType inner
+  | `(($_:ident : Type) → $_:term) | `(Type → $_:term) => true
+  | _ => false
+
 private def temporalRoot (word : NamedModelWord) : Bool :=
-  word.role.any (fun role => role.raw[0].getAtomVal == "root_time_field")
+  word.role.isSome && timeFamilyType word.type
 
 /-- A qualified field such as `sentence.view.id` reads `sentence.view`.
 The identity generated for an owned organization already exists before
