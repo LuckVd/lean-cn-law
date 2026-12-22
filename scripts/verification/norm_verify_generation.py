@@ -298,13 +298,12 @@ def render_snapshot(source: dict) -> list[str]:
             f"#guard {source['fingerprint']} == {digest}"]
 
 
-def scan_compiled_bindings(model_modules: tuple[str, ...]) -> str:
+def scan_compiled_bindings(model_modules: tuple[str, ...], readers: tuple[str, ...] = ()) -> str:
     """Build and scan one exact import set, returning the immutable JSONL stream."""
     # Only independent reviewer declarations are pinned. Lean resolves their
     # actual production imports, model readers and edition-local addresses.
-    model_modules = tuple(dict.fromkeys([*model_modules, *REPORT_READERS]))
     emit = "".join(f"  out.putStrLn (← discoverCheckedReader `{name}).compress\n"
-                   for name in REVIEWERS)
+                   for name in readers)
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     # Avoid formatting the entire JSONL stream as a single Lean diagnostic.
     # Keep #eval (MetaM uses the imported environment) and its failure status.
@@ -371,8 +370,10 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     model_modules = sorted({module for module in inferred
                             if not is_semantics_test(ROOT / source_path_for_module(module), ROOT)}
                            | review_modules)
+    expected, adapters = comparison_contracts(registrations)
+    imports = tuple(dict.fromkeys([*model_modules, *adapters]))
     # Parse a fresh copy for each caller, even if both gates read the same imports.
-    records = [json.loads(line) for line in io.StringIO(scan(tuple(model_modules)))]
+    records = [json.loads(line) for line in io.StringIO(scan(imports, tuple(expected)))]
     for record in records:
         if record["kind"] == "versioned_lineage":
             changes = record["changes"]
@@ -385,10 +386,9 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     bindings = [r for r in records if r["kind"] in {"scope", "value"}]
     positions = [r for r in records if r["kind"] == "realized_positions"]
     reviews = [r for r in records if r["kind"] == "checked_reader"]
-    expected, _ = comparison_contracts(registrations)
     if Counter(r["declaration"] for r in reviews) != Counter(expected.keys()):
         raise ValueError("Missing or repeated compiled comparison reader")
-    attach_reviews(bindings, reviews, positions)
+    attach_reviews(bindings, reviews, positions, reviewers=expected)
     models = [r for r in records if r["kind"] == "model"]
     model_types = [r for r in records if r["kind"] == "model_type"]
     declarations = [r for r in records if r["kind"] == "source"]
@@ -979,7 +979,6 @@ def comparison_contracts(registrations: dict):
     return reviewers, reports
 
 
-REVIEWERS, REPORT_READERS = comparison_contracts(json.loads(REGISTRATIONS.read_text(encoding="utf-8")))
 REVIEW_ADDRESS = ("module", "law", "edition", "article", "suffix", "paragraph", "quotation")
 
 
@@ -1028,7 +1027,7 @@ def projection_inventory(check: dict) -> dict | None:
     return {"owner": check["ownerImport"], "key": check["projectionKey"]}
 
 
-def attach_reviews(bindings, rows, positions=()):
+def attach_reviews(bindings, rows, positions=(), *, reviewers):
     """Match compiled test readers to one realized tree or direct model."""
     indexed = {}
     for b in [*bindings, *positions]:
@@ -1036,7 +1035,7 @@ def attach_reviews(bindings, rows, positions=()):
     retained = {}
     for row in rows:
         name = row["declaration"]
-        if row.get("registration") != "registered" or REVIEWERS.get(name) != (row["law"], row["edition"]):
+        if row.get("registration") != "registered" or reviewers.get(name) != (row["law"], row["edition"]):
             raise ValueError(f"Incorrect reviewed snapshot: {name}")
         if "retained" in row:
             key = row["retained"]
@@ -1401,19 +1400,21 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
 
 # Explicit typed projections with a resolved, reviewed snapshot. This is not a
 # list of statutes, semantic declarations or presumed legal interpretations.
-REQUIRED_PROJECTION_FUNCTIONS = {
-    *(adapter + ".regressions" for adapter in REPORT_READERS),
-    "CnLawNormVerify.enumerationProjectionRegressions",
-    "CnLawNormVerify.organizationActorRegressions",
-}
+def required_projection_functions(adapters):
+    return {
+        *(adapter + ".regressions" for adapter in adapters),
+        "CnLawNormVerify.enumerationProjectionRegressions",
+        "CnLawNormVerify.organizationActorRegressions",
+    }
 
 
-def select_required_projections(discovered: dict[str, list[dict]], changed: set[str]) -> list[dict]:
+def select_required_projections(discovered: dict[str, list[dict]], changed: set[str], *, adapters) -> list[dict]:
     """Changed Semantic modules only. Unknown/missing snapshots never enter
     discovered checks; historical quotes, standalone reviewed legal judgments
     and unconfirmed candidates remain advisory."""
+    required = required_projection_functions(adapters)
     return [check for checks in discovered.values() for check in checks
-            if check["function"] in REQUIRED_PROJECTION_FUNCTIONS
+            if check["function"] in required
             and check.get("ownerImport") in changed]
 
 
@@ -1422,8 +1423,10 @@ def render_required_projections(checks: list[dict], sources: dict[str, dict]) ->
     Never import the full advisory leaves or duplicate their law-specific body."""
     imports = ["CnLawNormVerify.Adapter"]
     snapshots = {}
+    _, adapters = comparison_contracts({"sources": sources.values()})
+    required = required_projection_functions(adapters)
     for check in checks:
-        if check["function"] not in REQUIRED_PROJECTION_FUNCTIONS:
+        if check["function"] not in required:
             raise ValueError("Non-deterministic projection cannot enter required driver")
         imports.append(module_import(check["ownerImport"]))
         if check.get("comparisonImport"):
@@ -1450,11 +1453,12 @@ def verify_required_projections(registrations: dict, base: str, *, discover=None
         ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT).decode().split("\0"))
     affected = {module_name_for_path(Path(p)) for p in changed_paths
                 if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    _, adapters = comparison_contracts(registrations)
     verifier_changed = bool(changed_paths & {
         *(source_path_for_module(module).as_posix() for module in registered_reviewer_modules(registrations)),
         "CnLawNormVerify/CheckedSentence.lean", "CnLawNormVerify/ArticleAlignment.lean",
         "CnLawNormVerify/Adapter.lean", "CnLawNormVerify/Discovery.lean",
-        *(source_path_for_module(adapter).as_posix() for adapter in REPORT_READERS),
+        *(source_path_for_module(adapter).as_posix() for adapter in adapters),
         "CnLawNormVerify/MeaningReferences.lean",
         "CnLawNormVerify/CheckedAspect.lean",
         "CnLaw/Kernel/OrganizationIdentity.lean", "CnLaw/Kernel/LegalModel.lean",
@@ -1499,7 +1503,7 @@ def verify_required_projections(registrations: dict, base: str, *, discover=None
         affected |= {row["owner"] for row in current}
     from verification.normverify_deferrals import approved_deferrals, select_non_deferred
     approved = approved_deferrals(bindings, sources, ROOT, base, affected)
-    required = select_non_deferred(select_required_projections(discovered, affected), approved)
+    required = select_non_deferred(select_required_projections(discovered, affected, adapters=adapters), approved)
     if not required:
         print("Required NormVerify: no resolved explicit typed projections; missing review remains advisory")
         return
@@ -1597,10 +1601,12 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
     by_identity = {}
     for source in sources.values():
         by_identity.setdefault((source["law"], source["edition"]), []).append(source)
+    _, adapters = comparison_contracts({"sources": sources.values()})
+    required = required_projection_functions(adapters)
     projections = {}
     for checks in discovered.values():
         for c in checks:
-            if c["function"] in REQUIRED_PROJECTION_FUNCTIONS or c.get("comparisonImport"):
+            if c["function"] in required or c.get("comparisonImport"):
                 projections.setdefault(render_argument(c["arguments"][0], OUTPUT), []).append(c)
     imports = ["CnLawNormVerify.Adapter"]
     if selected:
@@ -1634,9 +1640,9 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                 if check.get("comparisonImport"):
                     comparator = check["comparisonImport"]
                     imports.append(comparator)
-                    if REPORT_READERS.get(comparator) == "binding":
+                    if adapters.get(comparator) == "binding":
                         reports.add((comparator, lean_name(b["declaration"])))
-                    elif REPORT_READERS.get(comparator) == "projection":
+                    elif adapters.get(comparator) == "projection":
                         # Fixed history declarations and the retained selection share one article.
                         reports.add((comparator, comparator + ".projection"))
                     reviewed = lean_name(check["arguments"][1]["declaration"])
