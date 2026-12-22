@@ -194,6 +194,38 @@ class Stage1RankingTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in rows],
                          [f"national_semantic_300:{k}" for k in ("a", "b", "c")])
 
+    def test_source_tier_breaks_same_score_ties(self):
+        """owner 拍板「先改1」：同分时全国人大法律 > 行政法规 > 司法解释 > 其他。"""
+        prioritizer = rp.ReviewPrioritizer(registry=rp.NoiseRegistry())
+        items = [
+            ledger_item("ji1", channels=("ji_static_audit",)),
+            ledger_item("adm1", channels=("admin_regs_z3",)),
+            ledger_item("nat_mix", priority="standard",
+                        channels=("national_semantic_300", "admin_regs_z3")),  # 交叉命中+1 恰抵掉 priority，与其余同分
+            ledger_item("nat0", channels=("core_deep_audit",)),
+            ledger_item("unk1", channels=("future_channel",)),
+        ]
+        annotations = prioritizer.annotate(items)
+        rows = make_rows(items)
+        for row, item in zip(rows, items):
+            prioritizer.attach_row(row, annotations[item["id"]])
+        tiers = {row["id"]: row["source_tier"] for row in rows}
+        self.assertEqual(tiers, {
+            "national_semantic_300:ji1": 3,
+            "national_semantic_300:adm1": 2,
+            "national_semantic_300:nat_mix": 1,  # 多通道就高不就低
+            "national_semantic_300:nat0": 1,
+            "national_semantic_300:unk1": 4,
+        })
+        rows.sort(key=prioritizer.row_sort_key)
+        self.assertEqual([row["id"] for row in rows],
+                         [f"national_semantic_300:{k}" for k in ("nat0", "nat_mix", "adm1", "ji1", "unk1")])
+        # 同一条目在乱序输入下结果不变
+        rows.reverse()
+        rows.sort(key=prioritizer.row_sort_key)
+        self.assertEqual([row["id"] for row in rows],
+                         [f"national_semantic_300:{k}" for k in ("nat0", "nat_mix", "adm1", "ji1", "unk1")])
+
 
 class Stage2MockLlmTests(unittest.TestCase):
     def _items(self, count=45):
@@ -437,7 +469,8 @@ class RedLineIsolationTests(unittest.TestCase):
         written = {key for row in rows for key in row if key not in {
             "id", "department", "queue", "title", "citation", "topic", "reference_check",
             "priority", "proof", "proof_files", "theorems", "question_url", "practice",
-            "practice_alert", "score", "rank_reason", "noise", "noise_reason", "decision"}}
+            "practice_alert", "score", "rank_reason", "noise", "noise_reason",
+            "source_tier", "decision"}}
         self.assertEqual(written, {"llm_rerank"})
 
 
@@ -458,7 +491,7 @@ class ExpertBriefIntegrationTests(unittest.TestCase):
         report = brief_mod.brief(ledger, portal, {})
         self.assertNotIn("prioritization", report)
         for row in report["items"]:
-            for key in ("score", "rank_reason", "noise", "noise_reason", "llm_rerank"):
+            for key in ("score", "rank_reason", "noise", "noise_reason", "source_tier", "llm_rerank"):
                 self.assertNotIn(key, row)
         # replicate the legacy rank: (queue, not practice_alert, priority!=high, no proof, id)
         expected = sorted(report["items"], key=brief_mod.rank)

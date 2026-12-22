@@ -51,7 +51,7 @@ DEFAULT_LLM_TIMEOUT = 60.0
 
 # Fields the prioritizer is allowed to add to a brief row. Anything else — in
 # particular every human adjudication field — is off-limits by construction.
-ALLOWED_ROW_KEYS = frozenset({"score", "rank_reason", "noise", "noise_reason", "llm_rerank"})
+ALLOWED_ROW_KEYS = frozenset({"score", "rank_reason", "noise", "noise_reason", "source_tier", "llm_rerank"})
 # Human legal adjudication fields that stage 2 must never write, by red line.
 HUMAN_ADJUDICATION_FIELDS = frozenset({"decision", "review_bucket", "disposition", "doctrinal_verdict"})
 
@@ -67,6 +67,28 @@ TOPIC_WEIGHTS = {
     "punctuation_error": 0,
 }
 UNKNOWN_TOPIC_WEIGHT = 1
+
+# 法源层级同分决胜（owner 拍板「先改1」）：全国人大法律(1) > 行政法规(2) > 司法解释(3) >
+# 其他(4)。与 scripts/cross_level_cascade_audit.py 的 tier 语义一致，按 ledger 通道判定，
+# 多通道命中时取最高层级（就高不就低）；纯决胜键，不改变得分。
+SOURCE_TIER_BY_CHANNEL = {
+    "core_deep_audit": 1,
+    "national_semantic_300": 1,
+    "national_static_300": 1,
+    "national_z3_300": 1,
+    "deep_semantics_exposed": 1,
+    "admin_regs_z3": 2,
+    "ji_static_audit": 3,
+}
+UNKNOWN_SOURCE_TIER = 4
+SOURCE_TIER_LABELS = {1: "法律", 2: "行政法规", 3: "司法解释", 4: "其他"}
+
+
+def source_tier(item: dict[str, Any]) -> int:
+    """Deterministic legal-source hierarchy from ledger discovery channels."""
+    tiers = [SOURCE_TIER_BY_CHANNEL.get(str(c), UNKNOWN_SOURCE_TIER)
+             for c in item.get("source_channels", [])]
+    return min(tiers) if tiers else UNKNOWN_SOURCE_TIER
 
 # Screening list for repealed offences. Entries must cite in-repo evidence of an
 # upstream human doctrinal report; the signal only folds the lead to the bottom
@@ -308,6 +330,7 @@ class ReviewPrioritizer:
                 "rank_reason": reason,
                 "noise": bool(noise_hits),
                 "noise_reason": "；".join(_noise_reason_text(h.get("kind", ""), h) for h in noise_hits) or None,
+                "source_tier": source_tier(item),
             }
         return annotations
 
@@ -319,13 +342,16 @@ class ReviewPrioritizer:
 
     @staticmethod
     def row_sort_key(row: dict[str, Any]) -> tuple:
-        """Noise-free leads first (higher score, then fixed ID); noise folded last."""
+        """Noise-free leads first; then LLM tier, score, legal-source hierarchy
+        (national law > administrative regulation > judicial interpretation) and
+        finally the fixed ID — fully deterministic for identical input."""
         llm = row.get("llm_rerank") or {}
         tier = llm.get("tier") if isinstance(llm, dict) and llm.get("status") in {"ok", "cached"} else None
         return (
             1 if row.get("noise") else 0,
             tier if tier is not None else 99,
             -int(row.get("score", 0)),
+            int(row.get("source_tier", UNKNOWN_SOURCE_TIER)),
             str(row.get("id", "")),
         )
 
@@ -724,7 +750,9 @@ def main(argv: list[str] | None = None) -> int:
         flag = "【降噪折叠】" if row.get("noise") else ""
         print(f"\n{flag}{row['department']} · {row['citation']} · {row['id']}")
         print(f"待核主张　{row['title']}")
-        print(f"排序分 {row['score']} · {row['rank_reason']}")
+        tier_label = SOURCE_TIER_LABELS.get(row.get("source_tier"))
+        level = f" · {tier_label}" if tier_label else ""
+        print(f"排序分 {row['score']}{level} · {row['rank_reason']}")
         if row.get("noise"):
             print(f"降噪标注　{row['noise_reason']}")
         llm = row.get("llm_rerank")

@@ -98,7 +98,9 @@ def render(report):
         proof = "有 Lean 记录" if row["proof"] else "无 Lean 记录"
         yield f"{row['topic']} · {row['priority']} · {proof} · {row['question_url']}"
         if report.get("prioritization"):
-            yield f"排序分 {row['score']} · {row['rank_reason']}"
+            tier_label = review_prioritizer.SOURCE_TIER_LABELS.get(row.get("source_tier"))
+            level = f" · {tier_label}" if tier_label else ""
+            yield f"排序分 {row['score']}{level} · {row['rank_reason']}"
             if row.get("noise"):
                 yield f"降噪标注　{row['noise_reason']}（仅折叠沉底，不删除线索）"
             llm = row.get("llm_rerank")
